@@ -16,8 +16,8 @@ from tcf_listening_cues import ASR, EX, MARK, WORDS, PRE_ROLL, seg_text, seg_sta
 from tcf_cue_check import check
 
 CUES = os.path.join(EX, 'cues.js')
-# co_16 38–39＝保留 11-25 以前線上版的值（重算會變，原因不明，先不動）。其餘：自動找的位置逐條對過語音辨識後，這 4 格要再手動校正（第一句被辨識漏掉，或只對到「Bonjour madame」）
-HAND = {'co_16': {'38': None, '39': 1843.16}, 'co_15': {'21': 856.0}, 'co_11': {'12': 418.3}, 'co_19': {'22': 973.8}, 'co_31': {'11': 402.1}}
+# co_16 38–39：11-30 用整套對齊＋靜音重新確認（舊值 1843 其實落在第 38 題內容裡）。其餘：自動找的位置逐條對過語音辨識後，這 4 格要再手動校正（第一句被辨識漏掉，或只對到「Bonjour madame」）
+HAND = {'co_16': {'38': 1826.4, '39': 1908.43}, 'co_15': {'21': 856.0}, 'co_11': {'12': 418.3}, 'co_19': {'22': 973.8}, 'co_31': {'11': 402.1}}
 FIX = os.path.join(EX, 'cues_fix.json')
 
 
