@@ -10,7 +10,7 @@ Owen 回報 co_4 第 17 題：「時間錯了! 這是十六題吧」。原因：
 
 跑法：python3 tools/tcf_cue_fix.py   → 寫 cues_fix.json 並套進 cues.js
 """
-import json, os, sys
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tcf_listening_cues import ASR, EX, MARK, WORDS, PRE_ROLL, seg_text, seg_start, toks
 from tcf_cue_check import check
@@ -91,6 +91,41 @@ def main():
                 if kp is not None:
                     fix[tid][str(i)] = start_of(segs, kp, i)
                     print('   補 Q%d = %.1f' % (i, fix[tid][str(i)]))
+    # 11-30 排錯：沒有起點（null）的題，在前後兩題的起點之間找這題逐字稿第一句（Owen：「盡可能排錯」）
+    if '--fill' in sys.argv:
+        nfill = 0
+        for tid, c in cues.items():
+            segs = [g for g in json.load(open(os.path.join(ASR, 'co_test' + tid[3:] + '.json'), encoding='utf-8'))['segments'] if seg_text(g)]
+            scripts = [q.get('script_fr') or '' for q in tests[tid]['questions']][:39]
+            m = man.get(tid, {}); fx = fix.get(tid, {})
+            eff = [m[str(i + 1)]['t'] if str(i + 1) in m and m[str(i + 1)].get('t') is not None else (fx[str(i + 1)] if str(i + 1) in fx else c[i]) for i in range(39)]
+            for i in range(39):
+                if eff[i] is not None or not scripts[i] or str(i + 1) in m:
+                    continue
+                lo = next((eff[j] for j in range(i - 1, -1, -1) if eff[j] is not None), 0)
+                hi = next((eff[j] for j in range(i + 1, 39) if eff[j] is not None), lo + 400)
+                k = first_content(segs, scripts[i], lo + 3, hi - 2)
+                if k is None:
+                    continue
+                # 保護①：這一句報的是別題的題號（「Question 16」出現在第 17 題）→ 不採用
+                mk = [WORDS.get(x.group(1).lower()) or (int(x.group(1)) if x.group(1).isdigit() else 0) for x in MARK.finditer(seg_text(segs[k]))]
+                if any(n and n != i + 1 for n in mk):
+                    continue
+                # 保護②：前一句也屬於這題的逐字稿（對話第二句才對到）→ 往前推到真正的開頭
+                sset = set(toks(scripts[i]))
+                while k > 0 and seg_start(segs[k - 1]) > lo + 3 and seg_start(segs[k]) - seg_start(segs[k - 1]) < 15 and hit(segs[k - 1], sset, .4):
+                    k -= 1
+                t = start_of(segs, k, i + 1)
+                # 保護③：前面有一大段沒辨識出來（只有「...」「Sous-titrage」「Merci.」這類雜訊）→ 對到的是第二、三句，
+                #   起點改設在上一句真正的話結束後 0.5 秒（寧可早一點，也不要漏掉開頭）
+                NOISE = re.compile(r'^\W*$|sous-titrage|^merci\W*$', re.I)
+                pr = next((g for g in reversed(segs[:k]) if not NOISE.search(seg_text(g).strip())), None)
+                if pr is not None and seg_start(pr) > lo and seg_start(segs[k]) - float(pr.get('end', seg_start(pr))) > 6:
+                    t = round(float(pr.get('end', seg_start(pr))) + .5, 2)
+                if lo < t < hi:
+                    fix.setdefault(tid, {})[str(i + 1)] = t; eff[i] = t; nfill += 1
+                    print('補 %s Q%d = %.1f（%s）' % (tid, i + 1, t, seg_text(segs[k])[:50]))
+        print('補上起點', nfill)
     for tid, d in HAND.items():
         fix.setdefault(tid, {}).update(d)
     json.dump(fix, open(FIX, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

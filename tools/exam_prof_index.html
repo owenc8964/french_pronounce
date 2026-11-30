@@ -52,7 +52,7 @@ var INDEX=null, T=null, sel={}, shown=false, qEnd=null;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function load(src, cb){ var s=document.createElement('script'); s.src=src; s.onload=cb; s.onerror=function(){ document.getElementById('mn').innerHTML='<p>Impossible de charger '+esc(src)+'.</p>'; }; document.body.appendChild(s); }
 function TCF_INDEX(d){ INDEX=d; route(); }
-function TCF_LOAD(d){ T=d; sel={}; shown=false; renderTest(); }
+function TCF_LOAD(d){ T=d; sel={}; shown=false; qEnd=null; renderTest(); }
 function fmt(s){ s=Math.round(s); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
 function route(){
   var id=location.hash.slice(1);
@@ -65,8 +65,8 @@ function renderHome(){
   document.getElementById('hd').innerHTML='<h1>TCF Canada — entraînement</h1>';
   function list(L){ return '<div class="tl">'+L.map(function(t){ return '<a href="#'+t.id+'">'+esc(t.label)+'<small>'+t.n+' questions</small></a>'; }).join('')+'</div>'; }
   document.getElementById('mn').innerHTML='<div class="intro">Épreuves de compréhension orale et écrite (39 questions chacune). '+
-    'Cliquez sur une réponse pour la sélectionner ; « Réponse » montre la bonne réponse d’une question, « Corriger » corrige toute l’épreuve. '+
-    'En compréhension orale, « ▶ Écouter » joue seulement la question choisie ; la transcription est sous chaque question. '+
+    'Cliquez sur une réponse pour la sélectionner ; « Réponse » affiche la bonne réponse d’une question ; « Corriger » donne le score de toute l’épreuve. '+
+    'En compréhension orale, « ▶ Écouter » fait entendre uniquement la question choisie ; le bouton « Transcription » affiche le texte de l’enregistrement. '+
     'Fonctionne hors ligne : ouvrez simplement index.html.</div>'+
     '<div class="cols"><div><h2>🎧 Compréhension orale</h2>'+list(INDEX.co)+'</div><div><h2>📖 Compréhension écrite</h2>'+list(INDEX.ce)+'</div></div>';
   window.scrollTo(0,0);
@@ -93,13 +93,13 @@ function renderTest(){
   var au=document.getElementById('au');
   if(au) au.addEventListener('timeupdate', function(){ if(qEnd!=null && au.currentTime>=qEnd){ au.pause(); qEnd=null; } });
 }
-function nextCue(n){ for(var k=n;k<T.cues.length;k++) if(T.cues[k]!=null) return T.cues[k]; return null; }
+function nextCue(n){ var st=T.cues[n-1]; for(var k=n;k<T.cues.length;k++) if(T.cues[k]!=null && T.cues[k]>st) return T.cues[k]; return null; }
 function mark(n, all){ var q=T.q[n-1]; document.querySelectorAll('#q'+n+' .opt').forEach(function(b){ b.classList.remove('ok','no');
   if(b.dataset.o===q.a) b.classList.add('ok'); else if(sel[n]===b.dataset.o) b.classList.add('no'); }); document.getElementById('a'+n).classList.add('on'); }
 function unmark(n){ document.querySelectorAll('#q'+n+' .opt').forEach(function(b){ b.classList.remove('ok','no'); }); document.getElementById('a'+n).classList.remove('on'); }
 function showAll(on){ T.q.forEach(function(q){ if(on) mark(q.n); else unmark(q.n); }); }
 function correct(){ var ok=0, done=0; T.q.forEach(function(q){ mark(q.n); if(sel[q.n]){ done++; if(sel[q.n]===q.a) ok++; } });
-  var s=document.getElementById('sc'); s.style.display='block'; s.textContent='Résultat : '+ok+' / '+T.q.length+' bonnes réponses ('+done+' questions répondues).'; window.scrollTo(0,0); }
+  var s=document.getElementById('sc'); s.style.display='block'; s.textContent='Résultat : '+ok+' / '+T.q.length+' (réponses données : '+done+').'; window.scrollTo(0,0); }
 document.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
   if(b.dataset.o){ var n=+b.dataset.q; sel[n]=b.dataset.o; document.querySelectorAll('#q'+n+' .opt').forEach(function(x){ x.classList.toggle('sel', x===b); }); if(document.getElementById('a'+n).classList.contains('on')) mark(n); }
   else if(b.dataset.ans){ var a=+b.dataset.ans; if(document.getElementById('a'+a).classList.contains('on')) unmark(a); else mark(a); }
