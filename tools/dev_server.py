@@ -77,6 +77,8 @@ def do_POST(self):
         return mock_report(self)
     if self.path == '/api/vocab':
         return vocab_log(self)
+    if self.path in ('/api/lv-report', '/api/lv-log'):
+        return lv_post(self)
     if self.path != '/api/mock-cue' or 'application/json' not in (self.headers.get('Content-Type') or ''):
         return self.send_error(404)
     try:
@@ -109,6 +111,58 @@ def do_POST(self):
 
 
 REPORT_FILE = os.path.join(ROOT, 'assets/tcf/exam/reports.json')
+LV_REPORT_FILE = os.path.join(ROOT, 'assets/tcf/exam/vocab/lv_reports.json')
+LV_LOG_FILE = os.path.join(ROOT, 'assets/tcf/exam/vocab/lv_log.jsonl')
+LV_TYPES = ('zh', 'ex', 'say', 'judge', 'other')
+LV_RES = ('ok', 'accent', 'bad', 'known', 'skip')
+
+
+def lv_post(self):
+    """mock.html 📘 高頻單字（12-01，PRD_mock_vocab.md）：
+    /api/lv-report：🚩 一個字一筆 → vocab/lv_reports.json（下個 session 讀這個檔處理）
+    /api/lv-log：作答紀錄一批 → vocab/lv_log.jsonl（每週統計讀；頁面離線時先排隊，連上再補送）"""
+    if 'application/json' not in (self.headers.get('Content-Type') or ''):
+        return self.send_error(404)
+    try:
+        n = int(self.headers.get('Content-Length') or 0)
+        if not 0 < n < 60000:
+            raise ValueError
+        d = json.loads(self.rfile.read(n))
+        if self.path == '/api/lv-report':
+            k, ty, note = d['k'], d['type'], d.get('note') or ''
+            if not (isinstance(k, str) and 0 < len(k) < 120 and ty in LV_TYPES and isinstance(note, str) and len(note) <= 1000):
+                raise ValueError
+            st = d.get('st')
+            if st is not None and not (isinstance(st, int) and 0 <= st <= 9):
+                raise ValueError
+            row = {'k': k, 'type': ty, 'note': note, 'st': st, 'qt': str(d.get('qt') or '')[:20], 'at': int(time.time())}
+        else:
+            rows = d['rows']
+            if not (isinstance(rows, list) and 0 < len(rows) <= 300):
+                raise ValueError
+            for r in rows:
+                if not (isinstance(r.get('k'), str) and len(r['k']) < 120 and r.get('r') in LV_RES and isinstance(r.get('ts'), (int, float))):
+                    raise ValueError
+            rows = [{'k': r['k'], 'r': r['r'], 'st': r.get('st'), 'qt': str(r.get('qt') or '')[:20],
+                     'ms': r.get('ms') if isinstance(r.get('ms'), (int, float)) else None, 'ts': int(r['ts'])} for r in rows]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return self.send_error(400)
+    with CUE_LOCK:
+        if self.path == '/api/lv-report':
+            try:
+                all_ = json.load(open(LV_REPORT_FILE, encoding='utf-8'))
+            except (OSError, ValueError):
+                all_ = []
+            all_.append(row)
+            tmp = LV_REPORT_FILE + '.tmp'
+            json.dump(all_, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            os.replace(tmp, LV_REPORT_FILE)
+        else:
+            with open(LV_LOG_FILE, 'a', encoding='utf-8') as f:
+                for r in rows:
+                    f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    self.send_response(204)
+    self.end_headers()
 
 
 def mock_report(self):

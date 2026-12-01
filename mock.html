@@ -54,6 +54,47 @@ body {
 .skill-btn:hover { border-color: #445060; color: #ddd8cc; }
 .skill-btn.on { border-color: #f0c060; color: #f0c060; background: #1a1800; font-weight: 700; }
 
+/* 📘 高頻單字（12-01，規格 PRD_mock_vocab.md） */
+.top-tabs { display: flex; gap: 8px; margin: -6px 0 16px; }
+.top-tabs button { flex: 1; padding: 10px; border-radius: 9px; cursor: pointer; background: #141928; border: 1.5px solid #1a2438;
+  color: #aaa8a0; font-family: inherit; font-size: 0.86rem; }
+.top-tabs button.on { border-color: #f0c060; color: #f0c060; background: #1a1800; font-weight: 700; }
+.lv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.74rem; color: #607080; margin-bottom: 10px; }
+.lv-head select { background: #141928; color: #aaa8a0; border: 1px solid #1a2438; border-radius: 6px; font-family: inherit; font-size: 0.74rem; padding: 2px 4px; }
+.lv-tag { font-size: 0.66rem; color: #607080; letter-spacing: 1px; margin-bottom: 8px; }
+.lv-word { font-size: 1.7rem; font-weight: 700; color: #fff; text-align: center; margin: 6px 0 2px; }
+.lv-pos { text-align: center; font-size: 0.72rem; color: #607080; margin-bottom: 14px; }
+.lv-zh { text-align: center; font-size: 1.05rem; color: #f0c060; margin-bottom: 12px; }
+.lv-big-say { display: block; margin: 8px auto 14px; padding: 14px 26px; font-size: 1.4rem; border-radius: 12px; background: #141928;
+  border: 1.5px solid #2a3a58; color: #ddd8cc; cursor: pointer; }
+.lv-opts { display: grid; gap: 8px; }
+.lv-opt { text-align: left; padding: 12px 14px; border-radius: 9px; background: #141928; border: 1.5px solid #1a2438; color: #ddd8cc;
+  font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+.lv-opt:hover:not(:disabled) { border-color: #445060; }
+.lv-opt .n { color: #445060; font-size: 0.72rem; margin-right: 8px; }
+.lv-opt.ok { border-color: #2a7a50; background: #0a1a0c; color: #60d090; }
+.lv-opt.bad { border-color: #4a1a18; background: #1a0a08; }
+.lv-opt:disabled { cursor: default; }
+.lv-info { margin-top: 14px; padding-top: 12px; border-top: 1px solid #1a2438; }
+.lv-info .col { font-size: 0.86rem; color: #aaa8a0; margin-bottom: 8px; }
+.lv-info .col b { color: #ddd8cc; }
+.lv-ex { font-size: 0.95rem; color: #ddd8cc; line-height: 1.7; margin-top: 6px; }
+.lv-exzh { font-size: 0.8rem; color: #607080; margin-bottom: 6px; }
+.lv-hint { font-size: 0.68rem; color: #445060; margin-top: 4px; }
+.lv-main { width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px; border: none; cursor: pointer; font-family: inherit;
+  font-size: 0.92rem; font-weight: 700; background: linear-gradient(135deg, #1d5035, #2a7a50); color: #60d090; }
+.lv-exits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lv-exits button, .lv-rep button { padding: 7px 11px; border-radius: 8px; background: none; border: 1px solid #1a2438; color: #8090a0;
+  font-family: inherit; font-size: 0.76rem; cursor: pointer; }
+.lv-exits button:hover, .lv-rep button:hover { border-color: #445060; color: #ddd8cc; }
+.lv-rep { margin-top: 10px; font-size: 0.76rem; color: #607080; }
+.lv-rep .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.lv-rep .chips button.on { border-color: #f0c060; color: #f0c060; }
+.lv-rep input { width: 100%; padding: 7px 9px; border-radius: 7px; background: #141928; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: 0.8rem; }
+.lv-done { text-align: center; padding: 10px 0; color: #aaa8a0; line-height: 1.8; }
+.lv-done b { color: #f0c060; }
+.lv-skipnote { font-size: 0.7rem; color: #607080; background: #141928; border: 1px solid #1a2438; border-radius: 6px; padding: 2px 8px; }
+
 /* Toggles */
 .toggle-row {
   display: flex; align-items: flex-start; gap: 10px;
@@ -401,6 +442,11 @@ html, body { touch-action: manipulation; }
   <div class="sub"><a href="#bookCard" style="color:#60a0d0;text-decoration:none">🎧 課本聽力在最下面（A2 課本・練習本・B1）↓</a></div>
 </div>
 
+<div class="top-tabs" id="topTabs">
+  <button id="tabMock" class="on" onclick="topTab('mock')">🎯 模考</button>
+  <button id="tabLv" onclick="topTab('lv')">📘 高頻單字</button>
+</div>
+
 <!-- ══ 選單 ══ -->
 <div class="panel active" id="setupPanel">
   <div class="card">
@@ -444,6 +490,11 @@ html, body { touch-action: manipulation; }
     <div id="blApp"></div>
     <div class="toast" id="blToast"></div>
   </div>
+</div>
+
+<!-- ══ 📘 高頻單字（12-01，PRD_mock_vocab.md） ══ -->
+<div class="panel" id="lvPanel">
+  <div class="card"><div id="lvApp">載入中…</div></div>
 </div>
 
 <!-- ══ 作答 ══ -->
@@ -569,8 +620,12 @@ function saveSettings() {
 
 /* ── panels ──────────────────────────────────────────────────── */
 function show(id) {
-  ['setupPanel', 'examPanel', 'resultPanel'].forEach(p =>
+  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel'].forEach(p =>
     document.getElementById(p).classList.toggle('active', p === id));
+  const tt = document.getElementById('topTabs');   /* 作答／看結果時不顯示，免得點到就丟了作答 */
+  if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' ? '' : 'none';
+    document.getElementById('tabMock').classList.toggle('on', id === 'setupPanel');
+    document.getElementById('tabLv').classList.toggle('on', id === 'lvPanel'); }
   window.scrollTo(0, 0);
 }
 
@@ -1777,6 +1832,288 @@ window.BL = { pickBook, openTrack, resume, skipUnit, renderList, goStep, seekBy,
 /* ── boot ────────────────────────────────────────────────────── */
 loadSettings();
 renderTestGrid();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   📘 高頻單字（2026-12-01，規格 PRD_mock_vocab.md）
+   資料：assets/tcf/exam/vocab/lucas_page.js（tools/lucas_page_build.py；Lucas 444 字，⛔ 不進 git）
+   每個字照順序往上爬（⛔ 不給選單自選）：① 看法文選中文 → ② 聽音選中文 → ③ 句子重排 → ④ 例句挖空打字 → ⑤ 看中文打原形
+   這一版做 ①②；③④⑤ 還沒做的階先出 ①（沒有 Lucas 例句的字跳過 ③④）
+   連對 2 次升一階、錯退一階（不歸零）；間隔 1→3→7→21 天
+   三層出口：「會了」（這個字）／「⏭ 剩下的先跳過」（只跳還沒作答的）／「今天先不要」
+   ⛔ 跳過不計分、不算錯；記次數只用來少出現，不刪字
+   ⛔ 只寫 tcfmock_lv* 的 localStorage key（本頁不載入 sync_supabase.js）
+   作答紀錄 → /api/lv-log（Mac mini，每週統計用；連不上先排隊）；🚩 → /api/lv-report
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+const K_SRS = 'tcfmock_lv', K_KNOWN = 'tcfmock_lv_known', K_DAY = 'tcfmock_lv_day', K_SET = 'tcfmock_lv_set', K_Q = 'tcfmock_lv_q';
+const INT = [1, 3, 7, 21];
+const POS = { NOUN: '名詞', VERB: '動詞', ADJ: '形容詞', ADV: '副詞', PHR: '片語' };
+const TTS = 'speechSynthesis' in window;
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
+function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let W = null, BY = {}, cur = null, LOAD = 0;
+function load(cb) {
+  if (W) return cb();
+  if (LOAD === 1) return; LOAD = 1;
+  const sc = document.createElement('script'); sc.src = DATA_DIR + 'vocab/lucas_page.js?v=' + Date.now();
+  sc.onload = () => { W = (window.LV_DATA && LV_DATA.words) || []; W.forEach(w => { BY[w.k] = w; }); LOAD = 2; cb(); };
+  sc.onerror = () => { LOAD = 3; app().innerHTML = '<div class="msg">單字資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
+  document.head.appendChild(sc);
+}
+const app = () => document.getElementById('lvApp');
+const hasEx = w => (w.lex || []).length > 0;
+const perDay = () => get(K_SET, {}).n || 10;
+
+/* 這個字現在該出哪一種題（③④⑤ 還沒做 → 先出 ①；聽音要有朗讀聲音） */
+function qType(w, st) {
+  if (st === 2 && TTS) return 'listen';
+  return 'mc';
+}
+function nextStage(w, st) {
+  let n = Math.min(5, st + 1);
+  if (!hasEx(w)) while (n === 3 || n === 4) n++;
+  return n;
+}
+function prevStage(w, st) {
+  let n = Math.max(1, st - 1);
+  if (!hasEx(w)) while (n === 3 || n === 4) n--;
+  return n;
+}
+
+/* ── 今天的清單：到期的（卡最久的先）＋新字（跳過過的排後面） ── */
+function buildDay() {
+  const t = today(), S = get(K_SRS, {}), KN = get(K_KNOWN, {});
+  const due = W.filter(w => S[w.k] && S[w.k].due <= t)
+    .sort((a, b) => (S[b.k].miss || 0) - (S[a.k].miss || 0) || S[a.k].due - S[b.k].due).map(w => w.k);
+  const r = rng(t * 7919 + 13);
+  const fresh = shuffle(W.filter(w => !S[w.k]), r).sort((a, b) => ((KN[a.k] || {}).skip || 0) - ((KN[b.k] || {}).skip || 0))
+    .slice(0, perDay()).map(w => w.k);
+  const q = []; let i = 0, j = 0;
+  while (i < due.length || j < fresh.length) {           /* 兩個複習夾一個新字 */
+    if (i < due.length) q.push({ k: due[i++], t: 'q' });
+    if (i < due.length) q.push({ k: due[i++], t: 'q' });
+    if (j < fresh.length) q.push({ k: fresh[j++], t: 'intro' });
+  }
+  return { d: t, q, at: 0, res: {}, skip: [], off: false, nNew: fresh.length };
+}
+function day() {
+  let D = get(K_DAY, null);
+  if (!D || D.d !== today()) { D = buildDay(); put(K_DAY, D); }
+  return D;
+}
+function remaining(D) { return D.q.slice(D.at).filter(x => !D.skip.includes(x.k)); }
+
+/* ── 紀錄：本機排隊 → Mac mini ── */
+function logSend(rows) {
+  const all = get(K_Q, []).concat(rows || []);
+  if (!all.length) return;
+  put(K_Q, []);
+  fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: all.slice(0, 300) }) })
+    .then(r => { if (!r.ok) throw 0; if (all.length > 300) { put(K_Q, all.slice(300).concat(get(K_Q, []))); logSend([]); } })
+    .catch(() => put(K_Q, all.concat(get(K_Q, [])).slice(-2000)));
+}
+
+/* ── 畫面 ── */
+function open() { load(render); }
+function head(D) {
+  const left = remaining(D).length, n = perDay();
+  return `<div class="lv-head"><span>${left ? '今天還有 ' + left + ' 張' : ''}</span>` +
+    `<span>每天新字 <select onchange="LV.setN(this.value)">${[5, 10, 15, 20].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></span></div>`;
+}
+function render() {
+  if (!W) return;
+  const D = day();
+  if (D.off) {
+    app().innerHTML = head(D) + `<div class="lv-done">今天先休息。<br><button class="lv-main" onclick="LV.unOff()">還是要練</button></div>`;
+    return;
+  }
+  /* 跳到下一張還沒跳過的 */
+  while (D.at < D.q.length && D.skip.includes(D.q[D.at].k)) D.at++;
+  put(K_DAY, D);
+  if (D.at >= D.q.length) return renderDone(D);
+  const it = D.q[D.at], w = BY[it.k];
+  if (!w) { D.at++; put(K_DAY, D); return render(); }
+  cur = { it, w, t0: Date.now(), answered: false };
+  if (it.t === 'intro') return renderIntro(D, w);
+  renderQ(D, w);
+}
+function exHtml(w, n) {
+  const col = w.col ? `<div class="col">常用搭配：<b>${esc(w.col.fr)}</b>${wpSayBtn(w.col.fr)}　${esc(w.col.zh)}</div>` : '';
+  const ex = (w.lex || []).slice(0, n).map(s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>`).join('');
+  return col + ex + (ex ? '<div class="lv-hint">例句點兩下可以查字</div>' : '');
+}
+function exits(withSkipOne) {
+  return `<div class="lv-exits"><button onclick="LV.known()">✓ 會了</button>` +
+    (withSkipOne ? `<button onclick="LV.skipOne()">⏭ 這個跳過</button>` : '') +
+    `<button onclick="LV.skipRest()">⏭ 剩下的先跳過</button><button onclick="LV.off()">今天先不要</button>` +
+    `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
+}
+function renderIntro(D, w) {
+  app().innerHTML = head(D) + `<div class="lv-tag">新字</div>` +
+    `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>` +
+    `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 2)}</div>` +
+    `<button class="lv-main" onclick="LV.introNext()">記住了，下一個 →</button>` + exits(true);
+  bindSay(); if (TTS) wpSay(w.say);
+}
+function distractors(w) {
+  const terms = s => String(s).split(/[、，,／/；;（）()…]+/).map(x => x.trim()).filter(Boolean);
+  const mine = new Set(terms(w.zh));
+  const ok = x => x.k !== w.k && x.zh !== w.zh && !terms(x.zh).some(t => mine.has(t));
+  const r = rng(Date.now() % 100000 + 7);
+  let c = shuffle(W.filter(x => x.pos === w.pos && ok(x)), r).slice(0, 3);
+  if (c.length < 3) c = c.concat(shuffle(W.filter(x => ok(x) && !c.includes(x)), r).slice(0, 3 - c.length));
+  return shuffle([w].concat(c), r);
+}
+function renderQ(D, w) {
+  const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1, ty = qType(w, st);
+  const opts = distractors(w);
+  cur.opts = opts; cur.ty = ty; cur.st = st;
+  const top = ty === 'listen'
+    ? `<div class="lv-tag">聽音選意思</div><button class="lv-big-say" onclick="LV.say()">🔊 再聽一次</button>`
+    : `<div class="lv-tag">選意思</div><div class="lv-word">${esc(w.d)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>`;
+  app().innerHTML = head(D) + top +
+    `<div class="lv-opts">${opts.map((o, i) => `<button class="lv-opt" data-i="${i}" onclick="LV.pick(${i})"><span class="n">${i + 1}</span>${esc(bareZh(o.zh))}</button>`).join('')}</div>` +
+    `<div id="lvAfter"></div>` + exits(true);
+  if (ty === 'listen') setTimeout(() => wpSay(w.say), 150);
+}
+/* 選項拿掉「(m.)／(f.)」：名詞前面已經有冠詞，選項再標陰陽性等於提示 */
+function bareZh(z) { return String(z).replace(/^\s*[（(]\s*(?:m|f)\.?(?:\s*\/\s*(?:m|f)\.?)?(?:\s*pl\.?)?\s*[)）]\s*/i, ''); }
+function bindSay() { app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); }
+
+/* ── 作答 ── */
+function grade(ok) {
+  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
+  const s = S[w.k] || { st: 1, ok: 0, iv: 0, due: t, miss: 0, n: 0 };
+  const wrongToday = D.res[w.k] === 'bad';
+  s.n++; s.last = Date.now();
+  if (ok) {
+    if (!wrongToday) {
+      s.ok++; s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1);
+      if (s.ok >= 2) { s.st = nextStage(w, s.st); s.ok = 0; }
+    } else s.due = t + 1;                                 /* 今天錯過、補答對：明天再來，不升 */
+    if (!D.res[w.k]) D.res[w.k] = 'ok';
+  } else {
+    s.miss++; s.ok = 0; s.iv = 0; s.due = t + 1; s.st = prevStage(w, s.st);
+    if (D.res[w.k] !== 'bad') {                           /* 錯的今天最後再出一次（只補一次） */
+      D.res[w.k] = 'bad';
+      D.q.splice(Math.min(D.q.length, D.at + 5), 0, { k: w.k, t: 'q', re: 1 });
+    }
+  }
+  S[w.k] = s; put(K_SRS, S); put(K_DAY, D);
+  logSend([{ k: w.k, r: ok ? 'ok' : 'bad', st: cur.st, qt: cur.ty, ms: Date.now() - cur.t0, ts: Date.now() }]);
+}
+function pick(i) {
+  if (!cur || cur.answered || !cur.opts) return;
+  cur.answered = true;
+  const w = cur.w, ok = cur.opts[i] === w;
+  app().querySelectorAll('.lv-opt').forEach((b, j) => { b.disabled = true;
+    if (cur.opts[j] === w) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
+  if (!ok) app().querySelectorAll('.lv-opt').forEach((b, j) => { if (j === i) b.innerHTML += `<span class="n" style="margin-left:8px">＝${esc(cur.opts[j].d)}</span>`; });
+  grade(ok);
+  document.getElementById('lvAfter').innerHTML = `<div class="lv-info">` +
+    (cur.ty === 'listen' ? `<div class="lv-word" style="font-size:1.3rem">${esc(w.d)}${wpSayBtn(w.say)}</div>` : `<div style="text-align:center">${wpSayBtn(w.say)}</div>`) +
+    exHtml(w, 1) + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
+  bindSay();
+  if (cur.ty !== 'listen' && TTS) wpSay(w.say);
+}
+function next() { const D = day(); D.at++; put(K_DAY, D); render(); window.scrollTo(0, 0); }
+function introNext() {
+  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
+  if (!S[w.k]) { S[w.k] = { st: 1, ok: 0, iv: 0, due: t + 1, miss: 0, n: 0, seen: Date.now(), sd: t }; put(K_SRS, S); }
+  D.q.splice(Math.min(D.q.length, D.at + 4), 0, { k: w.k, t: 'q' });   /* 隔幾張再考一次 */
+  D.at++; put(K_DAY, D); render();
+}
+
+/* ── 三層出口 ── */
+function known() {
+  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {}), KN = get(K_KNOWN, {});
+  const k = KN[w.k] || { n: 0, skip: 0 }; k.n++; k.last = Date.now(); KN[w.k] = k; put(K_KNOWN, KN);
+  const s = S[w.k] || { st: 1, ok: 0, iv: 0, miss: 0, n: 0 };
+  s.due = t + 14 * k.n; S[w.k] = s; put(K_SRS, S);       /* 少出現，⛔ 不刪：第一次 14 天、第二次 28 天… */
+  D.skip.push(w.k); D.res[w.k] = D.res[w.k] || 'known'; put(K_DAY, D);
+  logSend([{ k: w.k, r: 'known', st: s.st, qt: cur.ty || cur.it.t, ts: Date.now() }]);
+  render();
+}
+function skipKeys(keys) {
+  const D = day(), KN = get(K_KNOWN, {}), S = get(K_SRS, {}), t = today(), rows = [];
+  keys.forEach(k => {
+    if (D.skip.includes(k)) return;
+    D.skip.push(k);
+    const o = KN[k] || { n: 0, skip: 0 }; o.skip = (o.skip || 0) + 1; o.last = Date.now(); KN[k] = o;
+    if (S[k] && S[k].due <= t) S[k].due = t + 1;        /* 不算錯：明天照常回來 */
+    rows.push({ k, r: 'skip', st: (S[k] || {}).st || 0, ts: Date.now() });
+  });
+  put(K_DAY, D); put(K_KNOWN, KN); put(K_SRS, S); logSend(rows);
+}
+function skipOne() { skipKeys([cur.w.k]); render(); }
+function skipRest() {
+  const D = day(), answered = !!(cur && cur.answered);
+  const keys = [...new Set(D.q.slice(D.at + (answered ? 1 : 0)).filter(x => !D.skip.includes(x.k)).map(x => x.k))];
+  skipKeys(keys);                                         /* 已經作答的這張不算跳過 */
+  if (answered) { const D2 = day(); D2.at++; put(K_DAY, D2); }
+  render();
+}
+function off() { const D = day(); D.off = true; put(K_DAY, D); render(); }
+function unOff() { const D = day(); D.off = false; put(K_DAY, D); render(); }
+function setN(v) { const s = get(K_SET, {}); s.n = +v; put(K_SET, s); render(); }
+
+function renderDone(D) {
+  const S = get(K_SRS, {}), nNew = Object.keys(S).filter(k => S[k].sd === D.d).length;
+  const done = new Set(Object.keys(D.res).filter(k => D.res[k] === 'ok' || D.res[k] === 'bad').concat(Object.keys(S).filter(k => S[k].sd === D.d))).size;
+  app().innerHTML = head(D) + `<div class="lv-done">今天練了 <b>${done}</b> 個字${nNew ? '，其中新認識 ' + nNew + ' 個' : ''}。<br>` +
+    (D.skip.length ? '<span class="lv-skipnote">有幾個先放著，之後會再出現</span><br>' : '') +
+    `<button class="lv-main" onclick="LV.more()">再多學 5 個新字</button></div>`;
+  logSend([]);
+}
+function more() {
+  const D = day(), S = get(K_SRS, {}), inQ = new Set(D.q.map(x => x.k));
+  const r = rng(Date.now() % 100000 + 3);
+  const add = shuffle(W.filter(w => !S[w.k] && !inQ.has(w.k)), r).slice(0, 5);
+  add.forEach(w => D.q.push({ k: w.k, t: 'intro' }));
+  D.nNew += add.length; put(K_DAY, D); render();
+}
+
+/* ── 🚩 回報 ── */
+const REP = [['zh', '中文錯'], ['ex', '例句錯'], ['say', '發音怪'], ['judge', '判我錯（冤枉）'], ['other', '其他']];
+function rep() {
+  const el = document.getElementById('lvRep'); if (!el) return;
+  if (el.innerHTML) { el.innerHTML = ''; return; }
+  el.innerHTML = `「${esc(cur.w.d)}」哪裡有問題？<div class="chips">${REP.map(([k, n]) => `<button data-k="${k}" onclick="LV.repPick(this)">${n}</button>`).join('')}</div>` +
+    `<input id="lvRepNote" maxlength="500" placeholder="補充（可以不寫）"><div class="chips"><button onclick="LV.repSend()">送出</button><span id="lvRepMsg"></span></div>`;
+}
+function repPick(b) { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
+function repSend() {
+  const on = document.querySelector('#lvRep .chips button.on'), msg = document.getElementById('lvRepMsg');
+  if (!on) { msg.textContent = '先選一種'; return; }
+  const S = get(K_SRS, {});
+  fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ k: cur.w.k, type: on.dataset.k, note: document.getElementById('lvRepNote').value.trim().slice(0, 500),
+      st: (S[cur.w.k] || {}).st || 1, qt: cur.ty || cur.it.t }) })
+    .then(r => { if (!r.ok) throw 0; document.getElementById('lvRep').innerHTML = '已送出，謝謝'; })
+    .catch(() => { msg.textContent = '沒有送到，再按一次看看'; });
+}
+
+/* 鍵盤：1–4 選答案、Enter 下一個 */
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lvPanel').classList.contains('active') || e.target.tagName === 'INPUT' || !cur) return;
+  if (!cur.answered && cur.opts && /^[1-4]$/.test(e.key)) pick(+e.key - 1);
+  else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); else if (cur.it.t === 'intro') introNext(); }
+});
+
+window.LV = { open, pick, next, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
+  say: () => cur && wpSay(cur.w.say), _today: today };
+})();
+
+function topTab(t) {
+  if (t === 'lv') { show('lvPanel'); LV.open(); try { localStorage.setItem('tcfmock_tab', 'lv'); } catch (e) {} }
+  else { show('setupPanel'); try { localStorage.setItem('tcfmock_tab', 'mock'); } catch (e) {} }
+}
+try { if (localStorage.getItem('tcfmock_tab') === 'lv' && document.getElementById('setupPanel').classList.contains('active')) topTab('lv'); } catch (e) {}
 </script>
 </body>
 </html>
