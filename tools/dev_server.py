@@ -114,7 +114,7 @@ REPORT_FILE = os.path.join(ROOT, 'assets/tcf/exam/reports.json')
 LV_REPORT_FILE = os.path.join(ROOT, 'assets/tcf/exam/vocab/lv_reports.json')
 LV_LOG_FILE = os.path.join(ROOT, 'assets/tcf/exam/vocab/lv_log.jsonl')
 LV_TYPES = ('zh', 'ex', 'say', 'judge', 'other')
-LV_RES = ('ok', 'accent', 'bad', 'known', 'skip', 'star', 'unstar')
+LV_RES = ('ok', 'accent', 'bad', 'known', 'skip', 'star', 'unstar', 'r0', 'r1', 'r2')
 
 
 def lv_post(self):

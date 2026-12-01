@@ -65,7 +65,12 @@ body {
 .lv-ph button i { font-style: normal; color: #8090a0; }
 .lv-ph button.on { border-color: #f0c060; color: #f0c060; }
 .lv-ph button.on i { color: #f0c060; }
-.lv-ph button.fin { color: #3a4a5a; }
+.lv-ph button { font-size: 0.82rem; padding: 6px 13px; }
+.lv-rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.lv-rate button { padding: 13px 0; border-radius: 10px; background: #141928; border: 1.5px solid #2a3a58; color: #ddd8cc; font-family: inherit; font-size: 1rem; cursor: pointer; }
+.lv-rate button:hover { border-color: #f0c060; color: #f0c060; }
+.lv-res { margin: 8px 0 12px; }
+.lv-chip { display: inline-block; margin: 3px 4px 3px 0; padding: 4px 10px; border-radius: 12px; background: #141928; border: 1px solid #1a2438; color: #ddd8cc; font-size: 0.85rem; }
 .lv-head select { background: #141928; color: #aaa8a0; border: 1px solid #1a2438; border-radius: 6px; font-family: inherit; font-size: 0.74rem; padding: 2px 4px; }
 .lv-tag { font-size: 0.66rem; color: #607080; letter-spacing: 1px; margin-bottom: 8px; }
 .lv-word { font-size: 1.7rem; font-weight: 700; color: #fff; text-align: center; margin: 6px 0 2px; }
@@ -1919,11 +1924,9 @@ renderTestGrid();
 /* ═══════════════════════════════════════════════════════════════
    📘 高頻單字（2026-12-01，規格 PRD_mock_vocab.md）
    資料：assets/tcf/exam/vocab/lucas_page.js（tools/lucas_page_build.py；Lucas 444 字，⛔ 不進 git）
-   每個字照順序往上爬（⛔ 不給選單自選）：① 看法文選中文 → ② 聽音選中文 → ③ 句子重排 → ④ 例句挖空打字 → ⑤ 看中文打原形
-   這一版做 ①②；③④⑤ 還沒做的階先出 ①（沒有 Lucas 例句的字跳過 ③④）
-   12-02 改：答對一次升一階（原本連對 2 次，算下來句子重排要一個月後才輪到，Owen：「練習題我沒看到」）、錯退一階（不歸零）；間隔 1→3→7→21 天
-   新字當天：看完 → 隔兩張考 ① → 對了再考 ② 聽音（當天的學習步驟，不拉長間隔）→ 隔天 ③
-   三層出口：「會了」（這個字）／「⏭ 剩下的先跳過」（只跳還沒作答的）／「今天先不要」
+   12-02 第三版：兩個入口——📖 背單字（一直背新字＋每 3 張插 1 張該回來的舊字，不熟／還行／熟了）、✏️ 題目練習（一套 10 題）
+   題目練習裡每個字照順序往上爬（⛔ 不給選單自選）：① 看法文選中文 → ② 聽音選中文 → ③ 句子重排 → ④ 例句挖空打字 → ⑤ 看中文打原形
+   答對一次升一階、錯退一階（不歸零）；間隔 1→3→7→21 天；沒有 Lucas 例句的字跳過 ③④
    ⛔ 跳過不計分、不算錯；記次數只用來少出現，不刪字
    ⛔ 只寫 tcfmock_lv* 的 localStorage key（本頁不載入 sync_supabase.js）
    作答紀錄 → /api/lv-log（Mac mini，每週統計用；連不上先排隊）；🚩 → /api/lv-report
@@ -1952,7 +1955,6 @@ function load(cb) {
 }
 const app = () => document.getElementById('lvApp');
 const hasEx = w => (w.lex || []).length > 0;
-const perDay = () => get(K_SET, {}).n || 10;
 
 /* 這個字現在該出哪一種題：① 選意思 ② 聽音（要有朗讀聲音）③ 重排（要有 Lucas 例句）④ 例句挖空 ⑤ 看中文打原形
    ④⑤ 打字題合計每天最多 PROD_CAP 題（生成題耗腦力），用完退回 ① */
@@ -1978,38 +1980,43 @@ function prevStage(w, st) {
   return n;
 }
 
-/* ── 今天的清單：到期的（卡最久的先）＋新字（跳過過的排後面） ── */
-function buildDay() {
-  const t = today(), S = get(K_SRS, {}), KN = get(K_KNOWN, {});
-  const due = W.filter(w => S[w.k] && S[w.k].due <= t)
-    .sort((a, b) => (S[b.k].miss || 0) - (S[a.k].miss || 0) || S[a.k].due - S[b.k].due).map(w => w.k);
-  const r = rng(t * 7919 + 13);
-  const ST = get(K_STAR, {});
-  const fresh = shuffle(W.filter(w => !S[w.k]), r).sort((a, b) => (ST[b.k] ? 1 : 0) - (ST[a.k] ? 1 : 0) || ((KN[a.k] || {}).skip || 0) - ((KN[b.k] || {}).skip || 0))
-    .slice(0, perDay()).map(w => w.k);
-  /* 12-02 Owen：「讀到一半就跳題目出來，可以複習就複習、出題就出題、背新字就背新字嗎」→ 分四段，不穿插 */
-  const q = due.map(k => ({ k, t: 'q', ph: 'rev' })).concat(newItems(fresh));
-  return { d: t, q, at: 0, res: {}, skip: [], off: false, nNew: fresh.length, v: 2 };
-}
-/* 段落：複習（到期的舊字）→ 背新字（只看）→ 考新字・看字選中文 → 考新字・聽音選中文 */
-const PH = ['rev', 'new', 'mc', 'listen'];
-const PH_NAME = { rev: '複習', new: '背新字', mc: '考新字・看字', listen: '考新字・聽音' };
-function newItems(keys) {
-  return keys.map(k => ({ k, t: 'intro', ph: 'new' })).concat(keys.map(k => ({ k, t: 'q', ph: 'mc' })),
-    TTS ? keys.map(k => ({ k, t: 'q', ph: 'listen' })) : []);
-}
-/* 放到同一段的最後面（還沒做的那些裡面）；這段已經沒有了就放最後 */
-function ins(D, item) {
-  let last = -1;
-  for (let j = D.at; j < D.q.length; j++) if (D.q[j].ph === item.ph) last = j;
-  D.q.splice(last >= 0 ? last + 1 : D.q.length, 0, item);
-}
+/* ═══ 12-02 第三版：兩個入口（Owen：「一直背新的，依照學習品質、錯的次數、熟練度或我自己的回饋，把不熟的插進去；
+   題目練習就是一個點進去會開始一整套考試的頁面，不要跟背誦單字混在一起」）
+   📖 背單字：一直往下背新字，每 3 張新字插 1 張該回來的舊字（Owen 選的密度）；卡片下「不熟／還行／熟了」
+   ✏️ 題目練習：按「開始一套」→ 10 題（Owen 選的），只考背過的字、不熟的優先，每個字照它爬到哪一階出題 */
+const K_MODE = 'tcfmock_lv_mode', K_QZ = 'tcfmock_lv_quiz';
+const OLD_EVERY = 3, SET_N = 10;
 function day() {
   let D = get(K_DAY, null);
-  if (!D || D.d !== today() || D.v !== 2) { D = buildDay(); put(K_DAY, D); }   /* v2 以前的清單是穿插的，重排 */
+  if (!D || D.d !== today() || D.v !== 3) { D = { d: today(), v: 3, off: false, prod: 0, nNew: 0, nOld: 0, c: 0, seq: 0, recent: [], cur: null }; put(K_DAY, D); }
   return D;
 }
-function remaining(D) { return D.q.slice(D.at).filter(x => !D.skip.includes(x.k)); }
+const mode = () => get(K_MODE, 'learn');
+/* 舊字誰該回來：自己按的「不熟」最重，其次考錯次數、還在低階、過期多久、按過「要背」 */
+function weak(s, t) {
+  return (s.rate === 0 ? 4 : s.rate === 1 ? 1 : 0) + 1.5 * Math.min(s.miss || 0, 4) + 0.4 * (5 - (s.st || 1)) +
+    0.3 * Math.max(0, Math.min(t - (s.due || t), 10)) + (s.star ? 2 : 0);
+}
+function pickOld(D) {
+  const t = today(), S = get(K_SRS, {});
+  let best = null, bs = -1;
+  for (const k in S) {
+    const s = S[k]; if (!BY[k] || D.recent.includes(k)) continue;
+    const ready = s.againD === t ? D.seq >= s.again : s.due <= t;   /* 今天按「不熟」的：隔 6 張以上就回來 */
+    if (!ready) continue;
+    const sc = weak(s, t); if (sc > bs) { bs = sc; best = k; }
+  }
+  return best;
+}
+function pickNew() {
+  const S = get(K_SRS, {}), KN = get(K_KNOWN, {}), ST = get(K_STAR, {});
+  const c = W.filter(w => !S[w.k]); if (!c.length) return null;
+  const st = c.find(w => ST[w.k]); if (st) return st.k;                 /* 例句裡按過「要背」的先 */
+  const sk = w => (KN[w.k] || {}).skip || 0, m = Math.min(...c.map(sk));
+  const pool = c.filter(w => sk(w) === m);                             /* 跳過過的排後面 */
+  return pool[Math.floor(Math.random() * pool.length)].k;
+}
+function learnedN() { return Object.keys(get(K_SRS, {})).filter(k => BY[k]).length; }
 
 /* ── 紀錄：本機排隊 → Mac mini ── */
 function logSend(rows) {
@@ -2023,42 +2030,112 @@ function logSend(rows) {
 
 /* ── 畫面 ── */
 function open() { if (typeof glossLoad === 'function') glossLoad(); load(render); }
-function head(D) {
-  const n = perDay(), rem = remaining(D), now = rem.length ? rem[0].ph : '';
-  const bar = PH.filter(p => D.q.some(x => x.ph === p)).map(p => {
-    const left = new Set(rem.filter(x => x.ph === p).map(x => x.k)).size;
-    return `<button class="${p === now ? 'on' : ''}${left ? '' : ' fin'}" onclick="LV.go('${p}')">${PH_NAME[p]}${left ? ' <i>' + left + '</i>' : ' ✓'}</button>`;
-  }).join('');
-  return `<div class="lv-head" id="lvHead"><span class="lv-ph">${bar}</span>` +
-    `<span>每天新字 <select onchange="LV.setN(this.value)">${[5, 10, 15, 20].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></span></div>`;
+function head() {
+  const m = mode(), D = day();
+  let info = '';
+  if (m === 'learn') info = D.nNew || D.nOld ? `今天新字 ${D.nNew}・回來的舊字 ${D.nOld}` : '';
+  else { const Q = qz(); if (Q && !Q.done) { const n = Q.q.slice(Q.at).filter(x => !Q.skip.includes(x.k)).length; info = n ? `這套還有 ${n} 題` : ''; } }
+  return `<div class="lv-head" id="lvHead"><span class="lv-ph">` +
+    `<button class="${m === 'learn' ? 'on' : ''}" onclick="LV.mode('learn')">📖 背單字</button>` +
+    `<button class="${m === 'quiz' ? 'on' : ''}" onclick="LV.mode('quiz')">✏️ 題目練習</button></span><span>${info}</span></div>`;
 }
+function setMode(m) { put(K_MODE, m); render(); window.scrollTo(0, 0); }
 function render() {
   if (!W) return;
   mineZh();
+  return mode() === 'quiz' ? renderQuiz() : renderLearn();
+}
+
+/* ── 📖 背單字 ── */
+function renderLearn() {
   const D = day();
-  if (D.off) {
-    app().innerHTML = head(D) + `<div class="lv-done">今天先休息。<br><button class="lv-main" onclick="LV.unOff()">還是要練</button></div>`;
-    return;
+  if (D.off) { app().innerHTML = head() + `<div class="lv-done">今天先休息。<br><button class="lv-main" onclick="LV.unOff()">還是要背</button></div>`; return; }
+  if (!D.cur || !BY[D.cur.k]) {
+    let k = null, old = false;
+    if (D.c >= OLD_EVERY) { k = pickOld(D); old = !!k; }
+    if (!k) { k = pickNew(); if (k) D.c++; }
+    if (!k) { k = pickOld(D); old = !!k; }
+    if (!k) { D.cur = null; put(K_DAY, D); return renderLearnDone(D); }
+    if (old) D.c = 0;
+    D.cur = { k, old }; put(K_DAY, D);
   }
-  /* 跳到下一張還沒跳過的 */
-  while (D.at < D.q.length && D.skip.includes(D.q[D.at].k)) D.at++;
-  put(K_DAY, D);
-  if (D.at >= D.q.length) return renderDone(D);
-  const it = D.q[D.at], w = BY[it.k];
-  if (!w) { D.at++; put(K_DAY, D); return render(); }
-  if ((it.ph === 'mc' || it.ph === 'listen') && !get(K_SRS, {})[it.k]) {      /* 還沒背過的字先不考：排到最後（背完再考） */
-    const hasIntro = D.q.some((x, j) => j > D.at && x.k === it.k && x.t === 'intro');
-    D.q.splice(D.at, 1);
-    if (hasIntro) {                                        /* 放在新字卡那段後面，照 看字→聽音 的順序 */
-      let p = -1;
-      for (let j = D.at; j < D.q.length; j++) { const x = D.q[j]; if (x.ph === 'new' || (x.mv && PH.indexOf(x.ph) <= PH.indexOf(it.ph))) p = j; }
-      it.mv = 1; D.q.splice(p + 1, 0, it);
-    }
-    put(K_DAY, D); return render();
+  const w = BY[D.cur.k], old = D.cur.old;
+  cur = { w, it: { t: old ? 'old' : 'intro' }, t0: Date.now(), answered: false };
+  const top = `<div class="lv-tag">${old ? '舊字・回來看一次' : '新字'}</div>` +
+    `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>`;
+  if (old && !D.cur.open) {
+    app().innerHTML = head() + top + `<div class="lv-hint" style="text-align:center;margin-bottom:10px">先想想看是什麼意思</div>` +
+      `<button class="lv-main" id="lvNext" onclick="LV.reveal()">看意思</button>` + learnExits();
+  } else {
+    app().innerHTML = head() + top + `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 9)}</div>` +
+      `<div class="lv-rate"><button onclick="LV.rate(0)">不熟</button><button onclick="LV.rate(1)">還行</button><button onclick="LV.rate(2)">熟了</button></div>` +
+      learnExits();
   }
-  cur = { it, w, t0: Date.now(), answered: false };
-  if (it.t === 'intro') return renderIntro(D, w);
-  renderQ(D, w);
+  bindSay(); if (TTS) wpSay(w.say);
+}
+function learnExits() {
+  return `<div class="lv-exits"><button onclick="LV.skipOne()">⏭ 這個跳過</button><button onclick="LV.off()">今天先不要</button>` +
+    `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
+}
+function reveal() { const D = day(); if (D.cur) { D.cur.open = 1; put(K_DAY, D); } render(); }
+/* 不熟：今天隔 6 張再回來、明天也回來；還行：照間隔；熟了：間隔拉長（新字直接 7 天後） */
+function rate(v) {
+  const D = day(), t = today(), S = get(K_SRS, {}), w = cur.w;
+  let s = S[w.k]; const isNew = !s;
+  if (!s) s = { st: 1, iv: 0, due: t, miss: 0, n: 0, seen: Date.now(), sd: t };
+  s.rate = v; s.rn = (s.rn || 0) + 1; s.lastSeen = Date.now(); delete s.again; delete s.againD;
+  if (v === 0) { s.iv = 0; s.due = t + 1; s.again = D.seq + 6; s.againD = t; }
+  else if (v === 1) { s.due = t + (isNew ? 1 : INT[s.iv]); if (!isNew) s.iv = Math.min(s.iv + 1, INT.length - 1); }
+  else { s.iv = Math.min(s.iv + 2, INT.length - 1); s.due = t + (isNew ? 7 : INT[s.iv] * 2); }
+  S[w.k] = s; put(K_SRS, S);
+  if (isNew) D.nNew++; else D.nOld++;
+  D.recent = D.recent.concat(w.k).slice(-5); D.cur = null; D.seq++; put(K_DAY, D);
+  logSend([{ k: w.k, r: 'r' + v, st: s.st, qt: isNew ? 'new' : 'old', ms: Date.now() - cur.t0, ts: Date.now() }]);
+  render(); window.scrollTo(0, 0);
+}
+function renderLearnDone(D) {
+  app().innerHTML = head() + `<div class="lv-done">${W.length} 個字都背過一輪了，今天該回來的舊字也看完了。<br>` +
+    `<button class="lv-main" onclick="LV.mode('quiz')">去做題目練習</button></div>`;
+  logSend([]);
+}
+
+/* ── ✏️ 題目練習：一套 10 題 ── */
+function qz() { return get(K_QZ, null); }
+function newSet() {
+  const t = today(), S = get(K_SRS, {}), ks = Object.keys(S).filter(k => BY[k]);
+  if (!ks.length) return null;
+  const sc = k => { const s = S[k]; return weak(s, t) + (s.due <= t ? 2 : 0) + 0.15 * Math.min((Date.now() - (s.qlast || 0)) / 864e5, 20) + Math.random() * 1.5; };
+  const top = ks.map(k => [k, sc(k)]).sort((a, b) => b[1] - a[1]).slice(0, SET_N).map(x => x[0]);
+  const Q = { q: shuffle(top, rng(Date.now() % 100000 + 5)).map(k => ({ k })), at: 0, res: {}, skip: [], ts: Date.now() };
+  put(K_QZ, Q); return Q;
+}
+function startSet() { newSet(); render(); window.scrollTo(0, 0); }
+function renderQuiz() {
+  const Q = qz();
+  if (!Q || Q.done) return renderQuizHome(Q);
+  while (Q.at < Q.q.length && Q.skip.includes(Q.q[Q.at].k)) Q.at++;
+  if (Q.at >= Q.q.length) { Q.done = true; put(K_QZ, Q); return renderQuizHome(Q); }
+  put(K_QZ, Q);
+  const it = Q.q[Q.at], w = BY[it.k];
+  if (!w) { Q.at++; put(K_QZ, Q); return renderQuiz(); }
+  cur = { it: { t: 'q', re: it.re }, w, t0: Date.now(), answered: false };
+  renderQ(day(), w);
+}
+function renderQuizHome(Q) {
+  const n = learnedN();
+  let h = head();
+  if (Q && Q.done) {
+    const ok = Object.keys(Q.res).filter(k => Q.res[k] === 'ok' && BY[k]), bad = Object.keys(Q.res).filter(k => Q.res[k] === 'bad' && BY[k]);
+    const li = ks => ks.map(k => `<span class="lv-chip">${esc(BY[k].d)}</span>`).join('');
+    h += `<div class="lv-done">這套做完了。</div>` +
+      (ok.length ? `<div class="lv-res"><div class="lv-tag">站穩了</div>${li(ok)}</div>` : '') +
+      (bad.length ? `<div class="lv-res"><div class="lv-tag">還在晃・背單字那邊會多出現</div>${li(bad)}</div>` : '') +
+      (Q.skip.length ? '<div style="text-align:center;margin:6px 0"><span class="lv-skipnote">有幾題先放著，之後會再出現</span></div>' : '');
+  } else h += `<div class="lv-done">一套 ${SET_N} 題，只考背過的字，不熟的先考。<br>每個字照它練到哪一階出題：看字選中文 → 聽音選中文 → 句子重排 → 例句挖空 → 打出法文。</div>`;
+  h += n ? `<button class="lv-main" onclick="LV.start()">${Q && Q.done ? '再一套' : '開始一套'}</button>`
+         : `<div class="lv-done">還沒有背過的字。<br><button class="lv-main" onclick="LV.mode('learn')">先去背單字</button></div>`;
+  app().innerHTML = h;
+  logSend([]);
 }
 function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句」（12-02 Owen：老師的例句是三句，怎麼少一句） */
   const col = w.col ? `<div class="col">常用搭配：<b>${esc(w.col.fr)}</b>${wpSayBtn(w.col.fr)}　${esc(w.col.zh)}</div>` : '';
@@ -2067,18 +2144,9 @@ function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句�
   const more = rest.length ? `<details class="lv-more"><summary>另外 ${rest.length} 句</summary>${rest.map(one).join('')}</details>` : '';
   return col + ex + more + (L.length ? '<div class="lv-hint">例句點兩下可以查字・查到的字可以按「☆ 要背」</div>' : '');
 }
-function exits(withSkipOne) {
-  return `<div class="lv-exits"><button onclick="LV.known()">✓ 會了</button>` +
-    (withSkipOne ? `<button onclick="LV.skipOne()">⏭ 這個跳過</button>` : '') +
-    `<button onclick="LV.skipRest()">⏭ 這段剩下的先跳過</button><button onclick="LV.off()">今天先不要</button>` +
-    `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
-}
-function renderIntro(D, w) {
-  app().innerHTML = head(D) + `<div class="lv-tag">新字・先看，這段看完再考</div>` +
-    `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>` +
-    `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 9)}</div>` +
-    `<button class="lv-main" onclick="LV.introNext()">記住了，下一個 →</button>` + exits(true);
-  bindSay(); if (TTS) wpSay(w.say);
+function exits() {
+  return `<div class="lv-exits"><button onclick="LV.known()">✓ 會了</button><button onclick="LV.skipOne()">⏭ 這題跳過</button>` +
+    `<button onclick="LV.skipRest()">⏭ 這套剩下的先跳過</button><button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
 }
 function distractors(w) {
   const terms = s => String(s).split(/[、，,／/；;（）()…]+/).map(x => x.trim()).filter(Boolean);
@@ -2091,7 +2159,7 @@ function distractors(w) {
 }
 function renderQ(D, w) {
   const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1;
-  const ty = cur.it.ph === 'listen' ? 'listen' : cur.it.ph === 'mc' ? 'mc' : qType(w, st, D);   /* 新字當天兩段固定題型 */
+  const ty = qType(w, st, D);
   cur.ty = ty; cur.st = st; cur.n = (S[w.k] || {}).n || 0;
   if (ty === 'order') return renderOrder(D, w);
   if (ty === 'cloze' || ty === 'type') return renderTyping(D, w, ty);
@@ -2288,29 +2356,20 @@ function typDone(r, inp) {
   const b = document.getElementById('lvNext'); if (b) b.focus();
 }
 
-/* ── 作答 ── */
+/* ── 作答（題目練習）：第一次答對升一階、照間隔；錯退一階、明天回來、這套最後再考一次（補考答對不升） ── */
 function grade(ok, res) {
-  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
-  if (cur.ty === 'cloze' || cur.ty === 'type') D.prod = (D.prod || 0) + 1;
-  const s = S[w.k] || { st: 1, ok: 0, iv: 0, due: t, miss: 0, n: 0 };
-  const wrongToday = D.res[w.k] === 'bad';
-  s.n++; s.last = Date.now();
+  const Q = qz(), D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
+  if (cur.ty === 'cloze' || cur.ty === 'type') { D.prod = (D.prod || 0) + 1; put(K_DAY, D); }
+  const s = S[w.k] || { st: 1, iv: 0, due: t, miss: 0, n: 0, sd: t };
+  s.n++; s.last = Date.now(); s.qlast = Date.now();
   if (ok) {
-    if (!wrongToday) {
-      const learning = s.sd === t;                        /* 今天才認識的字：當天的 ①② 是學習步驟 */
-      s.st = nextStage(w, s.st); s.ok = 0;
-      if (learning) s.due = t + 1;
-      else { s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1); }
-    } else s.due = t + 1;                                 /* 今天錯過、補答對：明天再來，不升 */
-    if (!D.res[w.k]) D.res[w.k] = 'ok';
+    if (!cur.it.re) { s.st = nextStage(w, s.st); s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1); }
+    if (!Q.res[w.k]) Q.res[w.k] = 'ok';
   } else {
-    s.miss++; s.ok = 0; s.iv = 0; s.due = t + 1; s.st = prevStage(w, s.st);
-    if (D.res[w.k] !== 'bad') {                           /* 錯的今天最後再出一次（只補一次） */
-      D.res[w.k] = 'bad';
-      ins(D, { k: w.k, t: 'q', ph: cur.it.ph || 'rev', re: 1 });
-    }
+    s.miss++; s.iv = 0; s.due = t + 1; s.st = prevStage(w, s.st);
+    if (!Q.res[w.k]) { Q.res[w.k] = 'bad'; Q.q.push({ k: w.k, re: 1 }); }
   }
-  S[w.k] = s; put(K_SRS, S); put(K_DAY, D);
+  S[w.k] = s; put(K_SRS, S); put(K_QZ, Q);
   logSend([{ k: w.k, r: res || (ok ? 'ok' : 'bad'), st: cur.st, qt: cur.ty, ms: Date.now() - cur.t0, ts: Date.now() }]);
 }
 function pick(i) {
@@ -2327,44 +2386,40 @@ function pick(i) {
   bindSay();
   if (cur.ty !== 'listen' && TTS) wpSay(w.say);
 }
-function next() { const D = day(); D.at++; put(K_DAY, D); render(); window.scrollTo(0, 0); }
-function introNext() {
-  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
-  if (!S[w.k]) { S[w.k] = { st: 1, ok: 0, iv: 0, due: t + 1, miss: 0, n: 0, seen: Date.now(), sd: t }; put(K_SRS, S); }
-  D.at++; put(K_DAY, D); render();
-}
+function next() { const Q = qz(); if (Q) { Q.at++; put(K_QZ, Q); } render(); window.scrollTo(0, 0); }
 
-/* ── 三層出口 ── */
+/* ── 出口 ──
+   背單字：熟了（按鈕本身）／這個跳過／今天先不要；題目練習：會了／這題跳過／這套剩下的先跳過
+   ⛔ 跳過不計分、不算錯；記次數只用來少出現，不刪字 */
 function known() {
-  const D = day(), w = cur.w, t = today(), S = get(K_SRS, {}), KN = get(K_KNOWN, {});
+  const Q = qz(), w = cur.w, t = today(), S = get(K_SRS, {}), KN = get(K_KNOWN, {});
   const k = KN[w.k] || { n: 0, skip: 0 }; k.n++; k.last = Date.now(); KN[w.k] = k; put(K_KNOWN, KN);
-  const s = S[w.k] || { st: 1, ok: 0, iv: 0, miss: 0, n: 0 };
-  s.due = t + 14 * k.n; S[w.k] = s; put(K_SRS, S);       /* 少出現，⛔ 不刪：第一次 14 天、第二次 28 天… */
-  D.skip.push(w.k); D.res[w.k] = D.res[w.k] || 'known'; put(K_DAY, D);
+  const s = S[w.k] || { st: 1, iv: 0, miss: 0, n: 0 };
+  s.due = t + 14 * k.n; s.rate = 2; S[w.k] = s; put(K_SRS, S);   /* 少出現，⛔ 不刪：第一次 14 天、第二次 28 天… */
+  if (Q && !Q.skip.includes(w.k)) { Q.skip.push(w.k); put(K_QZ, Q); }
   logSend([{ k: w.k, r: 'known', st: s.st, qt: cur.ty || cur.it.t, ts: Date.now() }]);
   render();
 }
-function skipKeys(keys) {
-  const D = day(), KN = get(K_KNOWN, {}), S = get(K_SRS, {}), t = today(), rows = [];
-  keys.forEach(k => {
-    if (D.skip.includes(k)) return;
-    D.skip.push(k);
-    const o = KN[k] || { n: 0, skip: 0 }; o.skip = (o.skip || 0) + 1; o.last = Date.now(); KN[k] = o;
-    if (S[k] && S[k].due <= t) S[k].due = t + 1;        /* 不算錯：明天照常回來 */
-    rows.push({ k, r: 'skip', st: (S[k] || {}).st || 0, ts: Date.now() });
-  });
-  put(K_DAY, D); put(K_KNOWN, KN); put(K_SRS, S); logSend(rows);
+function skipNote(k) {
+  const KN = get(K_KNOWN, {}), S = get(K_SRS, {}), t = today();
+  const o = KN[k] || { n: 0, skip: 0 }; o.skip = (o.skip || 0) + 1; o.last = Date.now(); KN[k] = o; put(K_KNOWN, KN);
+  if (S[k]) { if (S[k].due <= t) S[k].due = t + 1; delete S[k].againD; put(K_SRS, S); }   /* 不算錯：明天照常回來 */
+  return { k, r: 'skip', st: (S[k] || {}).st || 0, ts: Date.now() };
 }
-function skipOne() { skipKeys([cur.w.k]); render(); }
+function skipOne() {
+  const k = cur.w.k, row = skipNote(k);
+  if (mode() === 'learn') { const D = day(); D.recent = D.recent.concat(k).slice(-5); D.cur = null; put(K_DAY, D); }
+  else { const Q = qz(); if (Q && !Q.skip.includes(k)) { Q.skip.push(k); put(K_QZ, Q); } }
+  logSend([row]); render();
+}
 function skipRest() {
-  const D = day(), answered = !!(cur && cur.answered);
-  const ph = cur && cur.it.ph;
-  const keys = [...new Set(D.q.slice(D.at + (answered ? 1 : 0)).filter(x => !D.skip.includes(x.k) && (!ph || x.ph === ph)).map(x => x.k))];
-  skipKeys(keys);                                         /* 已經作答的這張不算跳過 */
-  if (answered) { const D2 = day(); D2.at++; put(K_DAY, D2); }
-  render();
+  const Q = qz(); if (!Q) return;
+  const from = Q.at + (cur && cur.answered ? 1 : 0);
+  const keys = [...new Set(Q.q.slice(from).map(x => x.k))].filter(k => !Q.skip.includes(k) && !Q.res[k]);
+  logSend(keys.map(skipNote));                                /* 已經作答的不算跳過 */
+  Q.skip = Q.skip.concat(keys); Q.at = Q.q.length; Q.done = true; put(K_QZ, Q); render();
 }
-/* ── 「要背」：例句裡查到的字 → 排進今天（沒學過＝新字卡；學過＝再考一次）；不在 444 的用這句當例句自己加一張 ── */
+/* ── 「要背」：例句裡查到的字 → 沒背過的排到下一個新字；背過的標起來、今天就回來；不在 444 的用這句當例句自己加一張 ── */
 const NOZH = '（字典沒收這個字，可以按 🚩 回報）';
 /* 自己加的卡：按的當下字義表可能還沒載完 → 顯示前再補一次中文 */
 function mineZh() {
@@ -2376,8 +2431,7 @@ function mineZh() {
 function starOn(k) { return !!get(K_STAR, {})[k]; }
 function star(k, o) {
   if (!W) return;
-  const ST = get(K_STAR, {}), on = !ST[k], D = day(), S = get(K_SRS, {}), M = get(K_MINE, {});
-  const later = D.q.slice(D.at + 1);
+  const ST = get(K_STAR, {}), on = !ST[k], S = get(K_SRS, {}), M = get(K_MINE, {}), t = today();
   if (on) {
     ST[k] = { ts: Date.now() };
     if (!BY[k]) {
@@ -2386,45 +2440,17 @@ function star(k, o) {
         lex: o.fr ? [{ fr: o.fr, zh: o.exzh || '', tok: tok || [] }] : [], cz: [], mine: 1 };
       M[k] = w; put(K_MINE, M); W.push(w); BY[k] = w;
     }
-    if (!later.some(x => x.k === k) && !(cur && cur.w.k === k)) (S[k] ? [{ k, t: 'q', ph: 'rev' }] : newItems([k])).forEach(x => ins(D, x));
-    D.skip = D.skip.filter(x => x !== k);
+    if (S[k]) { S[k].star = 1; S[k].due = Math.min(S[k].due, t); }
   } else {
     delete ST[k];
+    if (S[k]) delete S[k].star;
     if (M[k] && !S[k]) { delete M[k]; put(K_MINE, M); }
-    if (!S[k]) D.q = D.q.slice(0, D.at + 1).concat(later.filter(x => x.k !== k));
   }
-  put(K_STAR, ST); put(K_DAY, D);
+  put(K_STAR, ST); put(K_SRS, S);
   logSend([{ k, r: on ? 'star' : 'unstar', st: (S[k] || {}).st || 0, ts: Date.now() }]);
-  const h = document.getElementById('lvHead'); if (h) h.outerHTML = head(D);
-}
-/* 點頂端段落：把那一段還沒做的搬到最前面（其他段順序不變，之後照樣會輪到） */
-function go(ph) {
-  const D = day();
-  if (cur && cur.answered) D.at++;
-  const rest = D.q.slice(D.at);
-  if (!rest.some(x => x.ph === ph && !D.skip.includes(x.k))) return;
-  D.q = D.q.slice(0, D.at).concat(rest.filter(x => x.ph === ph), rest.filter(x => x.ph !== ph));
-  put(K_DAY, D); render(); window.scrollTo(0, 0);
 }
 function off() { const D = day(); D.off = true; put(K_DAY, D); render(); }
 function unOff() { const D = day(); D.off = false; put(K_DAY, D); render(); }
-function setN(v) { const s = get(K_SET, {}); s.n = +v; put(K_SET, s); render(); }
-
-function renderDone(D) {
-  const S = get(K_SRS, {}), nNew = Object.keys(S).filter(k => S[k].sd === D.d).length;
-  const done = new Set(Object.keys(D.res).filter(k => D.res[k] === 'ok' || D.res[k] === 'bad').concat(Object.keys(S).filter(k => S[k].sd === D.d))).size;
-  app().innerHTML = head(D) + `<div class="lv-done">今天練了 <b>${done}</b> 個字${nNew ? '，其中新認識 ' + nNew + ' 個' : ''}。<br>` +
-    (D.skip.length ? '<span class="lv-skipnote">有幾個先放著，之後會再出現</span><br>' : '') +
-    `<button class="lv-main" onclick="LV.more()">再多學 5 個新字</button></div>`;
-  logSend([]);
-}
-function more() {
-  const D = day(), S = get(K_SRS, {}), inQ = new Set(D.q.map(x => x.k));
-  const r = rng(Date.now() % 100000 + 3);
-  const add = shuffle(W.filter(w => !S[w.k] && !inQ.has(w.k)), r).slice(0, 5);
-  newItems(add.map(w => w.k)).forEach(x => ins(D, x));
-  D.nNew += add.length; put(K_DAY, D); render();
-}
 
 /* ── 🚩 回報 ── */
 const REP = [['zh', '中文錯'], ['ex', '例句錯'], ['say', '發音怪'], ['judge', '判我錯（冤枉）'], ['other', '其他']];
@@ -2446,14 +2472,19 @@ function repSend() {
     .catch(() => { msg.textContent = '沒有送到，再按一次看看'; });
 }
 
-/* 鍵盤：1–4 選答案、Enter 下一個 */
+/* 鍵盤：題目 1–4 選答案；背單字 1 不熟 2 還行 3 熟了；Enter 下一個／看意思 */
 document.addEventListener('keydown', e => {
   if (!document.getElementById('lvPanel').classList.contains('active') || e.target.tagName === 'INPUT' || !cur) return;
+  if (mode() === 'learn') {
+    if (/^[1-3]$/.test(e.key) && app().querySelector('.lv-rate')) rate(+e.key - 1);
+    else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); }
+    return;
+  }
   if (!cur.answered && cur.opts && /^[1-4]$/.test(e.key)) pick(+e.key - 1);
-  else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); else if (cur.it.t === 'intro') introNext(); }
+  else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); }
 });
 
-window.LV = { open, go, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
+window.LV = { open, mode: setMode, rate, reveal, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
