@@ -81,6 +81,7 @@ body {
 .lv-ex { font-size: 0.95rem; color: #ddd8cc; line-height: 1.7; margin-top: 6px; }
 .lv-exzh { font-size: 0.8rem; color: #607080; margin-bottom: 6px; }
 .lv-hint { font-size: 0.68rem; color: #445060; margin-top: 4px; }
+.lv-more summary { font-size: 0.76rem; color: #8090a0; cursor: pointer; margin: 6px 0; }
 .lv-main { width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px; border: none; cursor: pointer; font-family: inherit;
   font-size: 0.92rem; font-weight: 700; background: linear-gradient(135deg, #1d5035, #2a7a50); color: #60d090; }
 .lv-exits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -329,8 +330,8 @@ html, body { touch-action: manipulation; }
 .word-pop.show { display: block; }
 .word-pop .w { font-size: 1.15rem; font-weight: 700; color: #fff; }
 .word-pop .lem { color: #f0c060; font-weight: 700; }
-.word-pop button.say { margin: 0 4px 0 6px; padding: 2px 8px; border-radius: 8px; border: 1px solid #3a4a64; background: #1a2232; color: #cfe0ff; font-size: .95rem; cursor: pointer; vertical-align: 2px; }
-.word-pop button.say:active { background: #2a3a58; }
+.word-pop button.say, #lvPanel button.say { margin: 0 4px 0 6px; padding: 2px 8px; border-radius: 8px; border: 1px solid #3a4a64; background: #1a2232; color: #cfe0ff; font-size: .95rem; cursor: pointer; vertical-align: 2px; }
+.word-pop button.say:active, #lvPanel button.say:active { background: #2a3a58; }
 .word-pop .pos { color: #8090a8; font-size: .8rem; margin-left: 6px; }
 .word-pop .ten { color: #9ec5ff; }
 .word-pop .zh { margin-top: 4px; }
@@ -1397,6 +1398,8 @@ function wordPopShow(el) {
   const ctxZh = ((TCF_CTX[P.t] || {})[P.q] || {})[P.o !== undefined ? 'o' + P.o + '.' + el.dataset.s : el.dataset.s] || '';   // 選項的字鍵是 o選項序.位置（11-28），不能借原文的位置
   const nx = blk.nextElementSibling, lineZh = nx && (nx.classList.contains('zh-col') || nx.classList.contains('opt-zh')) ? nx.textContent.trim() : '';
   if (ctxZh) row.ctx = ctxZh;
+  /* 12-02：高頻單字頁的例句（沒有考題來源）也能按「要背」→ 交給 LV 排進今天 */
+  const lvEx = !P.t && blk.classList.contains('lv-ex') && window.LV;
   const render = () => {
     const zh = glossOf(l, p), on = !!vocabStars()[key];
     const S0 = vocabStars();
@@ -1412,6 +1415,7 @@ function wordPopShow(el) {
       `<a target="_blank" rel="noopener" href="https://www.deepl.com/translator#fr/zh-hant/${encodeURIComponent(sent)}">整句 DeepL</a>` +
       (P.t ? `<button id="wpStar" style="${on ? 'border-color:#f0c060;color:#f0c060' : ''}">${on ? '⭐ 要背（再按取消）' : '☆ 要背'}</button>` : '') +
       (P.t ? `<button id="wpCirc">✂️ 從這個字開始圈</button>` : '') +
+      (lvEx ? `<button id="wpLvStar" style="${LV.starOn(key) ? 'border-color:#f0c060;color:#f0c060' : ''}">${LV.starOn(key) ? '⭐ 要背（排進今天了，再按取消）' : '☆ 要背'}</button>` : '') +
       `<button onclick="wordPopHide()">✕</button><span class="note">自動分析，偶爾會判錯</span></div>`;
     pop.querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
     const sb = document.getElementById('wpStar');
@@ -1421,6 +1425,9 @@ function wordPopShow(el) {
     pop.querySelectorAll('.phs').forEach(b => b.onclick = ev => { ev.stopPropagation(); const x = phs[+b.dataset.k], S = vocabStars(), nv = !S[x.key];
       if (nv) S[x.key] = 1; else delete S[x.key]; try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
       vocabSend([{ ...phRow(x), star: nv }]); render(); });
+    const lb = document.getElementById('wpLvStar');
+    if (lb) lb.onclick = ev => { ev.stopPropagation(); const sb2 = blk.querySelector('button.say'), zx = blk.nextElementSibling;
+      LV.star(key, { l, p, zh: glossOf(l, p), fr: sb2 ? sb2.dataset.say : sent, exzh: zx && zx.classList.contains('lv-exzh') ? zx.textContent.trim() : '' }); render(); };
     const cb = document.getElementById('wpCirc');
     if (cb) cb.onclick = ev => { ev.stopPropagation(); circStart(el); };
   };
@@ -1908,13 +1915,15 @@ renderTestGrid();
    資料：assets/tcf/exam/vocab/lucas_page.js（tools/lucas_page_build.py；Lucas 444 字，⛔ 不進 git）
    每個字照順序往上爬（⛔ 不給選單自選）：① 看法文選中文 → ② 聽音選中文 → ③ 句子重排 → ④ 例句挖空打字 → ⑤ 看中文打原形
    這一版做 ①②；③④⑤ 還沒做的階先出 ①（沒有 Lucas 例句的字跳過 ③④）
-   連對 2 次升一階、錯退一階（不歸零）；間隔 1→3→7→21 天
+   12-02 改：答對一次升一階（原本連對 2 次，算下來句子重排要一個月後才輪到，Owen：「練習題我沒看到」）、錯退一階（不歸零）；間隔 1→3→7→21 天
+   新字當天：看完 → 隔兩張考 ① → 對了再考 ② 聽音（當天的學習步驟，不拉長間隔）→ 隔天 ③
    三層出口：「會了」（這個字）／「⏭ 剩下的先跳過」（只跳還沒作答的）／「今天先不要」
    ⛔ 跳過不計分、不算錯；記次數只用來少出現，不刪字
    ⛔ 只寫 tcfmock_lv* 的 localStorage key（本頁不載入 sync_supabase.js）
    作答紀錄 → /api/lv-log（Mac mini，每週統計用；連不上先排隊）；🚩 → /api/lv-report
    ═══════════════════════════════════════════════════════════════ */
 (function () {
+const K_STAR = 'tcfmock_lv_star', K_MINE = 'tcfmock_lv_mine';   /* 12-02 例句裡查到、按「要背」的字；MINE＝不在 Lucas 444 的，自己加的卡 */
 const K_SRS = 'tcfmock_lv', K_KNOWN = 'tcfmock_lv_known', K_DAY = 'tcfmock_lv_day', K_SET = 'tcfmock_lv_set', K_Q = 'tcfmock_lv_q';
 const INT = [1, 3, 7, 21];
 const POS = { NOUN: '名詞', VERB: '動詞', ADJ: '形容詞', ADV: '副詞', PHR: '片語' };
@@ -1930,7 +1939,8 @@ function load(cb) {
   if (W) return cb();
   if (LOAD === 1) return; LOAD = 1;
   const sc = document.createElement('script'); sc.src = DATA_DIR + 'vocab/lucas_page.js?v=' + Date.now();
-  sc.onload = () => { W = (window.LV_DATA && LV_DATA.words) || []; W.forEach(w => { BY[w.k] = w; }); LOAD = 2; cb(); };
+  sc.onload = () => { W = ((window.LV_DATA && LV_DATA.words) || []).slice(); W.forEach(w => { BY[w.k] = w; });
+    Object.values(get(K_MINE, {})).forEach(w => { if (!BY[w.k]) { W.push(w); BY[w.k] = w; } }); LOAD = 2; cb(); };
   sc.onerror = () => { LOAD = 3; app().innerHTML = '<div class="msg">單字資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
   document.head.appendChild(sc);
 }
@@ -1968,7 +1978,8 @@ function buildDay() {
   const due = W.filter(w => S[w.k] && S[w.k].due <= t)
     .sort((a, b) => (S[b.k].miss || 0) - (S[a.k].miss || 0) || S[a.k].due - S[b.k].due).map(w => w.k);
   const r = rng(t * 7919 + 13);
-  const fresh = shuffle(W.filter(w => !S[w.k]), r).sort((a, b) => ((KN[a.k] || {}).skip || 0) - ((KN[b.k] || {}).skip || 0))
+  const ST = get(K_STAR, {});
+  const fresh = shuffle(W.filter(w => !S[w.k]), r).sort((a, b) => (ST[b.k] ? 1 : 0) - (ST[a.k] ? 1 : 0) || ((KN[a.k] || {}).skip || 0) - ((KN[b.k] || {}).skip || 0))
     .slice(0, perDay()).map(w => w.k);
   const q = []; let i = 0, j = 0;
   while (i < due.length || j < fresh.length) {           /* 兩個複習夾一個新字 */
@@ -1996,7 +2007,7 @@ function logSend(rows) {
 }
 
 /* ── 畫面 ── */
-function open() { load(render); }
+function open() { if (typeof glossLoad === 'function') glossLoad(); load(render); }
 function head(D) {
   const left = remaining(D).length, n = perDay();
   return `<div class="lv-head"><span>${left ? '今天還有 ' + left + ' 張' : ''}</span>` +
@@ -2004,6 +2015,7 @@ function head(D) {
 }
 function render() {
   if (!W) return;
+  mineZh();
   const D = day();
   if (D.off) {
     app().innerHTML = head(D) + `<div class="lv-done">今天先休息。<br><button class="lv-main" onclick="LV.unOff()">還是要練</button></div>`;
@@ -2019,10 +2031,12 @@ function render() {
   if (it.t === 'intro') return renderIntro(D, w);
   renderQ(D, w);
 }
-function exHtml(w, n) {
+function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句」（12-02 Owen：老師的例句是三句，怎麼少一句） */
   const col = w.col ? `<div class="col">常用搭配：<b>${esc(w.col.fr)}</b>${wpSayBtn(w.col.fr)}　${esc(w.col.zh)}</div>` : '';
-  const ex = (w.lex || []).slice(0, n).map(s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>`).join('');
-  return col + ex + (ex ? '<div class="lv-hint">例句點兩下可以查字</div>' : '');
+  const one = s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>`;
+  const L = w.lex || [], ex = L.slice(0, n).map(one).join(''), rest = L.slice(n);
+  const more = rest.length ? `<details class="lv-more"><summary>另外 ${rest.length} 句</summary>${rest.map(one).join('')}</details>` : '';
+  return col + ex + more + (L.length ? '<div class="lv-hint">例句點兩下可以查字・查到的字可以按「☆ 要背」</div>' : '');
 }
 function exits(withSkipOne) {
   return `<div class="lv-exits"><button onclick="LV.known()">✓ 會了</button>` +
@@ -2031,16 +2045,16 @@ function exits(withSkipOne) {
     `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
 }
 function renderIntro(D, w) {
-  app().innerHTML = head(D) + `<div class="lv-tag">新字</div>` +
+  app().innerHTML = head(D) + `<div class="lv-tag">新字・隔兩張就考你</div>` +
     `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>` +
-    `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 2)}</div>` +
+    `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 9)}</div>` +
     `<button class="lv-main" onclick="LV.introNext()">記住了，下一個 →</button>` + exits(true);
   bindSay(); if (TTS) wpSay(w.say);
 }
 function distractors(w) {
   const terms = s => String(s).split(/[、，,／/；;（）()…]+/).map(x => x.trim()).filter(Boolean);
   const mine = new Set(terms(w.zh));
-  const ok = x => x.k !== w.k && x.zh !== w.zh && !terms(x.zh).some(t => mine.has(t));
+  const ok = x => x.k !== w.k && x.zh !== NOZH && x.zh !== w.zh && !terms(x.zh).some(t => mine.has(t));
   const r = rng(Date.now() % 100000 + 7);
   let c = shuffle(W.filter(x => x.pos === w.pos && ok(x)), r).slice(0, 3);
   if (c.length < 3) c = c.concat(shuffle(W.filter(x => ok(x) && !c.includes(x)), r).slice(0, 3 - c.length));
@@ -2253,8 +2267,12 @@ function grade(ok, res) {
   s.n++; s.last = Date.now();
   if (ok) {
     if (!wrongToday) {
-      s.ok++; s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1);
-      if (s.ok >= 2) { s.st = nextStage(w, s.st); s.ok = 0; }
+      const learning = s.sd === t;                        /* 今天才認識的字：當天的 ①② 是學習步驟 */
+      s.st = nextStage(w, s.st); s.ok = 0;
+      if (learning) {
+        s.due = t + 1;
+        if (s.st === 2 && !D.q.slice(D.at + 1).some(x => x.k === w.k)) D.q.splice(Math.min(D.q.length, D.at + 4), 0, { k: w.k, t: 'q' });
+      } else { s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1); }
     } else s.due = t + 1;                                 /* 今天錯過、補答對：明天再來，不升 */
     if (!D.res[w.k]) D.res[w.k] = 'ok';
   } else {
@@ -2285,7 +2303,7 @@ function next() { const D = day(); D.at++; put(K_DAY, D); render(); window.scrol
 function introNext() {
   const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
   if (!S[w.k]) { S[w.k] = { st: 1, ok: 0, iv: 0, due: t + 1, miss: 0, n: 0, seen: Date.now(), sd: t }; put(K_SRS, S); }
-  D.q.splice(Math.min(D.q.length, D.at + 4), 0, { k: w.k, t: 'q' });   /* 隔幾張再考一次 */
+  D.q.splice(Math.min(D.q.length, D.at + 3), 0, { k: w.k, t: 'q' });   /* 隔兩張就考 */
   D.at++; put(K_DAY, D); render();
 }
 
@@ -2317,6 +2335,39 @@ function skipRest() {
   skipKeys(keys);                                         /* 已經作答的這張不算跳過 */
   if (answered) { const D2 = day(); D2.at++; put(K_DAY, D2); }
   render();
+}
+/* ── 「要背」：例句裡查到的字 → 排進今天（沒學過＝新字卡；學過＝再考一次）；不在 444 的用這句當例句自己加一張 ── */
+const NOZH = '（字典沒收這個字，可以按 🚩 回報）';
+/* 自己加的卡：按的當下字義表可能還沒載完 → 顯示前再補一次中文 */
+function mineZh() {
+  if (typeof glossOf !== 'function') return;
+  const M = get(K_MINE, {}); let ch = 0;
+  Object.values(M).forEach(m => { if (m.zh === NOZH) { const z = glossOf(m.d, m.pos); if (z) { m.zh = z; if (BY[m.k]) BY[m.k].zh = z; ch = 1; } } });
+  if (ch) put(K_MINE, M);
+}
+function starOn(k) { return !!get(K_STAR, {})[k]; }
+function star(k, o) {
+  if (!W) return;
+  const ST = get(K_STAR, {}), on = !ST[k], D = day(), S = get(K_SRS, {}), M = get(K_MINE, {});
+  const later = D.q.slice(D.at + 1);
+  if (on) {
+    ST[k] = { ts: Date.now() };
+    if (!BY[k]) {
+      let tok = null; W.some(w => (w.lex || []).some(s => s.fr === o.fr && (tok = s.tok)));
+      const w = { k, d: o.l, say: o.l, pos: o.p, zh: o.zh || NOZH, banks: ['mine'], col: null,
+        lex: o.fr ? [{ fr: o.fr, zh: o.exzh || '', tok: tok || [] }] : [], cz: [], mine: 1 };
+      M[k] = w; put(K_MINE, M); W.push(w); BY[k] = w;
+    }
+    if (!later.some(x => x.k === k) && !(cur && cur.w.k === k)) D.q.push({ k, t: S[k] ? 'q' : 'intro' });
+    D.skip = D.skip.filter(x => x !== k);
+  } else {
+    delete ST[k];
+    if (M[k] && !S[k]) { delete M[k]; put(K_MINE, M); }
+    if (!S[k]) D.q = D.q.slice(0, D.at + 1).concat(later.filter(x => x.k !== k));
+  }
+  put(K_STAR, ST); put(K_DAY, D);
+  logSend([{ k, r: on ? 'star' : 'unstar', st: (S[k] || {}).st || 0, ts: Date.now() }]);
+  const h = app().querySelector('.lv-head span'); if (h) { const n = remaining(D).length; h.textContent = n ? '今天還有 ' + n + ' 張' : ''; }
 }
 function off() { const D = day(); D.off = true; put(K_DAY, D); render(); }
 function unOff() { const D = day(); D.off = false; put(K_DAY, D); render(); }
@@ -2365,7 +2416,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); else if (cur.it.t === 'intro') introNext(); }
 });
 
-window.LV = { open, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
+window.LV = { open, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
