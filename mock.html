@@ -101,10 +101,10 @@ body {
 .lv-tile { padding: 8px 11px; border-radius: 8px; background: #141928; border: 1.5px solid #2a3a58; color: #ddd8cc; font-family: inherit; font-size: 0.95rem; cursor: pointer; }
 .lv-tile.keep { border-color: #2a7a50; color: #60d090; cursor: default; }
 .lv-tile.used { visibility: hidden; }
-.lv-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-.lv-row button { padding: 8px 12px; border-radius: 8px; background: none; border: 1px solid #2a3a58; color: #aaa8a0; font-family: inherit; font-size: 0.82rem; cursor: pointer; }
-.lv-row button.go { border-color: #2a7a50; color: #60d090; }
-.lv-row button:disabled { opacity: .35; cursor: default; }
+.lv-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.lv-btns button { padding: 8px 12px; border-radius: 8px; background: none; border: 1px solid #2a3a58; color: #aaa8a0; font-family: inherit; font-size: 0.82rem; cursor: pointer; }
+.lv-btns button.go { border-color: #2a7a50; color: #60d090; }
+.lv-btns button:disabled { opacity: .35; cursor: default; }
 .lv-in { width: 100%; padding: 11px 12px; border-radius: 9px; background: #141928; border: 1.5px solid #2a3a58; color: #fff; font-family: inherit; font-size: 1.1rem; margin-top: 10px; }
 .lv-acc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .lv-acc button { min-width: 34px; padding: 6px 0; border-radius: 7px; background: #141928; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: 0.95rem; cursor: pointer; }
@@ -2078,7 +2078,7 @@ function chunksOf(fr) {
   const key = x => x.toLowerCase().replace(/[’]/g, "'").replace(/^[«"(]+/, '');
   let ch = [], buf = '';
   words.forEach((x, i) => {
-    const k = key(x), el = /^[a-zà-ÿ]+'$/.test(k.replace(/[^a-zà-ÿ']/g, '')) && /'$/.test(k);
+    const k = key(x), el = /'$/.test(k);
     if ((GLUE.has(k) || el) && i < words.length - 1 && !/[,;:]$/.test(x)) { buf += x + ' '; return; }
     ch.push((buf + x).trim()); buf = '';
   });
@@ -2103,7 +2103,7 @@ function renderOrder(D, w) {
   app().innerHTML = head(D) + `<div class="lv-tag">句子重排</div>` +
     `<div class="lv-prompt">${esc(s.zh)}</div><div class="lv-pos">這句有 <b>${esc(w.d)}</b>（${esc(bareZh(w.zh))}）</div>` +
     `<div class="lv-line" id="lvLine"></div><div class="lv-pool" id="lvPool"></div>` +
-    `<div class="lv-row"><button class="go" id="lvChk" onclick="LV.ordCheck()">檢查</button><button onclick="LV.ordClear()">清掉重排</button><button onclick="LV.giveUp()">不會</button></div>` +
+    `<div class="lv-btns"><button class="go" id="lvChk" onclick="LV.ordCheck()">檢查</button><button onclick="LV.ordClear()">清掉重排</button><button onclick="LV.giveUp()">不會</button></div>` +
     `<div id="lvAfter"></div>` + exits(true);
   ordPaint();
 }
@@ -2115,11 +2115,11 @@ function ordPaint() {
   pool.innerHTML = O.pool.map((x, pi) => `<button class="lv-tile${O.put.includes(pi) ? ' used' : ''}" onclick="LV.ordTap(${pi})">${esc(x.t)}</button>`).join('');
   document.getElementById('lvChk').disabled = cur.answered || O.put.length !== O.pool.length;
 }
-function ordTap(pi) { const O = cur.ord; if (cur.answered || O.put.includes(pi)) return; O.put.push(pi); ordPaint(); }
-function ordBack(j) { const O = cur.ord; if (cur.answered || j < O.keep) return; O.put.splice(j, 1); ordPaint(); }
-function ordClear() { const O = cur.ord; if (cur.answered) return; O.put = O.put.slice(0, O.keep); ordPaint(); }
+function ordTap(pi) { const O = cur && cur.ord; if (!O || cur.answered || O.put.includes(pi)) return; O.put.push(pi); ordPaint(); }
+function ordBack(j) { const O = cur && cur.ord; if (!O || cur.answered || j < O.keep) return; O.put.splice(j, 1); ordPaint(); }
+function ordClear() { const O = cur && cur.ord; if (!O || cur.answered) return; O.put = O.put.slice(0, O.keep); ordPaint(); }
 function ordCheck() {
-  const O = cur.ord; if (cur.answered || O.put.length !== O.pool.length) return;
+  const O = cur && cur.ord; if (!O || cur.answered || O.put.length !== O.pool.length) return;
   const got = O.put.map(pi => O.pool[pi].t);
   let pre = 0; while (pre < got.length && got[pre] === O.ans[pre]) pre++;
   if (pre === got.length) return ordDone(true);
@@ -2136,7 +2136,7 @@ function sentDone(fr, zh) {
 function ordDone(ok) {
   cur.answered = true; const O = cur.ord;
   grade(ok);
-  if (!ok) O.put = O.ans.map(t => O.pool.findIndex((x, pi) => x.t === t && !O.ans.slice(0, 0).includes(pi)));
+  if (!ok) { const used = new Set(); O.put = O.ans.map(t => { const pi = O.pool.findIndex((x, k) => x.t === t && !used.has(k)); used.add(pi); return pi; }); O.keep = 0; }
   ordPaint();
   document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${ok ? '排對了。' : '正確的順序是：'}</div>` +
     sentDone(O.s.fr, O.s.zh) + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
@@ -2194,7 +2194,7 @@ function renderTyping(D, w, ty) {
   app().innerHTML = head(D) + body +
     `<input class="lv-in" id="lvIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="fr">` +
     `<div class="lv-acc">${ACC.map(c => `<button onmousedown="event.preventDefault()" onclick="LV.acc('${c}')">${c}</button>`).join('')}</div>` +
-    `<div class="lv-row"><button class="go" onclick="LV.typCheck()">送出</button><button onclick="LV.giveUp()">不會</button></div>` +
+    `<div class="lv-btns"><button class="go" onclick="LV.typCheck()">送出</button><button onclick="LV.giveUp()">不會</button></div>` +
     `<div id="lvAfter"></div>` + exits(true);
   const inp = document.getElementById('lvIn');
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); typCheck(); } };
@@ -2234,10 +2234,9 @@ function typDone(r, inp) {
   const T = cur.typ, ok = r === 'ok' || r === 'accent';
   grade(ok, r);
   const el = document.getElementById('lvIn'); if (el) { el.disabled = true; el.blur(); }
-  const head1 = r === 'ok' ? '答對了。' : r === 'accent' ? '算對，重音要注意：' : inp ? '答案是：' : '答案是：';
+  const head1 = r === 'ok' ? '答對了。' : r === 'accent' ? '算對，重音要注意：' : '答案是：';
   const ansH = r === 'accent' ? markAcc(inp, T.ans) : esc(T.ans);
-  const extra = cur.ty === 'cloze' ? sentDone(cur.cz.fr, cur.cz.zh)
-    : (cur.ty === 'type' && T.ans !== cur.w.d ? '' : '') + exHtml(cur.w, 1);
+  const extra = cur.ty === 'cloze' ? sentDone(cur.cz.fr, cur.cz.zh) : exHtml(cur.w, 1);
   document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${head1} <span class="ans">${ansH}</span>${wpSayBtn(cur.ty === 'cloze' ? T.ans : cur.w.say)}` +
     (cur.ty === 'cloze' && T.ans.toLowerCase() !== cur.w.d.toLowerCase() ? `<br><span style="color:#607080">原形：${esc(cur.w.d)}</span>` : '') + `</div>` +
     extra + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
