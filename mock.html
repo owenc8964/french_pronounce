@@ -60,6 +60,12 @@ body {
   color: #aaa8a0; font-family: inherit; font-size: 0.86rem; }
 .top-tabs button.on { border-color: #f0c060; color: #f0c060; background: #1a1800; font-weight: 700; }
 .lv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.74rem; color: #607080; margin-bottom: 10px; }
+.lv-ph { display: flex; flex-wrap: wrap; gap: 5px; }
+.lv-ph button { padding: 4px 9px; border-radius: 14px; background: none; border: 1px solid #1a2438; color: #607080; font-family: inherit; font-size: 0.72rem; cursor: pointer; }
+.lv-ph button i { font-style: normal; color: #8090a0; }
+.lv-ph button.on { border-color: #f0c060; color: #f0c060; }
+.lv-ph button.on i { color: #f0c060; }
+.lv-ph button.fin { color: #3a4a5a; }
 .lv-head select { background: #141928; color: #aaa8a0; border: 1px solid #1a2438; border-radius: 6px; font-family: inherit; font-size: 0.74rem; padding: 2px 4px; }
 .lv-tag { font-size: 0.66rem; color: #607080; letter-spacing: 1px; margin-bottom: 8px; }
 .lv-word { font-size: 1.7rem; font-weight: 700; color: #fff; text-align: center; margin: 6px 0 2px; }
@@ -1981,17 +1987,26 @@ function buildDay() {
   const ST = get(K_STAR, {});
   const fresh = shuffle(W.filter(w => !S[w.k]), r).sort((a, b) => (ST[b.k] ? 1 : 0) - (ST[a.k] ? 1 : 0) || ((KN[a.k] || {}).skip || 0) - ((KN[b.k] || {}).skip || 0))
     .slice(0, perDay()).map(w => w.k);
-  const q = []; let i = 0, j = 0;
-  while (i < due.length || j < fresh.length) {           /* 兩個複習夾一個新字 */
-    if (i < due.length) q.push({ k: due[i++], t: 'q' });
-    if (i < due.length) q.push({ k: due[i++], t: 'q' });
-    if (j < fresh.length) q.push({ k: fresh[j++], t: 'intro' });
-  }
-  return { d: t, q, at: 0, res: {}, skip: [], off: false, nNew: fresh.length };
+  /* 12-02 Owen：「讀到一半就跳題目出來，可以複習就複習、出題就出題、背新字就背新字嗎」→ 分四段，不穿插 */
+  const q = due.map(k => ({ k, t: 'q', ph: 'rev' })).concat(newItems(fresh));
+  return { d: t, q, at: 0, res: {}, skip: [], off: false, nNew: fresh.length, v: 2 };
+}
+/* 段落：複習（到期的舊字）→ 背新字（只看）→ 考新字・看字選中文 → 考新字・聽音選中文 */
+const PH = ['rev', 'new', 'mc', 'listen'];
+const PH_NAME = { rev: '複習', new: '背新字', mc: '考新字・看字', listen: '考新字・聽音' };
+function newItems(keys) {
+  return keys.map(k => ({ k, t: 'intro', ph: 'new' })).concat(keys.map(k => ({ k, t: 'q', ph: 'mc' })),
+    TTS ? keys.map(k => ({ k, t: 'q', ph: 'listen' })) : []);
+}
+/* 放到同一段的最後面（還沒做的那些裡面）；這段已經沒有了就放最後 */
+function ins(D, item) {
+  let last = -1;
+  for (let j = D.at; j < D.q.length; j++) if (D.q[j].ph === item.ph) last = j;
+  D.q.splice(last >= 0 ? last + 1 : D.q.length, 0, item);
 }
 function day() {
   let D = get(K_DAY, null);
-  if (!D || D.d !== today()) { D = buildDay(); put(K_DAY, D); }
+  if (!D || D.d !== today() || D.v !== 2) { D = buildDay(); put(K_DAY, D); }   /* v2 以前的清單是穿插的，重排 */
   return D;
 }
 function remaining(D) { return D.q.slice(D.at).filter(x => !D.skip.includes(x.k)); }
@@ -2009,8 +2024,12 @@ function logSend(rows) {
 /* ── 畫面 ── */
 function open() { if (typeof glossLoad === 'function') glossLoad(); load(render); }
 function head(D) {
-  const left = remaining(D).length, n = perDay();
-  return `<div class="lv-head"><span>${left ? '今天還有 ' + left + ' 張' : ''}</span>` +
+  const n = perDay(), rem = remaining(D), now = rem.length ? rem[0].ph : '';
+  const bar = PH.filter(p => D.q.some(x => x.ph === p)).map(p => {
+    const left = new Set(rem.filter(x => x.ph === p).map(x => x.k)).size;
+    return `<button class="${p === now ? 'on' : ''}${left ? '' : ' fin'}" onclick="LV.go('${p}')">${PH_NAME[p]}${left ? ' <i>' + left + '</i>' : ' ✓'}</button>`;
+  }).join('');
+  return `<div class="lv-head" id="lvHead"><span class="lv-ph">${bar}</span>` +
     `<span>每天新字 <select onchange="LV.setN(this.value)">${[5, 10, 15, 20].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></span></div>`;
 }
 function render() {
@@ -2027,6 +2046,16 @@ function render() {
   if (D.at >= D.q.length) return renderDone(D);
   const it = D.q[D.at], w = BY[it.k];
   if (!w) { D.at++; put(K_DAY, D); return render(); }
+  if ((it.ph === 'mc' || it.ph === 'listen') && !get(K_SRS, {})[it.k]) {      /* 還沒背過的字先不考：排到最後（背完再考） */
+    const hasIntro = D.q.some((x, j) => j > D.at && x.k === it.k && x.t === 'intro');
+    D.q.splice(D.at, 1);
+    if (hasIntro) {                                        /* 放在新字卡那段後面，照 看字→聽音 的順序 */
+      let p = -1;
+      for (let j = D.at; j < D.q.length; j++) { const x = D.q[j]; if (x.ph === 'new' || (x.mv && PH.indexOf(x.ph) <= PH.indexOf(it.ph))) p = j; }
+      it.mv = 1; D.q.splice(p + 1, 0, it);
+    }
+    put(K_DAY, D); return render();
+  }
   cur = { it, w, t0: Date.now(), answered: false };
   if (it.t === 'intro') return renderIntro(D, w);
   renderQ(D, w);
@@ -2041,11 +2070,11 @@ function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句�
 function exits(withSkipOne) {
   return `<div class="lv-exits"><button onclick="LV.known()">✓ 會了</button>` +
     (withSkipOne ? `<button onclick="LV.skipOne()">⏭ 這個跳過</button>` : '') +
-    `<button onclick="LV.skipRest()">⏭ 剩下的先跳過</button><button onclick="LV.off()">今天先不要</button>` +
+    `<button onclick="LV.skipRest()">⏭ 這段剩下的先跳過</button><button onclick="LV.off()">今天先不要</button>` +
     `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
 }
 function renderIntro(D, w) {
-  app().innerHTML = head(D) + `<div class="lv-tag">新字・隔兩張就考你</div>` +
+  app().innerHTML = head(D) + `<div class="lv-tag">新字・先看，這段看完再考</div>` +
     `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>` +
     `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 9)}</div>` +
     `<button class="lv-main" onclick="LV.introNext()">記住了，下一個 →</button>` + exits(true);
@@ -2061,7 +2090,8 @@ function distractors(w) {
   return shuffle([w].concat(c), r);
 }
 function renderQ(D, w) {
-  const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1, ty = qType(w, st, D);
+  const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1;
+  const ty = cur.it.ph === 'listen' ? 'listen' : cur.it.ph === 'mc' ? 'mc' : qType(w, st, D);   /* 新字當天兩段固定題型 */
   cur.ty = ty; cur.st = st; cur.n = (S[w.k] || {}).n || 0;
   if (ty === 'order') return renderOrder(D, w);
   if (ty === 'cloze' || ty === 'type') return renderTyping(D, w, ty);
@@ -2269,17 +2299,15 @@ function grade(ok, res) {
     if (!wrongToday) {
       const learning = s.sd === t;                        /* 今天才認識的字：當天的 ①② 是學習步驟 */
       s.st = nextStage(w, s.st); s.ok = 0;
-      if (learning) {
-        s.due = t + 1;
-        if (s.st === 2 && !D.q.slice(D.at + 1).some(x => x.k === w.k)) D.q.splice(Math.min(D.q.length, D.at + 4), 0, { k: w.k, t: 'q' });
-      } else { s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1); }
+      if (learning) s.due = t + 1;
+      else { s.due = t + INT[s.iv]; s.iv = Math.min(s.iv + 1, INT.length - 1); }
     } else s.due = t + 1;                                 /* 今天錯過、補答對：明天再來，不升 */
     if (!D.res[w.k]) D.res[w.k] = 'ok';
   } else {
     s.miss++; s.ok = 0; s.iv = 0; s.due = t + 1; s.st = prevStage(w, s.st);
     if (D.res[w.k] !== 'bad') {                           /* 錯的今天最後再出一次（只補一次） */
       D.res[w.k] = 'bad';
-      D.q.splice(Math.min(D.q.length, D.at + 5), 0, { k: w.k, t: 'q', re: 1 });
+      ins(D, { k: w.k, t: 'q', ph: cur.it.ph || 'rev', re: 1 });
     }
   }
   S[w.k] = s; put(K_SRS, S); put(K_DAY, D);
@@ -2303,7 +2331,6 @@ function next() { const D = day(); D.at++; put(K_DAY, D); render(); window.scrol
 function introNext() {
   const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
   if (!S[w.k]) { S[w.k] = { st: 1, ok: 0, iv: 0, due: t + 1, miss: 0, n: 0, seen: Date.now(), sd: t }; put(K_SRS, S); }
-  D.q.splice(Math.min(D.q.length, D.at + 3), 0, { k: w.k, t: 'q' });   /* 隔兩張就考 */
   D.at++; put(K_DAY, D); render();
 }
 
@@ -2331,7 +2358,8 @@ function skipKeys(keys) {
 function skipOne() { skipKeys([cur.w.k]); render(); }
 function skipRest() {
   const D = day(), answered = !!(cur && cur.answered);
-  const keys = [...new Set(D.q.slice(D.at + (answered ? 1 : 0)).filter(x => !D.skip.includes(x.k)).map(x => x.k))];
+  const ph = cur && cur.it.ph;
+  const keys = [...new Set(D.q.slice(D.at + (answered ? 1 : 0)).filter(x => !D.skip.includes(x.k) && (!ph || x.ph === ph)).map(x => x.k))];
   skipKeys(keys);                                         /* 已經作答的這張不算跳過 */
   if (answered) { const D2 = day(); D2.at++; put(K_DAY, D2); }
   render();
@@ -2358,7 +2386,7 @@ function star(k, o) {
         lex: o.fr ? [{ fr: o.fr, zh: o.exzh || '', tok: tok || [] }] : [], cz: [], mine: 1 };
       M[k] = w; put(K_MINE, M); W.push(w); BY[k] = w;
     }
-    if (!later.some(x => x.k === k) && !(cur && cur.w.k === k)) D.q.push({ k, t: S[k] ? 'q' : 'intro' });
+    if (!later.some(x => x.k === k) && !(cur && cur.w.k === k)) (S[k] ? [{ k, t: 'q', ph: 'rev' }] : newItems([k])).forEach(x => ins(D, x));
     D.skip = D.skip.filter(x => x !== k);
   } else {
     delete ST[k];
@@ -2367,7 +2395,16 @@ function star(k, o) {
   }
   put(K_STAR, ST); put(K_DAY, D);
   logSend([{ k, r: on ? 'star' : 'unstar', st: (S[k] || {}).st || 0, ts: Date.now() }]);
-  const h = app().querySelector('.lv-head span'); if (h) { const n = remaining(D).length; h.textContent = n ? '今天還有 ' + n + ' 張' : ''; }
+  const h = document.getElementById('lvHead'); if (h) h.outerHTML = head(D);
+}
+/* 點頂端段落：把那一段還沒做的搬到最前面（其他段順序不變，之後照樣會輪到） */
+function go(ph) {
+  const D = day();
+  if (cur && cur.answered) D.at++;
+  const rest = D.q.slice(D.at);
+  if (!rest.some(x => x.ph === ph && !D.skip.includes(x.k))) return;
+  D.q = D.q.slice(0, D.at).concat(rest.filter(x => x.ph === ph), rest.filter(x => x.ph !== ph));
+  put(K_DAY, D); render(); window.scrollTo(0, 0);
 }
 function off() { const D = day(); D.off = true; put(K_DAY, D); render(); }
 function unOff() { const D = day(); D.off = false; put(K_DAY, D); render(); }
@@ -2385,7 +2422,7 @@ function more() {
   const D = day(), S = get(K_SRS, {}), inQ = new Set(D.q.map(x => x.k));
   const r = rng(Date.now() % 100000 + 3);
   const add = shuffle(W.filter(w => !S[w.k] && !inQ.has(w.k)), r).slice(0, 5);
-  add.forEach(w => D.q.push({ k: w.k, t: 'intro' }));
+  newItems(add.map(w => w.k)).forEach(x => ins(D, x));
   D.nNew += add.length; put(K_DAY, D); render();
 }
 
@@ -2416,7 +2453,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); else if (cur.it.t === 'intro') introNext(); }
 });
 
-window.LV = { open, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
+window.LV = { open, go, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
