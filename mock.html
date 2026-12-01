@@ -93,6 +93,24 @@ body {
 .lv-rep input { width: 100%; padding: 7px 9px; border-radius: 7px; background: #141928; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: 0.8rem; }
 .lv-done { text-align: center; padding: 10px 0; color: #aaa8a0; line-height: 1.8; }
 .lv-done b { color: #f0c060; }
+.lv-prompt { text-align: center; font-size: 1.05rem; color: #f0c060; margin: 4px 0 4px; }
+.lv-sent { font-size: 1.02rem; line-height: 1.8; color: #ddd8cc; margin: 10px 0 4px; }
+.lv-blank { display: inline-block; min-width: 70px; border-bottom: 2px solid #f0c060; color: #f0c060; text-align: center; }
+.lv-line { min-height: 52px; padding: 8px; border: 1.5px dashed #2a3a58; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.lv-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.lv-tile { padding: 8px 11px; border-radius: 8px; background: #141928; border: 1.5px solid #2a3a58; color: #ddd8cc; font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+.lv-tile.keep { border-color: #2a7a50; color: #60d090; cursor: default; }
+.lv-tile.used { visibility: hidden; }
+.lv-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.lv-row button { padding: 8px 12px; border-radius: 8px; background: none; border: 1px solid #2a3a58; color: #aaa8a0; font-family: inherit; font-size: 0.82rem; cursor: pointer; }
+.lv-row button.go { border-color: #2a7a50; color: #60d090; }
+.lv-row button:disabled { opacity: .35; cursor: default; }
+.lv-in { width: 100%; padding: 11px 12px; border-radius: 9px; background: #141928; border: 1.5px solid #2a3a58; color: #fff; font-family: inherit; font-size: 1.1rem; margin-top: 10px; }
+.lv-acc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.lv-acc button { min-width: 34px; padding: 6px 0; border-radius: 7px; background: #141928; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+.lv-msg { font-size: 0.86rem; margin-top: 10px; line-height: 1.6; color: #aaa8a0; }
+.lv-msg .ans { color: #60d090; font-size: 1.05rem; font-weight: 700; }
+.lv-msg .ans b { color: #f0c060; text-decoration: underline; }
 .lv-skipnote { font-size: 0.7rem; color: #607080; background: #141928; border: 1px solid #1a2438; border-radius: 6px; padding: 2px 8px; }
 
 /* Toggles */
@@ -266,6 +284,11 @@ div.opt-btn { cursor: default; }
   width: 104px; padding: 6px; background: #0a0c16; border: 1px solid #1a2438; border-radius: 12px;
   box-shadow: -4px 0 18px rgba(0,0,0,.55); }
 .rev-detail:has(.big-ctl) { padding-right: 112px; }
+/* 12-01 Owen 回報：放大頁面時按鍵跑到畫面外；橫拿逐字稿在左、按鍵在右不好按 → 放大時跟著看得到的那塊走（ctlPlace）、⠿ 整群可拖、放開貼左或右，直拿橫拿各記各的 */
+body.ctl-left .rev-detail:has(.big-ctl) { padding-right: 0; padding-left: 112px; }
+.big-ctl button.grip { flex: none; padding: 6px 4px !important; font-size: .78rem !important; font-weight: 400 !important; color: #8090a0 !important;
+  background: #141928 !important; border: 1px dashed #2a3a58 !important; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.big-ctl.drag { opacity: .85; box-shadow: 0 0 0 2px #f0c060; }
 /* 11-24 Owen：「播放暫停鍵需要用不同顏色標出來，不然我很容易錯按成這一題」→ ⏯ 綠色實心、▶ 這一題 金色外框，中間隔開 */
 .big-ctl button.pp { background: #1d5a34 !important; border-color: #60d090 !important; color: #e8fff0 !important; padding: 22px 4px !important; }
 .big-ctl button.this-q { background: none !important; border: 1.5px dashed #c9a040 !important; color: #f0c060 !important; margin-bottom: 14px; }
@@ -1272,6 +1295,52 @@ function wpPlace(pop) {
   pop.style.top = (vv.offsetTop + vv.height - pop.offsetHeight * k - 12 * k) + 'px';
 }
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { const p = document.getElementById('wordPop'); if (p && p.classList.contains('show')) wpPlace(p); });
+/* ── 詳解旁的播放按鍵群（12-01 Owen：放大時按鍵消失在視窗外、橫拿想放左邊、想整群上下拖）──
+   位置存 tcfmock_ctl：{ land: {side:'l'|'r', fy:0–1}, port: {...} }（橫拿／直拿各記各的）；沒拖過＝原本 CSS（右側中下） */
+const CTL_KEY = 'tcfmock_ctl';
+const ctlOri = () => window.innerWidth > window.innerHeight ? 'land' : 'port';
+function ctlPos() { return (lsGet(CTL_KEY, {}) || {})[ctlOri()] || null; }
+function ctlPlace() {
+  const el = document.querySelector('.big-ctl'); if (!el || el.classList.contains('drag')) return;
+  const vv = window.visualViewport, P = ctlPos(), zoom = vv && vv.scale > 1.02;
+  document.body.classList.toggle('ctl-left', !!(P && P.side === 'l'));
+  if (!zoom && !P) { el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = el.style.transformOrigin = ''; return; }
+  const k = zoom ? 1 / vv.scale : 1, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0,
+    vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+  const w = el.offsetWidth * k, h = el.offsetHeight * k, side = P ? P.side : 'r';
+  const top = P && P.fy != null ? P.fy * Math.max(0, vh - h) : Math.max(0, vh - h - 96 * k);
+  el.style.right = el.style.bottom = 'auto'; el.style.transformOrigin = '0 0'; el.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+  el.style.left = (ox + (side === 'l' ? 10 * k : vw - w - 10 * k)) + 'px';
+  el.style.top = (oy + top) + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest && e.target.closest('.big-ctl .grip'); if (!g) return;
+  e.preventDefault();
+  const el = g.closest('.big-ctl'), r = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+  el.style.right = el.style.bottom = 'auto'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+  const vv = window.visualViewport, k = vv && vv.scale > 1.02 ? 1 / vv.scale : 1;
+  el.style.transformOrigin = '0 0'; el.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+  el.classList.add('drag'); g.setPointerCapture && g.setPointerCapture(e.pointerId);
+  let moved = false;
+  const mv = ev => { moved = true; el.style.left = (r.left + ev.clientX - x0) + 'px'; el.style.top = (r.top + ev.clientY - y0) + 'px'; };
+  const up = () => {
+    g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+    el.classList.remove('drag');
+    if (moved) {
+      const b = el.getBoundingClientRect(), ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0,
+        vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+      const side = (b.left + b.width / 2 - ox) < vw / 2 ? 'l' : 'r';
+      const fy = Math.min(1, Math.max(0, (b.top - oy) / Math.max(1, vh - b.height)));
+      const all = lsGet(CTL_KEY, {}) || {}; all[ctlOri()] = { side, fy: Math.round(fy * 1000) / 1000 }; lsSet(CTL_KEY, all);
+    }
+    ctlPlace();
+  };
+  g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+});
+if (window.visualViewport) { visualViewport.addEventListener('resize', ctlPlace); visualViewport.addEventListener('scroll', ctlPlace); }
+window.addEventListener('resize', ctlPlace);
+new MutationObserver(() => { const el = document.querySelector('.big-ctl'); if (el && !el.dataset.placed) { el.dataset.placed = 1; ctlPlace(); } })
+  .observe(document.body, { childList: true, subtree: true });
 /* 11-25 Owen：「點兩下我希望可以有發音的選項」→ 字、原形、片語旁邊各一顆 🔊（瀏覽器內建法文語音，單字夠用）
    正在播考題音檔就先暫停，不然兩個聲音疊在一起 */
 let WP_VOICE = null;
@@ -1495,7 +1564,7 @@ function detailHtml(q, t, inline) {   // inline：單題模式直接展開，圖
     if (q.opt_zh)  h += '<h4>選項分析・點兩下查字</h4>' + optAnalysisHtml(q, t);
   } else {
     /* 11-10 Owen 回報：詳解旁要有大的前進後退＋暫停（練習／單題才有，模考模式不會走到 inline） */
-    if (inline) h += '<div class="big-ctl">' + (cueOf(cur.idx) !== null ? '<button class="this-q" onclick="playQuestion()">▶ 這一題<br><small>從頭播</small></button>' : '') +
+    if (inline) h += '<div class="big-ctl"><button class="grip" title="按住拖曳，可以整群移到左邊或右邊">⠿ 拖曳</button>' + (cueOf(cur.idx) !== null ? '<button class="this-q" onclick="playQuestion()">▶ 這一題<br><small>從頭播</small></button>' : '') +
       '<button onclick="seekBy(-5)">⏪ 5 秒</button><button class="pp" onclick="togglePlay()">⏯ 播放<br>暫停</button><button onclick="seekBy(5)">5 秒 ⏩</button></div>';
     /* 選項翻譯（11-10 Owen 回報「答案也要翻譯」；佔位選項 Proposition a–d 那種沒有 opts_zh） */
     if (q.opts_zh) h += '<h4>選項翻譯</h4><p>' + q.opts_zh.map((z, i) => {
@@ -1869,9 +1938,17 @@ const app = () => document.getElementById('lvApp');
 const hasEx = w => (w.lex || []).length > 0;
 const perDay = () => get(K_SET, {}).n || 10;
 
-/* 這個字現在該出哪一種題（③④⑤ 還沒做 → 先出 ①；聽音要有朗讀聲音） */
-function qType(w, st) {
-  if (st === 2 && TTS) return 'listen';
+/* 這個字現在該出哪一種題：① 選意思 ② 聽音（要有朗讀聲音）③ 重排（要有 Lucas 例句）④ 例句挖空 ⑤ 看中文打原形
+   ④⑤ 打字題合計每天最多 PROD_CAP 題（生成題耗腦力），用完退回 ① */
+const PROD_CAP = 5;
+const czOf = w => (w.cz || []).filter(c => c.a && c.fr);
+function qType(w, st, D) {
+  if (st === 2) return TTS ? 'listen' : 'mc';
+  if (st === 3) return hasEx(w) ? 'order' : 'mc';
+  if (st >= 4) {
+    if (((D && D.prod) || 0) >= PROD_CAP) return 'mc';
+    return st === 4 && czOf(w).length ? 'cloze' : 'type';
+  }
   return 'mc';
 }
 function nextStage(w, st) {
@@ -1970,7 +2047,10 @@ function distractors(w) {
   return shuffle([w].concat(c), r);
 }
 function renderQ(D, w) {
-  const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1, ty = qType(w, st);
+  const S = get(K_SRS, {}), st = (S[w.k] || {}).st || 1, ty = qType(w, st, D);
+  cur.ty = ty; cur.st = st; cur.n = (S[w.k] || {}).n || 0;
+  if (ty === 'order') return renderOrder(D, w);
+  if (ty === 'cloze' || ty === 'type') return renderTyping(D, w, ty);
   const opts = distractors(w);
   cur.opts = opts; cur.ty = ty; cur.st = st;
   const top = ty === 'listen'
@@ -1985,9 +2065,190 @@ function renderQ(D, w) {
 function bareZh(z) { return String(z).replace(/^\s*[（(]\s*(?:m|f)\.?(?:\s*\/\s*(?:m|f)\.?)?(?:\s*pl\.?)?\s*[)）]\s*/i, ''); }
 function bindSay() { app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); }
 
+/* ── ③ 句子重排：點詞塊（不拖拉），照 quest.html 拼句 ──
+   虛詞併到下一個字成塊；超過 8 塊就合併相鄰最短的；第一塊小寫不洩漏開頭；
+   第一次排錯保留對的前綴、從錯的地方重排；第二次錯才算錯 */
+const GLUE = new Set(("de du des le la les l' d' un une au aux à en ne n' se s' qu' que j' je tu il elle on nous vous ils elles " +
+  "me m' te t' ce c' cet cette ces mon ma mes ton ta tes son sa ses leur leurs notre nos votre vos y très plus et ou pour par dans sur avec sans").split(' '));
+function chunksOf(fr) {
+  let words = String(fr).replace(/\s+([?!:;»])/g, ' $1').trim().split(/\s+/), end = '';
+  const m = /([.!?…]+)$/.exec(words[words.length - 1] || '');
+  if (m) { words[words.length - 1] = words[words.length - 1].slice(0, -m[1].length).replace(/ $/, ''); end = m[1]; if (!words[words.length - 1]) words.pop(); }
+  words = words.map(x => x.replace(/ /g, ' '));
+  const key = x => x.toLowerCase().replace(/[’]/g, "'").replace(/^[«"(]+/, '');
+  let ch = [], buf = '';
+  words.forEach((x, i) => {
+    const k = key(x), el = /^[a-zà-ÿ]+'$/.test(k.replace(/[^a-zà-ÿ']/g, '')) && /'$/.test(k);
+    if ((GLUE.has(k) || el) && i < words.length - 1 && !/[,;:]$/.test(x)) { buf += x + ' '; return; }
+    ch.push((buf + x).trim()); buf = '';
+  });
+  if (buf) ch.push(buf.trim());
+  /* 結尾 l'/qu' 這種已經黏在同一個字裡（l’animal），不用處理；太多塊就合併最短的相鄰兩塊 */
+  while (ch.length > 8) {
+    let bi = 0, bl = Infinity;
+    for (let i = 0; i < ch.length - 1; i++) { const l = ch[i].length + ch[i + 1].length; if (l < bl) { bl = l; bi = i; } }
+    ch.splice(bi, 2, ch[bi] + ' ' + ch[bi + 1]);
+  }
+  if (ch.length < 3) ch = words.slice();
+  const lower = c => c.charAt(0).toLowerCase() + c.slice(1);
+  if (ch.length && /^[A-ZÀ-Ý][a-zà-ÿ'’ -]/.test(ch[0]) && !/^[A-ZÀ-Ý]{2}/.test(ch[0])) ch[0] = lower(ch[0]);
+  return { ch, end };
+}
+function renderOrder(D, w) {
+  const lex = w.lex, s = lex[cur.n % lex.length], o = chunksOf(s.fr);
+  const r = rng(Date.now() % 100000 + 11);
+  let pool = o.ch.map((t, i) => ({ t, i }));
+  for (let tries = 0; tries < 5; tries++) { pool = shuffle(pool, r); if (pool.some((x, j) => x.i !== j)) break; }
+  cur.ord = { s, ans: o.ch, end: o.end, pool, put: [], keep: 0, tries: 0 };
+  app().innerHTML = head(D) + `<div class="lv-tag">句子重排</div>` +
+    `<div class="lv-prompt">${esc(s.zh)}</div><div class="lv-pos">這句有 <b>${esc(w.d)}</b>（${esc(bareZh(w.zh))}）</div>` +
+    `<div class="lv-line" id="lvLine"></div><div class="lv-pool" id="lvPool"></div>` +
+    `<div class="lv-row"><button class="go" id="lvChk" onclick="LV.ordCheck()">檢查</button><button onclick="LV.ordClear()">清掉重排</button><button onclick="LV.giveUp()">不會</button></div>` +
+    `<div id="lvAfter"></div>` + exits(true);
+  ordPaint();
+}
+function ordPaint() {
+  const O = cur.ord, line = document.getElementById('lvLine'), pool = document.getElementById('lvPool');
+  if (!line) return;
+  line.innerHTML = O.put.map((pi, j) => `<button class="lv-tile${j < O.keep ? ' keep' : ''}" onclick="LV.ordBack(${j})">${esc(O.pool[pi].t)}</button>`).join('') +
+    (O.put.length === O.pool.length && O.end ? `<span style="align-self:center;color:#607080">${esc(O.end)}</span>` : '');
+  pool.innerHTML = O.pool.map((x, pi) => `<button class="lv-tile${O.put.includes(pi) ? ' used' : ''}" onclick="LV.ordTap(${pi})">${esc(x.t)}</button>`).join('');
+  document.getElementById('lvChk').disabled = cur.answered || O.put.length !== O.pool.length;
+}
+function ordTap(pi) { const O = cur.ord; if (cur.answered || O.put.includes(pi)) return; O.put.push(pi); ordPaint(); }
+function ordBack(j) { const O = cur.ord; if (cur.answered || j < O.keep) return; O.put.splice(j, 1); ordPaint(); }
+function ordClear() { const O = cur.ord; if (cur.answered) return; O.put = O.put.slice(0, O.keep); ordPaint(); }
+function ordCheck() {
+  const O = cur.ord; if (cur.answered || O.put.length !== O.pool.length) return;
+  const got = O.put.map(pi => O.pool[pi].t);
+  let pre = 0; while (pre < got.length && got[pre] === O.ans[pre]) pre++;
+  if (pre === got.length) return ordDone(true);
+  O.tries++;
+  if (O.tries >= 2) return ordDone(false);
+  O.keep = pre; O.put = O.put.slice(0, pre);
+  ordPaint();
+  document.getElementById('lvAfter').innerHTML = `<div class="lv-msg">${pre ? '前面 ' + pre + ' 塊對了，幫你留著，從這裡接著排。' : '第一塊就要換一下，再排一次。'}</div>`;
+}
+function sentDone(fr, zh) {
+  const tk = (cur.ord && cur.ord.s.tok) || (cur.cz && cur.cz.tok) || null;
+  return `<p class="frt lv-ex">${frTokHtml(fr, tk, false)}${wpSayBtn(fr)}</p><div class="lv-exzh">${esc(zh || '')}</div><div class="lv-hint">例句點兩下可以查字</div>`;
+}
+function ordDone(ok) {
+  cur.answered = true; const O = cur.ord;
+  grade(ok);
+  if (!ok) O.put = O.ans.map(t => O.pool.findIndex((x, pi) => x.t === t && !O.ans.slice(0, 0).includes(pi)));
+  ordPaint();
+  document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${ok ? '排對了。' : '正確的順序是：'}</div>` +
+    sentDone(O.s.fr, O.s.zh) + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
+  bindSay(); if (TTS) wpSay(O.s.fr);
+  const b = document.getElementById('lvNext'); if (b) b.focus();
+}
+
+/* ── ④ 例句挖空打字／⑤ 看中文打原形 ──
+   判定：全對 ok；只差重音＝accent（算對，標出哪裡）；差一兩個字母＝再給一次；其他或「不會」＝bad
+   ⑤ 名詞連冠詞：字對但冠詞錯或漏，給一次重試並提示（陰陽性要整塊記）；49 個資料裡沒冠詞的名詞只比字本身 */
+const ACC = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ù', 'û', 'î', 'ï', 'ô', 'ë', 'œ'];
+const ART = /^(le|la|les|un|une|des|l')\s*(?=\S)/;
+function nrm(x) {
+  return String(x).toLowerCase().replace(/[’‘`´]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').replace(/[.!?,;]+$/, '').trim().normalize('NFC');
+}
+const plain = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+function judge(inp, ans) {
+  const a = nrm(inp), b = nrm(ans);
+  if (!a) return 'empty';
+  if (a === b) return 'ok';
+  if (plain(a) === plain(b)) return 'accent';
+  return lev(plain(a), plain(b)) <= (plain(b).length >= 8 ? 2 : 1) ? 'typo' : 'bad';
+}
+/* 答案裡跟他打的不一樣的字母（只差重音時）標出來 */
+function markAcc(inp, ans) {
+  const a = nrm(inp), b = String(ans);
+  if (a.length !== nrm(b).length) return esc(b);
+  const bn = nrm(b); let h = '';
+  for (let i = 0; i < b.length; i++) h += a[i] !== bn[i] ? '<b>' + esc(b[i]) + '</b>' : esc(b[i]);
+  return h;
+}
+function renderTyping(D, w, ty) {
+  let body = '', ans;
+  if (ty === 'cloze') {
+    const cz = czOf(w), lexFirst = cz.filter(c => c.k === 'lex').concat(cz.filter(c => c.k !== 'lex'));
+    const c = lexFirst[cur.n % lexFirst.length];
+    const tokSrc = c.k === 'col' ? (w.col || {}) : ((w.lex || []).find(s => s.fr === c.fr) || {});
+    cur.cz = { fr: c.fr, zh: c.zh, tok: tokSrc.tok || null };
+    ans = c.a;
+    body = `<div class="lv-tag">例句挖空</div><div class="lv-prompt">${esc(bareZh(w.zh))}</div><div class="lv-pos">${POS[w.pos] || ''}・打出句子裡的樣子</div>` +
+      `<div class="lv-sent">${esc(c.fr.slice(0, c.s))}<span class="lv-blank">&nbsp;</span>${esc(c.fr.slice(c.s + c.a.length))}</div><div class="lv-exzh">${esc(c.zh)}</div>`;
+  } else {
+    cur.cz = null; ans = w.d;
+    body = `<div class="lv-tag">打出法文</div><div class="lv-prompt">${esc(bareZh(w.zh))}</div>` +
+      `<div class="lv-pos">${POS[w.pos] || ''}${w.pos === 'NOUN' && ART.test(nrm(w.d)) ? '・連冠詞一起打' : ''}</div>`;
+  }
+  cur.typ = { ans, tries: 0 };
+  app().innerHTML = head(D) + body +
+    `<input class="lv-in" id="lvIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="fr">` +
+    `<div class="lv-acc">${ACC.map(c => `<button onmousedown="event.preventDefault()" onclick="LV.acc('${c}')">${c}</button>`).join('')}</div>` +
+    `<div class="lv-row"><button class="go" onclick="LV.typCheck()">送出</button><button onclick="LV.giveUp()">不會</button></div>` +
+    `<div id="lvAfter"></div>` + exits(true);
+  const inp = document.getElementById('lvIn');
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); typCheck(); } };
+  setTimeout(() => inp.focus(), 50);
+}
+function acc(c) {
+  const el = document.getElementById('lvIn'); if (!el || el.disabled) return;
+  const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+  el.value = el.value.slice(0, a) + c + el.value.slice(b); el.focus(); el.setSelectionRange(a + c.length, a + c.length);
+}
+function typCheck() {
+  if (!cur || cur.answered || !cur.typ) return;
+  const T = cur.typ, el = document.getElementById('lvIn'), inp = el.value, msg = m => { document.getElementById('lvAfter').innerHTML = `<div class="lv-msg">${m}</div>`; };
+  let r = judge(inp, T.ans);
+  if (r === 'empty') return msg('先打打看；真的想不起來就按「不會」。');
+  /* ⑤ 名詞冠詞：字本身對（含只差重音），但冠詞錯或漏 → 再一次 */
+  if (cur.ty === 'type' && r !== 'ok' && r !== 'accent') {
+    const am = ART.exec(nrm(T.ans));
+    if (am) {
+      const body = nrm(T.ans).slice(am[0].length), ib = nrm(inp).replace(ART, '');
+      const rb = judge(ib, body);
+      if ((rb === 'ok' || rb === 'accent') && T.tries < 1) { T.tries++; return msg('字對了，冠詞再想一下（要連冠詞一起打）。'); }
+      if (rb === 'ok' || rb === 'accent') r = 'bad';
+    }
+  }
+  if (r === 'typo' && T.tries < 1) { T.tries++; return msg('差一點，再看一次拼字。'); }
+  if (r === 'typo') r = 'bad';
+  typDone(r, inp);
+}
+function giveUp() {
+  if (!cur || cur.answered) return;
+  if (cur.ty === 'order') return ordDone(false);
+  typDone('bad', '');
+}
+function typDone(r, inp) {
+  cur.answered = true;
+  const T = cur.typ, ok = r === 'ok' || r === 'accent';
+  grade(ok, r);
+  const el = document.getElementById('lvIn'); if (el) { el.disabled = true; el.blur(); }
+  const head1 = r === 'ok' ? '答對了。' : r === 'accent' ? '算對，重音要注意：' : inp ? '答案是：' : '答案是：';
+  const ansH = r === 'accent' ? markAcc(inp, T.ans) : esc(T.ans);
+  const extra = cur.ty === 'cloze' ? sentDone(cur.cz.fr, cur.cz.zh)
+    : (cur.ty === 'type' && T.ans !== cur.w.d ? '' : '') + exHtml(cur.w, 1);
+  document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${head1} <span class="ans">${ansH}</span>${wpSayBtn(cur.ty === 'cloze' ? T.ans : cur.w.say)}` +
+    (cur.ty === 'cloze' && T.ans.toLowerCase() !== cur.w.d.toLowerCase() ? `<br><span style="color:#607080">原形：${esc(cur.w.d)}</span>` : '') + `</div>` +
+    extra + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
+  bindSay(); if (TTS) wpSay(cur.ty === 'cloze' ? cur.cz.fr : cur.w.say);
+  const b = document.getElementById('lvNext'); if (b) b.focus();
+}
+
 /* ── 作答 ── */
-function grade(ok) {
+function grade(ok, res) {
   const D = day(), w = cur.w, t = today(), S = get(K_SRS, {});
+  if (cur.ty === 'cloze' || cur.ty === 'type') D.prod = (D.prod || 0) + 1;
   const s = S[w.k] || { st: 1, ok: 0, iv: 0, due: t, miss: 0, n: 0 };
   const wrongToday = D.res[w.k] === 'bad';
   s.n++; s.last = Date.now();
@@ -2005,7 +2266,7 @@ function grade(ok) {
     }
   }
   S[w.k] = s; put(K_SRS, S); put(K_DAY, D);
-  logSend([{ k: w.k, r: ok ? 'ok' : 'bad', st: cur.st, qt: cur.ty, ms: Date.now() - cur.t0, ts: Date.now() }]);
+  logSend([{ k: w.k, r: res || (ok ? 'ok' : 'bad'), st: cur.st, qt: cur.ty, ms: Date.now() - cur.t0, ts: Date.now() }]);
 }
 function pick(i) {
   if (!cur || cur.answered || !cur.opts) return;
@@ -2105,7 +2366,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); else if (cur.it.t === 'intro') introNext(); }
 });
 
-window.LV = { open, pick, next, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
+window.LV = { open, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, introNext, known, skipOne, skipRest, off, unOff, setN, more, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
