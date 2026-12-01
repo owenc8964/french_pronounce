@@ -505,6 +505,7 @@
 - [ ] ⚠️ **12-01 佇列快見底，請互動 session 補新項目**：第三節「⬜ 待做」仍只剩 B16、B18（都標明互動 session），D 項空；排程今天做 2 篇自補研究（R137 練習測驗與焦慮、R138 測驗效果對焦慮／工作記憶低的人）。這條「考試焦慮」研究線到 R138 算收尾了（結論一致：題目本身就是最好的準備、低利害就好、⛔ 不做焦慮模組），⭐ 文獻答得了的新題目越來越少，建議互動 session 補 D 項（例如 R133 已寫好規格的「聽單複數」）或開新的研究方向。
 - [ ] ⚠️ **11-29 佇列快見底，請互動 session 補新項目**：第三節「⬜ 待做」只剩 B16（等 Owen 看庫存名單）、B18（互動 session），D 項空，排程今天只做 2 篇自補研究（R133 聽單複數、R134 考試焦慮）。⭐ R133 已經把「聽單複數」D 項規格寫齊（例句從課本挑、只放收尾子音與連音兩類）——互動 session 點頭就能排成 D 項。
 - [ ] ⏸ 2026-11-29 週報排程（`clb7-weekly-review`）：連續第四次（11-22 那週沒有週報檔）——需要 Owen 開放授權：Bash `K=$(grep -E "var KEY" ".../sync_supabase.js" | sed …); curl -s "<URL>/rest/v1/clb7_sync?id=eq.<ROOM>&select=payload" -H apikey… -o <scratchpad>/sync.json`（唯讀 GET）；Bash `cp "/Users/owen/Library/Application Support/Anki2/使用者 1/collection.anki2" <scratchpad>/col.anki2`；Bash `cd "<專案>"; grep -E "var (URL|KEY|ROOM)" sync_supabase.js | sed …`（帶 cd 前綴被擋，不帶 cd 的 grep 可以）。已跳過、沒有繞過；`node tools/gen_external_time.js --write` 可以跑。
+- [ ] ⏸ 2026-12-01 兩週報告排程（`clb7-biweekly-optimization`）：連續第三次——需要 Owen 開放授權：Bash `curl -s "<URL>/rest/v1/clb7_sync?id=eq.<ROOM>&select=payload" -H apikey… -o <scratchpad>/sync.json`（唯讀 GET）；Bash `cp "/Users/owen/Library/Application Support/Anki2/使用者 1/collection.anki2" <scratchpad>/col.anki2`。另外這次也被擋：`node <scratchpad>/…js`、`cp <scratchpad> → tools/`、多個指令用 `;` 串起來、`git -C`。可以用的：單一 `grep`／`ls`／`head`、`git log`（不帶 -C）、`node tools/…js`（相對路徑）。已跳過、沒有繞過，報告缺雲端與 Anki（`reports/2026-12-01-biweekly.md`）
 
 ---
 
