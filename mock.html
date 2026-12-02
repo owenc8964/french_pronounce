@@ -152,6 +152,10 @@ p.t3-q { text-align: center; font-size: 1.12rem; color: #f0c060; line-height: 1.
 p.t3-qfr { color: #f0c060; }
 .t3-ov.hide p.t3-fr:not(.t3-qfr):not(.show) { filter: blur(6px); cursor: pointer; user-select: none; }
 .t3-ov.hidezh .lv-exzh:not(.show), .t3-ov.hidezh .t3-lab:not(.show) { filter: blur(5px); cursor: pointer; user-select: none; }
+.t3-side.ask { border-left-color: #3a6090; }
+.t3-les { display: inline-block; font-size: .7rem; color: #f0c060; border: 1px solid #6a5020; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
+.t3-who { display: inline-block; font-size: .7rem; color: #90c0a0; border: 1px solid #2a5a40; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
+.t3-empty { font-size: .8rem; color: #607080; margin: 6px 0; }
 .lv-skipnote { font-size: 0.7rem; color: #607080; background: #141928; border: 1px solid #1a2438; border-radius: 6px; padding: 2px 8px; }
 
 /* Toggles */
@@ -509,6 +513,7 @@ html, body { touch-action: manipulation; }
 <div class="top-tabs" id="topTabs">
   <button id="tabMock" class="on" onclick="topTab('mock')">🎯 模考</button>
   <button id="tabLv" onclick="topTab('lv')">📘 高頻單字</button>
+  <button id="tabT2" onclick="topTab('t2')">🛎 口說二</button>
   <button id="tabT3" onclick="topTab('t3')">💬 口說三</button>
 </div>
 
@@ -560,6 +565,11 @@ html, body { touch-action: manipulation; }
 <!-- ══ 📘 高頻單字（12-01，PRD_mock_vocab.md） ══ -->
 <div class="panel" id="lvPanel">
   <div class="card"><div id="lvApp">載入中…</div></div>
+</div>
+
+<!-- ══ 🛎 口說二：情境問句（12-02，PRD_mock_lucas.md；程式在 mock_lucas.js） ══ -->
+<div class="panel" id="t2Panel">
+  <div class="card"><div id="t2App">載入中…</div></div>
 </div>
 
 <!-- ══ 💬 口說三：觀點題（12-02，PRD_mock_lucas.md；程式在 mock_lucas.js） ══ -->
@@ -691,10 +701,11 @@ function saveSettings() {
 
 /* ── panels ──────────────────────────────────────────────────── */
 function show(id) {
-  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't3Panel'].forEach(p =>
+  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't2Panel', 't3Panel'].forEach(p =>
     document.getElementById(p).classList.toggle('active', p === id));
   const tt = document.getElementById('topTabs');   /* 作答／看結果時不顯示，免得點到就丟了作答 */
-  if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' || id === 't3Panel' ? '' : 'none';
+  if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' || id === 't2Panel' || id === 't3Panel' ? '' : 'none';
+    document.getElementById('tabT2').classList.toggle('on', id === 't2Panel');
     document.getElementById('tabT3').classList.toggle('on', id === 't3Panel');
     document.getElementById('tabMock').classList.toggle('on', id === 'setupPanel');
     document.getElementById('tabLv').classList.toggle('on', id === 'lvPanel'); }
@@ -2534,10 +2545,11 @@ window.LV = { open, mode: setMode, rate, reveal, start: startSet, starOn, star, 
 
 function topTab(t) {
   if (t === 'lv') { show('lvPanel'); LV.open(); try { localStorage.setItem('tcfmock_tab', 'lv'); } catch (e) {} }
+  else if (t === 't2') { show('t2Panel'); LT2P.open(); try { localStorage.setItem('tcfmock_tab', 't2'); } catch (e) {} }
   else if (t === 't3') { show('t3Panel'); LT3P.open(); try { localStorage.setItem('tcfmock_tab', 't3'); } catch (e) {} }
   else { show('setupPanel'); try { localStorage.setItem('tcfmock_tab', 'mock'); } catch (e) {} }
 }
-try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 === 't3') && document.getElementById('setupPanel').classList.contains('active')) topTab(t0); } catch (e) {}
+try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 === 't2' || t0 === 't3') && document.getElementById('setupPanel').classList.contains('active')) topTab(t0); } catch (e) {}
 </script>
 </body>
 </html>

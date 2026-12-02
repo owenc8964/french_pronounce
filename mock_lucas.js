@@ -5,15 +5,17 @@
    ⛔ 只寫 tcfmock_* 的 localStorage key（mock.html 不載入雲端同步）
    用到 mock.html 的全域函式：esc、frTokHtml、wpSay、wpSayBtn、DATA_DIR
 
-   💬 口說三（觀點題）——Owen：「觀點也可以做，但是先給我中文，就是一個題目看到，先想到中文的正反」
-   12-02 第二版（Owen：「應該要有一個總覽我可以看著背；中文只是第一階段，先想出中文，但法文還是要說得出來；
-   題目不要是中文，全法文，但可以點開中文翻譯」）
-   ① 法文題目（🔊 可聽、中文翻譯收合）→ 自己想正反兩面（中文就好）
-   ② 翻開 Lucas 的中文正反 → 自評想到幾個
-   ③ 看著中文，用法文說出每一點（一點一點翻開對照）→ 自評說不說得出來
+   口說二、口說三共用同一套流程（makeDrill）：
+   ① 法文題目（🔊 聽考官念、中文翻譯收合）→ 自己用中文想
+   ② 翻開 Lucas 的中文 → 自評想到幾個
+   ③ 看著中文，用法文說出每一句（一句一句翻開對照）→ 自評說不說得出來
    間隔看 ③ 法文那一關：說不出來 1 天、一部分 2 天、說得出來 3→7→21→45 天
-   📖 總覽：20 題全部攤開（法文＋中文），可以遮住法文自己考
+   沒練過的題目：Lucas 標了「下堂課」的那一課先出，再照他的順序
+   📖 總覽：全部攤開，三種看法（全部顯示／遮法文／中法都遮），被遮的那一句點一下才顯示
    三層出口：會了（不刪，久一點才出）／⏭ 這題跳過（不計分）／今天先不要
+
+   💬 口說三（觀點題）——Owen：「觀點也可以做，但是先給我中文」；12-02 第二版：「題目不要是中文，全法文，但可以點開中文翻譯」
+   🛎 口說二（情境問句）——Lucas 12-02 課堂：「一定是分區塊來問」「兩分鐘準備可以寫關鍵詞」「十到十二個問題」
    ═══════════════════════════════════════════════════════════════ */
 (function () {
 const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -23,29 +25,215 @@ function loadScript(path, ok, bad) {
   const sc = document.createElement('script'); sc.src = DATA_DIR + path + '?v=' + Date.now();
   sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
 }
-function logSend(rows) {   /* 作答紀錄跟高頻單字同一個檔（k 開頭 t3:），連不上就算了：自評題不補送 */
+function logSend(rows) {   /* 作答紀錄跟高頻單字同一個檔，連不上就算了：自評題不補送 */
   try { fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows }) }).catch(() => {}); } catch (e) {}
 }
 function bindSay(root) { root.querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); }
-
-/* ══ 💬 口說三 ══ */
-const K_SRS = 'tcfmock_t3', K_KNOWN = 'tcfmock_t3_known', K_DAY = 'tcfmock_t3_day';
 const GAP = [3, 7, 21, 45];
-let T = null, LOAD = 0, cur = null;
-const app = () => document.getElementById('t3App');
-function day() { let D = get(K_DAY, null); if (!D || D.d !== today()) { D = { d: today(), off: false, n: 0, skip: [] }; put(K_DAY, D); } return D; }
+const OV_MODES = ['👀 全部顯示', '🙈 遮住法文', '🙈 中文法文都遮'];
+const lesNo = s => { const m = /(\d+)/.exec(s || ''); return m ? +m[1] : 0; };
 
-function open() {
-  if (LOAD === 2) return home();
-  if (LOAD === 1) return;
-  LOAD = 1; app().innerHTML = '載入中…';
-  loadScript('lucas/t3.js', () => { T = (window.LT3 && LT3.items) || []; LOAD = 2; home(); },
-    () => { LOAD = 0; app().innerHTML = '<div class="msg">觀點題資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; });
+function makeDrill(C) {
+  const N = C.name, K_SRS = C.key, K_KNOWN = C.key + '_known', K_DAY = C.key + '_day';
+  let T = null, LOAD = 0, cur = null, OV_HIDE = 0, NEXT = 0;
+  const app = () => document.getElementById(C.app);
+  const has = it => it.sides.some(s => s.pts.length);
+  function day() { let D = get(K_DAY, null); if (!D || D.d !== today()) { D = { d: today(), off: false, n: 0, skip: [] }; put(K_DAY, D); } return D; }
+  /* 課次標記：Lucas 說「標 2 的就是下節課要念的」→ 最大的那一課＝下堂課 */
+  function les(it) {
+    if (!it.les) return '';
+    return `<span class="t3-les">${esc(it.les)}${lesNo(it.les) === NEXT ? '・下堂課' : ''}</span>`;
+  }
+  function tags(it) { return `<span class="t3-cat">${esc(it.cat)}</span>${C.who ? C.who(it) : ''}${les(it)}`; }
+
+  function open() {
+    if (LOAD === 2) return home();
+    if (LOAD === 1) return;
+    LOAD = 1; app().innerHTML = '載入中…';
+    loadScript(C.file, () => { T = (window[C.data] && window[C.data].items) || []; NEXT = Math.max(0, ...T.map(it => lesNo(it.les))); LOAD = 2; home(); },
+      () => { LOAD = 0; app().innerHTML = `<div class="msg">${C.noun}資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>`; });
+  }
+
+  function home() {
+    const D = day(), S = get(K_SRS, {}), t = today(), P = T.filter(has);
+    const due = P.filter(it => S[it.id] && S[it.id].due <= t).length, fresh = P.filter(it => !S[it.id]).length;
+    const nextLes = NEXT ? P.filter(it => lesNo(it.les) === NEXT && !S[it.id]).length : 0;
+    app().innerHTML = `<div class="lv-prompt">${C.title}</div>` + C.skeleton() +
+      `<div class="lv-done">${D.off ? `今天先不練${C.noun}了。` : (D.n ? `今天練過 <b>${D.n}</b> ${C.unit}。` : C.intro)}` +
+      `${!D.off && (due || fresh) ? `<br><span style="font-size:.8rem;color:#607080">${due ? '有題目該回來了' : nextLes ? `第${NEXT}課（下堂課）還有 ${nextLes} ${C.unit}沒練過，會先出` : '還有沒練過的題目'}</span>` : ''}</div>` +
+      `<div class="lv-btns" style="justify-content:center">` +
+      (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button class="go" onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
+      `<button onclick="${N}.overview()">📖 總覽（看著背）</button></div>` +
+      `<details class="t3-all"><summary>全部 ${T.length} ${C.unit}（點一${C.unit}直接練）</summary>` +
+      T.map(it => { const s = S[it.id]; const m = !s ? '' : s.r === 2 ? '　✓' : s.r === 1 ? '　◐' : '　·';
+        return `<button onclick="${N}.go('${it.id}')">${tags(it)} ${C.listLine(it)}<span style="color:#445060">${m}</span>` +
+          `<div class="t3-zhs">${C.listSub(it)}${has(it) ? '' : '　（Lucas 還沒給問句）'}</div></button>`; }).join('') +
+      `</details>`;
+    bindSay(app());
+  }
+
+  function sideCls(s) { return C.sideCls ? C.sideCls(s) : (s.lab === '反方' ? 'con' : 'pro'); }
+  function labTxt(s) { return esc(s.lab) + (s.claim ? '：' + esc(s.claim) : ''); }
+  function sideZh(s) {
+    return `<div class="t3-side ${sideCls(s)}"><div class="t3-lab">${labTxt(s)}</div>` +
+      `<ol>${s.pts.map(p => `<li>${esc(p.zh)}</li>`).join('')}</ol></div>`;
+  }
+  function sideFr(s) {
+    return `<div class="t3-side ${sideCls(s)}"><div class="t3-lab">${labTxt(s)}</div>` +
+      s.pts.map((p, i) => `<p class="frt t3-fr">${i + 1}. ${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p><div class="lv-exzh">${esc(p.zh)}</div>` +
+        (p.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(p.orig)}</div>` : '')).join('') + `</div>`;
+  }
+  /* ③ 說法文：每句先只給中文，自己用法文說，再按「看法文」對照 */
+  function sideSay(s) {
+    return `<div class="t3-side ${sideCls(s)}"><div class="t3-lab">${esc(s.lab)}</div>` +
+      s.pts.map((p, i) => `<div class="t3-say"><div class="t3-sayzh">${i + 1}. ${esc(p.zh)}</div>` +
+        `<button class="t3-peek" onclick="${N}.peek(this)">看法文</button>` +
+        `<div class="t3-sayfr" style="display:none"><p class="frt t3-fr">${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p>` +
+        (p.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(p.orig)}</div>` : '') + `</div></div>`).join('') + `</div>`;
+  }
+
+  /* 📖 總覽（12-02 Owen：「應該要有一個總覽我可以看著背」「應該不只遮住法文，要有連中文都要遮住的」） */
+  function overview() {
+    cur = null;
+    app().innerHTML = `<div class="lv-prompt">📖 ${C.noun}總覽</div>` +
+      `<div class="lv-btns" style="justify-content:center"><button onclick="${N}.home()">↩ 回${C.noun}</button>` +
+      OV_MODES.map((m, i) => `<button class="${i === OV_HIDE ? 'go' : ''}" onclick="${N}.ovHide(${i})">${m}</button>`).join('') + `</div>` +
+      `<div class="lv-hint" style="text-align:center">${['', C.ovHint1, C.ovHint2][OV_HIDE]}</div>` +
+      `<div class="t3-ov${OV_HIDE ? ' hide' : ''}${OV_HIDE === 2 ? ' hidezh' : ''}" id="${C.app}Ov">` +
+      T.map((it, n) => `<div class="t3-ovq"><div class="t3-ovh">${tags(it)} ${n + 1}.${C.ovHead ? ' ' + C.ovHead(it) : ''}</div>` +
+        `<p class="frt t3-fr t3-qfr">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh t3-qzh">${esc(it.zh)}</div>` +
+        (it.intro ? `<p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p><div class="lv-exzh">${esc(it.introZh || '')}</div>` : '') +
+        (has(it) ? it.sides.map(sideFr).join('') : `<div class="t3-empty">Lucas 還沒給這${C.unit}的問句：可以先自己想。</div>`) + `</div>`).join('') + `</div>`;
+    bindSay(app());
+    /* 被遮的句子：第一下只是打開（不觸發查字／發音） */
+    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab`).forEach(el => el.addEventListener('click', e => {
+      if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
+    }, true));
+    window.scrollTo(0, 0);
+  }
+  function ovHide(i) { OV_HIDE = i; overview(); }
+
+  function pick() {
+    const S = get(K_SRS, {}), K = get(K_KNOWN, {}), D = day(), t = today();
+    const ok = T.filter(it => has(it) && !D.skip.includes(it.id) && !(cur && cur.it.id === it.id) &&
+      !(K[it.id] && t - K[it.id].last < 14 * K[it.id].n));
+    const due = ok.filter(it => S[it.id] && S[it.id].due <= t).sort((a, b) => S[a.id].r - S[b.id].r || S[a.id].due - S[b.id].due);
+    if (due.length) return due[0];
+    const fresh = ok.filter(it => !S[it.id]);
+    /* 下堂課的先出（Lucas：課堂上是正式 performance，標了課次的要先準備），其餘照 Lucas 的順序（他說先背前面） */
+    return fresh.find(it => NEXT && lesNo(it.les) === NEXT) || fresh[0] || null;
+  }
+  function next() {
+    const it = pick();
+    if (!it) { app().innerHTML = `<div class="lv-done">今天該想的題目都想過了 👍<br><span style="font-size:.8rem;color:#607080">想多練可以從「全部」挑一${C.unit}。</span></div><div class="lv-btns" style="justify-content:center"><button onclick="${N}.home()">回到${C.noun}首頁</button></div>`; return; }
+    show(it);
+  }
+  function go(id) { const it = T.find(x => x.id === id); if (it) show(it); }
+
+  function exits() {
+    return `<div class="lv-exits"><button onclick="${N}.known()">✓ 會了</button><button onclick="${N}.skip()">⏭ 這題跳過</button>` +
+      `<button onclick="${N}.off()">今天先不要</button><button onclick="${N}.rep()">🚩 回報</button><button onclick="${N}.home()">↩ 首頁</button></div>`;
+  }
+  function show(it) {
+    cur = { it, t0: Date.now(), stage: has(it) ? 1 : 0 };
+    app().innerHTML = `<div class="t3-head">${tags(it)}</div>` +
+      `<p class="frt t3-q">${frTokHtml(it.fr, it.tok, false)}</p>` +
+      `<div class="lv-btns" style="justify-content:center">${wpSayBtn(it.fr).replace('>🔊<', '>🔊 聽考官念<')}</div>` +
+      `<details class="t3-frq"><summary>🀄 中文翻譯${C.zhBy ? C.zhBy : ''}</summary><div class="t3-zhq">${esc(it.zh)}</div>` +
+      (it.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(it.orig)}</div>` : '') + `</details>` +
+      (has(it) ? `<div class="t3-hint">${C.hint(it)}</div>` +
+        `<div class="lv-btns" style="justify-content:center;margin-top:14px"><button class="go" onclick="${N}.flip()">想好了，看 Lucas 的</button></div>` + exits()
+        : `<div class="t3-hint">Lucas 還沒給這${C.unit}的問句，可以先自己想；他補上之後重新下載 Excel 就會出現。</div>` +
+          `<div class="lv-btns" style="justify-content:center;margin-top:14px"><button onclick="${N}.home()">↩ 回${C.noun}</button></div>`);
+    bindSay(app());
+  }
+  function peek(b) { const f = b.nextElementSibling; f.style.display = ''; b.remove(); bindSay(f); }
+  function peekAll() { app().querySelectorAll('.t3-peek').forEach(peek); }
+  function flip() {
+    if (!cur || cur.stage !== 1) return;
+    cur.stage = 2; const it = cur.it;
+    const q = app().querySelector('.t3-hint'); if (q) q.remove();
+    const b = app().querySelector(`.lv-btns [onclick="${N}.flip()"]`); if (b) b.parentNode.remove();
+    const box = document.createElement('div'); box.id = C.app + 'Box';
+    box.innerHTML = `<div class="t3-sub">① Lucas 的${C.what}（中文）</div>` + it.sides.map(sideZh).join('') +
+      `<div class="t3-sub">${C.rateZhQ}</div><div class="lv-btns t3-rate" style="justify-content:center">` +
+      `<button class="go" onclick="${N}.rateZh(2)">都想到了</button><button onclick="${N}.rateZh(1)">想到一部分</button><button onclick="${N}.rateZh(0)">沒想到</button></div>`;
+    app().insertBefore(box, app().querySelector('.lv-exits'));
+  }
+  function rateZh(r) {
+    if (!cur || cur.stage !== 2) return;
+    cur.stage = 3; cur.rz = r; const it = cur.it;
+    document.getElementById(C.app + 'Box').innerHTML = `<div class="t3-sub">② 現在用法文說出來：看中文，先自己說，再按「看法文」對照</div>` +
+      (it.intro ? `<div class="t3-say"><div class="t3-sayzh">總論點：${esc(it.introZh || '')}</div><button class="t3-peek" onclick="${N}.peek(this)">看法文</button>` +
+        `<div class="t3-sayfr" style="display:none"><p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p></div></div>` : '') +
+      it.sides.map(sideSay).join('') +
+      `<div class="lv-btns" style="justify-content:center"><button onclick="${N}.peekAll()">全部看法文</button></div>` +
+      `<div class="t3-sub">法文說得出來嗎？</div><div class="lv-btns t3-rate" id="${C.app}RateFr" style="justify-content:center">` +
+      `<button class="go" onclick="${N}.rate(2)">說得出來</button><button onclick="${N}.rate(1)">說出一部分</button><button onclick="${N}.rate(0)">說不出來</button></div>` +
+      `<div class="lv-hint">法文點兩下可以查字</div>`;
+  }
+  function rate(r) {
+    if (!cur || cur.stage !== 3) return;
+    cur.stage = 4; const it = cur.it, S = get(K_SRS, {}), t = today();
+    const s = S[it.id] || { lv: -1, n: 0 };
+    if (r === 2) { s.lv = Math.min(GAP.length - 1, s.lv + 1); s.due = t + GAP[s.lv]; }
+    else { s.lv = Math.max(-1, s.lv - (r === 0 ? 1 : 0)); s.due = t + (r === 1 ? 2 : 1); }
+    s.r = r; s.rz = cur.rz; s.n++; s.last = Date.now(); S[it.id] = s; put(K_SRS, S);
+    const D = day(); D.n++; put(K_DAY, D);
+    const R = ['bad', 'part', 'ok'];
+    logSend([{ k: C.log + ':' + it.id, r: R[cur.rz], qt: C.log + 'zh', ms: Date.now() - cur.t0, ts: Date.now() },
+             { k: C.log + ':' + it.id, r: R[r], qt: C.log + 'fr', ms: Date.now() - cur.t0, ts: Date.now() }]);
+    peekAll();
+    const rb = document.getElementById(C.app + 'RateFr');
+    const msg = ['明天再練一次', '後天再回來補', '👍 隔久一點再考你'][r];
+    if (rb) rb.outerHTML = `<div class="t3-sub" style="text-align:center">${msg}</div>` +
+      `<div class="lv-btns" style="justify-content:center;margin-top:8px"><button class="go" id="${C.app}Next" onclick="${N}.next()">下一${C.unit}</button></div>`;
+    bindSay(app());
+  }
+  function known() {
+    if (!cur) return; const K = get(K_KNOWN, {}), k = K[cur.it.id] || { n: 0 };
+    k.n++; k.last = today(); K[cur.it.id] = k; put(K_KNOWN, K);
+    logSend([{ k: C.log + ':' + cur.it.id, r: 'known', qt: C.log, ts: Date.now() }]); next();
+  }
+  function skip() {
+    if (!cur) return; const D = day(); if (!D.skip.includes(cur.it.id)) D.skip.push(cur.it.id); put(K_DAY, D);
+    logSend([{ k: C.log + ':' + cur.it.id, r: 'skip', qt: C.log, ts: Date.now() }]); next();
+  }
+  function off() { const D = day(); D.off = true; put(K_DAY, D); cur = null; home(); }
+  function unOff() { const D = day(); D.off = false; put(K_DAY, D); next(); }
+  function rep() {
+    if (!cur) return;
+    const note = window.prompt('這題哪裡怪？（中文怪、法文錯、區塊分得不對…）');
+    if (!note) return;
+    try { fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k: C.log + ':' + cur.it.id, type: 'other', note: note.slice(0, 1000), qt: C.log }) }).catch(() => {}); } catch (e) {}
+    alert('收到，下次整理時會看。');
+  }
+  document.addEventListener('keydown', e => {
+    const P = document.getElementById(C.panel);
+    if (!cur || !P || !P.classList.contains('active')) return;
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'Enter') { if (cur.stage === 1) flip(); else { const b = document.getElementById(C.app + 'Next'); if (b) b.click(); } }
+    else if (cur.stage === 2 && /^[123]$/.test(e.key)) rateZh(3 - +e.key);
+    else if (cur.stage === 3 && /^[123]$/.test(e.key)) rate(3 - +e.key);
+  });
+  window[N] = { open, home: () => { cur = null; home(); }, next, go, flip, rateZh, rate, peek, peekAll, overview, ovHide, known, skip, off, unOff, rep };
 }
 
-/* 骨架卡：Lucas 這堂課講的 T3 結構＋考場重點（逐字稿 2026-12-02）；句型照標準法文 */
-function skeleton() {
-  return `<details class="t3-skel"><summary>🧱 第三題怎麼講（Lucas 的骨架）</summary>
+/* ══ 💬 口說三 ══ */
+makeDrill({
+  name: 'LT3P', app: 't3App', panel: 't3Panel', file: 'lucas/t3.js', data: 'LT3', key: 'tcfmock_t3', log: 't3',
+  title: '💬 口說第三題：先想中文，再說法文', noun: '觀點題', unit: '題', what: '論點',
+  intro: '聽到題目 → 先用中文想正反兩面 → 再用法文說出來。', rateZhQ: '你剛剛想到幾個？',
+  listLine: it => esc(it.fr), listSub: it => esc(it.zh),
+  ovHint1: '論點的法文模糊了：看中文先自己說，點一下那句才顯示', ovHint2: '只留題目：先自己想正反、用法文說，點一下才顯示中文或法文',
+  hint(it) {
+    if (it.intro || /單一/.test(it.note)) return 'Lucas：這題適合<b>只講一個觀點、分三點</b>。先想：你會選什麼？三個理由？';
+    if (it.note) return 'Lucas：' + esc(it.note) + '。先想：你選哪一邊？三個理由？';
+    return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
+  },
+  /* 骨架卡：Lucas 這堂課講的 T3 結構＋考場重點（逐字稿 2026-12-02）；句型照標準法文 */
+  skeleton: () => `<details class="t3-skel"><summary>🧱 第三題怎麼講（Lucas 的骨架）</summary>
   <ol>
     <li><b>開頭</b>：點題＋有人這樣想、有人那樣想＋我的看法<br>
       <span class="fr">Dans la société actuelle, ce phénomène a déclenché de vifs débats.</span>${wpSayBtn('Dans la société actuelle, ce phénomène a déclenché de vifs débats.')}<br>
@@ -59,174 +247,29 @@ function skeleton() {
   <div class="t3-tip">⏱ 4 分半要<b>講滿</b>；太短就多加例子。考官會中途追問（最多可能 3 題）：<b>一定要聽懂</b>，沒聽清楚就請他重複，回答一兩句就好，再回到自己的架構。</div>
   <div class="t3-tip">要拿 10 分：時間抓好、內容對題、語速快。考場上題目是考官念的，<b>沒有紙、沒有準備時間</b>。</div>
   <div class="t3-tip" style="color:#607080">✏️ Lucas 原表寫 Certains se soutiennent en affirmant que… tandis que d’autres réfutent en disant que…：se soutenir 不是「主張」、réfuter 要接受詞，這裡照標準法文寫。</div>
-  </details>`;
-}
-
-function home() {
-  const D = day(), S = get(K_SRS, {}), t = today();
-  const due = T.filter(it => S[it.id] && S[it.id].due <= t).length, fresh = T.filter(it => !S[it.id]).length;
-  app().innerHTML = `<div class="lv-prompt">💬 口說第三題：先想中文，再說法文</div>` + skeleton() +
-    `<div class="lv-done">${D.off ? '今天先不練觀點題了。' : (D.n ? `今天練過 <b>${D.n}</b> 題。` : '聽到題目 → 先用中文想正反兩面 → 再用法文說出來。')}` +
-    `${!D.off && (due || fresh) ? `<br><span style="font-size:.8rem;color:#607080">${due ? '有題目該回來了' : '還有沒練過的題目'}</span>` : ''}</div>` +
-    `<div class="lv-btns" style="justify-content:center">` +
-    (D.off ? `<button class="go" onclick="LT3P.unOff()">還是要練</button>` : `<button class="go" onclick="LT3P.next()">${D.n ? '再練一題' : '開始練一題'}</button>`) +
-    `<button onclick="LT3P.overview()">📖 總覽（看著背）</button></div>` +
-    `<details class="t3-all"><summary>全部 ${T.length} 題（點一題直接練）</summary>` +
-    T.map(it => { const s = S[it.id]; const m = !s ? '' : s.r === 2 ? '　✓' : s.r === 1 ? '　◐' : '　·';
-      return `<button onclick="LT3P.go('${it.id}')"><span class="t3-cat">${esc(it.cat)}</span> ${esc(it.fr)}<span style="color:#445060">${m}</span><div class="t3-zhs">${esc(it.zh)}</div></button>`; }).join('') +
-    `</details>`;
-  bindSay(app());
-}
-
-/* 📖 總覽：全部攤開看著背；三種看法（12-02 Owen：「應該不只遮住法文，要有連中文都要遮住的」）
-   全部顯示 → 🙈 遮法文（看中文自己說法文）→ 🙈🙈 中法都遮（只看題目，自己想正反再說法文）；被遮的那一句點一下才顯示 */
-let OV_HIDE = 0;
-const OV_MODES = ['👀 全部顯示', '🙈 遮住法文', '🙈 中文法文都遮'];
-function overview() {
-  cur = null;
-  app().innerHTML = `<div class="lv-prompt">📖 觀點題總覽</div>` +
-    `<div class="lv-btns" style="justify-content:center"><button onclick="LT3P.home()">↩ 回觀點題</button>` +
-    OV_MODES.map((m, i) => `<button class="${i === OV_HIDE ? 'go' : ''}" onclick="LT3P.ovHide(${i})">${m}</button>`).join('') + `</div>` +
-    `<div class="lv-hint" style="text-align:center">${['', '論點的法文模糊了：看中文先自己說，點一下那句才顯示', '只留題目：先自己想正反、用法文說，點一下才顯示中文或法文'][OV_HIDE]}</div>` +
-    `<div class="t3-ov${OV_HIDE ? ' hide' : ''}${OV_HIDE === 2 ? ' hidezh' : ''}" id="t3Ov">` +
-    T.map((it, n) => `<div class="t3-ovq"><div class="t3-ovh"><span class="t3-cat">${esc(it.cat)}</span> ${n + 1}.</div>` +
-      `<p class="frt t3-fr t3-qfr">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh t3-qzh">${esc(it.zh)}</div>` +
-      (it.intro ? `<p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p><div class="lv-exzh">${esc(it.introZh || '')}</div>` : '') +
-      it.sides.map(sideFr).join('') + `</div>`).join('') + `</div>`;
-  bindSay(app());
-  /* 被遮的句子：第一下只是打開（不觸發查字／發音） */
-  app().querySelectorAll('#t3Ov p.t3-fr, #t3Ov .lv-exzh, #t3Ov .t3-lab').forEach(el => el.addEventListener('click', e => {
-    if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
-  }, true));
-  window.scrollTo(0, 0);
-}
-function ovHide(i) { OV_HIDE = i; overview(); }
-
-function pick() {
-  const S = get(K_SRS, {}), K = get(K_KNOWN, {}), D = day(), t = today();
-  const ok = T.filter(it => !D.skip.includes(it.id) && !(cur && cur.it.id === it.id) &&
-    !(K[it.id] && t - K[it.id].last < 14 * K[it.id].n));
-  const due = ok.filter(it => S[it.id] && S[it.id].due <= t).sort((a, b) => S[a.id].r - S[b.id].r || S[a.id].due - S[b.id].due);
-  if (due.length) return due[0];
-  const fresh = ok.filter(it => !S[it.id]);
-  if (fresh.length) return fresh[0];   /* 照 Lucas 的順序（他說先背前面） */
-  return null;
-}
-
-function next() {
-  const it = pick();
-  if (!it) { app().innerHTML = `<div class="lv-done">今天該想的題目都想過了 👍<br><span style="font-size:.8rem;color:#607080">想多練可以從「全部題目」挑一題。</span></div><div class="lv-btns" style="justify-content:center"><button onclick="LT3P.home()">回到觀點題首頁</button></div>`; return; }
-  show(it);
-}
-function go(id) { const it = T.find(x => x.id === id); if (it) show(it); }
-
-function hint(it) {
-  if (it.intro || /單一/.test(it.note)) return 'Lucas：這題適合<b>只講一個觀點、分三點</b>。先想：你會選什麼？三個理由？';
-  if (it.note) return 'Lucas：' + esc(it.note) + '。先想：你選哪一邊？三個理由？';
-  return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
-}
-function exits() {
-  return `<div class="lv-exits"><button onclick="LT3P.known()">✓ 會了</button><button onclick="LT3P.skip()">⏭ 這題跳過</button>` +
-    `<button onclick="LT3P.off()">今天先不要</button><button onclick="LT3P.rep()">🚩 回報</button><button onclick="LT3P.home()">↩ 首頁</button></div>`;
-}
-function show(it) {
-  cur = { it, t0: Date.now(), stage: 1 };
-  app().innerHTML = `<div class="t3-head"><span class="t3-cat">${esc(it.cat)}</span></div>` +
-    `<p class="frt t3-q">${frTokHtml(it.fr, it.tok, false)}</p>` +
-    `<div class="lv-btns" style="justify-content:center">${wpSayBtn(it.fr).replace('>🔊<', '>🔊 聽考官念<')}</div>` +
-    `<details class="t3-frq"><summary>🀄 中文翻譯</summary><div class="t3-zhq">${esc(it.zh)}</div>` +
-    (it.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(it.orig)}</div>` : '') + `</details>` +
-    `<div class="t3-hint">${hint(it)}</div>` +
-    `<div class="lv-btns" style="justify-content:center;margin-top:14px"><button class="go" onclick="LT3P.flip()">想好了，看 Lucas 的</button></div>` + exits();
-  bindSay(app());
-}
-
-function sideZh(s) {
-  return `<div class="t3-side ${s.lab === '反方' ? 'con' : 'pro'}"><div class="t3-lab">${esc(s.lab)}${s.claim ? '：' + esc(s.claim) : ''}</div>` +
-    `<ol>${s.pts.map(p => `<li>${esc(p.zh)}</li>`).join('')}</ol></div>`;
-}
-function sideFr(s) {
-  return `<div class="t3-side ${s.lab === '反方' ? 'con' : 'pro'}"><div class="t3-lab">${esc(s.lab)}${s.claim ? '：' + esc(s.claim) : ''}</div>` +
-    s.pts.map((p, i) => `<p class="frt t3-fr">${i + 1}. ${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p><div class="lv-exzh">${esc(p.zh)}</div>` +
-      (p.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(p.orig)}</div>` : '')).join('') + `</div>`;
-}
-/* ③ 說法文：每點先只給中文，自己用法文說，再按「看法文」對照 */
-function sideSay(s, si) {
-  return `<div class="t3-side ${s.lab === '反方' ? 'con' : 'pro'}"><div class="t3-lab">${esc(s.lab)}</div>` +
-    s.pts.map((p, i) => `<div class="t3-say"><div class="t3-sayzh">${i + 1}. ${esc(p.zh)}</div>` +
-      `<button class="t3-peek" onclick="LT3P.peek(this)">看法文</button>` +
-      `<div class="t3-sayfr" style="display:none"><p class="frt t3-fr">${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p>` +
-      (p.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(p.orig)}</div>` : '') + `</div></div>`).join('') + `</div>`;
-}
-function peek(b) { const f = b.nextElementSibling; f.style.display = ''; b.remove(); bindSay(f); }
-function peekAll() { app().querySelectorAll('.t3-peek').forEach(peek); }
-function flip() {
-  if (!cur || cur.stage !== 1) return;
-  cur.stage = 2; const it = cur.it;
-  const q = app().querySelector('.t3-hint'); if (q) q.remove();
-  const b = app().querySelector('.lv-btns [onclick="LT3P.flip()"]'); if (b) b.parentNode.remove();
-  const box = document.createElement('div'); box.id = 't3Box';
-  box.innerHTML = `<div class="t3-sub">① Lucas 的論點（中文）</div>` + it.sides.map(sideZh).join('') +
-    `<div class="t3-sub">你剛剛想到幾個？</div><div class="lv-btns t3-rate" style="justify-content:center">` +
-    `<button class="go" onclick="LT3P.rateZh(2)">都想到了</button><button onclick="LT3P.rateZh(1)">想到一部分</button><button onclick="LT3P.rateZh(0)">沒想到</button></div>`;
-  app().insertBefore(box, app().querySelector('.lv-exits'));
-}
-function rateZh(r) {
-  if (!cur || cur.stage !== 2) return;
-  cur.stage = 3; cur.rz = r; const it = cur.it;
-  document.getElementById('t3Box').innerHTML = `<div class="t3-sub">② 現在用法文說出來：看中文，先自己說，再按「看法文」對照</div>` +
-    (it.intro ? `<div class="t3-say"><div class="t3-sayzh">總論點：${esc(it.introZh || '')}</div><button class="t3-peek" onclick="LT3P.peek(this)">看法文</button>` +
-      `<div class="t3-sayfr" style="display:none"><p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p></div></div>` : '') +
-    it.sides.map(sideSay).join('') +
-    `<div class="lv-btns" style="justify-content:center"><button onclick="LT3P.peekAll()">全部看法文</button></div>` +
-    `<div class="t3-sub">法文說得出來嗎？</div><div class="lv-btns t3-rate" id="t3RateFr" style="justify-content:center">` +
-    `<button class="go" onclick="LT3P.rate(2)">說得出來</button><button onclick="LT3P.rate(1)">說出一部分</button><button onclick="LT3P.rate(0)">說不出來</button></div>` +
-    `<div class="lv-hint">法文點兩下可以查字</div>`;
-}
-function rate(r) {
-  if (!cur || cur.stage !== 3) return;
-  cur.stage = 4; const it = cur.it, S = get(K_SRS, {}), t = today();
-  const s = S[it.id] || { lv: -1, n: 0 };
-  if (r === 2) { s.lv = Math.min(GAP.length - 1, s.lv + 1); s.due = t + GAP[s.lv]; }
-  else { s.lv = Math.max(-1, s.lv - (r === 0 ? 1 : 0)); s.due = t + (r === 1 ? 2 : 1); }
-  s.r = r; s.rz = cur.rz; s.n++; s.last = Date.now(); S[it.id] = s; put(K_SRS, S);
-  const D = day(); D.n++; put(K_DAY, D);
-  const R = ['bad', 'part', 'ok'];
-  logSend([{ k: 't3:' + it.id, r: R[cur.rz], qt: 't3zh', ms: Date.now() - cur.t0, ts: Date.now() },
-           { k: 't3:' + it.id, r: R[r], qt: 't3fr', ms: Date.now() - cur.t0, ts: Date.now() }]);
-  peekAll();
-  const rb = document.getElementById('t3RateFr');
-  const msg = ['明天再練一次', '後天再回來補', '👍 隔久一點再考你'][r];
-  if (rb) rb.outerHTML = `<div class="t3-sub" style="text-align:center">${msg}</div>` +
-    `<div class="lv-btns" style="justify-content:center;margin-top:8px"><button class="go" id="t3Next" onclick="LT3P.next()">下一題</button></div>`;
-  bindSay(app());
-}
-function known() {
-  if (!cur) return; const K = get(K_KNOWN, {}), k = K[cur.it.id] || { n: 0 };
-  k.n++; k.last = today(); K[cur.it.id] = k; put(K_KNOWN, K);
-  logSend([{ k: 't3:' + cur.it.id, r: 'known', qt: 't3', ts: Date.now() }]); next();
-}
-function skip() {
-  if (!cur) return; const D = day(); if (!D.skip.includes(cur.it.id)) D.skip.push(cur.it.id); put(K_DAY, D);
-  logSend([{ k: 't3:' + cur.it.id, r: 'skip', qt: 't3', ts: Date.now() }]); next();
-}
-function off() { const D = day(); D.off = true; put(K_DAY, D); cur = null; home(); }
-function unOff() { const D = day(); D.off = false; put(K_DAY, D); next(); }
-function rep() {
-  if (!cur) return;
-  const note = window.prompt('這題哪裡怪？（中文怪、法文錯、題目分類…）');
-  if (!note) return;
-  try { fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ k: 't3:' + cur.it.id, type: 'other', note: note.slice(0, 1000), qt: 't3' }) }).catch(() => {}); } catch (e) {}
-  alert('收到，下次整理時會看。');
-}
-document.addEventListener('keydown', e => {
-  if (!cur || !document.getElementById('t3Panel') || !document.getElementById('t3Panel').classList.contains('active')) return;
-  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key === 'Enter') { if (cur.stage === 1) flip(); else { const b = document.getElementById('t3Next'); if (b) b.click(); } }
-  else if (cur.stage === 2 && /^[123]$/.test(e.key)) rateZh(3 - +e.key);
-  else if (cur.stage === 3 && /^[123]$/.test(e.key)) rate(3 - +e.key);
+  </details>`,
 });
 
-window.LT3P = { open, home: () => { cur = null; home(); }, next, go, flip, rateZh, rate, peek, peekAll, overview, ovHide, known, skip, off, unOff, rep };
+/* ══ 🛎 口說二：情境問句（口语T2） ══
+   區塊名稱是 Claude 分的（Lucas 表上只有一句一句的問句）；題目中文是 Claude 翻的 */
+makeDrill({
+  name: 'LT2P', app: 't2App', panel: 't2Panel', file: 'lucas/t2s.js', data: 'LT2S', key: 'tcfmock_t2s', log: 't2s',
+  title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
+  intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
+  zhBy: '（Claude 翻）', sideCls: () => 'ask',
+  who: it => it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : '',
+  listLine: it => esc(it.title), listSub: it => esc(it.zh),
+  ovHead: it => esc(it.title),
+  ovHint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', ovHint2: '只留題目：先自己想區塊、用法文問，點一下才顯示中文或法文',
+  hint: it => `先用中文想：<b>3–4 個區塊，每塊 2–4 個問題</b>（總共 10–12 個）。<br>題目括號裡就是考官給的方向。` +
+    (it.who ? `<br>Lucas 這題的問句用 <b>${it.who}</b>。` : ''),
+  /* Lucas 12-02 課堂講的 T2 考法（逐字稿） */
+  skeleton: () => `<details class="t3-skel"><summary>🧱 第二題怎麼問（Lucas 講的）</summary>
+  <div class="t3-tip">⏱ <b>2 分鐘準備</b>：有紙筆，寫關鍵字就好 → <b>3 分半提問</b>，考官回答。</div>
+  <div class="t3-tip">📦 <b>分區塊問</b>：一塊問完再換下一塊（例如旅遊：景點 → 交通 → 住宿 → 餐廳），不要一題一個主題跳來跳去。每塊問 2–4 句，總共大約 10–12 個問題。</div>
+  <div class="t3-tip">💬 這是<b>日常聊天</b>，不需要高級句型，越自然、越流暢分數越高。<span class="fr">Est-ce que…?</span>、直接用語調問、倒裝都可以。</div>
+  <div class="t3-tip">🙋 看清楚自己的角色：對朋友用 <span class="fr">tu</span>，對店員、仲介、櫃台用 <span class="fr">vous</span>，整場不要換來換去。</div>
+  <div class="t3-tip">🗂 一共 14 個主題，換主題用字就不一樣：每個主題都要練過。照顧小孩、文化產品推薦比較難；課程、旅遊最簡單。</div>
+  </details>`,
+});
 })();
