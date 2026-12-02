@@ -2,7 +2,7 @@
    Owen：「遊戲可以設計這個選擇題：如果你想問 XXX（中文）要選哪個，當然要一些更精準的部分」
    - 練的是口說第二題（向考官發問）＝寫作第一題（給朋友資訊）的同一組欄位：時間／地點交通／價格／規定／需求／天氣／內容
    - ⭐「精準」：錯的三個選項都是同一類、意思相近的真問句（開始 vs 結束、折扣 vs 學生折扣…），
-     意思一樣的問法標 same，⛔ 不會互當錯誤選項；⛔ 法文一句都不自己寫（全部出自口語寶典）
+     意思一樣的問法標 same，⛔ 不會互當錯誤選項；⛔ 法文一句都不自己寫（出自口語寶典＋12-02 加 Lucas「T2 100問」99 句，多 5 類：住宿租房／附近當地／工作公司／商品送貨／請對方給建議）
    - 答完提醒：考試真正計分的是「聽懂考官回答再接話」（11/8 Lucas 諮詢＋官方評分項），這題只練第一步
    - 內容：私人空間 exam_isle/t2_ask.js（寶典衍生，⛔ 不進公開 repo）；沒登入就不出題、不擋路
    - 跳過三層：會了／⏭ 跳過／今天先不要；跳過不計分、不進複習
@@ -56,7 +56,7 @@ function distract(it){
 function tail(){ return '<div class="row2"><button class="btn ghost" id="akKnow">會了</button><button class="btn ghost" id="akSkip">⏭ 跳過</button><button class="btn ghost" id="akOff">今天先不要</button></div>'; }
 function ask(it, cont){
   var t0=Date.now(), fin=false, kind='🛎️ 問句選擇', sl=slotOf(it.slot), opts=shuf([it].concat(distract(it)));
-  var who=it.slot==='fete'?'對朋友（tu）':'對櫃台、店員（vous）';
+  var who=(it.slot==='fete'||it.tu)?'對朋友（tu）':'用 vous（對櫃台、店員、同事）';
   openSheet('<h3>🛎️ 你想問…… <small>'+sl.em+' '+esc(sl.name)+'</small></h3>'+
     '<div class="story" style="font-size:1.2em;text-align:center">「'+esc(it.zh)+'」</div>'+
     '<div class="muted" style="text-align:center">'+who+'，要選哪一句？</div>'+
