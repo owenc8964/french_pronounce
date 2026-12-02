@@ -225,6 +225,257 @@ def build_t2(wb, nlp):
     return items
 
 
+# ══ 12-02 第二批：Owen「要能完全取代 Lucas 的網頁跟 sheet」══
+# 🛎 口說二「T2 100问」→ t2q.js（照 Lucas 的大類／小類排）
+# 💬 口說三「T3 句型结构参考」＋「表达法」＋萬用開頭結尾 → t3x.js
+# 法文照標準法文修、原文留 orig；Lucas 沒給中文的例句 → Claude 翻（頁面標「Claude 翻」）
+Q100_FR_FIX = [('Quel est le tariff', 'Quel est le tarif'), ('Est-ce queles', 'Est-ce que les'),
+               ('Questions sur la situation des déplacements domicile-travail', 'Comment se passent les trajets domicile-travail ?')]
+Q100_ZH_FIX = [('大廈', '大樓'), ('鐵站名稱', '地鐵站名稱'), ('價格式多少', '價格是多少'), ('菜市場', '傳統市場'), ('崗位', '職位'),
+               ('物業費', '管理費'), ('公交方式', '大眾運輸方式'), ('公交運營時間', '大眾運輸營運時間'), ('乘坐需要辦卡與否', '要不要辦卡'),
+               ('乘坐公交', '搭大眾運輸'), ('計劃', '計畫'), ('傢俱', '家具'), ('保質期', '保存期限'), ('著裝', '服裝'), ('工資', '薪水'), ('組織者', '主辦人'), ('週中', '平日'), ('工作日', '平日'), ('預定', '預約'), ('派送', '送貨'), ('退費', '退款')]
+
+
+def q100zh(s):
+    s = zh(str(s)).rstrip('？?').strip()
+    for a, b in Q100_ZH_FIX:
+        s = s.replace(a, b)
+    return t2zh(s)
+
+
+def build_q100(wb, nlp):
+    secs, cat = [], None
+    for r in wb['T2 100问'].iter_rows(values_only=True):
+        r = tuple(r) + (None,) * 8
+        if not r[4] or r[4] == '问题法语':
+            continue
+        if r[2]:
+            cat = q100zh(r[2]); secs.append({'h': cat, 'rows': []})
+        raw = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', str(r[4])).replace('？', '?')).strip()
+        f = raw
+        for a, b in Q100_FR_FIX:
+            f = f.replace(a, b)
+        f = re.sub(r'\s*\?$', '', f).strip() + ' ?'
+        row = {'lab': q100zh(r[3] or ''), 'fr': f, 'zh': q100zh(r[5] or '') + '？'}
+        if re.sub(r'\s*\?\s*$', '', f) != re.sub(r'\s*\?\s*$', '', raw):
+            row['orig'] = raw
+        secs[-1]['rows'].append(row)
+    rows = [x for s in secs for x in s['rows']]
+    for x, tk in zip(rows, tag(nlp, [x['fr'] for x in rows])):
+        x['tok'] = tk
+    return secs
+
+
+# 句型結構參考：Lucas 只給標題＋句型＋例句，例句中文 Claude 翻（用例句開頭對）
+SX_FR_FIX = [('tandis que elle', 'tandis qu’elle'), ("l'une des meilleurs", "l'une des meilleures"), ('décider de farie', 'décider de faire')]
+SX_ZH_FIX = [('喜歡做某事', '想做某事（j’aimerais＝我想要，不是「喜歡」）')]
+SX_ZH = {
+    'Le réchauffement climatique a des': '全球暖化對生物多樣性有嚴重的影響。所以必須趕快採取措施，減少溫室氣體排放。',
+    'Il faut d\'abord sensibiliser': '首先要讓民眾意識到保護環境的必要，然後提供他們有效行動需要的工具。',
+    'La première étape consiste': '第一步是找出問題的原因，接著才能思考可能的解決辦法。',
+    'Comme les conditions de travail': '因為工作條件變差，很多員工離開了公司。',
+    'La pollution de l\'air a des': '空氣污染對公共衛生影響很嚴重，因此採取更嚴格的環境政策非常重要。',
+    'L\'augmentation des loyers': '大城市房租上漲，讓中產階級越來越住不起；結果很多居民被迫搬到更遠的郊區。',
+    'Le télétravail offre de nombreux': '遠距工作有很多好處，像是少了通勤、比較能兼顧工作和生活。不過它也有缺點，例如跟人隔絕、很難把工作和休閒時間分開。',
+    'La technologie améliore sans cesse': '科技不斷提升企業的效率，但也可能讓一些傳統工作消失，尤其是低技術的產業。',
+    'Les récentes avancées dans le domaine': '醫學最近的進步讓一些原本治不好的病能治好了，但也引發人體實驗方面的倫理問題。',
+    'La mondialisation permet': '全球化讓各國能交流想法和文化；此外，它讓企業更容易進入新市場，促進經濟發展。',
+    'Le gouvernement a lancé': '政府推出一系列經濟改革，想在危機後振興經濟；另外，也應該推出社會政策保護最弱勢的人。',
+    'Une alimentation équilibrée serait': '均衡飲食不只對預防疾病很重要，對長期維持身心健康也很重要。',
+    'C’est l’innovation technologique': '正是科技創新會改變我們生活和工作的方式。',
+    'C’est la créativité dans le travail': '我們該激發的，正是工作上的創造力，這樣才能找到創新的解決辦法。',
+    'Le problème serait trop grave': '這個問題太嚴重了，不能忽視。',
+    'La technologie joue un rôle': '科技在教育上扮演重要的角色。',
+    'L’éducation écologique serait': '環境教育可能是讓年輕人有環保意識最好的方法之一。',
+    'De nos jours, la société devient': '現在社會變得越來越現代、越來越有活力。',
+    'D’un côté, vivre en ville': '一方面，住在城市機會比較多；另一方面，那裡的生活常常壓力很大。',
+    'Les bénéfices de l\'intelligence': '人工智慧的好處大於壞處，因為它能改善工業流程、讓日常生活更方便，還在醫學和研究領域開啟新的可能。',
+    'Je voudrais souligner': '我想強調教育的重要，因為教育是未來的關鍵，讓每個人都有發揮潛力、對社會做出正面貢獻的工具。',
+    'Il faudrait faire quelque chose pour encourager': '應該做點什麼來鼓勵科技創新，像是投資研究、支持推動社會進步的新創公司。',
+    'J\'aimerais faire quelque chose': '我想做點什麼，在學校推廣健康飲食，因為更好的營養教育可以預防很多飲食不良造成的疾病，也能提升年輕人的生活品質。',
+    'Il est indispensable que les étudiants': '學生一定要能有效使用數位工具。',
+    'Il est indispensable que les enfants': '孩子一定要受到保護，遠離危險。',
+    'Bien que les nouvelles technologies': '雖然新科技有好處，但也可能讓人更孤立，減少真正的人際互動。',
+    'Nous devons investir dans': '我們必須投資教育和職業訓練，讓年輕世代更能面對未來經濟和科技的挑戰。',
+    'En faisant du sport': '規律運動就能保持健康。',
+    'Le télétravail permet aux employés': '遠距工作讓員工能把時間安排得更好。',
+    'Les méthodes d\'enseignement': '教學方法直接影響學生的學習動機。',
+    'Le tourisme a un impact': '觀光對當地經濟有正面的影響。',
+    'Les transports publics contribuent': '大眾運輸有助於減少空氣污染。',
+    'Le manque de sommeil': '睡眠不足可能傷害健康。',
+    'Les habitants peuvent profiter': '居民可以利用綠地放鬆。',
+    'De nombreuses entreprises cherchent': '很多公司想辦法降低營運成本。',
+    'Il est important d\'essayer': '試著理解別人的意見很重要。',
+    'Certaines entreprises décident': '有些公司決定讓員工遠距工作。',
+    'Les étudiants devraient participer': '學生應該參加學校活動。',
+    'Les embouteillages empêchent': '塞車讓很多員工沒辦法準時上班。',
+    'Les entreprises devraient offrir': '公司應該提供員工更多培訓機會。',
+}
+
+
+def sxzh(f):
+    n = lambda x: x.replace('’', "'")
+    for k, v in SX_ZH.items():
+        if n(f).startswith(n(k)):
+            return v
+    sys.exit('句型結構參考有新例句沒有中文 → 在 SX_ZH 加：' + f[:60])
+
+
+def fixfr(s, fixes):
+    s0 = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s).replace('\xa0', ' ')).strip()
+    s1 = s0
+    for a, b in fixes:
+        s1 = s1.replace(a, b)
+    q = lambda x: x.replace('‘', "'").replace('’', "'")
+    return s1, (s0 if q(s1) != q(s0) else None)
+
+
+def build_sx(wb, nlp):
+    secs = []
+    for r in wb['T3 句型结构参考'].iter_rows(values_only=True):
+        r = tuple(r) + (None,) * 6
+        no = str(r[1] or '')
+        if not r[2] or no in ('序号', '1.0'):      # 1.0 議論文樣本 → 放在「萬用開頭結尾」
+            continue
+        labs, rows = [], []
+        for ln in str(r[2]).split('\n'):
+            ln = ln.strip()
+            if not ln:
+                continue
+            cjk = re.search(r'[一-鿿]', ln)
+            is_ex = re.search(r'[^.]\.$', ln) and len(ln) > 25
+            if is_ex:
+                f, orig = fixfr(ln, SX_FR_FIX)
+                row = {'k': 'ex', 'fr': f, 'zh': sxzh(f)}
+                if orig:
+                    row['orig'] = orig
+                rows.append(row)
+            elif cjk or re.match(r"^It's", ln):
+                labs.append(zh(ln))
+            else:
+                f, orig = fixfr(ln, SX_FR_FIX)
+                row = {'k': 'pat', 'fr': f}
+                if orig:
+                    row['orig'] = orig
+                rows.append(row)
+        h = '・'.join(labs)
+        for a, b in SX_ZH_FIX:
+            h = h.replace(a, b)
+        secs.append({'h': h, 'no': int(float(no)) if re.match(r'^[\d.]+$', no) else 0, 'rows': rows})
+    return secs
+
+
+# 表达法：一行「法文 中文」；Lucas 只寫法文的那幾行 → Claude 補中文
+EX_FR_FIX = [('jouer au échecs', 'jouer aux échecs'), ('jouer au cartes', 'jouer aux cartes'), ('faire la natation', 'faire de la natation'),
+             ('jouer au piano', 'jouer du piano'), ('après faire', 'après avoir fait'), ('ll y a', 'Il y a'), ('l‘', "l'")]
+EX_ZH_FIX = [('...', '…'), ('中文12點', '中午 12 點'), ('晚上12點', '半夜 12 點')]
+EX_ZH = {'à pied': '走路', 'à vélo': '騎腳踏車', 'à bicyclette': '騎腳踏車', 'à moto': '騎機車', 'à cheval': '騎馬', 'en voiture': '開車／坐車',
+         'en bus': '坐公車', 'en taxi': '坐計程車', 'en métro': '坐地鐵', 'en train': '坐火車', 'en avion': '坐飛機', 'en bateau': '坐船', 'en rollers': '溜直排輪',
+         '15h00 (quinze heures)': '15 點（下午 3 點）', '15h30 (quinze heures et demie, quinze heures trente)': '15 點半',
+         '15h15 (quinze heures et quart, quinze heures quinze)': '15 點 15 分', '15h45 (seize heures moins le quart, quinze heures quarante-cinq)': '15 點 45 分（差一刻 16 點）',
+         '15h20(quinze heures vingt)': '15 點 20 分', '9h00 du matin': '早上 9 點', "3h00 de l'après-midi": '下午 3 點',
+         "avant-hier / hier / aujourd'hui / demain/ après-demain": '前天／昨天／今天／明天／後天', 'avant de faire': '做…之前', 'après avoir fait': '做完…之後',
+         'depuis 5 ans': '5 年了（從過去一直到現在）', "pendant 5 mois, l'année dernière": '去年那 5 個月（過去的一段時間）', 'dans 5 ans': '5 年後', 'Il y a 5 ans': '5 年前',
+         'il fait beau/ mauvais': '天氣好／不好', 'il pleut': '下雨', 'il neige': '下雪', 'Il fait du vent': '颳風', 'Il fait du soleil': '出太陽', 'il fait chaud': '很熱',
+         'il fait froid': '很冷', 'il fait 15 degrés': '15 度', 'il pleuvra': '會下雨（未來）', 'il fera du vent': '會颳風（未來）', 'Il pleuvait': '當時在下雨（過去）'}
+EX_TITLE = {'au sud de': '方位', 'lundi': '星期', 'janvier': '月份', 'Bon voyage': '祝福', 'jouer au football': '運動和樂器', 'depuis': '一段時間：depuis／pendant／dans／il y a'}
+
+
+def build_ex(wb, nlp):
+    secs = []
+    for r in wb['表达法'].iter_rows(values_only=True):
+        r = tuple(r) + (None,) * 4
+        if not r[2] or r[2] == '表达法':
+            continue
+        title, rows, seen = None, [], set()
+        for i, ln in enumerate(str(r[2]).split('\n')):
+            ln = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', ln)).strip()
+            if not ln:
+                continue
+            cjk = re.search(r'[一-鿿]', ln)
+            lat = re.search(r'[A-Za-zÀ-ÿ]', ln)
+            ln = re.sub(r'(\d)\(', r'\1 (', ln).replace('ll y a', 'Il y a')
+            if cjk and lat and re.match(r'^[\u4e00-\u9fff]', ln) and re.search(r'[:：]\s*[A-Za-zÀ-ÿ]', ln):
+                z, f = re.split(r'\s*[:：]\s*', ln, 1)
+                rows.append({'k': 'ex', 'fr': fixfr(f, EX_FR_FIX)[0], 'zh': zh(z).replace(' ', '')}); continue
+            if cjk and not lat or (cjk and re.search(r'\+\s*[一-鿿]', ln)) or re.match(r'^\d+小', ln):
+                if i == 0 and not re.search(r'\+', ln):
+                    title = zh(ln)
+                else:
+                    rows.append({'k': 'h', 'zh': zh(ln).replace('...', '…')})
+                continue
+            if cjk and re.match(r'^[一-鿿]', ln):          # 「只有月份: en septembre」
+                z, f = re.split(r'\s*[:：]\s*', ln, 1)
+                f0, orig = fixfr(f, EX_FR_FIX)
+                rows.append({'k': 'ex', 'fr': f0, 'zh': zh(z)}); continue
+            if cjk:                                                 # 「au sud de 在...的南边, dans le sud de 在...的南部地区」→ 拆兩組
+                for m in re.finditer(r'([^,一-鿿]+?)\s*([一-鿿][^,]*)(?:,|$)', ln):
+                    f0, orig = fixfr(m.group(1).strip(), EX_FR_FIX)
+                    z = zh(m.group(2).strip())
+                    for a, b in EX_ZH_FIX:
+                        z = z.replace(a, b)
+                    if f0.startswith("dans l'ouest"):
+                        z = z.replace('東部', '西部')
+                    if f0.lower() in seen:
+                        continue
+                    z = z.replace('騎自行車', '騎腳踏車').replace('國際象棋', '西洋棋').replace('玩撲克', '玩牌')
+                    seen.add(f0.lower()); rows.append(dict({'k': 'ex', 'fr': f0, 'zh': z}, **({'orig': orig} if orig else {})))
+                continue
+            f0 = re.sub(r'\s*\((?:for|after|\s*\d+\s*ago|Have)[^)]*[)）]', '', ln)
+            f0 = re.sub(r'\s*\(\s*5 ago\s*\)', '', f0)
+            f0, orig = fixfr(f0, EX_FR_FIX)
+            if f0.lower() in seen:
+                continue
+            seen.add(f0.lower())
+            nz = lambda x: re.sub(r'\s', '', x)
+            row = {'k': 'ex', 'fr': f0, 'zh': next((v for k, v in EX_ZH.items() if nz(k) == nz(f0)), '')}
+            if 'Have a nice day' in ln:
+                row['zh'] = '祝你有美好的一天'
+            if orig:
+                row['orig'] = orig
+            if not row['zh']:
+                sys.exit('表达法有一行沒有中文 → 在 EX_ZH 加：' + f0)
+            rows.append(row)
+        if not title:
+            first = next((x['fr'] for x in rows if x['k'] == 'ex'), '')
+            title = next((v for k, v in EX_TITLE.items() if first.startswith(k)), '')
+            if not title:
+                h = next((x for x in rows if x['k'] == 'h'), None)
+                title = next((v for k, v in EX_TITLE.items() if h and h['zh'].startswith(k)), '表達法')
+        secs.append({'h': title, 'rows': rows})
+    return secs
+
+
+# 萬用開頭結尾（Owen 12-02：「不到超頂，但是可以保底 B2」）
+# ⛔ 每一塊都出自 Lucas 的表（議論文樣本＋句型結構參考第 N 條），Claude 只做組裝和修正；空格讓 Owen 填自己的內容
+UNIV = [
+    {'h': '開頭：點題', 'rows': [
+        {'fr': 'Dans la société actuelle, ce phénomène a déclenché de vifs débats.', 'zh': '在現今社會，這個現象引發了熱烈的討論。', 'src': 'Lucas 議論文樣本', 'orig': 'Dans la société actuelle, un phénomène a déclenché de vifs débats.'},
+        {'fr': 'De nos jours, … devient de plus en plus …', 'zh': '現在，……變得越來越……（另一種開場）', 'src': 'Lucas 句型 11'}]},
+    {'h': '開頭：兩邊的人怎麼想', 'rows': [
+        {'fr': 'Certains affirment que …, tandis que d’autres pensent au contraire que …', 'zh': '有些人認為……，另一些人則相反，覺得……', 'src': 'Lucas 議論文樣本', 'orig': 'Certains se soutiennent en affirmant que … tandis que d’autres réfutent en disant que …'}]},
+    {'h': '開頭：我的立場', 'rows': [
+        {'fr': 'De mon point de vue, …', 'zh': '在我看來，……', 'src': 'Lucas 議論文樣本'}]},
+    {'h': '中間：選一邊（三點）', 'rows': [
+        {'fr': 'Tout d’abord, … Ensuite, … Enfin, …', 'zh': '首先……接著……最後……（每點：論點＋說明＋例子）', 'src': 'Lucas 議論文樣本'}]},
+    {'h': '中間：兩邊都講', 'rows': [
+        {'fr': 'D’un côté, … Mais de l’autre côté, …', 'zh': '一方面……但另一方面……', 'src': 'Lucas 議論文樣本'},
+        {'fr': 'De plus, … / Par ailleurs, …', 'zh': '此外……／另外……（同一點再補一句）', 'src': 'Lucas 句型 5'},
+        {'fr': 'Néanmoins, … / Cependant, …', 'zh': '不過……（轉到另一邊）', 'src': 'Lucas 句型 4'}]},
+    {'h': '結尾', 'rows': [
+        {'fr': 'En conclusion, bien que … (subjonctif), de mon point de vue, …', 'zh': '總之，雖然……（虛擬式），但在我看來……', 'src': 'Lucas 議論文樣本＋句型 18'},
+        {'fr': 'Il faudrait donc …', 'zh': '所以應該……（給一個建議收尾）', 'src': 'Lucas 句型 15'}]},
+]
+
+
+def build_t3x(wb, nlp):
+    sx, ex = build_sx(wb, nlp), build_ex(wb, nlp)
+    rows = [x for s in UNIV + sx + ex for x in s['rows'] if x.get('fr')]
+    for x, tk in zip(rows, tag(nlp, [x['fr'] for x in rows])):
+        x['tok'] = tk
+    return {'univ': UNIV, 'sx': sx, 'ex': ex}
+
+
 def main():
     f = sorted(glob.glob(os.path.join(ROOT, 'assets/tcf/lucas/学习资料_Owen_*.xlsx')))[-1]
     wb = openpyxl.load_workbook(f, read_only=True)
@@ -238,6 +489,16 @@ def main():
     js = '/* 自動產生：tools/lucas_mock_build.py（來源 %s；⛔ 不要手改、不進 git） */\nwindow.LT2S=' % os.path.basename(f) + \
          json.dumps({'items': t2}, ensure_ascii=False, separators=(',', ':')) + ';\n'
     open(os.path.join(OUT_DIR, 't2s.js'), 'w', encoding='utf-8').write(js)
+    q = build_q100(wb, nlp)
+    open(os.path.join(OUT_DIR, 't2q.js'), 'w', encoding='utf-8').write(
+        '/* 自動產生：tools/lucas_mock_build.py（來源 %s；⛔ 不要手改、不進 git） */\nwindow.LT2Q=' % os.path.basename(f) +
+        json.dumps({'secs': q}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    x = build_t3x(wb, nlp)
+    open(os.path.join(OUT_DIR, 't3x.js'), 'w', encoding='utf-8').write(
+        '/* 自動產生：tools/lucas_mock_build.py（來源 %s；⛔ 不要手改、不進 git） */\nwindow.LT3X=' % os.path.basename(f) +
+        json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    print('100 問', sum(len(s['rows']) for s in q), '句／', len(q), '大類；改過法文', sum(1 for s in q for r in s['rows'] if r.get('orig')))
+    print('句型', len(x['sx']), '條；表達法', len(x['ex']), '組', sum(len(s['rows']) for s in x['ex']), '行')
     print('口說二情境', len(t2), '個；問句', sum(len(b['pts']) for it in t2 for b in it['sides']), '句；改過法文',
           sum(1 for it in t2 for b in it['sides'] for q in b['pts'] if q.get('orig')) + sum(1 for it in t2 if it.get('orig')))
     print('口說三', len(t3), '題；論點', sum(len(p['pts']) for it in t3 for p in it['sides']), '條；改過法文',

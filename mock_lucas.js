@@ -63,7 +63,8 @@ function makeDrill(C) {
       `${!D.off && (due || fresh) ? `<br><span style="font-size:.8rem;color:#607080">${due ? '有題目該回來了' : nextLes ? `第${NEXT}課（下堂課）還有 ${nextLes} ${C.unit}沒練過，會先出` : '還有沒練過的題目'}</span>` : ''}</div>` +
       `<div class="lv-btns" style="justify-content:center">` +
       (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button class="go" onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
-      `<button onclick="${N}.overview()">📖 總覽（看著背）</button></div>` +
+      `<button onclick="${N}.overview()">📖 總覽（看著背）</button>` +
+      (C.refs || []).map((r, i) => `<button onclick="${N}.ref(${i})">${r.btn}</button>`).join('') + `</div>` +
       `<details class="t3-all"><summary>全部 ${T.length} ${C.unit}（點一${C.unit}直接練）</summary>` +
       T.map(it => { const s = S[it.id]; const m = !s ? '' : s.r === 2 ? '　✓' : s.r === 1 ? '　◐' : '　·';
         return `<button onclick="${N}.go('${it.id}')">${tags(it)} ${C.listLine(it)}<span style="color:#445060">${m}</span>` +
@@ -112,6 +113,39 @@ function makeDrill(C) {
     window.scrollTo(0, 0);
   }
   function ovHide(i) { OV_HIDE = i; overview(); }
+
+  /* 📋 參考資料（12-02 Owen：「要能完全取代 Lucas 的網頁跟 sheet」）——跟總覽一樣三種看法、點兩下查字 */
+  let REF = 0;
+  const REF_D = {};
+  function ref(i) {
+    REF = i; const R = C.refs[i];
+    if (!REF_D[i]) {
+      app().innerHTML = '載入中…';
+      return loadScript(R.file, () => { REF_D[i] = window[R.data]; ref(i); },
+        () => { app().innerHTML = `<div class="msg">資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>`; });
+    }
+    cur = null;
+    const row = r => r.k === 'h' ? `<div class="t3-sub">${esc(r.zh)}</div>`
+      : r.k === 'pat' ? `<div class="t3-lab t3-pat">${esc(r.fr)}</div>` + (r.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(r.orig)}</div>` : '')
+      : (r.lab ? `<div class="t3-rlab">${esc(r.lab)}</div>` : '') +
+        `<p class="frt t3-fr">${frTokHtml(r.fr, r.tok, false)}${wpSayBtn(r.fr)}</p>` + (r.zh ? `<div class="lv-exzh">${esc(r.zh)}</div>` : '') +
+        (r.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(r.orig)}</div>` : '') + (r.src ? `<div class="t3-src">📐 ${esc(r.src)}</div>` : '');
+    const sec = s => `<details class="t3-sec" open><summary>${s.no ? s.no + '. ' : ''}${esc(s.h)}</summary>${s.rows.map(row).join('')}</details>`;
+    const G = R.groups(REF_D[i]);
+    app().innerHTML = `<div class="lv-prompt">${R.btn}</div>` +
+      `<div class="lv-btns" style="justify-content:center"><button onclick="${N}.home()">↩ 回${C.noun}</button>` +
+      OV_MODES.map((m, j) => `<button class="${j === OV_HIDE ? 'go' : ''}" onclick="${N}.refHide(${j})">${m}</button>`).join('') + `</div>` +
+      `<div class="lv-hint" style="text-align:center">${['法文點兩下可以查字', R.hint1, R.hint2][OV_HIDE]}</div>` +
+      (G.length > 1 ? `<div class="lv-btns" style="justify-content:center">${G.map((g, j) => `<button onclick="document.getElementById('${C.app}G${j}').scrollIntoView({behavior:'smooth'})">${g.title}</button>`).join('')}</div>` : '') +
+      `<div class="t3-ov${OV_HIDE ? ' hide' : ''}${OV_HIDE === 2 ? ' hidezh' : ''}" id="${C.app}Ov">` +
+      G.map((g, j) => `<div class="t3-grp" id="${C.app}G${j}">${G.length > 1 ? `<div class="lv-prompt">${g.title}</div>` : ''}${g.note ? `<div class="t3-tip">${g.note}</div>` : ''}${g.secs.map(sec).join('')}</div>`).join('') + `</div>`;
+    bindSay(app());
+    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab, #${C.app}Ov .t3-rlab`).forEach(el => el.addEventListener('click', e => {
+      if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
+    }, true));
+    window.scrollTo(0, 0);
+  }
+  function refHide(j) { OV_HIDE = j; const y = window.scrollY; ref(REF); window.scrollTo(0, y); }
 
   function pick() {
     const S = get(K_SRS, {}), K = get(K_KNOWN, {}), D = day(), t = today();
@@ -217,7 +251,7 @@ function makeDrill(C) {
     else if (cur.stage === 2 && /^[123]$/.test(e.key)) rateZh(3 - +e.key);
     else if (cur.stage === 3 && /^[123]$/.test(e.key)) rate(3 - +e.key);
   });
-  window[N] = { open, home: () => { cur = null; home(); }, next, go, flip, rateZh, rate, peek, peekAll, overview, ovHide, known, skip, off, unOff, rep };
+  window[N] = { open, home: () => { cur = null; home(); }, next, go, flip, rateZh, rate, peek, peekAll, overview, ovHide, ref, refHide, known, skip, off, unOff, rep };
 }
 
 /* ══ 💬 口說三 ══ */
@@ -232,6 +266,13 @@ makeDrill({
     if (it.note) return 'Lucas：' + esc(it.note) + '。先想：你選哪一邊？三個理由？';
     return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
   },
+  refs: [{ btn: '🧰 串聯工具', file: 'lucas/t3x.js', data: 'LT3X',
+    hint1: '法文模糊了：看中文先自己說，點一下那句才顯示', hint2: '只留標題：先自己說出句型和例句，點一下才顯示',
+    groups: X => [
+      { title: '🔑 萬用開頭結尾', secs: X.univ,
+        note: '每一塊都出自 Lucas 的表（議論文樣本＋句型結構參考），「…」的地方填你自己的內容。開頭和結尾背熟，考場上一開口就不會卡；中間的連接詞在下面「句型結構參考」。' },
+      { title: '🧱 句型結構參考', secs: X.sx, note: '例句的中文是 Claude 翻的（Lucas 表上只有法文）。' },
+      { title: '🗓 表達法', secs: X.ex, note: '時間、地點、天氣這些在口說二、寫作也一直用得到。Lucas 只寫法文的那幾行，中文是 Claude 補的。' }] }],
   /* 骨架卡：Lucas 這堂課講的 T3 結構＋考場重點（逐字稿 2026-12-02）；句型照標準法文 */
   skeleton: () => `<details class="t3-skel"><summary>🧱 第三題怎麼講（Lucas 的骨架）</summary>
   <ol>
@@ -257,6 +298,9 @@ makeDrill({
   title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
+  refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
+    hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
+    groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
   who: it => it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : '',
   listLine: it => esc(it.title), listSub: it => esc(it.zh),
   ovHead: it => esc(it.title),

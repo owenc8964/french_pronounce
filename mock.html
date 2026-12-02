@@ -153,6 +153,15 @@ p.t3-qfr { color: #f0c060; }
 .t3-ov.hide p.t3-fr:not(.t3-qfr):not(.show) { filter: blur(6px); cursor: pointer; user-select: none; }
 .t3-ov.hidezh .lv-exzh:not(.show), .t3-ov.hidezh .t3-lab:not(.show) { filter: blur(5px); cursor: pointer; user-select: none; }
 .t3-side.ask { border-left-color: #3a6090; }
+.lv-star { align-items: center; padding: 8px 2px; }
+.lv-star button { flex: none; padding: 5px 10px; border-radius: 7px; background: none; border: 1px solid #1a2438; color: #7a8090; cursor: pointer; font-family: inherit; }
+.t3-sec { border-top: 1px solid #1a2438; padding: 6px 0; }
+.t3-sec > summary { cursor: pointer; color: #f0c060; font-size: .88rem; font-weight: 700; padding: 6px 0; }
+.t3-pat { margin-top: 10px; }
+.t3-rlab { font-size: .74rem; color: #8090a0; margin-top: 10px; }
+.t3-src { font-size: .72rem; color: #607080; margin-top: 2px; }
+.t3-grp { margin-bottom: 18px; }
+.t3-ov.hidezh .t3-rlab:not(.show) { filter: blur(5px); cursor: pointer; user-select: none; }
 .t3-les { display: inline-block; font-size: .7rem; color: #f0c060; border: 1px solid #6a5020; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
 .t3-who { display: inline-block; font-size: .7rem; color: #90c0a0; border: 1px solid #2a5a40; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
 .t3-empty { font-size: .8rem; color: #607080; margin: 6px 0; }
@@ -2085,13 +2094,14 @@ function head() {
   else { const Q = qz(); if (Q && !Q.done) { const n = Q.q.slice(Q.at).filter(x => !Q.skip.includes(x.k)).length; info = n ? `這套還有 ${n} 題` : ''; } }
   return `<div class="lv-head" id="lvHead"><span class="lv-ph">` +
     `<button class="${m === 'learn' ? 'on' : ''}" onclick="LV.mode('learn')">📖 背單字</button>` +
-    `<button class="${m === 'quiz' ? 'on' : ''}" onclick="LV.mode('quiz')">✏️ 題目練習</button></span><span>${info}</span></div>`;
+    `<button class="${m === 'quiz' ? 'on' : ''}" onclick="LV.mode('quiz')">✏️ 題目練習</button>` +
+    `<button class="${m === 'star' ? 'on' : ''}" onclick="LV.mode('star')">⭐ 要背</button></span><span>${info}</span></div>`;
 }
 function setMode(m) { put(K_MODE, m); render(); window.scrollTo(0, 0); }
 function render() {
   if (!W) return;
   mineZh();
-  return mode() === 'quiz' ? renderQuiz() : renderLearn();
+  return mode() === 'quiz' ? renderQuiz() : mode() === 'star' ? renderStar() : renderLearn();
 }
 
 /* ── 📖 背單字 ── */
@@ -2146,6 +2156,32 @@ function renderLearnDone(D) {
     `<button class="lv-main" onclick="LV.mode('quiz')">去做題目練習</button></div>`;
   logSend([]);
 }
+
+/* ── ⭐ 要背清單（12-02 Owen：「有要背可以統計起來」）：例句裡按過「☆ 要背」的字，最新的在上面 ──
+   ⛔ 不秀分母、不用紅字；只告訴他每個字現在在哪 */
+const STG = ['', '看字選意思', '聽音選意思', '句子重排', '例句挖空', '打出原形'];
+function renderStar() {
+  const ST = get(K_STAR, {}), S = get(K_SRS, {}), t = today();
+  const ks = Object.keys(ST).filter(k => BY[k]).sort((a, b) => (ST[b].ts || 0) - (ST[a].ts || 0));
+  let h = head();
+  if (!ks.length) {
+    app().innerHTML = h + `<div class="lv-done">還沒有按過「☆ 要背」的字。<br><span style="font-size:.8rem;color:#607080">背單字時，例句裡的字點兩下就能查，查到想記的按「☆ 要背」，會收在這裡，而且優先排進背單字。</span></div>`;
+    return;
+  }
+  const wait = ks.filter(k => !S[k]).length, mine = ks.filter(k => BY[k].mine).length;
+  h += `<div class="lv-done" style="font-size:.86rem">收了 <b>${ks.length}</b> 個字` + (wait ? `，${wait} 個還沒背到（會先出）` : '') +
+    (mine ? `<br><span style="font-size:.78rem;color:#607080">其中 ${mine} 個不在 Lucas 的單字表裡，是從例句自己加的</span>` : '') + `</div>`;
+  h += ks.map(k => {
+    const w = BY[k], s = S[k], d = new Date(ST[k].ts || 0);
+    const st = !s ? '還沒背' : `練到：${STG[s.st || 1]}` + (s.miss ? `・考錯 ${s.miss} 次` : '') + (s.due <= t ? '・今天會回來' : '');
+    return `<div class="lv-row lv-star"><span><b>${esc(w.d)}</b>${wpSayBtn(w.say || w.d)}　<span style="color:#aaa8a0">${esc(w.zh)}</span>` +
+      `<br><span style="font-size:.72rem;color:#607080">${st}・${d.getMonth() + 1}/${d.getDate()} 收的${w.mine ? '・自己加的' : ''}</span></span>` +
+      `<button data-k="${esc(k)}" onclick="LV.unstar(this.dataset.k)">取消</button></div>`;
+  }).join('');
+  app().innerHTML = h;
+  bindSay();
+}
+function unstar(k) { star(k, {}); render(); }
 
 /* ── ✏️ 題目練習：一套 10 題 ── */
 function qz() { return get(K_QZ, null); }
@@ -2539,7 +2575,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); }
 });
 
-window.LV = { open, mode: setMode, rate, reveal, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
+window.LV = { open, unstar, mode: setMode, rate, reveal, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
