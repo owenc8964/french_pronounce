@@ -22,6 +22,41 @@ POS = {'vt': 'VERB', 'vi': 'VERB', 'v.pr': 'VERB', 'vt, vi': 'VERB', 'vt，vi': 
        'm': 'NOUN', 'f': 'NOUN', 'n': 'NOUN', 'm.pl': 'NOUN', 'adj': 'ADJ', 'adv': 'ADV'}
 GENDER = {'m': '(m.) ', 'f': '(f.) ', 'm.pl': '(m.pl.) '}
 
+# 12-02 Owen「補」：49 個名詞來源沒寫冠詞 → 依 Lucas 自己標的 (m.)／(f.) 補上（名詞連冠詞整塊記），逐字核過標準法文；
+# 母音／啞音 h 開頭照全庫慣例寫 l'；陰陽同形的人寫成兩個完整寫法，打字題打其中一個就算對
+ART_FIX = {
+    'emballage': "l'emballage", 'sensibilisation': 'la sensibilisation', 'pratique': 'la pratique', 'prestation': 'la prestation',
+    'solidarité': 'la solidarité', 'durée': 'la durée', 'dommage': 'le dommage', 'bénévole': 'le bénévole / la bénévole',
+    'embauche': "l'embauche", 'emploi': "l'emploi", 'professionnalisme': 'le professionnalisme', 'équipe': "l'équipe",
+    'partenariat': 'le partenariat', 'qualification': 'la qualification', 'chômage': 'le chômage', 'grève': 'la grève',
+    'frais': 'les frais', 'déchet': 'le déchet', 'algorithme': "l'algorithme", 'habitude': "l'habitude", 'détente': 'la détente',
+    'compte': 'le compte', 'facture': 'la facture', 'caution': 'la caution', 'charge': 'la charge', 'concours': 'le concours',
+    'façade': 'la façade', 'propreté': 'la propreté', 'recette': 'la recette', 'mémoire': 'la mémoire', 'abonnement': "l'abonnement",
+    'échange': "l'échange", 'succès': 'le succès', 'échec': "l'échec", 'trajet': 'le trajet', 'sécurité': 'la sécurité',
+    'amitié': "l'amitié", 'ordonnance': "l'ordonnance", 'pourboire': 'le pourboire', 'aliment': "l'aliment", 'voie': 'la voie',
+    'tolérance': 'la tolérance', 'consommateur': 'le consommateur / la consommatrice', 'salarié': 'le salarié / la salariée',
+    'terme': 'le terme', 'propriétaire': 'le propriétaire / la propriétaire', 'locataire': 'le locataire / la locataire',
+    'manière': 'la manière', 'piéton': 'le piéton / la piétonne',
+}
+# 中文跟標準法文衝突：照標準法文寫，但把來源的說法標出來（來源三層優先序）
+ZH_FIX = {
+    'mémoire': '(f.) 記憶（⚠️ Lucas 原表另寫「回憶錄」：回憶錄是陽性複數 les Mémoires；陽性單數 le mémoire 是論文、報告）',
+}
+
+
+def fix_nouns(words):
+    """名詞補冠詞、修中文。build() 與直接修補現成 lucas_words.json 共用（key 不變，進度不受影響）。"""
+    n = 0
+    for w in words:
+        if w.get('pos') != 'NOUN':
+            continue
+        lem = w.get('lemma', '')
+        if lem in ART_FIX and w.get('disp') != ART_FIX[lem]:
+            w['disp'] = ART_FIX[lem]; w['say'] = ART_FIX[lem].split(' / ')[0].strip(); n += 1
+        if lem in ZH_FIX:
+            w['zh'] = ZH_FIX[lem]
+    return n
+
 
 def load_xlsx():
     import openpyxl
@@ -171,6 +206,7 @@ def build():
             if W['zh'] and W['zh'] not in o['zh']: o['zh'] = W['zh']             # 網站中文是繁體原文、比較完整
         else:
             byk[k] = W; words.append(W)
+    fix_nouns(words)
     corpus = load_corpus()
     idx = {}                                                       # (lemma, pos) → [(test,q,skill,sent,w)]
     for test, q, skill, text, tok in corpus:
