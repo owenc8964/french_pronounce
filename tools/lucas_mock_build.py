@@ -497,6 +497,16 @@ def main():
     open(os.path.join(OUT_DIR, 't3x.js'), 'w', encoding='utf-8').write(
         '/* 自動產生：tools/lucas_mock_build.py（來源 %s；⛔ 不要手改、不進 git） */\nwindow.LT3X=' % os.path.basename(f) +
         json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    # 🎯 口說二選擇題：小鎮問句題庫（寶典＋Lucas 100 問，218 句；tools/t2_ask_build.py 產生）加斷詞 → 模考頁點兩下能查字
+    src = os.path.join(ROOT, 'assets/tcf/exam_isle/t2_ask.js')
+    t = open(src, encoding='utf-8').read()
+    A = json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))
+    for it, tk in zip(A['items'], tag(nlp, [it['fr'] for it in A['items']])):
+        it['tok'] = tk
+    open(os.path.join(OUT_DIR, 't2ask.js'), 'w', encoding='utf-8').write(
+        '/* 自動產生：tools/lucas_mock_build.py（來源 exam_isle/t2_ask.js；⛔ 不要手改、不進 git） */\nwindow.LT2A=' +
+        json.dumps(A, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    print('問句選擇題', len(A['items']), '句')
     print('100 問', sum(len(s['rows']) for s in q), '句／', len(q), '大類；改過法文', sum(1 for s in q for r in s['rows'] if r.get('orig')))
     print('句型', len(x['sx']), '條；表達法', len(x['ex']), '組', sum(len(s['rows']) for s in x['ex']), '行')
     print('口說二情境', len(t2), '個；問句', sum(len(b['pts']) for it in t2 for b in it['sides']), '句；改過法文',

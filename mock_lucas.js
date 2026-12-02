@@ -64,7 +64,8 @@ function makeDrill(C) {
       `<div class="lv-btns" style="justify-content:center">` +
       (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button class="go" onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
       `<button onclick="${N}.overview()">📖 總覽（看著背）</button>` +
-      (C.refs || []).map((r, i) => `<button onclick="${N}.ref(${i})">${r.btn}</button>`).join('') + `</div>` +
+      (C.refs || []).map((r, i) => `<button onclick="${N}.ref(${i})">${r.btn}</button>`).join('') +
+      (C.acts || []).map(a => `<button onclick="${a.call}">${a.btn}</button>`).join('') + `</div>` +
       `<details class="t3-all"><summary>全部 ${T.length} ${C.unit}（點一${C.unit}直接練）</summary>` +
       T.map(it => { const s = S[it.id]; const m = !s ? '' : s.r === 2 ? '　✓' : s.r === 1 ? '　◐' : '　·';
         return `<button onclick="${N}.go('${it.id}')">${tags(it)} ${C.listLine(it)}<span style="color:#445060">${m}</span>` +
@@ -298,6 +299,7 @@ makeDrill({
   title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
+  acts: [{ btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
   refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
     hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
     groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
@@ -316,4 +318,118 @@ makeDrill({
   <div class="t3-tip">🗂 一共 14 個主題，換主題用字就不一樣：每個主題都要練過。照顧小孩、文化產品推薦比較難；課程、旅遊最簡單。</div>
   </details>`,
 });
+
+/* ══ 🎯 口說二選擇題：「你想問＿＿，要選哪一句？」（12-02 Owen：「口說二的選擇題也做進來」）══
+   題庫＝小鎮同一份（口語寶典＋Lucas 100 問，218 句，exam_isle/t2_ask.js → build 加斷詞 → lucas/t2ask.js）
+   ⭐ 精準：錯的三句同一類、意思不同（same 同組的不互當錯誤選項），越像越優先 —— 邏輯照 ask_game.js
+   選完四句都攤開＋各自中文：差在哪裡就是這題要學的
+   間隔：錯隔天、對 3→7→21 天；三層出口：會了（3 天×次數內不出）／⏭ 這題跳過（今天不再出、不計分）／今天先不要
+   ⛔ 進度只存 tcfmock_t2ask*（不碰小鎮的 clb7_ask_*） */
+(function () {
+  const K = 'tcfmock_t2ask', K_KNOWN = K + '_known', K_DAY = K + '_day', GAP = [1, 3, 7, 21];
+  let D = null, LOAD = 0, cur = null;
+  const app = () => document.getElementById('t2App');
+  const day = () => { let d = get(K_DAY, null); if (!d || d.d !== today()) { d = { d: today(), n: 0, off: false, skip: [] }; put(K_DAY, d); } return d; };
+  const words = s => String(s).toLowerCase().replace(/[’']/g, ' ').replace(/[?!.,;:()«»]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+  const sim = (a, b) => { const A = words(a), B = words(b); return A.filter(w => B.includes(w)).length / Math.max(1, Math.min(A.length, B.length)); };
+  const slotOf = id => (D.slots || []).find(s => s.id === id) || { em: '❓', name: '' };
+  const pool = it => D.items.filter(x => x.id !== it.id && x.slot === it.slot && !(it.same != null && x.same === it.same) && x.zh !== it.zh);
+  function distract(it) {
+    const out = [], used = {};
+    pool(it).map(x => ({ x, s: sim(it.fr, x.fr) + Math.random() * .35 })).sort((a, b) => b.s - a.s).forEach(o => {
+      if (out.length >= 3) return;
+      if (o.x.same != null) { if (used[o.x.same]) return; used[o.x.same] = 1; }
+      out.push(o.x);
+    });
+    return out;
+  }
+  function pick() {
+    const S = get(K, {}), KN = get(K_KNOWN, {}), d = day(), t = today();
+    const ok = D.items.filter(it => !d.skip.includes(it.id) && !(cur && cur.it.id === it.id) &&
+      !(KN[it.id] && t - KN[it.id].last < 3 * KN[it.id].n) && pool(it).length >= 3);
+    const due = ok.filter(it => S[it.id] && S[it.id].due <= t);
+    if (due.length) return due[Math.floor(Math.random() * due.length)];
+    const fresh = ok.filter(it => !S[it.id]);
+    if (!fresh.length) return null;
+    const slots = [...new Set(fresh.map(it => it.slot))], sl = slots[Math.floor(Math.random() * slots.length)];   /* 先平均挑類別：各類題數差很多 */
+    const c = fresh.filter(it => it.slot === sl);
+    return c[Math.floor(Math.random() * c.length)];
+  }
+  function open() {
+    if (LOAD === 2) return next();
+    if (LOAD === 1) return;
+    LOAD = 1; app().innerHTML = '載入中…';
+    loadScript('lucas/t2ask.js', () => { D = window.LT2A; LOAD = 2; next(); },
+      () => { LOAD = 0; app().innerHTML = '<div class="msg">問句題庫讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; });
+  }
+  const head = () => { const d = day(); return `<div class="lv-head"><span><button class="t3-back" onclick="LT2P.home()">↩ 口說二</button></span><span>${d.n ? `今天答了 ${d.n} 題` : ''}</span></div>`; };
+  function next() {
+    const d = day();
+    if (d.off) { app().innerHTML = head() + `<div class="lv-done">今天先不做選擇題了。<br><button class="lv-main" onclick="LT2C.unOff()">還是要做</button></div>`; return; }
+    const it = pick();
+    if (!it) { cur = null; app().innerHTML = head() + `<div class="lv-done">今天該做的問句題都做完了 👍</div>`; return; }
+    const sl = slotOf(it.slot), opts = [it].concat(distract(it)).sort(() => Math.random() - .5);
+    const who = (it.slot === 'fete' || it.tu) ? '對朋友（tu）' : '用 vous（對櫃台、店員、同事）';
+    cur = { it, opts, t0: Date.now(), done: false };
+    app().innerHTML = head() +
+      `<div class="lv-tag">${sl.em} ${esc(sl.name)}</div>` +
+      `<div class="lv-prompt" style="font-size:1.15rem">你想問：「${esc(it.zh)}」</div>` +
+      `<div class="lv-hint" style="text-align:center">${who}，要選哪一句？</div>` +
+      `<div class="t2c-opts">${opts.map((o, k) => `<button class="t2c-opt" data-k="${k}" onclick="LT2C.choose(${k})">${esc(o.fr)}</button>`).join('')}</div>` +
+      `<div id="t2cFb"></div>` +
+      `<div class="lv-exits"><button onclick="LT2C.known()">✓ 會了</button><button onclick="LT2C.skip()">⏭ 這題跳過</button>` +
+      `<button onclick="LT2C.off()">今天先不要</button><button onclick="LT2C.rep()">🚩 回報</button></div>`;
+  }
+  function choose(k) {
+    if (!cur || cur.done) return;
+    cur.done = true;
+    const it = cur.it, o = cur.opts[k], ok = o.id === it.id, S = get(K, {}), t = today();
+    const r = S[it.id] || { s: 0 };
+    r.s = ok ? Math.min(r.s + 1, GAP.length - 1) : 0;      /* 對：3→7→21 天；錯：明天 */
+    r.due = t + GAP[r.s]; r.last = Date.now(); r.n = (r.n || 0) + 1; if (!ok) r.miss = (r.miss || 0) + 1;
+    S[it.id] = r; put(K, S);
+    const d = day(); d.n++; put(K_DAY, d);
+    logSend([{ k: 't2ask:' + it.id, r: ok ? 'ok' : 'bad', qt: 't2ask', ms: Date.now() - cur.t0, ts: Date.now() }]);
+    if (typeof wpSay === 'function') wpSay(it.fr);
+    /* 四句都攤開：對的那句＋其他三句各自在問什麼 */
+    app().querySelectorAll('.t2c-opt').forEach(b => {
+      const y = cur.opts[+b.dataset.k], right = y.id === it.id, mine = y === o;
+      b.disabled = true; b.classList.add(right ? 'right' : mine ? 'wrong' : 'other');
+      b.outerHTML = `<div class="t2c-opt ${right ? 'right' : mine ? 'wrong' : 'other'}">${right ? '✓ ' : mine ? '✗ ' : ''}` +
+        `<p class="frt t2c-fr">${frTokHtml(y.fr, y.tok, false)}${wpSayBtn(y.fr)}</p><div class="lv-exzh">${esc(y.zh)}</div></div>`;   /* 查字要 <p> 包住 */
+    });
+    document.getElementById('t2cFb').innerHTML = `<div class="lv-done" style="font-size:.88rem">${ok ? '✓ 對了' : '要問的是打 ✓ 的那句，明天會再出一次'}` +
+      `<br><span style="font-size:.76rem;color:#607080">考試時這只是第一步：考官回答後，要接著他的回答再問或回應。法文點兩下可以查字。</span></div>` +
+      `<div class="lv-btns" style="justify-content:center"><button class="go" id="t2cNext" onclick="LT2C.next()">下一題</button></div>`;
+    bindSay(app());
+  }
+  function known() {
+    if (!cur) return; const KN = get(K_KNOWN, {}), k = KN[cur.it.id] || { n: 0 };
+    k.n++; k.last = today(); KN[cur.it.id] = k; put(K_KNOWN, KN);
+    logSend([{ k: 't2ask:' + cur.it.id, r: 'known', qt: 't2ask', ts: Date.now() }]); next();
+  }
+  function skip() {
+    if (!cur) return; const d = day(); if (!d.skip.includes(cur.it.id)) d.skip.push(cur.it.id); put(K_DAY, d);
+    if (!cur.done) logSend([{ k: 't2ask:' + cur.it.id, r: 'skip', qt: 't2ask', ts: Date.now() }]);
+    next();
+  }
+  function off() { const d = day(); d.off = true; put(K_DAY, d); cur = null; next(); }
+  function unOff() { const d = day(); d.off = false; put(K_DAY, d); next(); }
+  function rep() {
+    if (!cur) return;
+    const note = window.prompt('這題哪裡怪？（中文怪、法文錯、兩個選項其實意思一樣…）');
+    if (!note) return;
+    try { fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k: 't2ask:' + cur.it.id, type: 'other', note: note.slice(0, 1000), qt: 't2ask' }) }).catch(() => {}); } catch (e) {}
+    alert('收到，下次整理時會看。');
+  }
+  document.addEventListener('keydown', e => {
+    const P = document.getElementById('t2Panel');
+    if (!cur || !P || !P.classList.contains('active') || !app().querySelector('.t2c-opt') && !document.getElementById('t2cNext')) return;
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (!cur.done && /^[1-4]$/.test(e.key)) choose(+e.key - 1);
+    else if (cur.done && e.key === 'Enter') { const b = document.getElementById('t2cNext'); if (b) b.click(); }
+  });
+  window.LT2C = { open, next, choose, known, skip, off, unOff, rep };
+})();
 })();
