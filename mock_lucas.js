@@ -78,23 +78,29 @@ function home() {
   bindSay(app());
 }
 
-/* 📖 總覽：全部攤開看著背；「遮住法文」→ 看中文自己說，點一下那句才顯示 */
-let OV_HIDE = false;
+/* 📖 總覽：全部攤開看著背；三種看法（12-02 Owen：「應該不只遮住法文，要有連中文都要遮住的」）
+   全部顯示 → 🙈 遮法文（看中文自己說法文）→ 🙈🙈 中法都遮（只看題目，自己想正反再說法文）；被遮的那一句點一下才顯示 */
+let OV_HIDE = 0;
+const OV_MODES = ['👀 全部顯示', '🙈 遮住法文', '🙈 中文法文都遮'];
 function overview() {
   cur = null;
   app().innerHTML = `<div class="lv-prompt">📖 觀點題總覽</div>` +
     `<div class="lv-btns" style="justify-content:center"><button onclick="LT3P.home()">↩ 回觀點題</button>` +
-    `<button id="t3OvHide" onclick="LT3P.ovHide()">${OV_HIDE ? '👀 法文全部顯示' : '🙈 遮住法文（看中文自己說）'}</button></div>` +
-    `<div class="t3-ov${OV_HIDE ? ' hide' : ''}" id="t3Ov">` +
+    OV_MODES.map((m, i) => `<button class="${i === OV_HIDE ? 'go' : ''}" onclick="LT3P.ovHide(${i})">${m}</button>`).join('') + `</div>` +
+    `<div class="lv-hint" style="text-align:center">${['', '論點的法文模糊了：看中文先自己說，點一下那句才顯示', '只留題目：先自己想正反、用法文說，點一下才顯示中文或法文'][OV_HIDE]}</div>` +
+    `<div class="t3-ov${OV_HIDE ? ' hide' : ''}${OV_HIDE === 2 ? ' hidezh' : ''}" id="t3Ov">` +
     T.map((it, n) => `<div class="t3-ovq"><div class="t3-ovh"><span class="t3-cat">${esc(it.cat)}</span> ${n + 1}.</div>` +
-      `<p class="frt t3-fr t3-qfr">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh">${esc(it.zh)}</div>` +
-      (it.intro ? `<p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p>` : '') +
+      `<p class="frt t3-fr t3-qfr">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh t3-qzh">${esc(it.zh)}</div>` +
+      (it.intro ? `<p class="frt t3-fr">${frTokHtml(it.intro, it.introTok, false)}${wpSayBtn(it.intro)}</p><div class="lv-exzh">${esc(it.introZh || '')}</div>` : '') +
       it.sides.map(sideFr).join('') + `</div>`).join('') + `</div>`;
   bindSay(app());
-  app().querySelectorAll('#t3Ov p.t3-fr').forEach(p => p.addEventListener('click', () => p.classList.add('show'), true));
+  /* 被遮的句子：第一下只是打開（不觸發查字／發音） */
+  app().querySelectorAll('#t3Ov p.t3-fr, #t3Ov .lv-exzh, #t3Ov .t3-lab').forEach(el => el.addEventListener('click', e => {
+    if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
+  }, true));
   window.scrollTo(0, 0);
 }
-function ovHide() { OV_HIDE = !OV_HIDE; overview(); }
+function ovHide(i) { OV_HIDE = i; overview(); }
 
 function pick() {
   const S = get(K_SRS, {}), K = get(K_KNOWN, {}), D = day(), t = today();
