@@ -28,6 +28,8 @@ ZH_FIX = [('瞭解', '了解'), ('倖福', '幸福'), ('屏幕', '螢幕'), ('�
           ('選擇素食', '越來越多人吃素，你怎麼看'), ('最重要的世界性問題', '現在世界上最重要的問題是什麼'), ('住鄉村比城市更愜意', '住鄉下比住城市愜意嗎'),
           ('網路讓人感覺到孤獨', '用網路會讓人覺得孤單嗎'), ('社群媒體讓人們更容易結交新朋友', '社群媒體讓人比較容易交到新朋友嗎'),
           ('遠程醫療值得信賴', '遠距看診可以信任嗎'), ('遠距醫療值得信賴', '遠距看診可以信任嗎'), ('不懂當地語言，也可以在當地生活', '不會當地語言也能在那裡生活嗎')]
+# 單一觀點題的總論點 Lucas 沒給中文 → Claude 翻
+INTRO_ZH = {'La protection de l’environnement est le problème mondial le plus important aujourd’hui.': '保護環境是今天世界上最重要的問題。'}
 SIDE = {'正面': '正方', '正方': '正方', '反面': '反方', '反方': '反方'}
 
 
@@ -99,7 +101,7 @@ def build_t3(wb, nlp):
         if qorig:
             it['orig'] = qorig
         if intro:
-            it['intro'] = intro
+            it['intro'] = intro; it['introZh'] = INTRO_ZH.get(intro, '')
         items.append(it)
     # 斷詞：題目＋總論點＋每個論點
     refs = []
