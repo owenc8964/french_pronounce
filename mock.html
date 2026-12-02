@@ -2223,7 +2223,9 @@ function renderQuizHome(Q) {
 }
 function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句」（12-02 Owen：老師的例句是三句，怎麼少一句） */
   const col = w.col ? `<div class="col">常用搭配：<b>${esc(w.col.fr)}</b>${wpSayBtn(w.col.fr)}　${esc(w.col.zh)}</div>` : '';
-  const one = s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>`;
+  /* 12-02：Lucas 沒給例句的字，借他其他句子裡出現這個字的（src＝借自哪裡） */
+  const one = s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>` +
+    (s.src ? `<div class="t3-src">借自 ${esc(s.src)}</div>` : '');
   const L = w.lex || [], ex = L.slice(0, n).map(one).join(''), rest = L.slice(n);
   const more = rest.length ? `<details class="lv-more"><summary>另外 ${rest.length} 句</summary>${rest.map(one).join('')}</details>` : '';
   return col + ex + more + (L.length ? '<div class="lv-hint">例句點兩下可以查字・查到的字可以按「☆ 要背」</div>' : '');
