@@ -123,6 +123,24 @@ body {
 .lv-msg { font-size: 0.86rem; margin-top: 10px; line-height: 1.6; color: #aaa8a0; }
 .lv-msg .ans { color: #60d090; font-size: 1.05rem; font-weight: 700; }
 .lv-msg .ans b { color: #f0c060; text-decoration: underline; }
+/* 💬 口說三（mock_lucas.js） */
+.t3-skel, .t3-all, .t3-frq { margin: 8px 0; font-size: .84rem; color: #aaa8a0; }
+.t3-skel summary, .t3-all summary, .t3-frq summary { cursor: pointer; color: #8090a0; padding: 4px 0; }
+.t3-skel ol { margin: 6px 0 6px 20px; line-height: 1.8; }
+.t3-skel .fr, .t3-tip .fr { color: #cfe0ff; }
+.t3-tip { margin: 6px 0; line-height: 1.6; }
+.t3-all button { display: block; width: 100%; text-align: left; margin: 4px 0; padding: 7px 10px; border-radius: 8px; background: none; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: .84rem; cursor: pointer; }
+.t3-cat { display: inline-block; font-size: .7rem; color: #8090a0; border: 1px solid #2a3a58; border-radius: 6px; padding: 1px 7px; }
+.t3-head { text-align: center; margin-bottom: 6px; }
+.t3-q { text-align: center; font-size: 1.3rem; color: #f0c060; line-height: 1.5; margin: 8px 0 10px; }
+.t3-hint { text-align: center; font-size: .86rem; color: #aaa8a0; margin-top: 12px; line-height: 1.6; }
+.t3-sub { font-size: .76rem; color: #607080; margin: 14px 0 4px; }
+.t3-side { border-left: 3px solid #2a7a50; padding: 4px 0 4px 10px; margin: 8px 0; }
+.t3-side.con { border-left-color: #8a6a30; }
+.t3-lab { font-size: .82rem; color: #cfe0ff; font-weight: 700; }
+.t3-side ol { margin: 4px 0 0 20px; color: #ddd8cc; font-size: .92rem; line-height: 1.7; }
+p.t3-fr { font-size: .95rem; color: #ddd8cc; line-height: 1.7; margin: 6px 0 0; }
+.t3-orig { font-size: .7rem; color: #607080; margin-bottom: 4px; }
 .lv-skipnote { font-size: 0.7rem; color: #607080; background: #141928; border: 1px solid #1a2438; border-radius: 6px; padding: 2px 8px; }
 
 /* Toggles */
@@ -480,6 +498,7 @@ html, body { touch-action: manipulation; }
 <div class="top-tabs" id="topTabs">
   <button id="tabMock" class="on" onclick="topTab('mock')">🎯 模考</button>
   <button id="tabLv" onclick="topTab('lv')">📘 高頻單字</button>
+  <button id="tabT3" onclick="topTab('t3')">💬 口說三</button>
 </div>
 
 <!-- ══ 選單 ══ -->
@@ -530,6 +549,11 @@ html, body { touch-action: manipulation; }
 <!-- ══ 📘 高頻單字（12-01，PRD_mock_vocab.md） ══ -->
 <div class="panel" id="lvPanel">
   <div class="card"><div id="lvApp">載入中…</div></div>
+</div>
+
+<!-- ══ 💬 口說三：觀點題（12-02，PRD_mock_lucas.md；程式在 mock_lucas.js） ══ -->
+<div class="panel" id="t3Panel">
+  <div class="card"><div id="t3App">載入中…</div></div>
 </div>
 
 <!-- ══ 作答 ══ -->
@@ -594,6 +618,7 @@ html, body { touch-action: manipulation; }
 </div>
 
 <script src="assets/tcf/exam/index.js"></script>
+<script src="mock_lucas.js"></script>
 <script src="assets/tcf/exam/cues.js"></script>
 <script src="tcf_phrases.js"></script>
 <script>
@@ -655,10 +680,11 @@ function saveSettings() {
 
 /* ── panels ──────────────────────────────────────────────────── */
 function show(id) {
-  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel'].forEach(p =>
+  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't3Panel'].forEach(p =>
     document.getElementById(p).classList.toggle('active', p === id));
   const tt = document.getElementById('topTabs');   /* 作答／看結果時不顯示，免得點到就丟了作答 */
-  if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' ? '' : 'none';
+  if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' || id === 't3Panel' ? '' : 'none';
+    document.getElementById('tabT3').classList.toggle('on', id === 't3Panel');
     document.getElementById('tabMock').classList.toggle('on', id === 'setupPanel');
     document.getElementById('tabLv').classList.toggle('on', id === 'lvPanel'); }
   window.scrollTo(0, 0);
@@ -2497,9 +2523,10 @@ window.LV = { open, mode: setMode, rate, reveal, start: startSet, starOn, star, 
 
 function topTab(t) {
   if (t === 'lv') { show('lvPanel'); LV.open(); try { localStorage.setItem('tcfmock_tab', 'lv'); } catch (e) {} }
+  else if (t === 't3') { show('t3Panel'); LT3P.open(); try { localStorage.setItem('tcfmock_tab', 't3'); } catch (e) {} }
   else { show('setupPanel'); try { localStorage.setItem('tcfmock_tab', 'mock'); } catch (e) {} }
 }
-try { if (localStorage.getItem('tcfmock_tab') === 'lv' && document.getElementById('setupPanel').classList.contains('active')) topTab('lv'); } catch (e) {}
+try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 === 't3') && document.getElementById('setupPanel').classList.contains('active')) topTab(t0); } catch (e) {}
 </script>
 </body>
 </html>
