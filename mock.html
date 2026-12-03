@@ -144,6 +144,7 @@ body {
 .qs-sit + .qs-sit { border-top: 1px dashed #1a2438; padding-top: 22px; }
 .qs-st { font-size: 1.25rem; font-weight: 700; color: #f0c060; margin-bottom: 6px; }   /* 12-03 Owen：標題字大一點 */
 p.qs-task { color: #cfe0ff; margin-top: 2px; }
+.qs-stz { font-size: .75rem; font-weight: 400; color: #8090a8; margin-left: 6px; }
 .qs-g p.t3-fr { margin-top: 14px; }
 .qs-g { margin: 14px 0; }
 .t3-cat { display: inline-block; font-size: .7rem; color: #8090a0; border: 1px solid #2a3a58; border-radius: 6px; padding: 1px 7px; }
@@ -1508,7 +1509,8 @@ function wordPopShow(el) {
   const nx = blk.nextElementSibling, lineZh = nx && (nx.classList.contains('zh-col') || nx.classList.contains('opt-zh')) ? nx.textContent.trim() : '';
   if (ctxZh) row.ctx = ctxZh;
   /* 12-02：高頻單字頁的例句（沒有考題來源）也能按「要背」→ 交給 LV 排進今天 */
-  const lvEx = !P.t && blk.classList.contains('lv-ex') && window.LV;
+  /* 12-03 Owen 🚩（口說二問句選擇題）：「裡頭的單字應該要點兩下就能背的」→ 不是考題的頁面（Lucas 口說二／三、統整、高頻單字）都給 */
+  const lvEx = !P.t && window.LV;
   const render = () => {
     const zh = glossOf(l, p), on = !!vocabStars()[key];
     const S0 = vocabStars();
@@ -1525,7 +1527,7 @@ function wordPopShow(el) {
       (P.t ? `<button id="wpStar" style="${on ? 'border-color:#f0c060;color:#f0c060' : ''}">${on ? '⭐ 要背（再按取消）' : '☆ 要背'}</button>` : '') +
       (P.t ? `<button id="wpCirc">✂️ 從這個字開始圈</button>` : '') +
       (lvEx ? `<button id="wpLvStar" style="${LV.starOn(key) ? 'border-color:#f0c060;color:#f0c060' : ''}">${LV.starOn(key) ? '⭐ 要背（排進今天了，再按取消）' : '☆ 要背'}</button>` : '') +
-      `<button onclick="wordPopHide()">✕</button><span class="note">自動分析，偶爾會判錯</span></div>`;
+      `<button id="wpRep">🚩 回報</button><button onclick="wordPopHide()">✕</button><span class="note">自動分析，偶爾會判錯</span></div>`;
     pop.querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
     const sb = document.getElementById('wpStar');
     if (sb) sb.onclick = ev => { ev.stopPropagation(); const S = vocabStars(), nv = !S[key];
@@ -1537,6 +1539,16 @@ function wordPopShow(el) {
     const lb = document.getElementById('wpLvStar');
     if (lb) lb.onclick = ev => { ev.stopPropagation(); const sb2 = blk.querySelector('button.say'), zx = blk.nextElementSibling;
       LV.star(key, { l, p, zh: glossOf(l, p), fr: sb2 ? sb2.dataset.say : sent, exzh: zx && zx.classList.contains('lv-exzh') ? zx.textContent.trim() : '' }); render(); };
+    /* 12-03 Owen 🚩：「點兩下有問題應該可以直接在那回報」→ 考題頁送 mock-report（記題號），其他頁送 lv-report */
+    const rb = document.getElementById('wpRep');
+    if (rb) rb.onclick = ev => { ev.stopPropagation();
+      const note = window.prompt('「' + w + '」哪裡有問題？（翻譯錯、沒翻譯、分析錯…直接打）');
+      if (!note || !note.trim()) return;
+      const tag = '［查字 ' + w + (ctxZh ? '｜在這題：' + ctxZh : '') + '｜字典：' + (glossOf(l, p) || '無') + '］';
+      const req = P.t ? ['api/mock-report', { test: P.t, q: +P.q, note: (tag + note.trim()).slice(0, 1000), t: null }]
+        : ['api/lv-report', { k: ('pop:' + key).slice(0, 110), type: 'other', note: (tag + '｜句子：' + sent + '｜' + note.trim()).slice(0, 1000), qt: 'pop' }];
+      fetch(req[0], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req[1]) })
+        .then(r => { if (!r.ok) throw 0; rb.textContent = '✓ 已送出'; }).catch(() => { rb.textContent = '沒送到，再按一次'; }); };
     const cb = document.getElementById('wpCirc');
     if (cb) cb.onclick = ev => { ev.stopPropagation(); circStart(el); };
   };
@@ -2146,8 +2158,34 @@ function render() {
 }
 
 /* ── 📖 背單字 ── */
+/* 12-03 Owen 🚩：「可以設計回到上個字，突然發現還不夠熟可以翻一下」→ ← 上一個（最多往回 5 個，用 D.recent），
+   回頭看的那張可以按「其實不熟」（跟不熟一樣：今天隔 6 張再回來、明天也回來）；不重算今天的新字／舊字數 */
+let BACK = 0;
+function back(n) { BACK = Math.max(0, Math.min(BACK + n, day().recent.length)); render(); window.scrollTo(0, 0); }
+function backWeak() {
+  const D = day(), k = D.recent[D.recent.length - BACK], S = get(K_SRS, {}), s = S[k], t = today();
+  if (!s) return;
+  s.rate = 0; s.iv = 0; s.due = t + 1; s.again = D.seq + 6; s.againD = t; S[k] = s; put(K_SRS, S);
+  D.recent = D.recent.filter(x => x !== k); put(K_DAY, D);
+  logSend([{ k, r: 'r0', st: s.st, qt: 'back', ts: Date.now() }]);
+  BACK = 0; render(); window.scrollTo(0, 0);
+}
+function renderBack(D) {
+  const k = D.recent[D.recent.length - BACK], w = BY[k];
+  if (!w) { BACK = 0; return renderLearn(); }
+  app().innerHTML = head() + `<div class="lv-tag">往回看・上 ${BACK} 個</div>` +
+    `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>` +
+    `<div class="lv-zh">${esc(w.zh)}</div><div class="lv-info">${exHtml(w, 9)}</div>` +
+    `<div class="lv-rate"><button onclick="LV.backWeak()">其實不熟，等一下再出現</button></div>` +
+    `<div class="lv-btns" style="justify-content:center">` +
+    (BACK < D.recent.length ? `<button onclick="LV.back(1)">← 再上一個</button>` : '') +
+    `<button class="go" onclick="LV.back(-${BACK})">回到現在這個 →</button></div>`;
+  bindSay();
+}
 function renderLearn() {
   const D = day();
+  if (BACK > 0 && D.recent.length) return renderBack(D);
+  BACK = 0;
   if (D.off) { app().innerHTML = head() + `<div class="lv-done">今天先休息。<br><button class="lv-main" onclick="LV.unOff()">還是要背</button></div>`; return; }
   if (!D.cur || !BY[D.cur.k]) {
     let k = null, old = false;
@@ -2173,7 +2211,7 @@ function renderLearn() {
   bindSay();   /* 12-03 Owen：不要自動發音（安靜場合尷尬），自己點 🔊 */
 }
 function learnExits() {
-  return `<div class="lv-exits"><button onclick="LV.skipOne()">⏭ 這個跳過</button><button onclick="LV.off()">今天先不要</button>` +
+  return `<div class="lv-exits">${day().recent.length ? '<button onclick="LV.back(1)">← 上一個</button>' : ''}<button onclick="LV.skipOne()">⏭ 這個跳過</button><button onclick="LV.off()">今天先不要</button>` +
     `<button onclick="LV.rep()">🚩 回報</button></div><div class="lv-rep" id="lvRep"></div>`;
 }
 function reveal() { const D = day(); if (D.cur) { D.cur.open = 1; put(K_DAY, D); } render(); }
@@ -2616,7 +2654,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); }
 });
 
-window.LV = { open, unstar, mode: setMode, rate, reveal, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
+window.LV = { open, unstar, mode: setMode, rate, reveal, back, backWeak, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 

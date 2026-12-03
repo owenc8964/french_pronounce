@@ -369,6 +369,16 @@ makeDrill({
     ['avez', '您有／您提供…嗎', 'Avez-vous／Proposez-vous…', 'yn', /^(avez-vous|as-tu|proposez-vous|offrez-vous|acceptez-vous|est-ce que vous avez|est-ce que tu as|est-ce que vous proposez|est-ce que vous offrez)\s+(?![a-zà-ÿ]+(é|i|u|is|it)\b)/i],
     ['yn', '是不是、會不會', 'Est-ce que… ／直接用語調', 'yn', /./]];
   const BY = {}; TAGS.forEach(t => { BY[t[0]] = t; });
+  /* 12-03 Owen：「標題也改成法文」→ 每個標題都是從 Lucas 那題的法文題目裡摘出來的詞組（不是另外造句），中文標題縮小放旁邊 */
+  const FRT = { s42c0e2: 'Un séjour touristique à Ottawa', sba3d8d: 'Une ville pour un week-end', s352cdd: 'Des cours de théâtre',
+    s819730: 'Un club de randonnée', s3e98c3: 'Garder ma fille de 3 ans', sfb2266: 'Les magasins les plus proches',
+    sa72702: 'Les transports publics', s6c01c8: 'Louer un logement', s1b1fd3: 'Mettre votre appartement en location',
+    sde72ff: 'Louer une voiture pour les vacances', s1959c0: 'Une voiture en vente', s1ab692: 'Le télétravail',
+    s49fe9b: 'Des questions sur l’entreprise', sa44ee9: 'Poursuivre ses études au Canada', sa69c57: 'Une compétition sportive',
+    sa67011: 'Un film au cinéma', sed061b: 'Un article sur un livre', sda3662: 'Commencer une série',
+    sc7564c: 'La cuisine à domicile', s5e170c: 'Le rythme du travail au Canada', sf47fe2: 'S’installer au Québec',
+    s18b063: 'Un cadeau d’anniversaire', s59719f: 'Chercher des parents à l’aéroport' };
+  const frT = it => FRT[it.id] || it.title;
   const tagOf = fr => TAGS.find(t => t[4].test(String(fr).split('?')[0].trim()))[0];
   const app = () => document.getElementById('t2App');
   const chip = (k, n) => `<span class="qs-chip ${BY[k][3]}"><b>${esc(BY[k][1])}</b>　<span class="fr">${esc(BY[k][2])}</span>${n ? ` <i>${n}</i>` : ''}</span>`;
@@ -388,12 +398,12 @@ makeDrill({
       const its = S.filter(it => it.cat === cat), cnt = {};
       its.forEach(it => it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); cnt[k] = (cnt[k] || 0) + 1; })));
       const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
-      h += `<details class="qs-cat"><summary><span class="t3-cat">${esc(cat)}</span> ${its.map(it => esc(it.title)).join('、')}` +
+      h += `<details class="qs-cat"><summary><span class="t3-cat">${esc(cat)}</span> <span class="fr">${its.map(it => esc(frT(it))).join(' · ')}</span>` +
         `<div class="qs-top">最常用：${top.map(k => chip(k)).join('')}</div></summary>`;
       its.forEach(it => {
         const g = {};
         it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); (g[k] = g[k] || []).push(p); }));
-        h += `<div class="qs-sit"><div class="qs-st">${esc(it.title)}${it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : ''}</div>` +
+        h += `<div class="qs-sit"><div class="qs-st"><span class="fr">${esc(frT(it))}</span> <small class="qs-stz">${esc(it.title)}</small>${it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : ''}</div>` +
           `<p class="frt t3-fr qs-task">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh">${esc(it.zh)}</div>` +   /* 12-03 Owen：題目要用法文 */
           order(Object.keys(g)).map(k => `<div class="qs-g">${chip(k)}` +
             g[k].map(p => `<p class="frt t3-fr">${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p><div class="lv-exzh">${esc(p.zh)}</div>`).join('') + `</div>`).join('') +
