@@ -444,6 +444,12 @@ html, body { touch-action: manipulation; }
 .hist-row { display: flex; gap: 10px; align-items: center; padding: 7px 0;
   border-bottom: 1px solid #141928; font-size: 0.76rem; }
 .hist-row:last-child { border-bottom: none; }
+/* 12-03 繼續上次 */
+.resume-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1.5px solid #2a4a68; border-radius: 12px; background: #101a2a; }
+.resume-card .rc-t { flex: 1 1 220px; font-size: .9rem; color: #ddd8cc; line-height: 1.6; }
+.resume-card .rc-t small { color: #8090a8; }
+.resume-card button { font: inherit; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid #2a3448; background: transparent; color: #8090a8; }
+.resume-card button.go { background: #2a5a8a; border-color: #2a5a8a; color: #fff; font-weight: 700; }
 .h-date { color: #445060; min-width: 74px; }
 .h-name { flex: 1; color: #aaa8a0; }
 .h-score { font-weight: 700; min-width: 46px; text-align: right; }
@@ -558,6 +564,7 @@ html, body { touch-action: manipulation; }
 
 <!-- ══ 選單 ══ -->
 <div class="panel active" id="setupPanel">
+  <div id="resumeCard"></div>
   <div class="card">
     <div class="card-title">Compétence</div>
     <div class="skill-row">
@@ -783,6 +790,7 @@ function renderTestGrid() {
     (skill === 'listening' ? ' · 音檔約 30 分鐘' + (Object.keys(bad).length ? ' · 🔴＝錄音品質差，排在最後' : '') : '');
   renderFlagCard();
   renderHist();
+  renderResume();
 }
 
 /* ── data loading (script tag → works on file:// too) ─────────── */
@@ -809,7 +817,7 @@ function loadTest(id, cb) {
 }
 
 /* ── start ───────────────────────────────────────────────────── */
-function startTest(id) {
+function startTest(id, after) {
   glossLoad();   /* 11-28 Owen：選項的字點了沒有翻譯 → 第一次點兩下才開始載字義表（1.7 萬字），iPad 上要等幾秒、彈窗先顯示「…」；改成一開始做題就先載 */
   if (window.BL) BL.stop();
   loadTest(id, t => {
@@ -833,6 +841,7 @@ function startTest(id) {
     buildAudio(t);
     renderQ(); renderJump(); startTimer();
     show('examPanel');
+    if (after) after();
   });
 }
 
@@ -1022,6 +1031,7 @@ function checkQEnd() {
 
 /* ── render one question ─────────────────────────────────────── */
 function renderQ() {
+  lastSave();
   const t = cur.test, q = t.questions[cur.idx];
   const flags = getFlags(), fid = t.id + '#' + q.q;
   const picked = cur.answers[cur.idx];
@@ -1162,7 +1172,7 @@ function submitExam() {
   if (blank && !cur.instant && !confirm('還有 ' + blank + ' 題沒作答，要現在交卷嗎？')) return;
   clearInterval(timerId);
   stopAudio();
-  tickTime(); cur.submitted = true;
+  tickTime(); cur.submitted = true; lastClear(cur.test.id);
   const secs = Math.floor(cur.ans / 1000), rsecs = Math.floor(cur.rev / 1000);
   const letters = ['A', 'B', 'C', 'D'];
   let correct = 0, scorable = 0, points = 0;
@@ -1747,8 +1757,40 @@ function renderHist() {
 /* ── misc ────────────────────────────────────────────────────── */
 function quitExam() {
   if (cur.instant) saveSingle();
-  else if (!confirm('放棄這次作答？不會留下紀錄。')) return;
+  else if (cur.mock) { if (!confirm('放棄這次作答？不會留下紀錄。')) return; lastClear(cur.test.id); }
+  else lastSave();   /* 12-03 練習模式也留著，下次接著做 */
   clearInterval(timerId); stopAudio(); cur = null; backToSetup();
+}
+/* ── 繼續上次（12-03 Owen：「閱讀跟聽力有時候退出來要再回去，不知道要進哪個題目 → 上次由哪個檔案退出，要繼續嗎」）──
+   每次換題都記 tcfmock_last：哪一套、第幾題、哪個模式；練習模式連答案一起記（單題模式本來就存在 tcfmock_single）。
+   模擬考不記（中途接著做就不是模考了）；交卷就清掉。選單最上面出一張卡。 */
+const LS_LAST = 'tcfmock_last';
+function lastSave() {
+  if (!cur || cur.mock || cur.submitted) return;
+  lsSet(LS_LAST, { id: cur.test.id, skill: cur.test.skill, label: cur.test.label, idx: cur.idx, n: cur.test.questions.length,
+    mode: cur.instant ? 'single' : 'practice', answers: cur.instant ? null : cur.answers, at: Date.now() });
+}
+function lastClear(id) { const L = lsGet(LS_LAST, null); if (L && (!id || L.id === id)) localStorage.removeItem(LS_LAST); }
+function renderResume() {
+  const box = document.getElementById('resumeCard'); if (!box) return;
+  const L = lsGet(LS_LAST, null);
+  if (!L || !L.id) { box.innerHTML = ''; return; }
+  const d = new Date(L.at), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  box.innerHTML = `<div class="resume-card"><div class="rc-t">上次離開的地方：<b>${L.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} ${esc(L.label)}</b>　第 ${L.idx + 1} / ${L.n} 題<br>` +
+    `<small>${L.mode === 'single' ? '單題模式' : '練習模式'} · ${d.getMonth() + 1}/${d.getDate()} ${hh}</small></div>` +
+    `<button class="go" onclick="resumeLast()">▶ 接著做</button><button onclick="lastClear();renderResume()">✕ 不用</button></div>`;
+}
+function resumeLast() {
+  const L = lsGet(LS_LAST, null); if (!L) return;
+  document.getElementById('mockMode').checked = false;
+  document.getElementById('instantMode').checked = L.mode === 'single';
+  setSkill(L.skill);
+  startTest(L.id, () => {
+    if (L.mode === 'practice' && Array.isArray(L.answers) && L.answers.length === cur.answers.length) cur.answers = L.answers;
+    cur.idx = Math.min(L.idx || 0, cur.test.questions.length - 1);
+    if (typeof updateProgress === 'function') updateProgress();
+    renderQ(); renderJump();
+  });
 }
 function backToSetup() { renderTestGrid(); show('setupPanel'); }
 function esc(s) {
