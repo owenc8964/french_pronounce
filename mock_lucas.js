@@ -299,7 +299,7 @@ makeDrill({
   title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
-  acts: [{ btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
+  acts: [{ btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
   refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
     hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
     groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
@@ -318,6 +318,68 @@ makeDrill({
   <div class="t3-tip">🗂 一共 14 個主題，換主題用字就不一樣：每個主題都要練過。照顧小孩、文化產品推薦比較難；課程、旅遊最簡單。</div>
   </details>`,
 });
+
+/* ══ 📚 口說二問句統整（12-03）══
+   Owen：「以情境為主、文法為輔，畢竟考試是用情境出題做開端」「老師的 excel 裡 T2 每種情境都有推薦句，依照那些內容去做對應就好了，不用自己產生太多」
+   「Q3（同一句三種問法）有點多餘，就準備考試的問法就好，不要弄到太複雜」
+   → 只用 Lucas 口语T2 的句子（lucas/t2s.js），照他的大類／情境排；每句自動標「用哪種問法」，每大類列最常用的三種
+   ⛔ 法文一句都不是 Claude 寫的；標籤是程式照句首判斷（多問句的格子看第一句），判錯可以 🚩 */
+(function () {
+  const TAGS = [
+    ['heure', '幾點、哪天', 'À quelle heure…', 'info', /à quelle heure|quel jour|quelle date|à partir de quand/i],
+    ['quel', '哪些、什麼樣的＋名詞', 'Quel(s)／Quelle(s)…', 'info', /(^|[^a-zà-ÿ])(quel|quelle|quels|quelles)\b/i],
+    ['lequel', '哪一個', 'Lequel…', 'info', /\b(lequel|laquelle|lesquels|lesquelles)\b/i],
+    ['combien', '多少（錢、個、久）', 'Combien…', 'info', /\bcombien\b/i],
+    ['comment', '怎麼、如何', 'Comment…', 'info', /\bcomment\b/i],
+    ['ou', '哪裡', 'Où…', 'info', /(^|[^a-zà-ÿ])où([^a-zà-ÿ]|$)/i],
+    ['quand', '什麼時候', 'Quand…', 'info', /\bquand\b/i],
+    ['pourquoi', '為什麼', 'Pourquoi…', 'info', /\bpourquoi\b/i],
+    ['qui', '誰', 'Qui…', 'info', /^(à |avec |pour |de |chez )?qui\b/i],
+    ['que', '什麼（事情）', 'Que／Qu’est-ce que…', 'info', /qu['’]est-ce qu|^que |\bquoi\b|^qu['’]/i],
+    ['ya', '有沒有', 'Y a-t-il／Est-ce qu’il y a／Il y a… ?', 'yn', /y a-t-il|est-ce qu['’]il y a|^il y a|il y aura/i],
+    ['puis', '可以…嗎', 'Peut-on／Puis-je…', 'yn', /^(puis-je|peut-on|pourrais-je|pourrait-on|est-ce que je peux|est-ce qu['’]on peut|je peux|on peut)/i],
+    ['pouvez', '請您／請你…', 'Pouvez-vous／Peux-tu…', 'yn', /^(pouvez-vous|pourriez-vous|peux-tu|pourrais-tu|est-ce que vous pouvez|est-ce que tu peux|est-ce que vous pourriez|est-ce que tu pourrais)/i],
+    ['avez', '您有／您提供…嗎', 'Avez-vous／Proposez-vous…', 'yn', /^(avez-vous|as-tu|proposez-vous|offrez-vous|acceptez-vous|est-ce que vous avez|est-ce que tu as|est-ce que vous proposez|est-ce que vous offrez)\s+(?![a-zà-ÿ]+(é|i|u|is|it)\b)/i],
+    ['yn', '是不是、會不會', 'Est-ce que… ／直接用語調', 'yn', /./]];
+  const BY = {}; TAGS.forEach(t => { BY[t[0]] = t; });
+  const tagOf = fr => TAGS.find(t => t[4].test(String(fr).split('?')[0].trim()))[0];
+  const app = () => document.getElementById('t2App');
+  const chip = (k, n) => `<span class="qs-chip ${BY[k][3]}"><b>${esc(BY[k][1])}</b>　<span class="fr">${esc(BY[k][2])}</span>${n ? ` <i>${n}</i>` : ''}</span>`;
+  function open() {
+    const S = (window.LT2S && LT2S.items) || [];
+    if (!S.length) { app().innerHTML = '<div class="msg">情境資料還沒載入，先回口說二再按一次。</div>'; return; }
+    const all = {}, cats = [];
+    S.forEach(it => { if (!cats.includes(it.cat)) cats.push(it.cat); it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); all[k] = (all[k] || 0) + 1; })); });
+    const order = ks => ks.sort((a, b) => TAGS.findIndex(t => t[0] === a) - TAGS.findIndex(t => t[0] === b));
+    const legend = g => order(Object.keys(all).filter(k => BY[k][3] === g)).sort((a, b) => all[b] - all[a]).map(k => chip(k, all[k])).join('');
+    let h = `<div class="lv-prompt">📚 口說二問句統整</div>` +
+      `<div class="lv-btns" style="justify-content:center"><button onclick="LT2P.home()">↩ 回口說二</button><button onclick="LT2C.open()">🎯 去練選擇題</button></div>` +
+      `<div class="lv-hint" style="text-align:center">照 Lucas 的情境排；每句標出用哪種問法（句子全部是 Lucas 表上的）。點情境打開，例句點兩下可以查字。</div>` +
+      `<div class="qs-legend"><div class="qs-lh">要問「資訊」→ 用疑問詞</div>${legend('info')}` +
+      `<div class="qs-lh">要問「有沒有／可不可以／是不是」→ 句首套開頭</div>${legend('yn')}</div>`;
+    cats.forEach(cat => {
+      const its = S.filter(it => it.cat === cat), cnt = {};
+      its.forEach(it => it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); cnt[k] = (cnt[k] || 0) + 1; })));
+      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
+      h += `<details class="qs-cat"><summary><span class="t3-cat">${esc(cat)}</span> ${its.map(it => esc(it.title)).join('、')}` +
+        `<div class="qs-top">最常用：${top.map(k => chip(k)).join('')}</div></summary>`;
+      its.forEach(it => {
+        const g = {};
+        it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); (g[k] = g[k] || []).push(p); }));
+        h += `<div class="qs-sit"><div class="qs-st">${esc(it.title)}${it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : ''}</div>` +
+          `<div class="lv-exzh">${esc(it.zh)}</div>` +
+          order(Object.keys(g)).map(k => `<div class="qs-g">${chip(k)}` +
+            g[k].map(p => `<p class="frt t3-fr">${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p><div class="lv-exzh">${esc(p.zh)}</div>`).join('') + `</div>`).join('') +
+          `</div>`;
+      });
+      h += `</details>`;
+    });
+    app().innerHTML = h;
+    bindSay(app());
+    window.scrollTo(0, 0);
+  }
+  window.LT2SUM = { open, _tag: tagOf };
+})();
 
 /* ══ 🎯 口說二選擇題：「你想問＿＿，要選哪一句？」（12-02 Owen：「口說二的選擇題也做進來」）══
    題庫＝小鎮同一份（口語寶典＋Lucas 100 問，218 句，exam_isle/t2_ask.js → build 加斷詞 → lucas/t2ask.js）
