@@ -2150,7 +2150,7 @@ function renderLearn() {
       `<div class="lv-rate"><button onclick="LV.rate(0)">不熟</button><button onclick="LV.rate(1)">還行</button><button onclick="LV.rate(2)">熟了</button></div>` +
       learnExits();
   }
-  bindSay(); if (TTS) wpSay(w.say);
+  bindSay();   /* 12-03 Owen：不要自動發音（安靜場合尷尬），自己點 🔊 */
 }
 function learnExits() {
   return `<div class="lv-exits"><button onclick="LV.skipOne()">⏭ 這個跳過</button><button onclick="LV.off()">今天先不要</button>` +
@@ -2273,12 +2273,11 @@ function renderQ(D, w) {
   const opts = distractors(w);
   cur.opts = opts; cur.ty = ty; cur.st = st;
   const top = ty === 'listen'
-    ? `<div class="lv-tag">聽音選意思</div><button class="lv-big-say" onclick="LV.say()">🔊 再聽一次</button>`
+    ? `<div class="lv-tag">聽音選意思</div><button class="lv-big-say" onclick="LV.say()">🔊 點這裡聽</button>`
     : `<div class="lv-tag">選意思</div><div class="lv-word">${esc(w.d)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>`;
   app().innerHTML = head(D) + top +
     `<div class="lv-opts">${opts.map((o, i) => `<button class="lv-opt" data-i="${i}" onclick="LV.pick(${i})"><span class="n">${i + 1}</span>${esc(bareZh(o.zh))}</button>`).join('')}</div>` +
     `<div id="lvAfter"></div>` + exits(true);
-  if (ty === 'listen') setTimeout(() => wpSay(w.say), 150);
 }
 /* 選項拿掉「(m.)／(f.)」：名詞前面已經有冠詞，選項再標陰陽性等於提示 */
 function bareZh(z) { return String(z).replace(/（⚠️[^）]*）/g, '').replace(/^\s*[（(]\s*(?:m|f)\.?(?:\s*\/\s*(?:m|f)\.?)?(?:\s*pl\.?)?\s*[)）]\s*/i, ''); }
@@ -2359,7 +2358,7 @@ function ordDone(ok) {
   ordPaint();
   document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${ok ? '排對了。' : '正確的順序是：'}</div>` +
     sentDone(O.s.fr, O.s.zh) + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
-  bindSay(); if (TTS) wpSay(O.s.fr);
+  bindSay();
   const b = document.getElementById('lvNext'); if (b) b.focus();
 }
 
@@ -2466,7 +2465,7 @@ function typDone(r, inp) {
   document.getElementById('lvAfter').innerHTML = `<div class="lv-info"><div class="lv-msg">${head1} <span class="ans">${ansH}</span>${wpSayBtn(cur.ty === 'cloze' ? T.ans : cur.w.say)}` +
     (cur.ty === 'cloze' && T.ans.toLowerCase() !== cur.w.d.toLowerCase() ? `<br><span style="color:#607080">原形：${esc(cur.w.d)}</span>` : '') + `</div>` +
     extra + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
-  bindSay(); if (TTS) wpSay(cur.ty === 'cloze' ? cur.cz.fr : cur.w.say);
+  bindSay();
   const b = document.getElementById('lvNext'); if (b) b.focus();
 }
 
@@ -2498,7 +2497,6 @@ function pick(i) {
     (cur.ty === 'listen' ? `<div class="lv-word" style="font-size:1.3rem">${esc(w.d)}${wpSayBtn(w.say)}</div>` : `<div style="text-align:center">${wpSayBtn(w.say)}</div>`) +
     exHtml(w, 1) + `</div><button class="lv-main" id="lvNext" onclick="LV.next()">下一個 →</button>`;
   bindSay();
-  if (cur.ty !== 'listen' && TTS) wpSay(w.say);
 }
 function next() { const Q = qz(); if (Q) { Q.at++; put(K_QZ, Q); } render(); window.scrollTo(0, 0); }
 
