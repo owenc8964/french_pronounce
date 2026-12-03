@@ -270,6 +270,33 @@ makeDrill({
   refs: [{ btn: '🧰 串聯工具', file: 'lucas/t3x.js', data: 'LT3X',
     hint1: '法文模糊了：看中文先自己說，點一下那句才顯示', hint2: '只留標題：先自己說出句型和例句，點一下才顯示',
     groups: X => [
+      /* 12-03 Owen：「依照題庫給我幾套萬用開頭結尾，越少套但越萬用越好」「Lucas 說某些口說題目有些不同」
+         → 兩套：是非題（正反兩面）／Lucas 標「單一方向三段論」的題（二選一、為什麼、哪個最…）
+         ⛔ 法文只用 Lucas 的句子（從 X.univ 撈，連 tok 一起）＋Owen 自己跟 ChatGPT 談出來的句子 */
+      (() => {
+        const U = [].concat(...X.univ.map(s => s.rows)), u = re => Object.assign({}, U.find(r => re.test(r.fr || '')) || { fr: '' });
+        const own = (fr, zh) => ({ fr, zh, src: 'Owen 自己的句子（中文 Claude 翻）' });
+        const lab = (r, l) => Object.assign(r, { lab: l });
+        return { title: '🎯 兩套萬用句（背這個）', note: '題庫 224 題裡大約 205 題是「好不好／適合嗎／你怎麼看」→ 用第一套。'
+          + 'Lucas 特別標出來的「二選一、問為什麼、哪個最重要」大約 19 題，問的不是「是不是」，<span class="fr">on peut se demander si</span> 和正反兩面都套不上 → 用第二套，選一邊講三點。'
+          + '<br>⏱ 沒有準備時間，開頭要背到不用想；4 分半講滿；考官追問就簡短回答，再回到自己的架構。中間內容不用背，講得像自己的話就好。',
+          secs: [
+            { h: '第一套：是非題、看法題（正反兩面）', rows: [
+              lab(u(/^Dans la société actuelle/), '開頭① 背景（二選一）'),
+              own("Aujourd’hui, … est de plus en plus courant.", '現在，……越來越普遍。（講趨勢的題目用這句）'),
+              lab(own('Cependant, on peut se demander si …', '不過，我們可以問：……是不是……（把題目改成直述句放進去；si + il → s’il）'), '開頭② 點出問題'),
+              lab(u(/^Certains affirment/), '開頭③ 兩邊的人＋我的看法'),
+              u(/^De mon point de vue/),
+              lab(u(/^D[’']un côté/), '中間：正兩點、反兩點'),
+              lab(u(/^En conclusion, bien que/), '結尾（二選一）'),
+              own("En conclusion, je pense qu’il faut s’adapter selon la situation.", '總之，我認為要看情況調整。（「適合所有人嗎」這類題目最順）')] },
+            { h: '第二套：Lucas 標的「選一邊、講三點」', rows: [
+              lab({ fr: 'La protection de l’environnement est le problème mondial le plus important aujourd’hui.', zh: '保護環境是今天世界上最重要的問題。', src: 'Lucas 示範：第一句就直接回答' }, '開頭：直接回答'),
+              u(/^De mon point de vue/),
+              lab(u(/^Tout d[’']abord/), '中間：三點'),
+              lab({ fr: 'En conclusion, …', zh: '總之，……', src: 'Lucas 骨架' }, '結尾'),
+              u(/^Il faudrait donc/)] }] };
+      })(),
       { title: '🔑 萬用開頭結尾', secs: X.univ,
         note: '每一塊都出自 Lucas 的表（議論文樣本＋句型結構參考），「…」的地方填你自己的內容。開頭和結尾背熟，考場上一開口就不會卡；中間的連接詞在下面「句型結構參考」。' },
       { title: '🧱 句型結構參考', secs: X.sx, note: '例句的中文是 Claude 翻的（Lucas 表上只有法文）。' },
