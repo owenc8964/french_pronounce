@@ -209,6 +209,11 @@ div.t2c-opt { cursor: default; }
 .test-btn .tb-sub { display: block; font-size: 0.6rem; color: #445060; margin-top: 3px; }
 .test-btn.done { border-color: #1a4a1a; }
 .test-btn.done .tb-sub { color: #60d090; }
+/* 12-03 錄音品質差的那套：紅點、排到最後（晚點再練） */
+.test-btn { position: relative; }
+.test-btn.badau::after { content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #e05050; }
+.badau-btn { margin-top: 6px; background: transparent; border: 1px solid #2a3448; color: #8090a8; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.badau-btn.on { border-color: #e05050; color: #e08080; }
 
 /* Sticky exam bar */
 .exam-bar {
@@ -754,7 +759,8 @@ function setSkill(s) {
 function renderTestGrid() {
   const grid = document.getElementById('testGrid');
   const msg  = document.getElementById('setupMsg');
-  const idx = (window.TCF_INDEX || {})[skill] || [];
+  const bad = skill === 'listening' ? badAu() : {};
+  const idx = ((window.TCF_INDEX || {})[skill] || []).slice().sort((a, b) => (a.id in bad) - (b.id in bad));   /* 紅點的排到最後 */
   if (!idx.length) {
     grid.innerHTML = '';
     msg.innerHTML = '<span class="err">找不到題庫資料。' +
@@ -766,11 +772,11 @@ function renderTestGrid() {
   hist.forEach(h => { if (h.single) return; if (!(h.id in best) || h.correct > best[h.id]) best[h.id] = h.correct; });
   const going = document.getElementById('instantMode').checked ? lsGet(LS_SINGLE, {}) : {};
   grid.innerHTML = idx.map(t =>
-    `<button class="test-btn${t.id in best ? ' done' : ''}" onclick="startTest('${t.id}')">` +
+    `<button class="test-btn${t.id in best ? ' done' : ''}${t.id in bad ? ' badau' : ''}" onclick="startTest('${t.id}')">` +
     `${t.label}<span class="tb-sub">${going[t.id] ? '接著做' : t.id in best ? best[t.id] + '/' + t.n : t.n + ' q'}</span></button>`
   ).join('');
   msg.textContent = idx.length + ' 套 · 每套 39 題' +
-    (skill === 'listening' ? ' · 音檔約 30 分鐘' : '');
+    (skill === 'listening' ? ' · 音檔約 30 分鐘' + (Object.keys(bad).length ? ' · 🔴＝錄音品質差，排在最後' : '') : '');
   renderFlagCard();
   renderHist();
 }
@@ -828,6 +834,15 @@ function startTest(id) {
 
 /* ── audio ───────────────────────────────────────────────────── */
 let audioEl = null, maxPlayed = 0;
+/* 12-03 Owen：「多做一個按鈕，讓我可以標注哪個錄音檔品質比較不行，紅點點的晚點再練」
+   → 整套一個音檔，標在套上：選單上紅點、排到最後；再按一次取消。存 tcfmock_audio_bad {套id:{last}} */
+const LS_BADAU = 'tcfmock_audio_bad';
+function badAu() { return lsGet(LS_BADAU, {}); }
+function badAuPaint() { const b = document.getElementById('badAuBtn'); if (!b || !cur) return; const on = cur.test.id in badAu();
+  b.classList.toggle('on', on); b.textContent = on ? '🔴 已標錄音品質差（晚點再練）· 再按取消' : '🔴 這套錄音品質差，晚點再練'; }
+function badAuToggle() { if (!cur) return; const B = badAu(), id = cur.test.id;
+  if (id in B) delete B[id]; else B[id] = { last: new Date().toISOString().slice(0, 10) };
+  lsSet(LS_BADAU, B); badAuPaint(); }
 function buildAudio(t) {
   const slot = document.getElementById('audioSlot');
   audioEl = null; maxPlayed = 0;
@@ -866,6 +881,8 @@ function buildAudio(t) {
     on('timeupdate', checkQEnd);
     on('seeking', el => { if (qEnd !== null && (el.currentTime >= qEnd || el.currentTime < qEnd - 400)) qEnd = null; });
   }
+  slot.insertAdjacentHTML('beforeend', '<div style="text-align:center"><button class="badau-btn" id="badAuBtn" onclick="badAuToggle()"></button></div>');
+  badAuPaint();
   on('error', el => {
     if (el.src.includes('audio_voice/')) {   // 加強版還沒做好：退回原音，不要讓他沒聲音
       voiceOn = false; saveSettings(); el.src = src; paintVoice();
