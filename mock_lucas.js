@@ -394,7 +394,7 @@ makeDrill({
         const g = {};
         it.sides.forEach(d => d.pts.forEach(p => { const k = tagOf(p.fr); (g[k] = g[k] || []).push(p); }));
         h += `<div class="qs-sit"><div class="qs-st">${esc(it.title)}${it.who ? `<span class="t3-who">${it.who === 'tu' ? '用 tu' : '用 vous'}</span>` : ''}</div>` +
-          `<div class="lv-exzh">${esc(it.zh)}</div>` +
+          `<p class="frt t3-fr qs-task">${frTokHtml(it.fr, it.tok, false)}${wpSayBtn(it.fr)}</p><div class="lv-exzh">${esc(it.zh)}</div>` +   /* 12-03 Owen：題目要用法文 */
           order(Object.keys(g)).map(k => `<div class="qs-g">${chip(k)}` +
             g[k].map(p => `<p class="frt t3-fr">${frTokHtml(p.fr, p.tok, false)}${wpSayBtn(p.fr)}</p><div class="lv-exzh">${esc(p.zh)}</div>`).join('') + `</div>`).join('') +
           `</div>`;
