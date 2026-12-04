@@ -446,6 +446,8 @@ html, body { touch-action: manipulation; }
 .hist-row:last-child { border-bottom: none; }
 /* 12-03 繼續上次 */
 .back-note { margin: 0 0 10px; }
+.test-btn.last { border-color: #3a8ad8 !important; box-shadow: 0 0 0 2px #3a8ad855; }
+.test-btn.last .tb-sub { color: #7ab8f0; font-weight: 700; }
 .resume-card.dex-card { border-color: #4a3a68; background: #16122a; }
 .test-btn .tb-dex { position: absolute; bottom: 3px; right: 5px; font-size: 0.6rem; color: #c8a860; }
 .dx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 14px; }
@@ -593,7 +595,6 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 
 <!-- ══ 選單 ══ -->
 <div class="panel active" id="setupPanel">
-  <div id="resumeCard"></div>
   <div id="sxCard"></div>
   <div id="dexCard"></div>
   <div class="card">
@@ -618,6 +619,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 
   <div class="card">
     <div class="card-title" id="testListTitle">Choisir un test</div>
+    <div id="resumeCard"></div>
     <div class="test-grid" id="testGrid"></div>
     <div class="msg" id="setupMsg" style="margin-top:12px"></div>
   </div>
@@ -817,10 +819,10 @@ function renderTestGrid() {
   const best = {};
   hist.forEach(h => { if (h.single) return; if (!(h.id in best) || h.correct > best[h.id]) best[h.id] = h.correct; });
   const going = document.getElementById('instantMode').checked ? lsGet(LS_SINGLE, {}) : {};
-  const LL = lsGet(LS_LAST, null); if (LL && LL.id && LL.mode === 'practice' && LL.idx > 0 && !document.getElementById('instantMode').checked) going[LL.id] = 1;
+  const LL = lastGet(skill), lastId = LL && LL.idx > 0 ? LL.id : null;
   grid.innerHTML = idx.map(t =>
-    `<button data-id="${t.id}" class="test-btn${t.id in best ? ' done' : ''}${t.id in bad ? ' badau' : ''}" onclick="startTest('${t.id}')">` +
-    `${t.label}<span class="tb-sub">${going[t.id] ? '接著做' : t.id in best ? best[t.id] + '/' + t.n : t.n + ' q'}</span></button>`
+    `<button data-id="${t.id}" class="test-btn${t.id in best ? ' done' : ''}${t.id in bad ? ' badau' : ''}${t.id === lastId ? ' last' : ''}" onclick="startTest('${t.id}')">` +
+    `${t.label}<span class="tb-sub">${t.id === lastId ? '▶ 第 ' + (LL.idx + 1) + ' 題' : going[t.id] ? '接著做' : t.id in best ? best[t.id] + '/' + t.n : t.n + ' q'}</span></button>`
   ).join('');
   msg.textContent = idx.length + ' 套 · 每套 39 題' +
     (skill === 'listening' ? ' · 音檔約 30 分鐘' + (Object.keys(bad).length ? ' · 🔴＝錄音品質差，排在最後' : '') : '');
@@ -878,7 +880,7 @@ function startTest(id, after) {
     document.getElementById('quitBtn').textContent = cur.instant ? '先離開，下次接著做' : '放棄這次，回選單';
     buildAudio(t);
     const bn = document.getElementById('backNote'); if (bn) bn.innerHTML = '';
-    const L = lsGet(LS_LAST, null), same = L && L.id === id && !cur.mock;
+    const L = lastGet(t.skill), same = L && L.id === id && !cur.mock;
     if (!after && same && !cur.instant && L.mode === 'practice' && L.idx > 0) cur.holdLast = true;   /* renderQ 會 lastSave，先擋住 */
     renderQ(); renderJump(); startTimer();
     show('examPanel');
@@ -1206,7 +1208,8 @@ function startTimer() {
     document.getElementById('timerVal').textContent = mmss(cur.ans);
     document.getElementById('timerRev').textContent = cur.instant ? '看解析 ' + mmss(cur.rev) : '';
   };
-  paint(); timerId = setInterval(paint, 500);
+  let nSave = 0;   /* 聽力：每 5 秒記一次音檔位置（直接關掉分頁也接得回來） */
+  paint(); timerId = setInterval(() => { paint(); if (++nSave % 10 === 0 && audioEl && !audioEl.paused) lastSave(); }, 500);
 }
 
 /* ── submit ──────────────────────────────────────────────────── */
@@ -1809,24 +1812,42 @@ function quitExam() {
    每次換題都記 tcfmock_last：哪一套、第幾題、哪個模式；練習模式連答案一起記（單題模式本來就存在 tcfmock_single）。
    模擬考不記（中途接著做就不是模考了）；交卷就清掉。選單最上面出一張卡。 */
 const LS_LAST = 'tcfmock_last';
+/* 12-04 Owen：「我還是沒看到聽力耶，我需要在 Compréhension orale 那邊就直接看到，不然我不知道要點進哪個」
+   之前只記「最後一次」一筆：做完閱讀，聽力的位置就被蓋掉；卡片又放在選單最上面、跟分頁分開。
+   → 閱讀／聽力各記一筆（tcfmock_last_reading／_listening），卡片放進「Choisir un test」裡、跟著目前分頁；
+     舊資料補救：舊的 tcfmock_last、單題模式的進度（tcfmock_single）也拿來找 */
+const lastKey = sk => LS_LAST + '_' + sk;
+function lastGet(sk) {
+  const L = lsGet(lastKey(sk), null); if (L && L.id) return L;
+  const O = lsGet(LS_LAST, null); if (O && O.id && O.skill === sk) return O;
+  const pre = sk === 'listening' ? 'co_' : 'ce_', all = lsGet(LS_SINGLE, {});
+  const ids = Object.keys(all).filter(id => id.startsWith(pre) && all[id] && all[id].idx > 0).sort((x, y) => (all[y].last || 0) - (all[x].last || 0));
+  if (!ids.length) return null;
+  const id = ids[0], g = all[id];
+  return { id, skill: sk, label: 'Test ' + id.replace(/^\D+_/, ''), idx: g.idx, n: (g.answers || []).length || 39, mode: 'single', at: g.last || Date.now(), t: 0 };
+}
 function lastSave() {
   if (!cur || cur.mock || cur.submitted || cur.holdLast) return;   /* 還沒決定要不要跳回去之前，不蓋掉上次的位置 */
-  lsSet(LS_LAST, { id: cur.test.id, skill: cur.test.skill, label: cur.test.label, idx: cur.idx, n: cur.test.questions.length,
+  lsSet(lastKey(cur.test.skill), { id: cur.test.id, skill: cur.test.skill, label: cur.test.label, idx: cur.idx, n: cur.test.questions.length,
     mode: cur.instant ? 'single' : 'practice', answers: cur.instant ? null : cur.answers, at: Date.now(),
     t: cur.test.skill === 'listening' ? Math.round((audioEl && audioEl.currentTime) || cur.resumeT || 0) : 0 });
 }
-function lastClear(id) { const L = lsGet(LS_LAST, null); if (L && (!id || L.id === id)) localStorage.removeItem(LS_LAST); }
+function lastClear(id, sk) {
+  ['reading', 'listening'].forEach(k => { if (sk && k !== sk) return; const L = lsGet(lastKey(k), null); if (L && (!id || L.id === id)) localStorage.removeItem(lastKey(k)); });
+  const O = lsGet(LS_LAST, null); if (O && (!id || O.id === id) && (!sk || O.skill === sk)) localStorage.removeItem(LS_LAST);
+}
 function renderResume() {
   const box = document.getElementById('resumeCard'); if (!box) return;
-  const L = lsGet(LS_LAST, null);
-  if (!L || !L.id) { box.innerHTML = ''; return; }
+  const L = lastGet(skill), hide = lsGet('tcfmock_last_hide', {});
+  if (!L || !L.id || hide[skill] === L.id + ':' + L.idx) { box.innerHTML = ''; return; }
   const d = new Date(L.at), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  box.innerHTML = `<div class="resume-card"><div class="rc-t">上次離開的地方：<b>${L.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} ${esc(L.label)}</b>　第 ${L.idx + 1} / ${L.n} 題${L.t ? `（音檔 ${clock(L.t)}）` : ''}<br>` +
+  box.innerHTML = `<div class="resume-card"><div class="rc-t">${skill === 'reading' ? '📖 閱讀' : '🎧 聽力'}上次停在：<b>${esc(L.label)}　第 ${L.idx + 1} 題</b>${L.t ? `（音檔 ${clock(L.t)}）` : ''}<br>` +
     `<small>${L.mode === 'single' ? '單題模式' : '練習模式'} · ${d.getMonth() + 1}/${d.getDate()} ${hh}</small></div>` +
-    `<button class="go" onclick="resumeLast()">▶ 接著做</button><button onclick="lastClear();renderResume()">✕ 不用</button></div>`;
+    `<button class="go" onclick="resumeLast()">▶ 接著做</button><button onclick="resumeHide()">✕ 不用</button></div>`;
 }
+function resumeHide() { const L = lastGet(skill); if (!L) return; const h = lsGet('tcfmock_last_hide', {}); h[skill] = L.id + ':' + L.idx; lsSet('tcfmock_last_hide', h); renderResume(); renderTestGrid(); }
 function resumeLast() {
-  const L = lsGet(LS_LAST, null); if (!L) return;
+  const L = lastGet(skill); if (!L) return;
   document.getElementById('mockMode').checked = false;
   document.getElementById('instantMode').checked = L.mode === 'single';
   setSkill(L.skill);
