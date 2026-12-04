@@ -2646,6 +2646,14 @@ function mineZh() {
   if (ch) put(K_MINE, M);
 }
 function starOn(k) { return !!get(K_STAR, {})[k]; }
+/* 12-04 Owen：「高頻單字標的要背也併進特訓」→ 給 ⭐ 標記字特訓（SX）拿：要背的字＋第一句例句 */
+function starred(cb) {
+  if (LOAD === 1) return setTimeout(() => starred(cb), 200);
+  if (LOAD === 3) return cb([]);
+  load(() => { const ST = get(K_STAR, {});
+    cb(Object.keys(ST).filter(k => BY[k] && BY[k].zh && BY[k].zh !== NOZH).map(k => { const w = BY[k], ex = (w.lex || [])[0] || {};
+      return { k, w: w.d, say: w.say || w.d, lemma: w.d, pos: w.pos, zh: w.zh, sent: ex.fr || '', sentZh: ex.zh || '', ts: ST[k].ts || 0, lv: 1 }; })); });
+}
 function star(k, o) {
   if (!W) return;
   const ST = get(K_STAR, {}), on = !ST[k], S = get(K_SRS, {}), M = get(K_MINE, {}), t = today();
@@ -2701,7 +2709,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = document.getElementById('lvNext'); if (b) b.click(); }
 });
 
-window.LV = { open, unstar, mode: setMode, rate, reveal, back, backWeak, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
+window.LV = { starred, open, unstar, mode: setMode, rate, reveal, back, backWeak, start: startSet, starOn, star, pick, next, ordTap, ordBack, ordClear, ordCheck, giveUp, acc, typCheck, _chunks: chunksOf, _judge: judge, known, skipOne, skipRest, off, unOff, rep, repPick, repSend,
   say: () => cur && wpSay(cur.w.say), _today: today };
 })();
 
@@ -2726,8 +2734,19 @@ const SX = (function () {
       rows.forEach(r => { if ('star' in r) last[String(r.lemma).toLowerCase() + '|' + r.pos] = r; });
       W = Object.entries(last).filter(([, r]) => r.star && (r.ctx || r.zh)).map(([k, r]) => ({ k, w: r.w, lemma: r.lemma, pos: r.pos,
         zh: bz(r.ctx || r.zh), dict: r.ctx ? bz(r.zh) : '', sent: r.sent || '', test: r.test, q: r.q, skill: r.skill, ts: r.ts }));
-      loading = false; cb && cb();
-    }).catch(() => { loading = false; W = []; cb && cb(); });
+      addLv(cb);
+    }).catch(() => { W = []; addLv(cb); });
+  }
+  /* 12-04：高頻單字頁按「要背」的字也併進來（同一個字兩邊都標 → 一張，用模考那句；時間取晚的） */
+  function addLv(cb) {
+    const fin = () => { loading = false; cb && cb(); };
+    if (!window.LV || !LV.starred) return fin();
+    LV.starred(L => {
+      const at = {}; W.forEach(x => { at[x.k.toLowerCase()] = x; });
+      L.forEach(y => { const o = at[y.k.toLowerCase()]; y.zh = bz(y.zh);
+        if (o) { o.ts = Math.max(o.ts, y.ts); o.lv = 1; } else W.push(y); });
+      fin();
+    });
   }
   function inRange(rg) { const t0 = day0(); return W.filter(x => rg === 'all' || x.ts >= (rg === 'today' ? t0 : t0 - 6 * 864e5)); }
   /* 選單上的卡 */
@@ -2737,7 +2756,7 @@ const SX = (function () {
       if (!W.length) { box.innerHTML = ''; return; }
       const n = inRange('today').length, wk = inRange('week').length;
       box.innerHTML = `<div class="resume-card sx-card"><div class="rc-t">⭐ <b>標記字特訓</b>　${n ? `今天標了 <b>${n}</b> 個` : wk ? `最近 7 天標了 <b>${wk}</b> 個` : `收了 <b>${W.length}</b> 個`}<br>` +
-        `<small>做題時按「☆ 要背」的字，聽音或看法文辨認，磨到熟</small></div>` +
+        `<small>模考和高頻單字按「☆ 要背」的字，聽音或看法文辨認，磨到熟</small></div>` +
         `<button class="go" onclick="SX.open()">開始</button></div>`;
     });
   }
@@ -2788,7 +2807,7 @@ const SX = (function () {
       `<button onclick="SX.done()">⏭ 這輪先到這裡</button></div>`;
     window.scrollTo(0, 0);
   }
-  function say() { if (cur) wpSay(cur.x.w); }
+  function say() { if (cur) wpSay(cur.x.say || cur.x.w); }
   function stat(k, ok) {
     const st = lsGet(K, {}), s = st[k] || { n: 0, ok: 0, bad: 0, run: 0 };
     s.n++; if (ok) { s.ok++; s.run++; } else { s.bad++; s.run = 0; } s.last = Date.now(); st[k] = s; lsSet(K, st);
@@ -2797,17 +2816,17 @@ const SX = (function () {
     body: JSON.stringify({ rows: [{ k: ('sx:' + cur.x.k).slice(0, 110), r, qt: 'sx-' + R.ty, ms: Date.now() - cur.t0, ts: Date.now() }] }) }).catch(() => {}); } catch (e) {} }
   function pick(i) {
     if (!cur || cur.done) return; cur.done = true;
-    const x = cur.x, ok = cur.o[i] === x.zh;
+    const x = cur.x, ok = cur.o[i] === x.zh, again1 = !ok && !R.again.has(x.k);
     app().querySelectorAll('.lv-opt').forEach((b, j) => { b.disabled = true; if (cur.o[j] === x.zh) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     if (ok) { if (!R.again.has(x.k)) R.ok++; } else { if (!R.again.has(x.k)) { R.again.add(x.k); R.q.push(x); R.miss.push(x); } }
     stat(x.k, ok); log(ok ? 'ok' : 'bad');
-    const src = x.test ? `${x.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} Test ${String(x.test).replace(/^\D+_/, '')} 第 ${x.q} 題` : '';
+    const src = x.test ? `${x.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} Test ${String(x.test).replace(/^\D+_/, '')} 第 ${x.q} 題` : x.lv ? '📘 高頻單字' : '';
     document.getElementById('sxAfter').innerHTML = `<div class="lv-info">` +
-      `<div class="lv-word" style="font-size:1.3rem">${esc(x.w)}${wpSayBtn(x.w)}${x.lemma && x.lemma.toLowerCase() !== x.w.toLowerCase() ? ` <span style="font-size:.9rem;color:#8090a8">→ ${esc(x.lemma)}</span>` : ''}</div>` +
+      `<div class="lv-word" style="font-size:1.3rem">${esc(x.w)}${wpSayBtn(x.say || x.w)}${x.lemma && x.lemma.toLowerCase() !== x.w.toLowerCase() ? ` <span style="font-size:.9rem;color:#8090a8">→ ${esc(x.lemma)}</span>` : ''}</div>` +
       `<div class="lv-zh" style="text-align:center">${esc(x.zh)}${x.dict ? `<div style="font-size:.75rem;color:#607080">字典：${esc(x.dict)}</div>` : ''}</div>` +
-      (x.sent ? `<p class="frt lv-ex">${esc(x.sent)}${wpSayBtn(x.sent)}</p>` : '') +
+      (x.sent ? `<p class="frt lv-ex">${esc(x.sent)}${wpSayBtn(x.sent)}</p>` + (x.sentZh ? `<div class="lv-exzh">${esc(x.sentZh)}</div>` : '') : '') +
       (src ? `<div class="lv-hint">當初在 ${src} 遇到</div>` : '') +
-      (!ok ? `<div class="lv-hint">這輪最後會再出一次</div>` : '') +
+      (again1 ? `<div class="lv-hint">這輪最後會再出一次</div>` : '') +
       `</div><button class="lv-main" onclick="SX.next()">下一個 →</button>`;
     app().querySelectorAll('#sxAfter button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
   }
@@ -2822,7 +2841,7 @@ const SX = (function () {
     const miss = R.miss;
     app().innerHTML = `<div class="lv-prompt">⭐ 這輪結束</div>` +
       `<div class="lv-done">第一次就認出來：<b>${R.ok}</b> 個</div>` +
-      (miss.length ? `<div class="lv-tag">還要再磨的</div>` + miss.map(x => `<div class="lv-row"><span><b>${esc(x.w)}</b>${wpSayBtn(x.w)}　<span style="color:#aaa8a0">${esc(x.zh)}</span></span></div>`).join('') : '') +
+      (miss.length ? `<div class="lv-tag">還要再磨的</div>` + miss.map(x => `<div class="lv-row"><span><b>${esc(x.w)}</b>${wpSayBtn(x.say || x.w)}　<span style="color:#aaa8a0">${esc(x.zh)}</span></span></div>`).join('') : '') +
       `<button class="lv-main" onclick="SX.start()">再一輪</button>` +
       `<div class="lv-btns" style="justify-content:center;margin-top:10px"><button onclick="SX.home()">換範圍／題型</button><button onclick="SX.close()">↩ 回模考選單</button></div>`;
     app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
