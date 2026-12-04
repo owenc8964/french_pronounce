@@ -165,15 +165,18 @@ const DICT = {}, DSEEN = new Set(); let nD = 0;
 for (const s of S) {
   if (s[2] !== 'l' || s[4] === null || /…/.test(s[3])) continue;
   if (/^\s*(question|exercice|écoutez|ecoutez)\b/i.test(s[3])) continue;
-  if (/(^|\s)[a-dA-D][.)](\s|$)/.test(s[3])) continue;   // 選項句（A. …／句中夾 b.）：錄音會念字母，聽寫時會混淆
+  if (/(^|\s)[a-dA-D][.)](\s|$)|^[A-Da-d][.)]\S/.test(s[3])) continue;   // 選項句（A. …／句中夾 b.）：錄音會念字母，聽寫時會混淆
   if (/\s\.$/.test(s[3].trim()) || /\s[A-Z]\.$/.test(s[3].trim())) continue;   // 殘句：「…pour .」「…de M.」（12-04 翻譯時發現）
+  if (/^\s*[–—-]/.test(s[3])) continue;   // 截窗殘句（開頭是破折號）
+  const zh = s[6] || ZH[hsh(s[3].trim())] || '';
+  if (/聽錯|殘句|不完整|併在一起/.test(zh)) continue;   // 翻譯時標出逐字稿本身有錯 → 照聽到的寫反而被判錯（12-04 中句補翻時發現）
   const sw = words(s[3]); if (sw.length < 5 || sw.length > 24) continue;
   const key = sw.join(' '); if (DSEEN.has(key)) continue;
   const heard = (ASR[s[0]] || []).filter(x => x.t0 >= s[4] - 0.05 && x.t1 <= s[5] + 0.05).map(x => x.n);
   const r = lcs(sw, heard) / Math.max(sw.length, heard.length);
   if (r < 0.85) continue;
   DSEEN.add(key); nD++;
-  (DICT[s[0]] = DICT[s[0]] || []).push([s[1], s[3].trim(), s[4], s[5], s[6] || ZH[hsh(s[3].trim())] || '', +r.toFixed(2)]);
+  (DICT[s[0]] = DICT[s[0]] || []).push([s[1], s[3].trim(), s[4], s[5], zh, +r.toFixed(2)]);
 }
 {
   const DD = path.join(ROOT, 'dict'); fs.mkdirSync(DD, { recursive: true });
