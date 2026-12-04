@@ -2,7 +2,7 @@
 /* 字的圖鑑：字 → 88 套考題裡的真句子（聽力附「只播這一句」的秒數）
    2026-12-04 Owen：「先做字的圖鑑」「但你聽力可以精準到只播那句嗎」
    輸入：assets/tcf/exam/{reading,listening}.json、_asr/*.json（語音辨識的逐字時間）、cues.js＋cues_manual.json（每題起點）
-   輸出：assets/tcf/exam/dex/<字首>.js → TCF_DEX_LOAD(字首, { S:[[test,q,'r'|'l',句子,t0,t1]], K:{ 'lemma|POS': [[句號,起,迄,字的秒數],…] } })
+   輸出：assets/tcf/exam/dex/<字首>.js → TCF_DEX_LOAD(字首, { S:[[test,q,'r'|'l',句子,t0,t1,中文?]], K:{ 'lemma|POS': [[句號,起,迄,字的秒數],…] } })
    句子：以 . ? ! 切；沒標點的長段（語音稿常見）取目標字前後各 ~12 個字，前後加 …
    秒數：在該題的時間範圍裡找語音辨識的字，跟句子逐字比對；對不上（<60%）就不給秒數，前端只顯示文字
    用法：node tools/dex_build.js [--check]   （--check 印抽樣比對，給人看準不準） */
@@ -127,6 +127,16 @@ for (const [skill, src, fld] of [['reading', R, 'text_fr'], ['listening', L, 'sc
 }
 /* 分檔：照字的第一個字母切（iPad 只載標過的字那幾份）；每個字最多 MAXK 句，先挑有秒數的聽力句、再閱讀，盡量分散在不同套 */
 const MAXK = 40;
+/* 句子中譯（tools/dex_zh.js）＋原形判錯要拿掉的句子 */
+const hsh = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const ZD = path.join(ROOT, '_dexzh'), ZH = {}; let DROP = {};
+if (fs.existsSync(ZD)) for (const f of fs.readdirSync(ZD)) {
+  if (!f.endsWith('.json') || f === 'work.json') continue;
+  const j = JSON.parse(fs.readFileSync(path.join(ZD, f), 'utf8'));
+  if (f === 'drop.json') DROP = j; else Object.assign(ZH, j);
+}
+for (const s of S) { const z = ZH[hsh(s[3])]; if (z) s[6] = z; }
+for (const [k, hs] of Object.entries(DROP)) if (K[k]) { const set = new Set(hs); K[k] = K[k].filter(e => !set.has(hsh(S[e[0]][3]))); }
 const fold = k => k.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const shard = k => { const c = fold(k).slice(0, 2).replace(/[^a-z]/g, '_'); return c.length === 2 ? c : (c + '__').slice(0, 2); };
 const SH = {};

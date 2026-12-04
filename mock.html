@@ -470,6 +470,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 .dx-tap.hit { opacity: 1; border-color: #2a7a50; background: #0a1a0c; color: #60d090; }
 .dx-tap.early { opacity: 1; border-color: #445060; background: #141928; color: #a0b0c8; }
 .dx-sent { font-size: 1.05rem; }
+.dx-szh { font-size: 0.88rem; color: #aab4c4; line-height: 1.6; margin: 6px 0 4px; }
 .dx-gotline { text-align: center; font-size: 0.85rem; color: #c8a860; margin-top: 8px; }
 .resume-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1.5px solid #2a4a68; border-radius: 12px; background: #101a2a; }
 .resume-card .rc-t { flex: 1 1 220px; font-size: .9rem; color: #ddd8cc; line-height: 1.6; }
@@ -2921,7 +2922,7 @@ const DEX = (function () {
   function occ(k) {
     const sh = TCF_DEX_SH[shard(dk(k))]; if (!sh) return [];
     return (sh.K[dk(k)] || []).map(([j, a, b, tw]) => { const s = sh.S[j];
-      return { id: s[0], q: s[1], sk: s[2], fr: s[3], t0: s[4], t1: s[5], a, b, tw, uid: s[0] + ':' + s[1] + ':' + hsh(s[3]) }; });
+      return { id: s[0], q: s[1], sk: s[2], fr: s[3], t0: s[4], t1: s[5], zh: s[6] || '', a, b, tw, uid: s[0] + ':' + s[1] + ':' + hsh(s[3]) }; });
   }
   function load(cb) {
     if (typeof SX === 'undefined' || !SX.words) return cb();   // SX 是 const，不在 window 上
@@ -2993,7 +2994,7 @@ const DEX = (function () {
     app().innerHTML = `<div class="lv-word">${esc(lem(x))}${wpSayBtn(x.say || x.w)}</div><div class="lv-zh" style="text-align:center">${esc(bz(x.zh))}</div>` +
       (x.sent ? `<div class="lv-tag">當初遇到的</div><p class="frt lv-ex">${esc(x.sent)}</p>` + (x.sentZh ? `<div class="lv-exzh">${esc(x.sentZh)}</div>` : '') : '') +
       `<div class="lv-tag">圖鑑裡收的句子</div>` +
-      (mine.length ? mine.map(o => `<div class="dx-occ"><div class="dx-src">${tlabel(o.id, o.q)}${o.t0 !== null ? ` <button class="dx-play" onclick="DEX.play('${o.id}',${o.t0},${o.t1})">▶ 這句</button>` : ''}</div><p class="frt lv-ex">${hl(o)}</p></div>`).join('')
+      (mine.length ? mine.map(o => `<div class="dx-occ"><div class="dx-src">${tlabel(o.id, o.q)}${o.t0 !== null ? ` <button class="dx-play" onclick="DEX.play('${o.id}',${o.t0},${o.t1})">▶ 這句</button>` : ''}</div><p class="frt lv-ex">${hl(o)}</p>${o.zh ? `<div class="lv-exzh">${esc(o.zh)}</div>` : ''}</div>`).join('')
         : `<div class="lv-hint">還沒收到句子。</div>`) +
       (more ? `<button class="lv-main" onclick="DEX.start('${esc(k).replace(/'/g, '&#39;')}')">▶ 去遇見這個字</button>` : '') +
       `<div class="lv-btns" style="justify-content:center;margin-top:12px"><button onclick="DEX.home()">← 回圖鑑</button></div>`;
@@ -3030,7 +3031,7 @@ const DEX = (function () {
   /* 挑一句：先挑沒收過的、能「聽到就按」的、沒在這輪用過的、不同套的 */
   function choose(x) {
     const g = (st()[x.k] || {}).got || {}, sets = new Set(Object.keys(g).map(u => u.split(':')[0]));
-    const sc = o => (g[o.uid] ? 0 : 8) + (o.tw !== null ? 10 : o.sk === 'r' ? 1 : 0) + (sets.has(o.id) ? 0 : 2) + (R.used.has(o.uid) ? -20 : 0) + Math.random();
+    const sc = o => (g[o.uid] ? 0 : 8) + (o.tw !== null ? 10 : o.sk === 'r' ? 1 : 0) + (o.zh ? 4 : 0) + (sets.has(o.id) ? 0 : 2) + (R.used.has(o.uid) ? -20 : 0) + Math.random();
     return x.occ.slice().sort((a, b) => sc(b) - sc(a))[0];
   }
   function opts(x) {
@@ -3115,6 +3116,7 @@ const DEX = (function () {
     document.getElementById('dxAfter').innerHTML = `<div class="lv-info">` +
       `<div class="lv-word" style="font-size:1.25rem">${esc(x.w)}${wpSayBtn(x.say || x.w)}</div>` +
       `<div class="lv-zh" style="text-align:center">${esc(z0)}</div>` +
+      (cur.o.zh ? `<div class="dx-szh">整句：${esc(cur.o.zh)}</div>` : '') +
       (cur.o.t0 !== null ? `<div class="lv-btns" style="justify-content:center"><button onclick="DEX.play('${cur.o.id}',${cur.o.t0},${cur.o.t1})">▶ 再聽這句</button></div>` : '') +
       `<div class="dx-gotline">${fresh ? `🔖 收進圖鑑・這個字第 ${n} 句` : '🔖 這句之前收過了'}</div>` +
       (again ? `<div class="lv-hint">這輪最後換一句再遇一次</div>` : '') +
@@ -3146,7 +3148,7 @@ const DEX = (function () {
     else if (cur.done && e.key === 'Enter') next();
   });
   function len(v) { const S = setG(); S.len = v; lsSet(K_SET, S); home(); }
-  return { open, home, detail, len, play: (id, a, b) => play(id, a, b), start, next, listen, tap, pick, known, skip, done, close, card, badges, _w: () => W, _cur: () => cur, _au: () => au };
+  return { open, home, detail, len, play: (id, a, b) => play(id, a, b), start, next, listen, tap, pick, known, skip, done, close, card, badges, _w: () => W, _cur: () => cur, _au: () => au, _reveal: () => reveal() };
 })();
 try { DEX.card(); DEX.badges(); } catch (e) {}
 

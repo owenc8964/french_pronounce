@@ -407,5 +407,6 @@
 - [ ] **Q181 在這題的意思：ce_41**（11-28 Owen 指定，照上面做法）
 - [ ] **Q182 在這題的意思：co_42**（11-28 Owen 指定，照上面做法）
 - [ ] **Q183 在這題的意思：ce_42**（11-28 Owen 指定，照上面做法）
+- [ ] **Q184 字的圖鑑：新標的字補句子中譯**（12-04 Owen：「句子也幫我加中文翻譯」；⭐ 可重複，做完不打勾，留著下次再跑）：`node tools/dex_zh.js prep 12` → 照 `assets/tcf/exam/_dexzh/work.json` 逐句翻成繁體中文（看 `para_zh` 整題中文當底，用字跟題目解析一致；…開頭結尾的片段照片段翻；不要逐字硬翻，要一看就懂）→ 寫成 `_dexzh/b<日期>.json`｛h: 中文｝→ `node tools/dex_zh.js check` 全過 → `node tools/dex_build.js`。原形判錯的句子（例：nous sommes 被算成 somme）不要翻，記進 `_dexzh/drop.json`。assets/tcf 不進 git，只在本清單記一行結果
 
 > 清單快用完時：排程可以自己補 3 項新題，但只能補「研究／稽核／草稿」類，補的時候在項目後面標「（排程自補）」。
