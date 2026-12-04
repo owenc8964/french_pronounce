@@ -16,7 +16,8 @@ const ROOT = path.join(__dirname, '..', 'assets', 'tcf', 'exam'), ZD = path.join
 const hsh = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const fold = k => k.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const shard = k => { const c = fold(k).slice(0, 2).replace(/[^a-z]/g, '_'); return c.length === 2 ? c : (c + '__').slice(0, 2); };
-const dk = k => { const [l, p] = String(k).toLowerCase().split('|'); return l + '|' + (p === 'aux' ? 'VERB' : String(p || '').toUpperCase()); };
+const dk = k => { const [l, p] = String(k).toLowerCase().split('|');
+  return (p === 'phr' ? l.replace(/’/g, "'").replace(/\s+/g, ' ').trim() : l) + '|' + (p === 'aux' ? 'VERB' : String(p || '').toUpperCase()); };
 
 function done() {
   const out = {}; if (!fs.existsSync(ZD)) return out;
@@ -26,7 +27,7 @@ function done() {
 function starred() {
   const last = {};
   for (const r of JSON.parse(fs.readFileSync(path.join(ROOT, 'vocab', 'log.json'), 'utf8')))
-    if ('star' in r && r.pos !== 'PHR') last[dk(String(r.lemma) + '|' + r.pos)] = !!r.star;
+    if ('star' in r) last[dk(String(r.lemma) + '|' + r.pos)] = !!r.star;
   try {
     for (const l of fs.readFileSync(path.join(ROOT, 'vocab', 'lv_log.jsonl'), 'utf8').split('\n')) {
       if (!l.trim()) continue; const j = JSON.parse(l); if (j.r === 'star' || j.r === 'unstar') last[dk(j.k)] = j.r === 'star';

@@ -445,6 +445,7 @@ html, body { touch-action: manipulation; }
   border-bottom: 1px solid #141928; font-size: 0.76rem; }
 .hist-row:last-child { border-bottom: none; }
 /* 12-03 繼續上次 */
+.back-note { margin: 0 0 10px; }
 .resume-card.dex-card { border-color: #4a3a68; background: #16122a; }
 .test-btn .tb-dex { position: absolute; bottom: 3px; right: 5px; font-size: 0.6rem; color: #c8a860; }
 .dx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 14px; }
@@ -674,6 +675,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
     <div id="audioSlot"></div>
   </div>
 
+  <div id="backNote"></div>
   <div class="q-card" id="qCard"></div>
 
   <div class="nav-row">
@@ -815,6 +817,7 @@ function renderTestGrid() {
   const best = {};
   hist.forEach(h => { if (h.single) return; if (!(h.id in best) || h.correct > best[h.id]) best[h.id] = h.correct; });
   const going = document.getElementById('instantMode').checked ? lsGet(LS_SINGLE, {}) : {};
+  const LL = lsGet(LS_LAST, null); if (LL && LL.id && LL.mode === 'practice' && LL.idx > 0 && !document.getElementById('instantMode').checked) going[LL.id] = 1;
   grid.innerHTML = idx.map(t =>
     `<button data-id="${t.id}" class="test-btn${t.id in best ? ' done' : ''}${t.id in bad ? ' badau' : ''}" onclick="startTest('${t.id}')">` +
     `${t.label}<span class="tb-sub">${going[t.id] ? '接著做' : t.id in best ? best[t.id] + '/' + t.n : t.n + ' q'}</span></button>`
@@ -874,9 +877,14 @@ function startTest(id, after) {
     document.getElementById('submitBtn').textContent = cur.instant ? '看總結' : 'Terminer et corriger';
     document.getElementById('quitBtn').textContent = cur.instant ? '先離開，下次接著做' : '放棄這次，回選單';
     buildAudio(t);
+    const bn = document.getElementById('backNote'); if (bn) bn.innerHTML = '';
+    const L = lsGet(LS_LAST, null), same = L && L.id === id && !cur.mock;
+    if (!after && same && !cur.instant && L.mode === 'practice' && L.idx > 0) cur.holdLast = true;   /* renderQ 會 lastSave，先擋住 */
     renderQ(); renderJump(); startTimer();
     show('examPanel');
     if (after) after();
+    else if (same && cur.instant && cur.idx > 0) backAt(Object.assign({}, L, { t: L.mode === 'single' ? L.t : 0 }));
+    else if (same && !cur.instant && L.mode === 'practice' && L.idx > 0) backAsk(L);
   });
 }
 
@@ -1066,6 +1074,7 @@ function checkQEnd() {
 
 /* ── render one question ─────────────────────────────────────── */
 function renderQ() {
+  if (cur.backIdx !== undefined && cur.idx !== cur.backIdx) { const bn = document.getElementById('backNote'); if (bn) bn.innerHTML = ''; cur.backIdx = undefined; cur.holdLast = false; }
   lastSave();
   const t = cur.test, q = t.questions[cur.idx];
   const flags = getFlags(), fid = t.id + '#' + q.q;
@@ -1801,9 +1810,10 @@ function quitExam() {
    模擬考不記（中途接著做就不是模考了）；交卷就清掉。選單最上面出一張卡。 */
 const LS_LAST = 'tcfmock_last';
 function lastSave() {
-  if (!cur || cur.mock || cur.submitted) return;
+  if (!cur || cur.mock || cur.submitted || cur.holdLast) return;   /* 還沒決定要不要跳回去之前，不蓋掉上次的位置 */
   lsSet(LS_LAST, { id: cur.test.id, skill: cur.test.skill, label: cur.test.label, idx: cur.idx, n: cur.test.questions.length,
-    mode: cur.instant ? 'single' : 'practice', answers: cur.instant ? null : cur.answers, at: Date.now() });
+    mode: cur.instant ? 'single' : 'practice', answers: cur.instant ? null : cur.answers, at: Date.now(),
+    t: cur.test.skill === 'listening' ? Math.round((audioEl && audioEl.currentTime) || cur.resumeT || 0) : 0 });
 }
 function lastClear(id) { const L = lsGet(LS_LAST, null); if (L && (!id || L.id === id)) localStorage.removeItem(LS_LAST); }
 function renderResume() {
@@ -1811,7 +1821,7 @@ function renderResume() {
   const L = lsGet(LS_LAST, null);
   if (!L || !L.id) { box.innerHTML = ''; return; }
   const d = new Date(L.at), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  box.innerHTML = `<div class="resume-card"><div class="rc-t">上次離開的地方：<b>${L.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} ${esc(L.label)}</b>　第 ${L.idx + 1} / ${L.n} 題<br>` +
+  box.innerHTML = `<div class="resume-card"><div class="rc-t">上次離開的地方：<b>${L.skill === 'reading' ? '📖 閱讀' : '🎧 聽力'} ${esc(L.label)}</b>　第 ${L.idx + 1} / ${L.n} 題${L.t ? `（音檔 ${clock(L.t)}）` : ''}<br>` +
     `<small>${L.mode === 'single' ? '單題模式' : '練習模式'} · ${d.getMonth() + 1}/${d.getDate()} ${hh}</small></div>` +
     `<button class="go" onclick="resumeLast()">▶ 接著做</button><button onclick="lastClear();renderResume()">✕ 不用</button></div>`;
 }
@@ -1824,8 +1834,37 @@ function resumeLast() {
     if (L.mode === 'practice' && Array.isArray(L.answers) && L.answers.length === cur.answers.length) cur.answers = L.answers;
     cur.idx = Math.min(L.idx || 0, cur.test.questions.length - 1);
     if (typeof updateProgress === 'function') updateProgress();
-    renderQ(); renderJump();
+    renderQ(); renderJump(); backAt(L);
   });
+}
+/* 12-04 Owen：「聽力跳出來之後，並沒有跟我說我從上一輪從哪邊暫停的」
+   之前接著做只把題號接回來，音檔還在 0:00、也沒有任何提示；從套題格子直接點進去更是從第 1 題開始、什麼都不說。
+   → 記音檔停在哪（tcfmock_last.t），回來時把音檔移到那裡（不自己播），題目上方出一行「接回上次」 */
+function backAt(L) {
+  const box = document.getElementById('backNote'); if (!box || !cur) return;
+  const lis = cur.test.skill === 'listening' && !cur.mock;
+  const t = lis ? (L.t || cueOf(cur.idx) || 0) : 0;
+  if (lis && t) { cur.resumeT = t; seekTo(t, false); }
+  cur.backIdx = cur.idx;
+  box.innerHTML = `<div class="resume-card back-note"><div class="rc-t">↩ 接回上次：<b>第 ${cur.idx + 1} 題</b>${t ? `，音檔停在 <b>${clock(t)}</b>` : ''}` +
+    (t ? '<br><small>不會自己播，準備好再按</small>' : '') + `</div>` +
+    (t ? `<button class="go" onclick="seekTo(${t},true)">▶ 從 ${clock(t)} 接著聽</button>` : '') +
+    `<button onclick="document.getElementById('backNote').innerHTML=''">✕</button></div>`;
+}
+/* 從套題格子點進「上次沒做完的那一套」（練習模式）→ 不自動跳，先問 */
+function backAsk(L) {
+  const box = document.getElementById('backNote'); if (!box) return;
+  cur.backIdx = cur.idx; cur.backL = L; cur.holdLast = true;   /* 先收著：renderQ 一進來就 lastSave，localStorage 已經被改成第 1 題 */
+  box.innerHTML = `<div class="resume-card back-note"><div class="rc-t">這套上次做到 <b>第 ${L.idx + 1} 題</b>${L.t ? `（音檔 ${clock(L.t)}）` : ''}</div>` +
+    `<button class="go" onclick="backJump()">▶ 跳回第 ${L.idx + 1} 題接著做</button>` +
+    `<button onclick="cur.holdLast=false;lastSave();document.getElementById('backNote').innerHTML=''">從第 1 題開始</button></div>`;
+}
+function backJump() {
+  const L = cur && cur.backL; if (!L || L.id !== cur.test.id) return; cur.holdLast = false;
+  if (L.mode === 'practice' && Array.isArray(L.answers) && L.answers.length === cur.answers.length) cur.answers = L.answers;
+  cur.idx = Math.min(L.idx || 0, cur.test.questions.length - 1);
+  if (typeof updateProgress === 'function') updateProgress();
+  renderQ(); renderJump(); backAt(L);
 }
 function backToSetup() { renderTestGrid(); show('setupPanel'); }
 function esc(s) {
@@ -2792,10 +2831,15 @@ const SX = (function () {
     });
   }
   function open() { show('sxPanel'); app().innerHTML = '載入中…'; glossLoad(); load(home); }
+  /* 12-04 修：選的範圍沒字（今天還沒標）→ 畫面亮「最近 7 天」，但 start() 重讀設定又拿「今天」→ 0 個 → 按開始像沒反應。兩邊共用這支 */
+  function eff(S) {
+    const c = { today: inRange('today').length, week: inRange('week').length, all: W.length };
+    if (!c[S.rg]) S.rg = c.today ? 'today' : c.week ? 'week' : 'all';
+    return c;
+  }
   function home() {
     const S = lsGet(K_SET, { rg: 'today', ty: 'listen' });
-    const c = { today: inRange('today').length, week: inRange('week').length, all: W.length };
-    if (S.rg === 'today' && !c.today) S.rg = c.week ? 'week' : 'all';
+    const c = eff(S);
     const b = (k, v, lab) => `<button class="${S[k] === v ? 'go' : ''}" onclick="SX.set('${k}','${v}')">${lab}</button>`;
     app().innerHTML = `<div class="lv-prompt">⭐ 標記字特訓</div>` +
       (W.length ? `<div class="lv-tag">範圍</div><div class="lv-btns">${b('rg', 'today', '今天 ' + c.today)}${b('rg', 'week', '最近 7 天 ' + c.week)}${b('rg', 'all', '全部 ' + c.all)}</div>` +
@@ -2808,6 +2852,7 @@ const SX = (function () {
   function set(k, v) { const S = lsGet(K_SET, { rg: 'today', ty: 'listen' }); S[k] = v; lsSet(K_SET, S); home(); }
   function start() {
     const S = lsGet(K_SET, { rg: 'today', ty: 'listen' }), st = lsGet(K, {}), kn = lsGet(K_KN, {}), now = Date.now();
+    eff(S);
     const sc = x => { const s = st[x.k] || {}, k = kn[x.k];
       return (s.bad || 0) * 2 - (s.run || 0) + (s.n ? 0 : 1.5) - (k ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) + Math.random(); };
     const pool = inRange(S.rg).map(x => [x, sc(x)]).sort((a, b) => b[1] - a[1]).slice(0, ROUND).map(p => p[0]);
@@ -2819,7 +2864,8 @@ const SX = (function () {
     const seen = new Set([x.zh]), out = [x.zh];
     const cand = W.filter(y => y.k !== x.k).map(y => y.zh).sort(() => Math.random() - .5);
     for (const z of cand) { if (out.length >= 4) break; if (!seen.has(z)) { seen.add(z); out.push(z); } }
-    const G = window.TCF_GLOSS || {}, gk = Object.keys(G).filter(k => k.endsWith('|' + x.pos));
+    const G = x.pos === 'PHR' && window.TCF_PHRASES ? Object.fromEntries(TCF_PHRASES.LIST.map(e => [e.fr + '|PHR', e.zh])) : (window.TCF_GLOSS || {}),
+      gk = Object.keys(G).filter(k => k.endsWith('|' + x.pos));
     for (let i = 0; out.length < 4 && i < 200 && gk.length; i++) { const z = bz(G[gk[Math.floor(Math.random() * gk.length)]]); if (z && !seen.has(z)) { seen.add(z); out.push(z); } }
     return out.sort(() => Math.random() - .5);
   }
@@ -2897,7 +2943,8 @@ SX.card();
    收集：每做完一句就收進那個字的圖鑑卡（答對答錯都收，遇見就算數）；⛔ 不秀「還差幾句」這種分母
          意思選錯 → 這輪最後換一句再遇一次
    出口：✓ 會了（記 tcfmock_dex_known，之後少出，⛔ 不刪）／⏭ 這題跳過（不收、不算錯）／⏭ 這輪先到這裡
-   ⛔ 只寫 tcfmock_dex*；片語（PHR）考題裡找不到逐字索引，暫時不收 */
+   ⛔ 只寫 tcfmock_dex*
+   12-04 片語也收：片語表裡的用 tcf_phrases.js 比對（跟查字彈窗同一套，中間夾否定／副詞也算），他自己框的用字面找 */
 window.TCF_DEX_SH = window.TCF_DEX_SH || {};
 window.TCF_DEX_LOAD = function (c, o) { TCF_DEX_SH[c] = o; };
 const DEX = (function () {
@@ -2908,8 +2955,9 @@ const DEX = (function () {
   const bz = z => String(z || '').replace(/^\s*[（(]\s*(?:m|f)\.?(?:\s*\/\s*(?:m|f)\.?)?(?:\s*pl\.?)?\s*[)）]\s*/i, '').trim();
   const fold = k => k.normalize('NFD').replace(/[̀-ͯ]/g, '');
   const shard = k => { const c = fold(k).slice(0, 2).replace(/[^a-z]/g, '_'); return c.length === 2 ? c : (c + '__').slice(0, 2); };
-  const dk = k => { const [l, p] = String(k).toLowerCase().split('|'); return l + '|' + (p === 'aux' ? 'VERB' : String(p || '').toUpperCase()); };
-  const lem = x => (x.lemma && x.pos !== 'PHR' ? x.lemma : x.w);   // 圖鑑卡用原形（pertes → perte）
+  const dk = k => { const [l, p] = String(k).toLowerCase().split('|');
+    return (p === 'phr' ? l.replace(/’/g, "'").replace(/\s+/g, ' ').trim() : l) + '|' + (p === 'aux' ? 'VERB' : String(p || '').toUpperCase()); };
+  const lem = x => x.lemma || x.w;   // 圖鑑卡用原形（pertes → perte；片語 au bout du → au bout de）
   const tlabel = (id, q) => `${id.startsWith('ce_') ? '📖 閱讀' : '🎧 聽力'} Test ${id.replace(/^\D+_/, '')} 第 ${q} 題`;
   const hsh = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   function loadShards(keys, cb) {
@@ -2927,7 +2975,7 @@ const DEX = (function () {
   function load(cb) {
     if (typeof SX === 'undefined' || !SX.words) return cb();   // SX 是 const，不在 window 上
     SX.words(list => {
-      W = list.filter(x => x.pos !== 'PHR');
+      W = list.slice();   /* 12-04 Owen：「片語也幫我加進圖鑑」→ 片語也收（dex_build 用片語表比對＋他自己框的字面找） */
       /* 12-04 Owen：「如果我有標示特別差的音質的可以不要放進來」→ 紅點那幾套的聽力句整個不收 */
       const bad = (typeof badAu === 'function' ? badAu() : {}) || {};
       loadShards(W.map(x => x.k), () => { W.forEach(x => { x.occ = occ(x.k).filter(o => !(o.sk === 'l' && o.id in bad)); }); cb(); });
@@ -3038,7 +3086,8 @@ const DEX = (function () {
     const z0 = bz(x.zh), seen = new Set([z0]), out = [z0];
     const cand = W.filter(y => y.k !== x.k).map(y => bz(y.zh)).sort(() => Math.random() - .5);
     for (const z of cand) { if (out.length >= 4) break; if (z && !seen.has(z)) { seen.add(z); out.push(z); } }
-    const G = window.TCF_GLOSS || {}, gk = Object.keys(G).filter(k => k.endsWith('|' + x.pos));
+    const G = x.pos === 'PHR' && window.TCF_PHRASES ? Object.fromEntries(TCF_PHRASES.LIST.map(e => [e.fr + '|PHR', e.zh])) : (window.TCF_GLOSS || {}),
+      gk = Object.keys(G).filter(k => k.endsWith('|' + x.pos));
     for (let i = 0; out.length < 4 && i < 200 && gk.length; i++) { const z = bz(G[gk[Math.floor(Math.random() * gk.length)]]); if (z && !seen.has(z)) { seen.add(z); out.push(z); } }
     return out.sort(() => Math.random() - .5);
   }

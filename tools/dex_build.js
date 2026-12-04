@@ -76,6 +76,15 @@ function locate(A, from, to, sw, ti) {
   return [Math.max(0, A[best.first].t0 - 0.25), A[best.last].t1 + 0.35, best.r, best.anchor];
 }
 
+/* 片語 key：小寫、’→'、空白收成一格（跟 mock.html 的 PH_KEY 一樣） */
+const phn = f => String(f).toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+const phk = f => phn(f) + '|PHR';
+const PHM = require(path.join(__dirname, '..', 'tcf_phrases.js'));
+const LISTK = new Set(PHM.LIST.map(e => phn(e.fr)));
+/* 他自己框的片語（ph:'mine'，不在片語表裡）→ 用字面找；只收標過要背的 */
+const MINE = (() => { const last = {};
+  try { for (const r of JSON.parse(fs.readFileSync(path.join(ROOT, 'vocab', 'log.json'), 'utf8'))) if (r.pos === 'PHR' && 'star' in r) last[phn(r.lemma)] = !!r.star; } catch (e) {}
+  return Object.keys(last).filter(k => last[k] && !LISTK.has(k) && k.length >= 4); })();
 const S = [], SI = {}, K = {}, TK = {};   // TK：每套考題有哪些字（選單上「這套有你標過的字」用，不受每字 40 句上限影響）
 let nA = 0, nAok = 0; const samples = [];
 for (const [skill, src, fld] of [['reading', R, 'text_fr'], ['listening', L, 'script_fr']]) {
@@ -84,44 +93,53 @@ for (const [skill, src, fld] of [['reading', R, 'text_fr'], ['listening', L, 'sc
     for (const q of t.questions) {
       const text = q[fld] || ''; if (!text || !q.tok) continue;
       const seen = new Set();
+      const add = (key, a, b) => {
+        const surf = text.slice(a, b);
+          const sp = span(text, a, b);
+          const sk = t.id + '#' + q.q + '#' + sp.s + '#' + sp.e;
+          if (seen.has(key + sk)) return; seen.add(key + sk);
+          let sid = SI[sk];
+          if (sid === undefined) {
+            const fr = sp.pre + text.slice(sp.s, sp.e).replace(/\s*\n\s*/g, ' ') + sp.post;
+            let t0 = null, t1 = null;
+            if (skill === 'listening') {
+              nA++;
+              const from = cl[q.q - 1], to = cl.slice(q.q).find(x => typeof x === 'number' && x > from);
+              const sw = words(text.slice(sp.s, sp.e)), tw = words(surf)[0];
+              const ti = Math.max(0, words(text.slice(sp.s, a)).length);
+              if (typeof from === 'number' && sw.length && sw[ti] === tw) {
+                const hit = locate(asr(t.id, t.audio), from, to || from + 120, sw, ti);
+                if (hit && hit[2] >= 0.6) { t0 = +hit[0].toFixed(2); t1 = +hit[1].toFixed(2); nAok++; if (CHECK && samples.length < 400) samples.push({ id: t.id, q: q.q, fr, t0, t1, r: hit[2] }); }
+              }
+            }
+            sid = SI[sk] = S.length; S.push([t.id, q.q, skill === 'reading' ? 'r' : 'l', fr, t0, t1]);
+          }
+          const off = sp.pre.length + (a - sp.s);
+          // 句子把換行換成空白，長度不變，所以位移照算
+          let tw = null;
+          if (S[sid][4] !== null) {   // 這個字在錄音裡的秒數（聽到就按用）
+            const A = ASR[t.id] || [], tn = words(surf)[0];
+            const c = A.filter(x => x.n === tn && x.t0 >= S[sid][4] - 0.1 && x.t1 <= S[sid][5] + 0.1);
+            if (c.length === 1) tw = +c[0].t0.toFixed(2);
+            else if (c.length > 1) {   // 同一句出現兩次：照前面有幾個同樣的字挑第幾個
+              const nth = words(text.slice(sp.s, a)).filter(w => w === tn).length;
+              tw = +(c[Math.min(nth, c.length - 1)].t0).toFixed(2);
+            }
+          }
+          (K[key] = K[key] || []).push([sid, off, off + (b - a), tw]);
+          (TK[t.id] = TK[t.id] || new Set()).add(key);
+      };
       for (const tk of q.tok) {
         const [a, b, lem, pos] = tk; if (!POS.has(pos)) continue;
         const surf = text.slice(a, b); if (surf.length < 2) continue;
-        const key = (lem || surf).toLowerCase() + '|' + (pos === 'AUX' ? 'VERB' : pos);
-        const sp = span(text, a, b);
-        const sk = t.id + '#' + q.q + '#' + sp.s + '#' + sp.e;
-        if (seen.has(key + sk)) continue; seen.add(key + sk);
-        let sid = SI[sk];
-        if (sid === undefined) {
-          const fr = sp.pre + text.slice(sp.s, sp.e).replace(/\s*\n\s*/g, ' ') + sp.post;
-          let t0 = null, t1 = null;
-          if (skill === 'listening') {
-            nA++;
-            const from = cl[q.q - 1], to = cl.slice(q.q).find(x => typeof x === 'number' && x > from);
-            const sw = words(text.slice(sp.s, sp.e)), tw = words(surf)[0];
-            const ti = Math.max(0, words(text.slice(sp.s, a)).length);
-            if (typeof from === 'number' && sw.length && sw[ti] === tw) {
-              const hit = locate(asr(t.id, t.audio), from, to || from + 120, sw, ti);
-              if (hit && hit[2] >= 0.6) { t0 = +hit[0].toFixed(2); t1 = +hit[1].toFixed(2); nAok++; if (CHECK && samples.length < 400) samples.push({ id: t.id, q: q.q, fr, t0, t1, r: hit[2] }); }
-            }
-          }
-          sid = SI[sk] = S.length; S.push([t.id, q.q, skill === 'reading' ? 'r' : 'l', fr, t0, t1]);
-        }
-        const off = sp.pre.length + (a - sp.s);
-        // 句子把換行換成空白，長度不變，所以位移照算
-        let tw = null;
-        if (S[sid][4] !== null) {   // 這個字在錄音裡的秒數（聽到就按用）
-          const A = ASR[t.id] || [], tn = words(surf)[0];
-          const c = A.filter(x => x.n === tn && x.t0 >= S[sid][4] - 0.1 && x.t1 <= S[sid][5] + 0.1);
-          if (c.length === 1) tw = +c[0].t0.toFixed(2);
-          else if (c.length > 1) {   // 同一句出現兩次：照前面有幾個同樣的字挑第幾個
-            const nth = words(text.slice(sp.s, a)).filter(w => w === tn).length;
-            tw = +(c[Math.min(nth, c.length - 1)].t0).toFixed(2);
-          }
-        }
-        (K[key] = K[key] || []).push([sid, off, off + (b - a), tw]);
-        (TK[t.id] = TK[t.id] || new Set()).add(key);
+        add((lem || surf).toLowerCase() + '|' + (pos === 'AUX' ? 'VERB' : pos), a, b);
       }
+      /* 12-04 片語：片語表（tcf_phrases.js，跟查字彈窗同一套比對）＋他自己框的片語（字面找） */
+      for (const h of PHM.matchTok(text, q.tok)) add(phk(PHM.LIST[h.id].fr), q.tok[h.i0][0], q.tok[h.i1][1]);
+      if (MINE.length) { const low = text.toLowerCase().replace(/’/g, "'");
+        for (const m of MINE) { let i = -1; while ((i = low.indexOf(m, i + 1)) >= 0) {
+          if (/[a-zà-ÿœ]/.test(low[i - 1] || '') || /[a-zà-ÿœ]/.test(low[i + m.length] || '')) continue;
+          add(m + '|PHR', i, i + m.length); } } }
     }
   }
 }
