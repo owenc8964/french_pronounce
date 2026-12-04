@@ -488,7 +488,7 @@ makeDrill({
     S[it.id] = r; put(K, S);
     const d = day(); d.n++; put(K_DAY, d);
     logSend([{ k: 't2ask:' + it.id, r: ok ? 'ok' : 'bad', qt: 't2ask', ms: Date.now() - cur.t0, ts: Date.now() }]);
-    if (typeof wpSay === 'function') wpSay(it.fr);
+    /* 12-04 Owen：答完不要自動念，改成自己按（每句旁邊都有 🔊）——跟其他頁一致 */
     /* 四句都攤開：對的那句＋其他三句各自在問什麼 */
     app().querySelectorAll('.t2c-opt').forEach(b => {
       const y = cur.opts[+b.dataset.k], right = y.id === it.id, mine = y === o;
