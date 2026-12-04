@@ -361,7 +361,7 @@ const GRAM_POINTS = [
       ]}},
 
   { id:'adjectifs-accord', name:'Accord & place des adjectifs', icon:'🎨', zone:'A2', cat:'adjectifs',
-    lessons:[7,8,10,19,22], topics:['adjective-agreement','adjective-position'], unlocked:true,
+    lessons:[7,8,10,19,22,55], topics:['adjective-agreement','adjective-position'], unlocked:true,
     rule:{
       title:'形容詞 — 性數配合＋位置決定意思',
       why:'形容詞是名詞的衛星，衛星穿主星的制服——這是拉丁文傳下來的整套配合邏輯，跟冠詞、所有格是同一件事。位置的大原則：客觀分類的形容詞放後面（une voiture rouge），少數超高頻的主觀評價字（美醜好壞大小新舊，BAGS）搶到名詞前面的黃金位置。bel/nouvel 母音前變形跟 mon amie 完全同一個理由：法文不准兩個母音相撞。',
@@ -375,6 +375,9 @@ const GRAM_POINTS = [
         '⚡ 兩個形容詞同時出現：短的在前、國籍/顏色在後，名詞夾中間——un bon restaurant français、de gros bateaux blancs',
         '✍️ 本該在後的形容詞刻意提前＝強調，句子更有感情：Les boutiques incroyables → Les incroyables boutiques !',
         '⚠️ 少數形容詞位置改變意思，最常見的是 propre：mon propre mug（我自己的）vs un mug propre（乾淨的）',
+        '⭐ 第55課（B1 p.79）位置一換意思就變：放前面多半是抽象、主觀的意思，放後面是字面的意思——un grand homme 偉人／un homme grand 高個子、un seul chien 只有一隻／un chien seul 孤單、un ancien président 前任／un meuble ancien 老的、un pauvre homme 可憐／un homme pauvre 沒錢、ma chère mamie 親愛的／une voiture chère 貴的、un curieux bâtiment 奇怪／une personne curieuse 好奇、différentes idées 各種／des idées différentes 不一樣的、un drôle d\'homme 怪人／un homme drôle 好笑的人',
+        'prochain／dernier：講時間放後面（la semaine prochaine、la semaine dernière），其他放前面（la prochaine visite）',
+        'nouveau ≠ neuf：un nouveau téléphone＝對我來說是新的（可能二手）；un téléphone neuf＝全新、剛出廠（neuf 放後面）',
       ],
       examples:[
         { fr:'Elle porte des jupes courtes.', zh:'她穿短裙。（陰複+es）' },
@@ -383,6 +386,27 @@ const GRAM_POINTS = [
         { fr:'un bon restaurant français', zh:'一家好的法式餐廳（短的在前、國籍在後）' },
         { fr:"d'excellentes épices", zh:'一些極好的香料（形容詞在前，母音前 des→d\'）' },
         { fr:'mon propre mug / un mug propre', zh:'我自己的杯子／一個乾淨的杯子（位置改變意思）' },
+        { fr:'un grand homme / un homme grand', zh:'偉人／高個子的男人（第55課）' },
+        { fr:'La prochaine visite a lieu dans une heure.', zh:'下一場導覽一小時後開始。（不是時間 → 放前面，第55課）' },
+      ]}},
+
+  { id:'nominalisation', name:"La nominalisation de l'adjectif", icon:'🔤', zone:'B1', cat:'adjectifs',
+    lessons:[55], topics:['nominalisation'], unlocked:true,   // 12-04 第55課 B1 p.81
+    rule:{
+      title:'形容詞變名詞 — 加字尾，做出來的多半是陰性',
+      why:'寫作和閱讀很常把「誰怎麼樣」濃縮成一個名詞：Il est patient → sa patience。字尾沒有規則可循（老師：lent 不會變 lente，是 la lenteur），只能一個一個記；但記住常見字尾，看到生字就能反推它從哪個形容詞來。',
+      points:[
+        '-té／-ité：bon → la bonté、actif → l\'activité、rapide → la rapidité、beau → la beauté',
+        '-eur：lent → la lenteur｜-ise：franc → la franchise｜-isme／-iste：humain → l\'humanisme、l\'humaniste',
+        '-ance／-ence：tolérant → la tolérance、intelligent → l\'intelligence',
+        '-esse：gentil → la gentillesse、souple → la souplesse、fin → la finesse（⚠️ 不是 finalité）',
+        '-itude：exact → l\'exactitude、seul → la solitude｜-tion：concentré → la concentration',
+        '-ie：diplomate → la diplomatie（t 唸 [s]）｜-erie：drôle → la drôlerie',
+        '反過來：名詞加 -eux／-euse 變形容詞：le danger → dangereux、l\'envie → envieux、la peur → peureux',
+      ],
+      examples:[
+        { fr:'Hugo aime les gens gentils. Il apprécie la gentillesse.', zh:'Hugo 喜歡親切的人，他欣賞親切。（B1 p.81）' },
+        { fr:'Nicolas veut être seul. Il aime la solitude.', zh:'Nicolas 想一個人，他喜歡獨處。（B1 p.81 練習 3a）' },
       ]}},
 
   { id:'comparaison', name:'La comparaison', icon:'⚖️', zone:'A2', cat:'adjectifs',

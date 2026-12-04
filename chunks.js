@@ -28574,5 +28574,859 @@ const CHUNKS = [
   "fr": "subir",
   "zh": "承受（壞事）",
   "note": "v.｜ils subissent"
+ },
+ {
+  "id": "L55_Tu_connais_l_heure_du_pr",
+  "lesson": 55,
+  "fr": "Tu connais l'heure du prochain film ?",
+  "zh": "你知道下一場電影幾點嗎？",
+  "note": "🎙 老師拿來比較法國腔和魁北克腔的那一句"
+ },
+ {
+  "id": "L55_Cette_rue_étroite_est_ch",
+  "lesson": 55,
+  "fr": "Cette rue étroite est charmante.",
+  "zh": "這條窄街很迷人。",
+  "note": "⭐ p.79 規則表；大部分形容詞放後面"
+ },
+ {
+  "id": "L55_La_rue_sera_fermée_la_se",
+  "lesson": 55,
+  "fr": "La rue sera fermée la semaine prochaine.",
+  "zh": "這條街下週會封起來。",
+  "note": "⭐ p.79；時間 → prochaine 放後面"
+ },
+ {
+  "id": "L55_La_prochaine_visite_a_li",
+  "lesson": 55,
+  "fr": "La prochaine visite a lieu dans une heure.",
+  "zh": "下一場導覽一小時後開始。",
+  "note": "⭐ p.79；不是時間 → 放前面"
+ },
+ {
+  "id": "L55_Le_prochain_cours_sera_l",
+  "lesson": 55,
+  "fr": "Le prochain cours sera la semaine prochaine.",
+  "zh": "下一堂課在下週。",
+  "note": "🎙 老師把兩種放在同一句"
+ },
+ {
+  "id": "L55_J_irai_avec_ma_propre_vo",
+  "lesson": 55,
+  "fr": "J'irai avec ma propre voiture.",
+  "zh": "我會開我自己的車去。",
+  "note": "⭐ p.79 規則表"
+ },
+ {
+  "id": "L55_J_ai_une_seule_maison",
+  "lesson": 55,
+  "fr": "J'ai une seule maison.",
+  "zh": "我只有一棟房子。",
+  "note": "🎙 seul 放前面＝唯一"
+ },
+ {
+  "id": "L55_Je_me_sens_seul",
+  "lesson": 55,
+  "fr": "Je me sens seul.",
+  "zh": "我覺得孤單。",
+  "note": "⭐ 🎙 老師說很常用"
+ },
+ {
+  "id": "L55_J_ai_un_nouveau_téléphon",
+  "lesson": 55,
+  "fr": "J'ai un nouveau téléphone portable.",
+  "zh": "我換了一支新手機。",
+  "note": "⭐ p.79 練習 4 例句；對我來說是新的"
+ },
+ {
+  "id": "L55_J_ai_un_téléphone_portab",
+  "lesson": 55,
+  "fr": "J'ai un téléphone portable neuf.",
+  "zh": "我有一支全新的手機。",
+  "note": "⭐ 老師打在截圖上；neuf＝剛出廠"
+ },
+ {
+  "id": "L55_J_ai_vu_de_beaux_monumen",
+  "lesson": 55,
+  "fr": "J'ai vu de beaux monuments.",
+  "zh": "我看到一些漂亮的古蹟。",
+  "note": "⭐ p.79 Remarque；形容詞在前，des → de"
+ },
+ {
+  "id": "L55_Il_y_a_des_solutions_eff",
+  "lesson": 55,
+  "fr": "Il y a des solutions efficaces.",
+  "zh": "有一些有效的解決辦法。",
+  "note": "⭐ p.79 練習 2（當堂做的）；efficaces 配合複數"
+ },
+ {
+  "id": "L55_60_se_plaignent_du_manqu",
+  "lesson": 55,
+  "fr": "60 % se plaignent du manque de respect des piétons.",
+  "zh": "60% 的人抱怨行人不被尊重。",
+  "note": "⭐ p.80 第 29 行"
+ },
+ {
+  "id": "L55_En_France_au_passage_pié",
+  "lesson": 55,
+  "fr": "En France, au passage piéton, tout le monde s'arrête.",
+  "zh": "在法國，斑馬線前大家都會停。",
+  "note": "🎙 老師"
+ },
+ {
+  "id": "L55_Hugo_aime_les_gens_genti",
+  "lesson": 55,
+  "fr": "Hugo aime les gens gentils. Il apprécie la gentillesse.",
+  "zh": "Hugo 喜歡親切的人，他欣賞親切。",
+  "note": "⭐ p.81 練習 3 例句"
+ },
+ {
+  "id": "L55_Nicolas_veut_être_seul_I",
+  "lesson": 55,
+  "fr": "Nicolas veut être seul. Il aime la solitude.",
+  "zh": "Nicolas 想一個人，他喜歡獨處。",
+  "note": "⭐ p.81 練習 3a（當堂做的）"
+ },
+ {
+  "id": "L55_Sa_souplesse_impressionn",
+  "lesson": 55,
+  "fr": "Sa souplesse impressionne tout le monde.",
+  "zh": "他的柔軟度讓大家都很驚訝。",
+  "note": "⭐ p.81 練習 3g（當堂做的）"
+ },
+ {
+  "id": "L55_Elle_répond_avec_rapidit",
+  "lesson": 55,
+  "fr": "Elle répond avec rapidité à tous ses clients.",
+  "zh": "她回覆所有客戶都很快。",
+  "note": "⭐ p.81 練習 3i（當堂做的）"
+ },
+ {
+  "id": "L55_J_ai_envie_de_manger_du",
+  "lesson": 55,
+  "fr": "J'ai envie de manger du chocolat.",
+  "zh": "我想吃巧克力。",
+  "note": "⭐ 老師打在截圖上；envie＝想要"
+ },
+ {
+  "id": "L55_Il_est_très_humain",
+  "lesson": 55,
+  "fr": "Il est très humain.",
+  "zh": "他很有人情味。",
+  "note": "⭐ 老師打在截圖上；≠ Je suis un humain（我是人類）"
+ },
+ {
+  "id": "L55_Je_te_dis_quelque_chose",
+  "lesson": 55,
+  "fr": "Je te dis quelque chose avec beaucoup de franchise.",
+  "zh": "我很坦白地跟你說一件事。",
+  "note": "🎙 老師"
+ },
+ {
+  "id": "L55_Elle_a_peur_du_noir",
+  "lesson": 55,
+  "fr": "Elle a peur du noir.",
+  "zh": "她怕黑。",
+  "note": "⭐ 🎙 老師幫你改的說法"
+ },
+ {
+  "id": "L55_Je_ne_peux_pas_dormir_à",
+  "lesson": 55,
+  "fr": "Je ne peux pas dormir à cause de l'éclairage dans ma rue.",
+  "zh": "我家那條街的路燈讓我睡不著。",
+  "note": "⭐ p.82 練習 3a（當堂做的）＝光害"
+ },
+ {
+  "id": "L55_Il_n_y_a_pas_foule",
+  "lesson": 55,
+  "fr": "Il n'y a pas foule.",
+  "zh": "沒什麼人。",
+  "note": "⭐ 老師打在截圖上"
+ },
+ {
+  "id": "L55_En_France_à_la_station_s",
+  "lesson": 55,
+  "fr": "En France, à la station-service, on se sert soi-même.",
+  "zh": "在法國的加油站要自己加油。",
+  "note": "🎙 老師"
+ },
+ {
+  "id": "L55_On_était_où",
+  "lesson": 55,
+  "fr": "On était où ?",
+  "zh": "我們上次講到哪裡？",
+  "note": "🎙 開場找進度"
+ },
+ {
+  "id": "L55_Tu_te_rappelles_ce_que_ç",
+  "lesson": 55,
+  "fr": "Tu te rappelles ce que ça veut dire ?",
+  "zh": "你記得這是什麼意思嗎？",
+  "note": "🎙 問 étroite"
+ },
+ {
+  "id": "L55_Moi_je_fais_tout_à_pied",
+  "lesson": 55,
+  "fr": "Moi, je fais tout à pied.",
+  "zh": "我什麼都用走的。",
+  "note": "⭐ 🎙 老師講自己在台北"
+ },
+ {
+  "id": "L55_Toi_tu_fais_tout_en_voit",
+  "lesson": 55,
+  "fr": "Toi, tu fais tout en voiture ?",
+  "zh": "你都開車嗎？",
+  "note": "🎙"
+ },
+ {
+  "id": "L55_Il_n_y_a_pas_longtemps_j",
+  "lesson": 55,
+  "fr": "Il n'y a pas longtemps, je parlais à une Taïwanaise.",
+  "zh": "不久前我跟一個台灣人聊天。",
+  "note": "🎙 il n'y a pas longtemps＝不久前"
+ },
+ {
+  "id": "L55_C_est_marrant",
+  "lesson": 55,
+  "fr": "C'est marrant.",
+  "zh": "好好笑。",
+  "note": "🎙 口語"
+ },
+ {
+  "id": "L55_Est_ce_que_tu_trouves_ça",
+  "lesson": 55,
+  "fr": "Est-ce que tu trouves ça agréable ?",
+  "zh": "你覺得舒服嗎？",
+  "note": "🎙 問在台北走路"
+ },
+ {
+  "id": "L55_Les_Français_aiment_beau",
+  "lesson": 55,
+  "fr": "Les Français aiment beaucoup critiquer.",
+  "zh": "法國人很愛批評。",
+  "note": "🎙 講 9,2/20"
+ },
+ {
+  "id": "L55_Tu_dirais_que_ta_fille_e",
+  "lesson": 55,
+  "fr": "Tu dirais que ta fille est peureuse ou pas ?",
+  "zh": "你會說你女兒膽小嗎？",
+  "note": "🎙 tu dirais＝條件式，語氣委婉"
+ },
+ {
+  "id": "L55_Moi_je_ne_suis_pas_soupl",
+  "lesson": 55,
+  "fr": "Moi, je ne suis pas souple du tout.",
+  "zh": "我一點都不柔軟。",
+  "note": "🎙 pas … du tout＝一點都不"
+ },
+ {
+  "id": "L55_Ah_oui_donc_tu_as_vu_ça",
+  "lesson": 55,
+  "fr": "Ah oui, donc tu as vu ça ?",
+  "zh": "喔對，所以你看過？",
+  "note": "🎙 你說去過荷蘭"
+ },
+ {
+  "id": "L55_un_grand_homme",
+  "lesson": 55,
+  "fr": "un grand homme",
+  "zh": "偉人",
+  "note": "前：抽象"
+ },
+ {
+  "id": "L55_un_homme_grand",
+  "lesson": 55,
+  "fr": "un homme grand",
+  "zh": "高個子的男人",
+  "note": "後：字面"
+ },
+ {
+  "id": "L55_un_curieux_bâtiment",
+  "lesson": 55,
+  "fr": "un curieux bâtiment",
+  "zh": "一棟奇怪的建築",
+  "note": "前"
+ },
+ {
+  "id": "L55_une_personne_curieuse",
+  "lesson": 55,
+  "fr": "une personne curieuse",
+  "zh": "好奇的人",
+  "note": "後"
+ },
+ {
+  "id": "L55_différentes_idées",
+  "lesson": 55,
+  "fr": "différentes idées",
+  "zh": "各種想法",
+  "note": "前，不加 des"
+ },
+ {
+  "id": "L55_des_idées_différentes",
+  "lesson": 55,
+  "fr": "des idées différentes",
+  "zh": "不一樣的想法",
+  "note": "後"
+ },
+ {
+  "id": "L55_un_drôle_d_homme",
+  "lesson": 55,
+  "fr": "un drôle d'homme",
+  "zh": "怪怪的人",
+  "note": "前，加 d'"
+ },
+ {
+  "id": "L55_un_homme_drôle",
+  "lesson": 55,
+  "fr": "un homme drôle",
+  "zh": "好笑的人",
+  "note": "後"
+ },
+ {
+  "id": "L55_ma_propre_voiture",
+  "lesson": 55,
+  "fr": "ma propre voiture",
+  "zh": "我自己的車",
+  "note": "前"
+ },
+ {
+  "id": "L55_une_chemise_propre",
+  "lesson": 55,
+  "fr": "une chemise propre",
+  "zh": "乾淨的襯衫",
+  "note": "後"
+ },
+ {
+  "id": "L55_un_ancien_président",
+  "lesson": 55,
+  "fr": "un ancien président",
+  "zh": "前任總統",
+  "note": "前"
+ },
+ {
+  "id": "L55_un_meuble_ancien",
+  "lesson": 55,
+  "fr": "un meuble ancien",
+  "zh": "老家具、古董家具",
+  "note": "後"
+ },
+ {
+  "id": "L55_un_pauvre_homme",
+  "lesson": 55,
+  "fr": "un pauvre homme",
+  "zh": "可憐的人",
+  "note": "前"
+ },
+ {
+  "id": "L55_un_homme_pauvre",
+  "lesson": 55,
+  "fr": "un homme pauvre",
+  "zh": "窮人",
+  "note": "後"
+ },
+ {
+  "id": "L55_ma_chère_mamie",
+  "lesson": 55,
+  "fr": "ma chère mamie",
+  "zh": "我親愛的奶奶",
+  "note": "前"
+ },
+ {
+  "id": "L55_une_voiture_chère",
+  "lesson": 55,
+  "fr": "une voiture chère",
+  "zh": "很貴的車",
+  "note": "後"
+ },
+ {
+  "id": "L55_un_seul_chien",
+  "lesson": 55,
+  "fr": "un seul chien",
+  "zh": "只有一隻狗",
+  "note": "前"
+ },
+ {
+  "id": "L55_un_chien_seul",
+  "lesson": 55,
+  "fr": "un chien seul",
+  "zh": "孤單的狗",
+  "note": "後"
+ },
+ {
+  "id": "L55_la_prochaine_visite",
+  "lesson": 55,
+  "fr": "la prochaine visite",
+  "zh": "下一次參觀",
+  "note": "前：不是時間"
+ },
+ {
+  "id": "L55_la_semaine_prochaine",
+  "lesson": 55,
+  "fr": "la semaine prochaine",
+  "zh": "下週",
+  "note": "後：時間"
+ },
+ {
+  "id": "L55_la_marchabilité",
+  "lesson": 55,
+  "fr": "la marchabilité",
+  "zh": "適合走路的程度",
+  "note": "n.f.｜marchable 好走的"
+ },
+ {
+  "id": "L55_le_baromètre",
+  "lesson": 55,
+  "fr": "le baromètre",
+  "zh": "民調指數",
+  "note": "n.m.｜老師：DELF 常見"
+ },
+ {
+  "id": "L55_le_trottoir",
+  "lesson": 55,
+  "fr": "le trottoir",
+  "zh": "人行道",
+  "note": "n.m.｜sidewalk"
+ },
+ {
+  "id": "L55_bien_entretenu",
+  "lesson": 55,
+  "fr": "bien entretenu",
+  "zh": "維護得好的",
+  "note": "adj.｜entretenir 保養"
+ },
+ {
+  "id": "L55_sans_obstacles",
+  "lesson": 55,
+  "fr": "sans obstacles",
+  "zh": "沒有障礙物",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L55_verbaliser",
+  "lesson": 55,
+  "fr": "verbaliser",
+  "zh": "開罰單",
+  "note": "v.｜⭐ 你猜成「講出來」"
+ },
+ {
+  "id": "L55_davantage",
+  "lesson": 55,
+  "fr": "davantage",
+  "zh": "更多",
+  "note": "adv.｜≠ un avantage 優點"
+ },
+ {
+  "id": "L55_le_piéton",
+  "lesson": 55,
+  "fr": "le piéton",
+  "zh": "行人",
+  "note": "n.m.｜la piétonne"
+ },
+ {
+  "id": "L55_le_passage_piéton",
+  "lesson": 55,
+  "fr": "le passage piéton",
+  "zh": "斑馬線",
+  "note": "n.m.｜crosswalk"
+ },
+ {
+  "id": "L55_modérer_la_vitesse",
+  "lesson": 55,
+  "fr": "modérer la vitesse",
+  "zh": "降低車速",
+  "note": "v.｜"
+ },
+ {
+  "id": "L55_les_points_noirs",
+  "lesson": 55,
+  "fr": "les points noirs",
+  "zh": "危險路段",
+  "note": "n.m.pl.｜black spots"
+ },
+ {
+  "id": "L55_le_ressenti",
+  "lesson": 55,
+  "fr": "le ressenti",
+  "zh": "感受",
+  "note": "n.m.｜ressentir 深刻感受到"
+ },
+ {
+  "id": "L55_promouvoir_la_marche",
+  "lesson": 55,
+  "fr": "promouvoir la marche",
+  "zh": "推廣走路",
+  "note": "v.｜⚠️ 不說 promoter"
+ },
+ {
+  "id": "L55_se_plaindre_de",
+  "lesson": 55,
+  "fr": "se plaindre de",
+  "zh": "抱怨",
+  "note": "v.｜ils se plaignent"
+ },
+ {
+  "id": "L55_les_engins_motorisés",
+  "lesson": 55,
+  "fr": "les engins motorisés",
+  "zh": "機動車輛",
+  "note": "n.m.pl.｜≈ les véhicules"
+ },
+ {
+  "id": "L55_la_mobilité_réduite",
+  "lesson": 55,
+  "fr": "la mobilité réduite",
+  "zh": "行動不便",
+  "note": "n.f.｜les personnes à mobilité réduite"
+ },
+ {
+  "id": "L55_l_essence",
+  "lesson": 55,
+  "fr": "l'essence",
+  "zh": "汽油",
+  "note": "n.f.｜le diesel 柴油"
+ },
+ {
+  "id": "L55_le_passage_interdit",
+  "lesson": 55,
+  "fr": "le passage interdit",
+  "zh": "禁止通行",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_la_bonté",
+  "lesson": 55,
+  "fr": "la bonté",
+  "zh": "善良",
+  "note": "bon → -té"
+ },
+ {
+  "id": "L55_l_activité",
+  "lesson": 55,
+  "fr": "l'activité",
+  "zh": "活動",
+  "note": "actif → -ité"
+ },
+ {
+  "id": "L55_la_rapidité",
+  "lesson": 55,
+  "fr": "la rapidité",
+  "zh": "迅速",
+  "note": "rapide → -ité"
+ },
+ {
+  "id": "L55_la_lenteur",
+  "lesson": 55,
+  "fr": "la lenteur",
+  "zh": "緩慢",
+  "note": "lent → -eur"
+ },
+ {
+  "id": "L55_la_franchise",
+  "lesson": 55,
+  "fr": "la franchise",
+  "zh": "坦白",
+  "note": "franc → -ise"
+ },
+ {
+  "id": "L55_l_humanisme",
+  "lesson": 55,
+  "fr": "l'humanisme",
+  "zh": "人文主義",
+  "note": "humain → -isme"
+ },
+ {
+  "id": "L55_la_tolérance",
+  "lesson": 55,
+  "fr": "la tolérance",
+  "zh": "包容",
+  "note": "tolérant → -ance"
+ },
+ {
+  "id": "L55_l_intelligence",
+  "lesson": 55,
+  "fr": "l'intelligence",
+  "zh": "聰明才智",
+  "note": "intelligent → -ence"
+ },
+ {
+  "id": "L55_la_gentillesse",
+  "lesson": 55,
+  "fr": "la gentillesse",
+  "zh": "親切",
+  "note": "gentil → -esse"
+ },
+ {
+  "id": "L55_la_souplesse",
+  "lesson": 55,
+  "fr": "la souplesse",
+  "zh": "柔軟度",
+  "note": "souple → -esse"
+ },
+ {
+  "id": "L55_l_exactitude",
+  "lesson": 55,
+  "fr": "l'exactitude",
+  "zh": "準確",
+  "note": "exact → -itude"
+ },
+ {
+  "id": "L55_la_solitude",
+  "lesson": 55,
+  "fr": "la solitude",
+  "zh": "獨處、孤獨",
+  "note": "seul → -itude"
+ },
+ {
+  "id": "L55_la_concentration",
+  "lesson": 55,
+  "fr": "la concentration",
+  "zh": "專注",
+  "note": "concentré → -tion"
+ },
+ {
+  "id": "L55_la_diplomatie",
+  "lesson": 55,
+  "fr": "la diplomatie",
+  "zh": "外交",
+  "note": "diplomate → -ie"
+ },
+ {
+  "id": "L55_la_drôlerie",
+  "lesson": 55,
+  "fr": "la drôlerie",
+  "zh": "好笑的怪事",
+  "note": "drôle → -erie"
+ },
+ {
+  "id": "L55_la_finesse",
+  "lesson": 55,
+  "fr": "la finesse",
+  "zh": "細緻",
+  "note": "fin → -esse"
+ },
+ {
+  "id": "L55_dangereux",
+  "lesson": 55,
+  "fr": "dangereux",
+  "zh": "危險的",
+  "note": "le danger → -eux"
+ },
+ {
+  "id": "L55_l_agglomération",
+  "lesson": 55,
+  "fr": "l'agglomération",
+  "zh": "都會區",
+  "note": "n.f.｜市區＋郊區"
+ },
+ {
+  "id": "L55_l_aménagement_urbain",
+  "lesson": 55,
+  "fr": "l'aménagement urbain",
+  "zh": "都市規劃",
+  "note": "n.m.｜≈ la disposition"
+ },
+ {
+  "id": "L55_l_espace_public",
+  "lesson": 55,
+  "fr": "l'espace public",
+  "zh": "公共空間",
+  "note": "n.m.｜≠ l'espace privé"
+ },
+ {
+  "id": "L55_faire_construire",
+  "lesson": 55,
+  "fr": "faire construire",
+  "zh": "請人蓋",
+  "note": "v.｜"
+ },
+ {
+  "id": "L55_le_terrain",
+  "lesson": 55,
+  "fr": "le terrain",
+  "zh": "土地、建地",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_le_sens_de_l_orientation",
+  "lesson": 55,
+  "fr": "le sens de l'orientation",
+  "zh": "方向感",
+  "note": "n.m.｜老師打在截圖上"
+ },
+ {
+  "id": "L55_une_orientation_plein_su",
+  "lesson": 55,
+  "fr": "une orientation plein sud",
+  "zh": "朝南",
+  "note": "n.f.｜房子座向"
+ },
+ {
+  "id": "L55_en_moyenne",
+  "lesson": 55,
+  "fr": "en moyenne",
+  "zh": "平均來說",
+  "note": "loc.｜老師打在截圖上"
+ },
+ {
+  "id": "L55_la_foule",
+  "lesson": 55,
+  "fr": "la foule",
+  "zh": "人群",
+  "note": "n.f.｜比 le monde 多"
+ },
+ {
+  "id": "L55_le_bouchon",
+  "lesson": 55,
+  "fr": "le bouchon",
+  "zh": "塞車",
+  "note": "n.m.｜＝l'embouteillage"
+ },
+ {
+  "id": "L55_la_pollution_lumineuse",
+  "lesson": 55,
+  "fr": "la pollution lumineuse",
+  "zh": "光害",
+  "note": "n.f.｜sonore 噪音"
+ },
+ {
+  "id": "L55_la_saleté",
+  "lesson": 55,
+  "fr": "la saleté",
+  "zh": "髒亂",
+  "note": "n.f.｜sale 髒"
+ },
+ {
+  "id": "L55_le_tapage_nocturne",
+  "lesson": 55,
+  "fr": "le tapage nocturne",
+  "zh": "夜間喧鬧",
+  "note": "n.m.｜nocturne 夜間的"
+ },
+ {
+  "id": "L55_le_marché_de_nuit",
+  "lesson": 55,
+  "fr": "le marché de nuit",
+  "zh": "夜市",
+  "note": "n.m.｜＝le marché nocturne"
+ },
+ {
+  "id": "L55_la_crèche",
+  "lesson": 55,
+  "fr": "la crèche",
+  "zh": "托嬰中心",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L55_le_cabinet_médical",
+  "lesson": 55,
+  "fr": "le cabinet médical",
+  "zh": "聯合診所",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_le_petit_commerce",
+  "lesson": 55,
+  "fr": "le petit commerce",
+  "zh": "小商店",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_la_station_service",
+  "lesson": 55,
+  "fr": "la station-service",
+  "zh": "加油站",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L55_l_aller_retour",
+  "lesson": 55,
+  "fr": "l'aller-retour",
+  "zh": "來回票",
+  "note": "n.m.｜l'aller simple 單程"
+ },
+ {
+  "id": "L55_le_deux_roues",
+  "lesson": 55,
+  "fr": "le deux-roues",
+  "zh": "兩輪車",
+  "note": "n.m.｜機車、腳踏車"
+ },
+ {
+  "id": "L55_le_transport_en_commun",
+  "lesson": 55,
+  "fr": "le transport en commun",
+  "zh": "大眾運輸",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_le_conducteur",
+  "lesson": 55,
+  "fr": "le conducteur",
+  "zh": "駕駛",
+  "note": "n.m.｜la conductrice"
+ },
+ {
+  "id": "L55_le_passager",
+  "lesson": 55,
+  "fr": "le passager",
+  "zh": "乘客",
+  "note": "n.m.｜la passagère"
+ },
+ {
+  "id": "L55_le_cycliste",
+  "lesson": 55,
+  "fr": "le cycliste",
+  "zh": "騎腳踏車的人",
+  "note": "n.m.｜la cycliste"
+ },
+ {
+  "id": "L55_l_autoroute",
+  "lesson": 55,
+  "fr": "l'autoroute",
+  "zh": "高速公路",
+  "note": "n.f.｜法國限速 130"
+ },
+ {
+  "id": "L55_le_stationnement",
+  "lesson": 55,
+  "fr": "le stationnement",
+  "zh": "停車",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L55_se_garer",
+  "lesson": 55,
+  "fr": "se garer",
+  "zh": "停車",
+  "note": "v.｜"
+ },
+ {
+  "id": "L55_la_place_de_parking",
+  "lesson": 55,
+  "fr": "la place de parking",
+  "zh": "停車位",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L55_la_rue_piétonne",
+  "lesson": 55,
+  "fr": "la rue piétonne",
+  "zh": "行人徒步街",
+  "note": "n.f.｜西門町"
+ },
+ {
+  "id": "L55_la_piste_cyclable",
+  "lesson": 55,
+  "fr": "la piste cyclable",
+  "zh": "自行車道",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L55_souterrain",
+  "lesson": 55,
+  "fr": "souterrain",
+  "zh": "地下的",
+  "note": "adj.｜課本寫 sous-terrain"
  }
 ];
