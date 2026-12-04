@@ -167,7 +167,7 @@ function makeDrill(C) {
 
   function exits() {
     return `<div class="lv-exits"><button onclick="${N}.known()">✓ 會了</button><button onclick="${N}.skip()">⏭ 這題跳過</button>` +
-      `<button onclick="${N}.off()">今天先不要</button><button onclick="${N}.rep()">🚩 回報</button><button onclick="${N}.home()">↩ 首頁</button></div>`;
+      `<button onclick="${N}.off()">今天先不要</button><button onclick="${N}.rep(this)">🚩 回報</button><button onclick="${N}.home()">↩ 首頁</button></div>`;
   }
   function show(it) {
     cur = { it, t0: Date.now(), stage: has(it) ? 1 : 0 };
@@ -236,13 +236,12 @@ function makeDrill(C) {
   }
   function off() { const D = day(); D.off = true; put(K_DAY, D); cur = null; home(); }
   function unOff() { const D = day(); D.off = false; put(K_DAY, D); next(); }
-  function rep() {
-    if (!cur) return;
-    const note = window.prompt('這題哪裡怪？（中文怪、法文錯、區塊分得不對…）');
-    if (!note) return;
-    try { fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ k: C.log + ':' + cur.it.id, type: 'other', note: note.slice(0, 1000), qt: C.log }) }).catch(() => {}); } catch (e) {}
-    alert('收到，下次整理時會看。');
+  /* 12-04 改用 mock.html 的共用回報框：選哪裡怪＋自動附上當下第幾關、畫面上的字；送失敗會說（之前送沒送到都說「收到」） */
+  function rep(btn) {
+    if (!cur || typeof repOpen !== 'function') return; const c = cur;
+    repOpen(btn, { title: '這題哪裡怪？', k: C.log + ':' + c.it.id, qt: C.log,
+      types: [['中文怪', 'zh'], ['法文錯', 'ex'], ['發音怪', 'say'], ['區塊／標籤分得不對', 'other'], ['其他', 'other']],
+      ctx: () => '第 ' + (c.stage || 0) + ' 關｜題目：' + String(c.it.fr || '').slice(0, 200) + '｜畫面：' + repSnap(app(), 380) });
   }
   document.addEventListener('keydown', e => {
     const P = document.getElementById(C.panel);
@@ -477,7 +476,7 @@ makeDrill({
       `<div class="t2c-opts">${opts.map((o, k) => `<button class="t2c-opt" data-k="${k}" onclick="LT2C.choose(${k})">${esc(o.fr)}</button>`).join('')}</div>` +
       `<div id="t2cFb"></div>` +
       `<div class="lv-exits"><button onclick="LT2C.known()">✓ 會了</button><button onclick="LT2C.skip()">⏭ 這題跳過</button>` +
-      `<button onclick="LT2C.off()">今天先不要</button><button onclick="LT2C.rep()">🚩 回報</button></div>`;
+      `<button onclick="LT2C.off()">今天先不要</button><button onclick="LT2C.rep(this)">🚩 回報</button></div>`;
   }
   function choose(k) {
     if (!cur || cur.done) return;
@@ -514,13 +513,11 @@ makeDrill({
   }
   function off() { const d = day(); d.off = true; put(K_DAY, d); cur = null; next(); }
   function unOff() { const d = day(); d.off = false; put(K_DAY, d); next(); }
-  function rep() {
-    if (!cur) return;
-    const note = window.prompt('這題哪裡怪？（中文怪、法文錯、兩個選項其實意思一樣…）');
-    if (!note) return;
-    try { fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ k: 't2ask:' + cur.it.id, type: 'other', note: note.slice(0, 1000), qt: 't2ask' }) }).catch(() => {}); } catch (e) {}
-    alert('收到，下次整理時會看。');
+  function rep(btn) {
+    if (!cur || typeof repOpen !== 'function') return; const c = cur;
+    repOpen(btn, { title: '這題哪裡怪？', k: 't2ask:' + c.it.id, qt: 't2ask',
+      types: [['兩個選項其實意思一樣', 'judge'], ['判我錯（冤枉）', 'judge'], ['中文怪', 'zh'], ['法文錯', 'ex'], ['其他', 'other']],
+      ctx: () => '題目：' + String(c.it.fr || '').slice(0, 200) + '｜' + (c.done ? '已作答' : '還沒選') + '｜畫面：' + repSnap(app(), 400) });
   }
   document.addEventListener('keydown', e => {
     const P = document.getElementById('t2Panel');

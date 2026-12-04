@@ -756,6 +756,36 @@ let timerId = null;
 /* ── storage helpers ─────────────────────────────────────────── */
 function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+/* ── 🚩 共用回報框（12-04 Owen：「注意頁面回報系統是否足夠，當下回報更精準」）──
+   之前：標記字特訓、字的圖鑑沒有 🚩；口說二／三只跳一個輸入框，送沒送到都說「收到」；回報只記題號，不知道他當下看到什麼、選了什麼。
+   現在：每頁同一個框——選哪裡怪（一鍵）＋可以不寫補充 → 自動附上「當下」：哪一句、播了哪一段、他選了什麼、正解、畫面上的字。
+   送 api/lv-report（type 只能 zh／ex／say／judge／other，細項寫進 note 開頭【…】）；送失敗會老實說，可以再按 */
+function repSnap(el, n) {   /* 畫面上的字，扣掉按鈕列和回報框本身 */
+  if (!el) return ''; const c = el.cloneNode(true);
+  c.querySelectorAll('.lv-rep, .rep-box, .lv-exits, script, style').forEach(x => x.remove());
+  c.querySelectorAll('button, div, p, li, span').forEach(x => x.append(' '));
+  return c.textContent.replace(/\s+/g, ' ').trim().slice(0, n || 350);
+}
+function repOpen(btn, o) {
+  const row = (btn && (btn.closest('.lv-exits') || btn.parentNode)) || null; if (!row) return;
+  let box = row.nextElementSibling;
+  if (box && box.classList.contains('rep-box')) { box.remove(); return; }
+  box = document.createElement('div'); box.className = 'lv-rep rep-box'; row.after(box);
+  box.innerHTML = `${esc(o.title)}<div class="chips">${o.types.map(([lab], i) => `<button data-i="${i}">${esc(lab)}</button>`).join('')}</div>` +
+    `<input maxlength="500" placeholder="補充（可以不寫）"><div class="chips"><button class="rep-send">送出</button><span class="rep-msg"></span></div>`;
+  let on = -1;
+  box.querySelectorAll('.chips button[data-i]').forEach(b => b.onclick = () => { on = +b.dataset.i; box.querySelectorAll('.chips button[data-i]').forEach(x => x.classList.toggle('on', x === b)); });
+  box.querySelector('.rep-send').onclick = () => {
+    const msg = box.querySelector('.rep-msg'); if (on < 0) { msg.textContent = '先選一種'; return; }
+    const [lab, ty] = o.types[on], note = box.querySelector('input').value.trim();
+    let ctx = ''; try { ctx = o.ctx() || ''; } catch (e) {}
+    msg.textContent = '傳送中…';
+    fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k: String(o.k).slice(0, 110), type: ty, qt: o.qt || '', note: ('【' + lab + '】' + (note ? note + '｜' : '') + ctx).slice(0, 1000) }) })
+      .then(r => { if (!r.ok) throw 0; box.innerHTML = '已送出，連同當下的句子和你的作答一起記下了'; })
+      .catch(() => { msg.textContent = '沒有送到，再按一次看看'; });
+  };
+}
 function getFlags() { return new Set(lsGet(LS_FLAGS, [])); }
 function setFlags(s) { lsSet(LS_FLAGS, [...s]); }
 function getHist() { return lsGet(LS_HIST, []); }
@@ -1163,7 +1193,11 @@ function reportQ() {
   if (!note || !note.trim()) return;
   const say = m => { const e = document.getElementById('repNote'); if (e) e.textContent = m; };
   fetch('api/mock-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ test: cur.test.id, q: q.q, note: note.trim().slice(0, 1000), t: audioEl ? Math.round(audioEl.currentTime) : null }) })
+    body: JSON.stringify({ test: cur.test.id, q: q.q, t: audioEl ? Math.round(audioEl.currentTime) : null,
+      /* 12-04：附上當下——哪個模式、他選了什麼、這題音檔從幾秒開始（t 是按下去那一刻的音檔位置） */
+      note: (note.trim() + '｜' + [cur.mock ? '模擬考' : cur.instant ? '單題' : '練習',
+        '我選 ' + (cur.answers[cur.idx] === null ? '（還沒選）' : 'ABCD'[cur.answers[cur.idx]]) + (cur.instant && cur.answers[cur.idx] !== null ? '、正解 ' + (q.answer || '?') : ''),
+        cueOf(cur.idx) !== null ? '這題從 ' + clock(cueOf(cur.idx)) + ' 開始' : ''].filter(Boolean).join('・')).slice(0, 1000) }) })
     .then(r => { if (!r.ok) throw 0; say('已送出'); }).catch(() => say('沒有送到，再按一次看看'));
 }
 function toggleFlag() {
@@ -2781,7 +2815,9 @@ function repSend() {
   if (!on) { msg.textContent = '先選一種'; return; }
   const S = get(K_SRS, {});
   fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ k: cur.w.k, type: on.dataset.k, note: document.getElementById('lvRepNote').value.trim().slice(0, 500),
+    body: JSON.stringify({ k: cur.w.k, type: on.dataset.k,
+      /* 12-04：附上當下畫面上的字（題目、他填的、選項），不然「判我錯」不知道他當時答了什麼 */
+      note: (document.getElementById('lvRepNote').value.trim().slice(0, 500) + '｜畫面：' + repSnap(app(), 420)).slice(0, 1000),
       st: (S[cur.w.k] || {}).st || 1, qt: cur.ty || cur.it.t }) })
     .then(r => { if (!r.ok) throw 0; document.getElementById('lvRep').innerHTML = '已送出，謝謝'; })
     .catch(() => { msg.textContent = '沒有送到，再按一次看看'; });
@@ -2811,6 +2847,11 @@ window.LV = { starred, open, unstar, mode: setMode, rate, reveal, back, backWeak
    一輪最多 15 個，不熟的先出；錯的這輪最後再出一次
    出口：✓ 會了（記 tcfmock_sx_known，之後少出，⛔ 不刪）／⏭ 這題跳過／⏭ 這輪先到這裡；跳過不計分、不算錯
    ⛔ 只寫 tcfmock_sx* */
+/* 12-04 檢查時補：標記字特訓／字的圖鑑的「⏭ 這題跳過」之前只送每週統計，頁面自己沒記 → 下一輪機率一樣。
+   照練習頁鐵律：跳過記次數（*_known 的 skip＋last），只拿來「少出現一點」，⛔ 不刪、不算錯。
+   權重：跳過 1 次 −1、最多 −3；過了 7 天慢慢淡掉（「我覺得我會了」不能當成事實） */
+function skipNote(key, k) { const kn = lsGet(key, {}), o = kn[k] || {}; o.skip = (o.skip || 0) + 1; o.last = Date.now(); kn[k] = o; lsSet(key, kn); }
+function skipW(o, now) { if (!o || !o.skip) return 0; const age = (now - (o.last || 0)) / 864e5; return Math.min(3, o.skip) * Math.max(0, 1 - Math.max(0, age - 7) / 14); }
 const SX = (function () {
   const K = 'tcfmock_sx', K_KN = 'tcfmock_sx_known', K_SET = 'tcfmock_sx_set', ROUND = 15;
   let W = [], cur = null, R = null, loading = false;
@@ -2851,7 +2892,7 @@ const SX = (function () {
         `<button class="go" onclick="SX.open()">開始</button></div>`;
     });
   }
-  function open() { show('sxPanel'); app().innerHTML = '載入中…'; glossLoad(); load(home); }
+  function open() { if (window.BL) BL.stop(); show('sxPanel'); app().innerHTML = '載入中…'; glossLoad(); load(home); }   /* 課本聽力在播就先停，免得兩個聲音疊在一起 */
   /* 12-04 修：選的範圍沒字（今天還沒標）→ 畫面亮「最近 7 天」，但 start() 重讀設定又拿「今天」→ 0 個 → 按開始像沒反應。兩邊共用這支 */
   function eff(S) {
     const c = { today: inRange('today').length, week: inRange('week').length, all: W.length };
@@ -2874,8 +2915,8 @@ const SX = (function () {
   function start() {
     const S = lsGet(K_SET, { rg: 'today', ty: 'listen' }), st = lsGet(K, {}), kn = lsGet(K_KN, {}), now = Date.now();
     eff(S);
-    const sc = x => { const s = st[x.k] || {}, k = kn[x.k];
-      return (s.bad || 0) * 2 - (s.run || 0) + (s.n ? 0 : 1.5) - (k ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) + Math.random(); };
+    const sc = x => { const s = st[x.k] || {}, k = kn[x.k] || {};
+      return (s.bad || 0) * 2 - (s.run || 0) + (s.n ? 0 : 1.5) - (k.n ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) - skipW(k, now) + Math.random(); };
     const pool = inRange(S.rg).map(x => [x, sc(x)]).sort((a, b) => b[1] - a[1]).slice(0, ROUND).map(p => p[0]);
     if (!pool.length) return home();
     R = { ty: S.ty, q: pool.slice(), again: new Set(), ok: 0, miss: [], skip: 0 };
@@ -2902,7 +2943,7 @@ const SX = (function () {
       `<div class="lv-opts">${cur.o.map((z, i) => `<button class="lv-opt" onclick="SX.pick(${i})"><span class="n">${i + 1}</span>${esc(z)}</button>`).join('')}</div>` +
       `<div id="sxAfter"></div>` +
       `<div class="lv-exits"><button onclick="SX.known()">✓ 會了</button><button onclick="SX.skip()">⏭ 這題跳過</button>` +
-      `<button onclick="SX.done()">⏭ 這輪先到這裡</button></div>`;
+      `<button onclick="SX.done()">⏭ 這輪先到這裡</button><button onclick="SX.rep(this)">🚩 回報</button></div>`;
     window.scrollTo(0, 0);
   }
   function say() { if (cur) wpSay(cur.x.say || cur.x.w); }
@@ -2913,7 +2954,7 @@ const SX = (function () {
   function log(r) { try { fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rows: [{ k: ('sx:' + cur.x.k).slice(0, 110), r, qt: 'sx-' + R.ty, ms: Date.now() - cur.t0, ts: Date.now() }] }) }).catch(() => {}); } catch (e) {} }
   function pick(i) {
-    if (!cur || cur.done) return; cur.done = true;
+    if (!cur || cur.done) return; cur.done = true; cur.pickI = i;
     const x = cur.x, ok = cur.o[i] === x.zh, again1 = !ok && !R.again.has(x.k);
     app().querySelectorAll('.lv-opt').forEach((b, j) => { b.disabled = true; if (cur.o[j] === x.zh) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     if (ok) { if (!R.again.has(x.k)) R.ok++; } else { if (!R.again.has(x.k)) { R.again.add(x.k); R.q.push(x); R.miss.push(x); } }
@@ -2930,10 +2971,18 @@ const SX = (function () {
   }
   function known() {
     if (!cur) return; const kn = lsGet(K_KN, {}), k = kn[cur.x.k] || { n: 0 };
-    k.n++; k.at = Date.now(); kn[cur.x.k] = k; lsSet(K_KN, kn); log('known');
+    k.n = (k.n || 0) + 1; k.at = k.last = Date.now(); kn[cur.x.k] = k; lsSet(K_KN, kn); log('known');
     R.q = R.q.filter(y => y.k !== cur.x.k); next();
   }
-  function skip() { if (!cur) return; if (!cur.done) { R.skip++; log('skip'); } next(); }
+  function skip() { if (!cur) return; if (!cur.done) { R.skip++; log('skip'); skipNote(K_KN, cur.x.k); } next(); }
+  function rep(btn) {
+    if (!cur) return; const c = cur, x = c.x;
+    repOpen(btn, { title: `「${x.w}」哪裡有問題？`, k: 'sx:' + x.k, qt: 'sx-' + (R ? R.ty : ''),
+      types: [['中文錯', 'zh'], ['發音怪', 'say'], ['判我錯（冤枉）', 'judge'], ['選項有兩個都對', 'judge'], ['原形／詞性認錯', 'other'], ['其他', 'other']],
+      ctx: () => [(R && R.ty === 'listen' ? '聽音' : '看法文') + '：' + x.w + (x.lemma && x.lemma !== x.w ? '（' + x.lemma + '）' : ''),
+        '選項：' + c.o.join('／'), c.done ? '我選：' + (c.o[c.pickI] || '?') : '還沒選', '正解：' + x.zh,
+        x.test ? '出處 ' + x.test + ' 第' + x.q + '題' : x.lv ? '出處 高頻單字' : '', x.sent ? '例句：' + x.sent.slice(0, 200) : ''].filter(Boolean).join('｜') });
+  }
   function done() {
     if (!R) return home();
     const miss = R.miss;
@@ -2947,10 +2996,10 @@ const SX = (function () {
   }
   function close() { R = null; cur = null; backToSetup(); }
   document.addEventListener('keydown', e => {
-    const P = document.getElementById('sxPanel'); if (!cur || !P || !P.classList.contains('active')) return;
+    const P = document.getElementById('sxPanel'); if (!cur || !P || !P.classList.contains('active') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;   /* 在回報框打字時不要被當成選答案 */
     if (!cur.done && /^[1-4]$/.test(e.key)) pick(+e.key - 1); else if (cur.done && e.key === 'Enter') next();
   });
-  return { open, home: () => { R = null; cur = null; home(); }, set, start, next, say, pick, known, skip, done, close, card, _w: () => W, words: cb => load(() => cb(W)) };
+  return { open, home: () => { R = null; cur = null; home(); }, set, start, next, say, pick, known, skip, done, close, card, rep, _w: () => W, words: cb => load(() => cb(W)) };
 })();
 SX.card();
 
@@ -2981,8 +3030,18 @@ const DEX = (function () {
   const lem = x => x.lemma || x.w;   // 圖鑑卡用原形（pertes → perte；片語 au bout du → au bout de）
   const tlabel = (id, q) => `${id.startsWith('ce_') ? '📖 閱讀' : '🎧 聽力'} Test ${id.replace(/^\D+_/, '')} 第 ${q} 題`;
   const hsh = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  function loadShards(keys, cb) {
-    const need = [...new Set(keys.map(k => shard(dk(k))))].filter(c => !TCF_DEX_SH[c]);
+  /* 12-04 檢查時發現：沒有句子的字（考題裡沒出現過）也去讀那個字首的檔 → 讀不到、白跑一趟。先載每套字表，只讀有句子的 */
+  let testsW = null;
+  function tests(cb) {
+    if (window.TCF_DEX_TESTS) return cb();
+    if (testsW) return testsW.push(cb); testsW = [cb];
+    const fin = () => { const w = testsW; testsW = null; w.forEach(f => f()); };
+    const s = document.createElement('script'); s.src = DATA_DIR + 'dex/_tests.js'; s.onload = s.onerror = fin; document.head.appendChild(s);
+  }
+  function loadShards(keys, cb) { tests(() => loadShards2(keys, cb)); }
+  function loadShards2(keys, cb) {
+    const has = window.TCF_DEX_TESTS ? new Set(TCF_DEX_TESTS.K) : null;
+    const need = [...new Set(keys.map(dk).filter(k => !has || has.has(k)).map(shard))].filter(c => !TCF_DEX_SH[c]);
     let left = need.length; if (!left) return cb();
     need.forEach(c => { const s = document.createElement('script'); s.src = DATA_DIR + 'dex/' + c + '.js';
       s.onload = s.onerror = () => { if (!TCF_DEX_SH[c]) TCF_DEX_SH[c] = { S: [], K: {} }; if (--left === 0) cb(); }; document.head.appendChild(s); });
@@ -3031,10 +3090,9 @@ const DEX = (function () {
         if (n) b.insertAdjacentHTML('beforeend', `<span class="tb-dex" title="這套裡有 ${n} 個你標過的字（不算到處都有的常見字）">⭐${n}</span>`);
       });
     });
-    if (window.TCF_DEX_TESTS) return go();
-    const s = document.createElement('script'); s.src = DATA_DIR + 'dex/_tests.js'; s.onload = go; s.onerror = () => {}; document.head.appendChild(s);
+    tests(() => { if (window.TCF_DEX_TESTS) go(); });
   }
-  function open() { show('dexPanel'); app().innerHTML = '載入中…'; glossLoad(); load(home); }
+  function open() { if (window.BL) BL.stop(); show('dexPanel'); app().innerHTML = '載入中…'; glossLoad(); load(home); }   /* 課本聽力在播就先停 */
   function home() {
     stop(); R = null; cur = null;
     const S = st(), kn = lsGet(K_KN, {});
@@ -3090,7 +3148,7 @@ const DEX = (function () {
     if (only) { const x = W.find(y => y.k === only); pool = x ? [x, x, x].slice(0, Math.min(3, x.occ.length)) : []; }
     else {
       const sc = x => { const s = S[x.k] || {}, k = kn[x.k], g = Object.keys(s.got || {}).length;
-        return (s.bad || 0) * 2 - g * 0.5 + (g < x.occ.length ? 1 : -2) + (x.occ.some(o => o.tw !== null) ? 1 : 0) - (k ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) + Math.random() * 1.5; };
+        return (s.bad || 0) * 2 - g * 0.5 + (g < x.occ.length ? 1 : -2) + (x.occ.some(o => o.tw !== null) ? 1 : 0) - (k && k.n ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) - skipW(k, now) + Math.random() * 1.5; };
       pool = W.filter(x => x.occ.length).map(x => [x, sc(x)]).sort((a, b) => b[1] - a[1]).slice(0, ROUND).map(p => p[0]);
     }
     if (!pool.length) return home();
@@ -3128,7 +3186,7 @@ const DEX = (function () {
       if (b - a > o.t1 - o.t0 + 4) { cur.seg = [+a.toFixed(2), +b.toFixed(2)]; cur.big = true; }
     }
     const head = `<div class="lv-head"><span>📖 字的圖鑑</span><span>這輪還有 ${R.q.length + 1} ${R.only ? '句' : '個字'}</span></div>`;
-    const exits = `<div class="lv-exits"><button onclick="DEX.known()">✓ 會了</button><button onclick="DEX.skip()">⏭ 這題跳過</button><button onclick="DEX.done()">⏭ 這輪先到這裡</button></div>`;
+    const exits = `<div class="lv-exits"><button onclick="DEX.known()">✓ 會了</button><button onclick="DEX.skip()">⏭ 這題跳過</button><button onclick="DEX.done()">⏭ 這輪先到這裡</button><button onclick="DEX.rep(this)">🚩 回報</button></div>`;
     if (ear) {
       app().innerHTML = head + `<div class="lv-tag">${tlabel(o.id, o.q)}${cur.big ? '裡的一段' : '裡的一句'}</div>` +
         `<div class="dx-target">${esc(o.fr.slice(o.a, o.b))}${o.fr.slice(o.a, o.b).toLowerCase() !== lem(x).toLowerCase() ? `<small>（${esc(lem(x))}）</small>` : ''}</div><div class="lv-hint" style="text-align:center">${cur.big ? `這一大段（約 ${Math.round(cur.seg[1] - cur.seg[0])} 秒）裡有這個字，聽到就按「聽到了」` : '播這一句，聽到這個字就按「聽到了」'}</div>` +
@@ -3152,7 +3210,7 @@ const DEX = (function () {
   function tap() {
     if (!cur || !cur.ear || !au || cur.heard) return;
     const t = au.currentTime - 0.15, ok = t >= cur.o.tw - 0.4 && t <= cur.o.tw + 1.2;
-    cur.tap = ok ? 'hit' : 'miss';
+    cur.tap = ok ? 'hit' : 'miss'; cur.tapT = +t.toFixed(2);
     const b = document.getElementById('dxTap'); b.disabled = true;
     b.className = 'dx-tap ' + (ok ? 'hit' : 'early'); b.textContent = ok ? '抓到了 ✨' : (t < cur.o.tw ? '早了一點' : '晚了一點');
     if (ok) R.hit++;
@@ -3172,7 +3230,7 @@ const DEX = (function () {
   function log(r) { try { fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rows: [{ k: ('dex:' + cur.x.k).slice(0, 110), r, qt: cur.ear ? 'dex-l' : 'dex-r', tap: cur.tap || '', src: cur.o.id + ':' + cur.o.q, ms: Date.now() - cur.t0, ts: Date.now() }] }) }).catch(() => {}); } catch (e) {} }
   function pick(i) {
-    if (!cur || cur.done) return; cur.done = true;
+    if (!cur || cur.done) return; cur.done = true; cur.pickI = i;
     const x = cur.x, z0 = bz(x.zh), ok = cur.z[i] === z0;
     app().querySelectorAll('.lv-opt').forEach((b, j) => { b.disabled = true; if (cur.z[j] === z0) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     // 收進圖鑑（遇見就算，答錯也收）
@@ -3195,10 +3253,20 @@ const DEX = (function () {
   }
   function known() {
     if (!cur) return; const kn = lsGet(K_KN, {}), k = kn[cur.x.k] || { n: 0 };
-    k.n++; k.at = Date.now(); kn[cur.x.k] = k; lsSet(K_KN, kn); log('known');
+    k.n = (k.n || 0) + 1; k.at = k.last = Date.now(); kn[cur.x.k] = k; lsSet(K_KN, kn); log('known');
     R.q = R.q.filter(y => y.k !== cur.x.k); next();
   }
-  function skip() { if (!cur) return; if (!cur.done) log('skip'); next(); }
+  function skip() { if (!cur) return; if (!cur.done) { log('skip'); skipNote(K_KN, cur.x.k); } next(); }
+  function rep(btn) {
+    if (!cur) return; const c = cur, x = c.x, o = c.o, cl = t => t == null ? '?' : clock(t) + '（' + t + ' 秒）';
+    repOpen(btn, { title: `「${o.fr.slice(o.a, o.b)}」這題哪裡有問題？`, k: 'dex:' + x.k, qt: c.ear ? 'dex-l' : 'dex-r',
+      types: [['播的不是這句／沒聽到這個字', 'say'], ['按的時間明明對卻說早／晚', 'judge'], ['整句中文翻錯', 'zh'], ['字的意思錯', 'zh'],
+              ['這句的字不是這個字（原形認錯）', 'other'], ['判我錯（冤枉）', 'judge'], ['其他', 'other']],
+      ctx: () => [tlabel(o.id, o.q) + '（' + o.id + ' 第' + o.q + '題）', '句子：' + o.fr.slice(0, 260), '標的字：' + o.fr.slice(o.a, o.b) + '→' + lem(x),
+        o.t0 != null ? '這句 ' + cl(o.t0) + '–' + cl(o.t1) + (c.big ? '・播一大段 ' + cl(c.seg[0]) + '–' + cl(c.seg[1]) : '') + '・字在 ' + cl(o.tw) : '沒有秒數',
+        c.ear ? (c.tapT != null ? '我按在 ' + cl(c.tapT) + '（' + (c.tap === 'hit' ? '抓到' : c.tapT < o.tw ? '說早' : '說晚') + '）' : c.heard ? '沒按' : '還沒聽完') : '',
+        c.done ? '我選：' + (c.z[c.pickI] || '?') + '・正解：' + bz(x.zh) : '還沒選', o.zh ? '整句中文：' + o.zh.slice(0, 160) : ''].filter(Boolean).join('｜') });
+  }
   function done() {
     stop(); if (!R) return home();
     const only = R.only;
@@ -3212,13 +3280,13 @@ const DEX = (function () {
   }
   function close() { stop(); R = null; cur = null; backToSetup(); }
   document.addEventListener('keydown', e => {
-    const P = document.getElementById('dexPanel'); if (!cur || !P || !P.classList.contains('active')) return;
+    const P = document.getElementById('dexPanel'); if (!cur || !P || !P.classList.contains('active') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;   /* 在回報框打字時不要被當成選答案 */
     if (e.key === ' ' && cur.ear && !cur.heard) { e.preventDefault(); const t = document.getElementById('dxTap'); if (t && !t.disabled) tap(); else listen(); }
     else if (!cur.done && /^[1-4]$/.test(e.key) && document.querySelector('#dxStage .lv-opt')) pick(+e.key - 1);
     else if (cur.done && e.key === 'Enter') next();
   });
   function len(v) { const S = setG(); S.len = v; lsSet(K_SET, S); home(); }
-  return { open, home, detail, len, play: (id, a, b) => play(id, a, b), start, next, listen, tap, pick, known, skip, done, close, card, badges, _w: () => W, _cur: () => cur, _au: () => au, _reveal: () => reveal() };
+  return { rep, open, home, detail, len, play: (id, a, b) => play(id, a, b), start, next, listen, tap, pick, known, skip, done, close, card, badges, _w: () => W, _cur: () => cur, _au: () => au, _reveal: () => reveal() };
 })();
 try { DEX.card(); DEX.badges(); } catch (e) {}
 
