@@ -2259,7 +2259,11 @@ function load(cb) {
   if (LOAD === 1) return; LOAD = 1;
   const sc = document.createElement('script'); sc.src = DATA_DIR + 'vocab/lucas_page.js?v=' + Date.now();
   sc.onload = () => { W = ((window.LV_DATA && LV_DATA.words) || []).slice(); W.forEach(w => { BY[w.k] = w; });
-    Object.values(get(K_MINE, {})).forEach(w => { if (!BY[w.k]) { W.push(w); BY[w.k] = w; } }); LOAD = 2; cb(); };
+    Object.values(get(K_MINE, {})).forEach(w => { if (!BY[w.k]) { W.push(w); BY[w.k] = w; } });
+    /* 12-04 Owen：「做成單字練習」→ 聽力第 20–39 題常見、筆記裡沒有的字（tools/late_band_vocab.py），讀不到就只有 Lucas 的 */
+    const s2 = document.createElement('script'); s2.src = DATA_DIR + 'vocab/late_band.js?v=' + Date.now();
+    s2.onload = s2.onerror = () => { ((window.LV_LATE && LV_LATE.words) || []).forEach(w => { if (!BY[w.k]) { W.push(w); BY[w.k] = w; } }); LOAD = 2; cb(); };
+    document.head.appendChild(s2); };
   sc.onerror = () => { LOAD = 3; app().innerHTML = '<div class="msg">單字資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
   document.head.appendChild(sc);
 }
@@ -2322,8 +2326,15 @@ function pickNew() {
   const S = get(K_SRS, {}), KN = get(K_KNOWN, {}), ST = get(K_STAR, {});
   const c = W.filter(w => !S[w.k]); if (!c.length) return null;
   const st = c.find(w => ST[w.k]); if (st) return st.k;                 /* 例句裡按過「要背」的先 */
-  const sk = w => (KN[w.k] || {}).skip || 0, m = Math.min(...c.map(sk));
-  const pool = c.filter(w => sk(w) === m);                             /* 跳過過的排後面 */
+  const sk = w => (KN[w.k] || {}).skip || 0;
+  /* 12-04：新字一個 Lucas、一個聽力後段生字輪流（後段的照出現題數多的先）；其中一邊背完就只出另一邊 */
+  const lt = c.filter(w => w.late), lu = c.filter(w => !w.late), D = day();
+  if (lt.length && (!lu.length || D.nNew % 2 === 1)) {
+    const m = Math.min(...lt.map(sk));
+    return lt.filter(w => sk(w) === m).sort((a, b) => b.late - a.late)[0].k;
+  }
+  const m = Math.min(...lu.map(sk));
+  const pool = lu.filter(w => sk(w) === m);                            /* 跳過過的排後面 */
   return pool[Math.floor(Math.random() * pool.length)].k;
 }
 function learnedN() { return Object.keys(get(K_SRS, {})).filter(k => BY[k]).length; }
@@ -2398,7 +2409,7 @@ function renderLearn() {
   }
   const w = BY[D.cur.k], old = D.cur.old;
   cur = { w, it: { t: old ? 'old' : 'intro' }, t0: Date.now(), answered: false };
-  const top = `<div class="lv-tag">${old ? '舊字・回來看一次' : '新字'}</div>` +
+  const top = `<div class="lv-tag">${old ? '舊字・回來看一次' : '新字'}${w.late ? `・🎧 聽力後段常見（${w.late} 題出現）` : ''}</div>` +
     `<div class="lv-word">${esc(w.d)}${wpSayBtn(w.say)}</div><div class="lv-pos">${POS[w.pos] || ''}</div>`;
   if (old && !D.cur.open) {
     app().innerHTML = head() + top + `<div class="lv-hint" style="text-align:center;margin-bottom:10px">先想想看是什麼意思</div>` +
@@ -2504,7 +2515,7 @@ function exHtml(w, n) {   /* n：先攤開幾句，其餘收在「另外 N 句�
   const col = w.col ? `<div class="col">常用搭配：<b>${esc(w.col.fr)}</b>${wpSayBtn(w.col.fr)}　${esc(w.col.zh)}</div>` : '';
   /* 12-02：Lucas 沒給例句的字，借他其他句子裡出現這個字的（src＝借自哪裡） */
   const one = s => `<p class="frt lv-ex">${frTokHtml(s.fr, s.tok, false)}${wpSayBtn(s.fr)}</p><div class="lv-exzh">${esc(s.zh)}</div>` +
-    (s.src ? `<div class="t3-src">借自 ${esc(s.src)}</div>` : '');
+    (s.src ? `<div class="t3-src">${/^聽力/.test(s.src) ? '出自' : '借自'} ${esc(s.src)}</div>` : '');
   const L = w.lex || [], ex = L.slice(0, n).map(one).join(''), rest = L.slice(n);
   const more = rest.length ? `<details class="lv-more"><summary>另外 ${rest.length} 句</summary>${rest.map(one).join('')}</details>` : '';
   return col + ex + more + (L.length ? '<div class="lv-hint">例句點兩下可以查字・查到的字可以按「☆ 要背」</div>' : '');
