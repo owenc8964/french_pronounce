@@ -21,7 +21,7 @@ const dk = k => { const [l, p] = String(k).toLowerCase().split('|');
 
 function done() {
   const out = {}; if (!fs.existsSync(ZD)) return out;
-  for (const f of fs.readdirSync(ZD)) if (f.endsWith('.json') && f !== 'work.json' && f !== 'drop.json') Object.assign(out, JSON.parse(fs.readFileSync(path.join(ZD, f), 'utf8')));
+  for (const f of fs.readdirSync(ZD)) if (f.endsWith('.json') && !f.startsWith('work') && f !== 'drop.json') Object.assign(out, JSON.parse(fs.readFileSync(path.join(ZD, f), 'utf8')));
   return out;
 }
 function starred() {
@@ -57,6 +57,22 @@ if (cmd === 'prep') {
   fs.mkdirSync(ZD, { recursive: true });
   fs.writeFileSync(path.join(ZD, 'work.json'), JSON.stringify(work, null, 1));
   console.log('標過的字', starred().length, '要翻', work.length, '句（已翻', Object.keys(have).length, '）→ _dexzh/work.json');
+} else if (cmd === 'dict') {
+  /* 12-04 聽寫句補中文（Owen：「補翻短句先」）：node tools/dex_zh.js dict [s|m|l] [分幾份]
+     → _dexzh/work_dict_<n>.json（還沒翻的聽寫句：h、法文、整題中文），翻好寫成 _dexzh/dict_<長度>_<n>.json */
+  const len = process.argv[3] || 's', parts = +process.argv[4] || 4, LEN = { s: [5, 9], m: [10, 15], l: [16, 24] }[len];
+  const have = done(), P = paraZh(), DD = path.join(ROOT, 'dict'), out = [];
+  global.window = global; const D = {}; global.TCF_DICT_LOAD = (id, l) => { D[id] = l; };
+  for (const f of fs.readdirSync(DD)) if (!f.startsWith('_')) require(path.join(DD, f));
+  const toks = x => String(x).match(/[\p{L}\p{N}]+/gu) || [];
+  for (const [id, l] of Object.entries(D)) for (const x of l) {
+    const n = toks(x[1]).length, h = hsh(x[1]); if (n < LEN[0] || n > LEN[1] || x[4] || have[h]) continue;
+    out.push({ h, src: id + ':' + x[0], fr: x[1], para_zh: P[id + ':' + x[0]] || '' });
+  }
+  for (const f of fs.readdirSync(ZD)) if (/^work_dict_\d+\.json$/.test(f)) fs.unlinkSync(path.join(ZD, f));
+  const per = Math.ceil(out.length / parts);
+  for (let i = 0; i < parts; i++) fs.writeFileSync(path.join(ZD, `work_dict_${i + 1}.json`), JSON.stringify(out.slice(i * per, (i + 1) * per), null, 1));
+  console.log('要翻', out.length, '句，分', parts, '份 → _dexzh/work_dict_1..' + parts + '.json');
 } else if (cmd === 'check') {
   const have = done(), W = fs.existsSync(path.join(ZD, 'work.json')) ? JSON.parse(fs.readFileSync(path.join(ZD, 'work.json'), 'utf8')) : [];
   const want = new Set(W.map(w => w.h)); let bad = 0;
