@@ -448,6 +448,32 @@ html, body { touch-action: manipulation; }
 .back-note { margin: 0 0 10px; }
 .test-btn.last { border-color: #3a8ad8 !important; box-shadow: 0 0 0 2px #3a8ad855; }
 .test-btn.last .tb-sub { color: #7ab8f0; font-weight: 700; }
+/* ✍️ 聽寫（mock_dict.js） */
+.resume-card.dict-card { border-color: #2a5a4a; background: #0f1e1a; }
+.dc-in { width: 100%; box-sizing: border-box; margin: 12px 0 8px; padding: 10px 12px; font: 1.05rem/1.5 Georgia, serif; color: #ece6d8; background: #0d1320; border: 1.5px solid #2a3448; border-radius: 10px; resize: vertical; }
+.dc-in:focus { outline: none; border-color: #3a8ad8; }
+.dc-play { text-align: center; margin-top: 8px; }
+.dc-pct { text-align: center; font-size: 2rem; font-weight: 800; margin: 4px 0 6px; }
+.dc-pct.hi, .dc-rp.hi { color: #6cd49a; } .dc-pct.mid, .dc-rp.mid { color: #e8c060; } .dc-pct.lo, .dc-rp.lo { color: #d89a6a; }
+.dc-ref { font-size: 1.1rem; line-height: 2.1; }
+.dc-w { display: inline-block; vertical-align: top; line-height: 1.3; padding: 0 2px; border-radius: 4px; }
+.dc-w small { display: block; font-size: .68rem; color: #a0a8b8; text-decoration: line-through; text-align: center; }
+.dc-ok { color: #8fe0b0; }
+.dc-near { color: #f0d080; background: #2a2410; }
+.dc-bad { color: #f0b080; background: #2a1a10; }
+.dc-miss { color: #8090a8; border-bottom: 2px dotted #607080; }
+.dc-legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: .7rem; margin: 6px 0; }
+.dc-stats { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #1a2438; border-radius: 10px; background: #0d1320; font-size: .88rem; color: #ddd8cc; }
+.dc-chart { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 10px 0 4px; }
+.dc-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.dc-bar i { display: block; width: 100%; background: #3a8a6a; border-radius: 3px 3px 0 0; }
+.dc-bar span { font-size: .6rem; color: #607080; margin-top: 2px; }
+.dc-bar em { font-style: normal; font-size: .6rem; color: #8fe0b0; margin-bottom: 2px; }
+.dc-bar i { flex: none; }
+.dc-trend { font-size: .82rem; color: #aab4c4; }
+.dc-up { color: #6cd49a; }
+.dc-rowfr { font-family: Georgia, serif; font-size: .85rem; color: #c8c2b4; flex: 1; }
+.dc-rp { margin-left: 10px; }
 .resume-card.dex-card { border-color: #4a3a68; background: #16122a; }
 .test-btn .tb-dex { position: absolute; bottom: 3px; right: 5px; font-size: 0.6rem; color: #c8a860; }
 .dx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 14px; }
@@ -597,6 +623,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 <div class="panel active" id="setupPanel">
   <div id="sxCard"></div>
   <div id="dexCard"></div>
+  <div id="dictCard"></div>
   <div class="card">
     <div class="card-title">Compétence</div>
     <div class="skill-row">
@@ -697,6 +724,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 <!-- ══ 結果 ══ -->
 <div class="panel" id="sxPanel"><div class="card" id="sxApp"></div></div>
 <div class="panel" id="dexPanel"><div class="card" id="dexApp"></div></div>
+<div class="panel" id="dictPanel"><div class="card" id="dictApp"></div></div>
 
 <div class="panel" id="resultPanel">
   <div class="card result-head">
@@ -814,7 +842,7 @@ function saveSettings() {
 
 /* ── panels ──────────────────────────────────────────────────── */
 function show(id) {
-  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't2Panel', 't3Panel', 'sxPanel', 'dexPanel'].forEach(p =>
+  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't2Panel', 't3Panel', 'sxPanel', 'dexPanel', 'dictPanel'].forEach(p =>
     document.getElementById(p).classList.toggle('active', p === id));
   const tt = document.getElementById('topTabs');   /* 作答／看結果時不顯示，免得點到就丟了作答 */
   if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' || id === 't2Panel' || id === 't3Panel' ? '' : 'none';
@@ -861,6 +889,7 @@ function renderTestGrid() {
   renderResume();
   try { SX.card(); } catch (e) {}   /* 第一次載入時 SX 還沒定義，定義完自己會補叫 */
   try { DEX.card(); DEX.badges(); } catch (e) {}
+  try { DICT.card(); } catch (e) {}   /* mock_dict.js 最後才載，第一次會失敗，它自己載完會補叫 */
 }
 
 /* ── data loading (script tag → works on file:// too) ─────────── */
@@ -3298,5 +3327,6 @@ function topTab(t) {
 }
 try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 === 't2' || t0 === 't3') && document.getElementById('setupPanel').classList.contains('active')) topTab(t0); } catch (e) {}
 </script>
+<script src="mock_dict.js"></script>
 </body>
 </html>

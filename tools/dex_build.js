@@ -155,6 +155,36 @@ if (fs.existsSync(ZD)) for (const f of fs.readdirSync(ZD)) {
 }
 for (const s of S) { const z = ZH[hsh(s[3])]; if (z) s[6] = z; }
 for (const [k, hs] of Object.entries(DROP)) if (K[k]) { const set = new Set(hs); K[k] = K[k].filter(e => !set.has(hsh(S[e[0]][3]))); }
+/* ── ✍️ 聽寫（12-04 Owen：「模考聽力如果能抓到很清楚的位置，可以做聽寫練習；重音可有可無，用正確率去抓」）──
+   從上面對到秒數的聽力句挑「聽寫用」的：整句（不是截窗的 …）、5–24 個字、不是旁白念題號。
+   ⭐ 要比圖鑑更嚴：錄音裡那段辨識到的字，跟句子兩邊都要對得上（LCS ÷ 兩邊較長的 ≥ 0.85）——
+      不然逐字稿錯一個字，他就會被判錯（冤枉）。同一句出在好幾套只留一次。
+   輸出：dict/<套題>.js → TCF_DICT_LOAD(套題, [[題號, 法文, 起, 迄, 中文?, 對齊率]])；dict/_index.js → 每套各長度幾句 */
+function lcs(a, b) { const m = Array(b.length + 1).fill(0); for (const x of a) { let prev = 0; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = x === b[j - 1] ? prev + 1 : Math.max(m[j], m[j - 1]); prev = t; } } return m[b.length]; }
+const DICT = {}, DSEEN = new Set(); let nD = 0;
+for (const s of S) {
+  if (s[2] !== 'l' || s[4] === null || /…/.test(s[3])) continue;
+  if (/^\s*(question|exercice|écoutez|ecoutez)\b/i.test(s[3])) continue;
+  if (/^\s*[A-D][.)]\s/.test(s[3])) continue;   // 選項句（A. …）：錄音會念字母，聽寫時會混淆
+  const sw = words(s[3]); if (sw.length < 5 || sw.length > 24) continue;
+  const key = sw.join(' '); if (DSEEN.has(key)) continue;
+  const heard = (ASR[s[0]] || []).filter(x => x.t0 >= s[4] - 0.05 && x.t1 <= s[5] + 0.05).map(x => x.n);
+  const r = lcs(sw, heard) / Math.max(sw.length, heard.length);
+  if (r < 0.85) continue;
+  DSEEN.add(key); nD++;
+  (DICT[s[0]] = DICT[s[0]] || []).push([s[1], s[3].trim(), s[4], s[5], s[6] || '', +r.toFixed(2)]);
+}
+{
+  const DD = path.join(ROOT, 'dict'); fs.mkdirSync(DD, { recursive: true });
+  for (const f of fs.readdirSync(DD)) if (f.endsWith('.js')) fs.unlinkSync(path.join(DD, f));
+  const IDX = {};
+  for (const [id, list] of Object.entries(DICT)) {
+    list.sort((a, b) => a[0] - b[0] || a[2] - b[2]);
+    fs.writeFileSync(path.join(DD, id + '.js'), '/* tools/dex_build.js 產生，⛔ 不要手改 */\nwindow.TCF_DICT_LOAD&&TCF_DICT_LOAD(' + JSON.stringify(id) + ',' + JSON.stringify(list) + ');\n');
+    const c = [0, 0, 0]; list.forEach(x => { const n = words(x[1]).length; c[n <= 9 ? 0 : n <= 15 ? 1 : 2]++; }); IDX[id] = c;
+  }
+  fs.writeFileSync(path.join(DD, '_index.js'), '/* tools/dex_build.js 產生 */\nwindow.TCF_DICT_INDEX=' + JSON.stringify(IDX) + ';\n');
+}
 const fold = k => k.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const shard = k => { const c = fold(k).slice(0, 2).replace(/[^a-z]/g, '_'); return c.length === 2 ? c : (c + '__').slice(0, 2); };
 const SH = {};
@@ -180,7 +210,7 @@ const KL = Object.keys(K).sort(), KI = {}; KL.forEach((k, i) => { KI[k] = i; });
 const TT = {}; for (const [id, set] of Object.entries(TK)) TT[id] = [...set].map(k => KI[k]).sort((a, b) => a - b);
 fs.writeFileSync(path.join(DIR, '_tests.js'), '/* tools/dex_build.js 產生 */\nwindow.TCF_DEX_TESTS=' + JSON.stringify({ K: KL, T: TT }) + ';\n');
 console.log('句子', S.length, '字', Object.keys(K).length, '分檔', Object.keys(SH).length, '共', (tot / 1048576).toFixed(2) + 'MB', '最大一份', (big / 1024).toFixed(0) + 'KB',
-  '聽力句對上秒數', nAok + '/' + nA);
+  '聽力句對上秒數', nAok + '/' + nA, '聽寫句', nD);
 if (CHECK) {
   // 抽樣：把秒數範圍裡辨識到的字印出來，跟句子並排
   const pick = samples.filter((_, i) => i % Math.max(1, Math.floor(samples.length / 12)) === 0).slice(0, 12);
