@@ -434,6 +434,14 @@ html, body { touch-action: manipulation; }
 .word-pop .ph .phz { flex: 1; }
 .word-pop .ph button, .word-pop .circ button { padding: 2px 9px; border-radius: 8px; border: 1px solid #35503a; background: transparent; color: #aaa8a0; font: inherit; font-size: .8rem; cursor: pointer; }
 .word-pop .ph button.on { border-color: #f0c060; color: #f0c060; }
+/* 12-07 要背三級＋一鍵回報 */
+.word-pop .ph { flex-wrap: wrap; }
+.word-pop .stars { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.word-pop .lk button.wps.on { border-color: #f0c060; color: #f0c060; background: #2e2814; }
+.word-pop .ph button.phs.on { background: #2e2814; }
+.word-pop .lk.quick { margin-top: 6px; }
+.word-pop .lk.quick:empty { display: none; }
+.word-pop .lk.quick button { border-color: #4a4030; color: #c8b890; }
 .word-pop .circ input { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 6px 8px; border-radius: 8px; border: 1px solid #333c48; background: #0f1422; color: #e0e4ea; font: inherit; }
 .circ-bar { position: fixed; left: 50%; transform: translateX(-50%); top: 10px; z-index: 61; background: #1c2a22; border: 1.5px solid #4a6a40; color: #d8f0c8;
   border-radius: 10px; padding: 8px 12px; font-size: .88rem; display: none; gap: 10px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
@@ -1485,6 +1493,21 @@ function glossOf(l, p) {
   const G = window.TCF_GLOSS || {}, k = String(l).toLowerCase();
   return G[k + '|' + p] || G[k + '|' + (p === 'AUX' ? 'VERB' : p === 'VERB' ? 'AUX' : '')] || G[k] || '';
 }
+/* 12-07 Owen 🚩 DOMICILE／prévue／décode「沒翻譯」：字義表其實有，是斷詞把原形猜錯（domicil、prévue 當名詞、décode 當名詞）。
+   查不到時用字面猜原形再查一次（考題全部查不到的 1750 個字，這樣找回 485 個）；猜到的會標「猜原形」 */
+function glossGuess(w, l) {
+  const G = window.TCF_GLOSS || {}, out = [];
+  [String(w).toLowerCase().replace(/’/g, "'"), String(l).toLowerCase()].forEach(s => {
+    out.push(s, s + 'e'); if (/[sx]$/.test(s)) out.push(s.slice(0, -1));
+    let m = /^(.+?)(ées|ée|és|é|ent|es|e|ons|ez|ais|ait|aient|era|erai|eront)$/.exec(s); if (m) out.push(m[1] + 'er');
+    m = /^(.+?)(ues|ue|us|u)$/.exec(s); if (m) out.push(m[1] + 'oir', m[1] + 're');
+    m = /^(.+?)(ies|ie|is|it|i)$/.exec(s); if (m) out.push(m[1] + 'ir', m[1] + 're');
+    [['ives', 'if'], ['ive', 'if'], ['euses', 'eux'], ['euse', 'eux'], ['elles', 'el'], ['elle', 'el'], ['ennes', 'en'], ['enne', 'en'], ['ères', 'er'], ['ère', 'er'], ['aux', 'al'], ['es', '']]
+      .forEach(([a, b]) => { if (s.endsWith(a)) out.push(s.slice(0, -a.length) + b); });
+  });
+  for (const c of out) if (c && G[c]) return { zh: G[c], lem: c };
+  return null;
+}
 let wpLast = null, wpT = 0;
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('.tw');
@@ -1631,31 +1654,44 @@ function wordPopShow(el) {
   /* 12-02：高頻單字頁的例句（沒有考題來源）也能按「要背」→ 交給 LV 排進今天 */
   /* 12-03 Owen 🚩（口說二問句選擇題）：「裡頭的單字應該要點兩下就能背的」→ 不是考題的頁面（Lucas 口說二／三、統整、高頻單字）都給 */
   const lvEx = !P.t && window.LV;
+  /* 回報：考題頁送 mock-report（記題號＋那個字＋這句），其他頁送 lv-report */
+  const sendRep = (note, btn) => {
+    const g = glossOf(l, p) || ((glossGuess(w, l) || {}).zh) || '無';
+    const tag = '［查字 ' + w + (ctxZh ? '｜在這題：' + ctxZh : '') + '｜字典：' + g + '｜句子：' + sent + '］';
+    const req = P.t ? ['api/mock-report', { test: P.t, q: +P.q, note: (tag + note).slice(0, 1000), t: null }]
+      : ['api/lv-report', { k: ('pop:' + key).slice(0, 110), type: 'other', note: (tag + note).slice(0, 1000), qt: 'pop' }];
+    btn.disabled = true;
+    fetch(req[0], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req[1]) })
+      .then(r => { if (!r.ok) throw 0; btn.textContent = '✓ 已送出'; }).catch(() => { btn.disabled = false; btn.textContent = '沒送到，再按一次'; });
+  };
   const render = () => {
-    const zh = glossOf(l, p), on = !!vocabStars()[key];
+    const zh0 = glossOf(l, p), g1 = zh0 ? null : glossGuess(w, l), zh = zh0 || (g1 ? g1.zh : ''),
+      gg = g1 && g1.lem !== String(w).toLowerCase().replace(/’/g, "'") ? g1 : null;
+    const dl = g1 ? (gg ? g1.lem : w) : l;   // 斷詞猜錯的原形（domicil）不顯示，換成查到的那個；詞性也不可信就不標   // 照字面就查到（不規則變化表）不標「猜」
     const S0 = vocabStars();
     pop.innerHTML = phs.map((x, k) => `<div class="ph${x.ctx ? ' cx' : ''}">📎 ${x.ctx ? '這裡' : '片語'}：<span class="phz"><b>${esc(x.e.fr)}</b>${wpSayBtn(x.e.fr)}＝${esc(x.e.zh)}</span>` +
-        (P.t ? `<button class="phs${S0[x.key] ? ' on' : ''}" data-k="${k}">${S0[x.key] ? '⭐ 要背' : '☆ 要背'}</button>` : '') + '</div>').join('') +
-      `<div><span class="w">${esc(w)}</span>${wpSayBtn(w)}${l.toLowerCase() !== w.toLowerCase() ? ' → <span class="lem">' + esc(l) + '</span>' + wpSayBtn(l) : ''}<span class="pos">${POS_ZH[p] || ''}</span></div>` +
+        (P.t ? starBtns(S0[x.key], 'phs', k) : '') + '</div>').join('') +
+      `<div><span class="w">${esc(w)}</span>${wpSayBtn(w)}${dl.toLowerCase() !== w.toLowerCase() ? ' → <span class="lem">' + esc(dl) + '</span>' + wpSayBtn(dl) : ''}<span class="pos">${g1 ? '' : POS_ZH[p] || ''}</span></div>` +
       (ten ? `<div class="ten">${ten}</div>` : '') +
       (ctxZh ? `<div class="ctx"><span class="k">在這題</span>${esc(ctxZh)}</div>` : '') +
       /* 11-28 Owen：「這句跟旁邊的翻譯一樣，不太需要放」→ 原文的字只在「收起中文」時才顯示這句；選項旁邊沒有中文，「這個選項」照舊 */
       (lineZh && (P.o !== undefined || document.body.classList.contains('zh-off')) ? `<div class="line"><span class="k">${P.o !== undefined ? '這個選項' : '這句'}</span>${esc(lineZh)}</div>` : '') +
-      `<div class="zh">${ctxZh || lineZh ? '<span class="k">字典</span>' : ''}${zh ? esc(zh) : (GLOSS_ST === 1 ? '…' : '<span style="color:#606878">（字義表還沒收這個字）</span>')}</div>` +
+      `<div class="zh">${ctxZh || lineZh || gg ? '<span class="k">' + (gg ? '字典・猜原形 ' + esc(gg.lem) : '字典') + '</span>' : ''}${zh ? esc(zh) : (GLOSS_ST === 1 ? '…' : '<span style="color:#606878">（字義表還沒收這個字）</span>')}</div>` +
+      /* 12-07 Owen：「應該可以直接有個按鍵回報，太多了」→ 最常見的兩種一鍵送，不用打字（打字的 🚩 回報照舊在下面） */
+      (P.t ? `<div class="lk quick">` + (!zh && GLOSS_ST !== 1 ? `<button class="wq" data-q="沒翻譯">🚩 沒翻譯</button>` : '') +
+        (!ctxZh ? `<button class="wq" data-q="這裡是什麼意思？">❓ 這裡是什麼意思</button>` : '') + `</div>` : '') +
       `<div class="lk"><a target="_blank" rel="noopener" href="https://www.wordreference.com/fren/${encodeURIComponent(l)}">WordReference</a>` +
       `<a target="_blank" rel="noopener" href="https://www.deepl.com/translator#fr/zh-hant/${encodeURIComponent(sent)}">整句 DeepL</a>` +
-      (P.t ? `<button id="wpStar" style="${on ? 'border-color:#f0c060;color:#f0c060' : ''}">${on ? '⭐ 要背（再按取消）' : '☆ 要背'}</button>` : '') +
+      (P.t ? starBtns(S0[key], 'wps', 0) : '') +
       (P.t ? `<button id="wpCirc">✂️ 從這個字開始圈</button>` : '') +
       (lvEx ? `<button id="wpLvStar" style="${LV.starOn(key) ? 'border-color:#f0c060;color:#f0c060' : ''}">${LV.starOn(key) ? '⭐ 要背（排進今天了，再按取消）' : '☆ 要背'}</button>` : '') +
       `<button id="wpRep">🚩 回報</button><button onclick="wordPopHide()">✕</button><span class="note">自動分析，偶爾會判錯</span></div>`;
     pop.querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
-    const sb = document.getElementById('wpStar');
-    if (sb) sb.onclick = ev => { ev.stopPropagation(); const S = vocabStars(), nv = !S[key];
-      if (nv) S[key] = 1; else delete S[key]; try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
-      vocabSend([{ ...row, ts: Date.now(), zh: glossOf(l, p), star: nv }]); render(); };
-    pop.querySelectorAll('.phs').forEach(b => b.onclick = ev => { ev.stopPropagation(); const x = phs[+b.dataset.k], S = vocabStars(), nv = !S[x.key];
-      if (nv) S[x.key] = 1; else delete S[x.key]; try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
-      vocabSend([{ ...phRow(x), star: nv }]); render(); });
+    pop.querySelectorAll('button.wps').forEach(b => b.onclick = ev => { ev.stopPropagation(); const lv = starSet(key, +b.dataset.lv);
+      vocabSend([{ ...row, ts: Date.now(), zh: zh || glossOf(l, p), star: !!lv, ...(lv ? { lvl: lv } : {}) }]); render(); });
+    pop.querySelectorAll('button.phs').forEach(b => b.onclick = ev => { ev.stopPropagation(); const x = phs[+b.dataset.k], lv = starSet(x.key, +b.dataset.lv);
+      vocabSend([{ ...phRow(x), star: !!lv, ...(lv ? { lvl: lv } : {}) }]); render(); });
+    pop.querySelectorAll('button.wq').forEach(b => b.onclick = ev => { ev.stopPropagation(); sendRep(b.dataset.q, b); });
     const lb = document.getElementById('wpLvStar');
     if (lb) lb.onclick = ev => { ev.stopPropagation(); const sb2 = blk.querySelector('button.say'), zx = blk.nextElementSibling;
       LV.star(key, { l, p, zh: glossOf(l, p), fr: sb2 ? sb2.dataset.say : sent, exzh: zx && zx.classList.contains('lv-exzh') ? zx.textContent.trim() : '' }); render(); };
@@ -1664,11 +1700,7 @@ function wordPopShow(el) {
     if (rb) rb.onclick = ev => { ev.stopPropagation();
       const note = window.prompt('「' + w + '」哪裡有問題？（翻譯錯、沒翻譯、分析錯…直接打）');
       if (!note || !note.trim()) return;
-      const tag = '［查字 ' + w + (ctxZh ? '｜在這題：' + ctxZh : '') + '｜字典：' + (glossOf(l, p) || '無') + '］';
-      const req = P.t ? ['api/mock-report', { test: P.t, q: +P.q, note: (tag + note.trim()).slice(0, 1000), t: null }]
-        : ['api/lv-report', { k: ('pop:' + key).slice(0, 110), type: 'other', note: (tag + '｜句子：' + sent + '｜' + note.trim()).slice(0, 1000), qt: 'pop' }];
-      fetch(req[0], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req[1]) })
-        .then(r => { if (!r.ok) throw 0; rb.textContent = '✓ 已送出'; }).catch(() => { rb.textContent = '沒送到，再按一次'; }); };
+      sendRep(note.trim(), rb); };
     const cb = document.getElementById('wpCirc');
     if (cb) cb.onclick = ev => { ev.stopPropagation(); circStart(el); };
   };
@@ -1684,6 +1716,20 @@ function vocabAttr(q, t) {
   return ` data-t="${esc(t.id)}" data-q="${q.q}" data-k="${t.skill || skill}" data-r="${r}"`;
 }
 function vocabStars() { try { return JSON.parse(localStorage.getItem('tcfmock_vocab_star')) || {}; } catch (e) { return {}; } }
+/* 12-07 Owen 🚩（ce_6 #17）：「要背是一個層級，很重要跟非常重要又是另一個更高層級，可以區分一下，你出題會更容易」
+   → 要背分三級：1 要背／2 很重要／3 非常重要；再按同一顆＝取消。舊資料存的 1 就是「要背」。
+   送單字庫的列多一個 lvl（dev_server 記進 vocab.json），標記字特訓照等級多出現 */
+const STAR_LV = ['', '⭐ 要背', '⭐⭐ 很重要', '⭐⭐⭐ 非常重要'];
+function starBtns(cur, cls, k) {
+  cur = +cur || 0;
+  return `<span class="stars">` + [1, 2, 3].map(n => `<button class="${cls}${cur === n ? ' on' : ''}" data-k="${k}" data-lv="${n}">${cur === n ? STAR_LV[n] : ['', '☆ 要背', '☆☆ 很重要', '☆☆☆ 非常重要'][n]}</button>`).join('') + `</span>`;
+}
+function starSet(key, n) {   // 回傳新的等級（0＝取消）
+  const S = vocabStars(), nv = (+S[key] || 0) === n ? 0 : n;
+  if (nv) S[key] = nv; else delete S[key];
+  try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
+  return nv;
+}
 function vocabSend(rows) {
   let q = []; try { q = JSON.parse(localStorage.getItem('tcfmock_vocab_q')) || []; } catch (e) {}
   const all = q.concat(rows).slice(-500);
@@ -1716,19 +1762,22 @@ function circEnd(el2) {
   ss.forEach(s => s.classList.add('ph-hit'));
   let pop = document.getElementById('wordPop');
   if (!pop) { pop = document.createElement('div'); pop.id = 'wordPop'; pop.className = 'word-pop'; document.body.appendChild(pop); }
-  const sent = sentOf(ss[0]), had = !!vocabStars()[key];
-  pop.innerHTML = `<div class="circ"><div>📎 自己圈的片語：<b style="color:#b8e0a0">${esc(surf)}</b></div>` +
-    `<input id="circZh" placeholder="中文（可以空著，之後 Claude 補）" maxlength="60">` +
-    `<div class="lk"><button id="circSave" style="border-color:#f0c060;color:#f0c060">${had ? '⭐ 已經存過（再按＝更新中文）' : '⭐ 存成片語卡'}</button>` +
-    `<button onclick="wordPopHide()">取消</button><span class="note">原句：這一句考題原文</span></div></div>`;
+  const sent = sentOf(ss[0]), had = +vocabStars()[key] || 0;
+  /* 12-07 Owen 🚩：「自己圈完叫我寫意思就很容易出錯啊，應該是我圈完你整理起來」→ 不用打中文，按等級就存；
+     同時送一則「圈片語待補中文」到模考回報，Claude 看回報時照原句補進 _ctx/<套>.phr.json（之後點這段就有「📎 這裡」） */
+  pop.innerHTML = `<div class="circ"><div>📎 圈起來的片語：<b style="color:#b8e0a0">${esc(surf)}</b></div>` +
+    `<div class="lk">${[1, 2, 3].map(n => `<button class="circSave" data-lv="${n}" style="border-color:#f0c060;color:#f0c060${had === n ? ';background:#3a3018' : ''}">${STAR_LV[n]}</button>`).join('')}` +
+    `<button onclick="wordPopHide()">取消</button><span class="note">中文不用寫，我整理時補上</span></div></div>`;
   pop.classList.add('show');
-  document.getElementById('circSave').onclick = ev => { ev.stopPropagation();
-    const zh = document.getElementById('circZh').value.trim().slice(0, 60);
-    const row = { ts: Date.now(), w: surf, lemma: surf, pos: 'PHR', f: '', zh, test: P.t, q: +P.q, skill: P.k, res: P.r, sent, ph: 'mine' };
-    const S = vocabStars(); S[key] = 1; try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
-    vocabSend([row, { ...row, ts: row.ts + 1, star: true }]);
-    pop.innerHTML = `<div class="circ">⭐ 存好了：<b style="color:#b8e0a0">${esc(surf)}</b>${zh ? '＝' + esc(zh) : '（中文之後補）'}<div class="lk"><button onclick="wordPopHide()">好</button><span class="note">小鎮字典屋的書架上會看到</span></div></div>`;
-  };
+  pop.querySelectorAll('.circSave').forEach(btn => btn.onclick = ev => { ev.stopPropagation();
+    const lv = +btn.dataset.lv;
+    const row = { ts: Date.now(), w: surf, lemma: surf, pos: 'PHR', f: '', zh: '', test: P.t, q: +P.q, skill: P.k, res: P.r, sent, ph: 'mine' };
+    const S = vocabStars(); S[key] = lv; try { localStorage.setItem('tcfmock_vocab_star', JSON.stringify(S)); } catch (e) {}
+    vocabSend([row, { ...row, ts: row.ts + 1, star: true, lvl: lv }]);
+    if (!had) fetch('api/mock-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ test: P.t, q: +P.q, note: ('［圈片語待補中文］' + surf + '｜句子：' + sent).slice(0, 1000), t: null }) }).catch(() => {});
+    pop.innerHTML = `<div class="circ">${STAR_LV[lv]}　存好了：<b style="color:#b8e0a0">${esc(surf)}</b>（中文我整理時補上）<div class="lk"><button onclick="wordPopHide()">好</button><span class="note">補好之後點這段就會看到「📎 這裡」</span></div></div>`;
+  });
 }
 /* 聽力逐字稿：法文一段一段（換人講話就換段），右邊（直拿時是下面）配中文；「答案X…」那段解析另外放、不跟著收起來 */
 function scriptBiHtml(q, t) {
@@ -2905,7 +2954,7 @@ const SX = (function () {
       const last = {};
       rows.forEach(r => { if ('star' in r) last[String(r.lemma).toLowerCase() + '|' + r.pos] = r; });
       W = Object.entries(last).filter(([, r]) => r.star && (r.ctx || r.zh)).map(([k, r]) => ({ k, w: r.w, lemma: r.lemma, pos: r.pos,
-        zh: bz(r.ctx || r.zh), dict: r.ctx ? bz(r.zh) : '', sent: r.sent || '', test: r.test, q: r.q, skill: r.skill, ts: r.ts }));
+        zh: bz(r.ctx || r.zh), dict: r.ctx ? bz(r.zh) : '', sent: r.sent || '', test: r.test, q: r.q, skill: r.skill, ts: r.ts, lvl: r.lvl || 1 }));
       addLv(cb);
     }).catch(() => { W = []; addLv(cb); });
   }
@@ -2956,7 +3005,7 @@ const SX = (function () {
     const S = lsGet(K_SET, { rg: 'today', ty: 'listen' }), st = lsGet(K, {}), kn = lsGet(K_KN, {}), now = Date.now();
     eff(S);
     const sc = x => { const s = st[x.k] || {}, k = kn[x.k] || {};
-      return (s.bad || 0) * 2 - (s.run || 0) + (s.n ? 0 : 1.5) - (k.n ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) - skipW(k, now) + Math.random(); };
+      return (s.bad || 0) * 2 - (s.run || 0) + (s.n ? 0 : 1.5) - (k.n ? 3 + Math.max(0, 7 - (now - k.at) / 864e5) : 0) - skipW(k, now) + ((x.lvl || 1) - 1) * 1.5 + Math.random(); };   /* 12-07：很重要／非常重要多出現 */
     const pool = inRange(S.rg).map(x => [x, sc(x)]).sort((a, b) => b[1] - a[1]).slice(0, ROUND).map(p => p[0]);
     if (!pool.length) return home();
     R = { ty: S.ty, q: pool.slice(), again: new Set(), ok: 0, miss: [], skip: 0 };

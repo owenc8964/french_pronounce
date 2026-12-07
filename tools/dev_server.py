@@ -238,6 +238,7 @@ def vocab_build():
         if r.get('ph'): v['ph'] = r['ph']                 # 📎 片語：auto＝系統認的、mine＝自己圈的
         if 'star' in r:                                   # ⭐ 按／取消：以最後一次為準
             v['star'] = bool(r['star']); v['star_ts'] = r['ts']
+            v['lvl'] = (r.get('lvl') or 1) if r['star'] else 0   # 12-07 要背三級（舊資料沒有 lvl＝1）
             continue
         v['n_look'] += 1; v['last'] = max(v['last'], r['ts'])
         if r['w'] not in v['forms']: v['forms'].append(r['w'])
@@ -315,6 +316,7 @@ def vocab_log(self):
                 if isinstance(r.get(k), str): c[k] = r[k][:lim]
             if r.get('ph') in ('auto', 'mine'): c['ph'] = r['ph']
             if isinstance(r.get('star'), bool): c['star'] = r['star']
+            if r.get('lvl') in (1, 2, 3): c['lvl'] = r['lvl']    # 12-07 要背三級：1 要背／2 很重要／3 非常重要
             clean.append(c)
     except (ValueError, KeyError, TypeError):
         return self.send_error(400)
