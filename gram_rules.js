@@ -614,6 +614,25 @@ const GRAM_POINTS = [
         { fr:'Ce chef n\'a eu que de bonnes critiques.', zh:'這位主廚只得到好評。（critique 在法文可正可負，跟英文假朋友要小心）' },
       ]}},
 
+  { id:'indicateurs-temps', name:'Les indicateurs de temps (2)', icon:'📅', zone:'B1', cat:'base',
+    lessons:[56], topics:['indicateurs-temps-recit'], unlocked:true,   // 12-07 第56課 B1 p.89
+    rule:{
+      title:'時間詞有兩套 — 先問「我是從現在算，還是從故事裡那天算」',
+      why:'hier／demain／la semaine prochaine 都是從「說話的現在」往前往後算；講過去的故事時，參考點是故事裡的那一天，就要換成 la veille／le lendemain／la semaine suivante。用錯了別人會聽成真的昨天、明天（老師：講過去的事說 demain，別人會以為你在講明天）。',
+      points:[
+        '以現在為準：hier／aujourd\'hui／demain；la semaine dernière／cette semaine／la semaine prochaine；le mois dernier／ce mois-ci／le mois prochain',
+        '以那天為準：la veille／ce jour-là／le lendemain；la semaine d\'avant・précédente／cette semaine-là／la semaine d\'après・suivante；le mois d\'avant・précédent／ce mois-là／le mois d\'après・suivant',
+        'demain 只能講未來；le lendemain 參考點在過去就是過去、在未來就是未來：Le lendemain de Noël, je vais à Paris',
+        '🎙 老師補的：le surlendemain＝那天的再隔天（不說 après-lendemain）',
+        '-ci＝現在這個；-là＝故事裡那個：ce mois-ci ≠ ce mois-là',
+        '以那天為準常配 plus-que-parfait：Au début du voyage, on s\'était mariés l\'année précédente',
+      ],
+      examples:[
+        { fr:"Elle a acheté ses billets et le lendemain elle était dans l'avion !", zh:'她買了票，隔天就在飛機上了！（B1 p.89 練習 2b）' },
+        { fr:"Il est allé à l'ambassade mais, ce jour-là, c'était fermé.", zh:'他去了大使館，但那天沒開。（B1 p.89 練習 2e）' },
+        { fr:"Le mois prochain, je vais en France. Et le mois suivant, je vais à Hong Kong.", zh:'下個月我要去法國，再下一個月去香港。（🎙 老師）' },
+      ]}},
+
   { id:'duree-temps', name:'La durée (pendant · depuis · il y a)', icon:'⏳', zone:'A2', cat:'base',
     lessons:[16,19,45], topics:['duree'], unlocked:true,   // 10-25 第45課 B1 p.19：多了 dans／pour／en／ça fait… que
     rule:{
@@ -762,7 +781,7 @@ const GRAM_POINTS = [
   { id:'opinions',     name:'Opinions & débats',        icon:'💬', zone:'B1', cat:'discours',    lessons:[], topics:[], unlocked:false },
   { id:'futur',        name:'Futur & conditionnel',     icon:'🌟', zone:'B1', cat:'verbe-temps', lessons:[], topics:[], unlocked:false },   // ⚠️ 佔位點：兩半都已在 A2 各自解鎖（futur-simple 第27課、conditionnel 第35課）→ ⛔ 新的時態不要再掛這裡
   { id:'discours',     name:'Discours indirect',        icon:'💭', zone:'B1', cat:'discours',    lessons:[], topics:[], unlocked:false },
-  { id:'pluperfect',   name:'Plus-que-parfait',         icon:'⏪', zone:'B1', cat:'verbe-temps', lessons:[45,52], topics:['plus-que-parfait'], unlocked:true,   // 10-25 第45課（Édito B1 p.21）解鎖
+  { id:'pluperfect',   name:'Plus-que-parfait',         icon:'⏪', zone:'B1', cat:'verbe-temps', lessons:[45,52,56], topics:['plus-que-parfait'], unlocked:true,   // 10-25 第45課（Édito B1 p.21）解鎖；12-07 第56課 B1 p.88 跟其他過去時態放一起
     rule:{
       title:'愈過去式 — 過去的過去',
       why:'講過去的故事時，時間軸上已經有一個「過去的參考點」；比那個點更早發生的事，就往後退一格用 plus-que-parfait。做法完全照抄 passé composé，只把助動詞從現在式換成 imparfait——所以它不是新東西，是把你已經會的兩樣拼起來。',
@@ -773,11 +792,16 @@ const GRAM_POINTS = [
         '⚠️ 反身動詞是間接結構（parler à quelqu\'un）時不配合：Ils s\'étaient parlé',
         '語序跟 passé composé 一樣：Vous n\'étiez jamais venus avant ce soir ?',
         '🎙 老師：有「比某個過去更早」的參考點（avant ce soir）才需要它；沒有的話 passé composé 就好。比 passé composé、imparfait 少用',
+        '（第56課）一句裡三個時態各管一件事：Elle n\'avait jamais beaucoup voyagé（更早）et elle a compris（這次發生）pourquoi j\'aimais tant cela（一直以來的狀態）',
+        '（第56課）🎙 老師的判斷法：把句子後半拿掉看看——Tu es déjà allée en Asie ? 是現在問；加上 quand tu es partie au Cambodge，參考點變過去 → tu étais déjà allée',
+        '（第56課）⚠️ avoir＋直接受詞放前面照樣要配合：ils ne m\'ont pas écoutée（說話的是女生；課堂上老師好像說拿掉 e，課本是對的）',
       ],
       examples:[
         { fr:"J'ai lu le livre que tu m'avais conseillé.", zh:'我讀了你（之前）推薦給我的那本書。' },
         { fr:"Vous n'étiez jamais venus avant ce soir ?", zh:'你們今晚之前從來沒來過嗎？' },
         { fr:"L'aîné, Paul-Émile, était parti faire ses études à Dijon.", zh:'老大 Paul-Émile（那時）已經去第戎念書了。' },
+        { fr:"Avant l'été dernier, ses enfants n'étaient jamais partis en colonie de vacances.", zh:'去年夏天以前，他的小孩從沒參加過夏令營。（B1 p.88 練習 5e）' },
+        { fr:"J'avais déjà appris le français quand je suis arrivé au Canada.", zh:'我到加拿大的時候，已經學過法文了。（第56課你造的句子）' },
       ]}},
   { id:'cond-passe',   name:'Conditionnel passé',       icon:'😔', zone:'B2', cat:'verbe-temps', lessons:[], topics:[], unlocked:false },
   { id:'subj-passe',   name:'Subjonctif passé',         icon:'🌀', zone:'B2', cat:'verbe-mode',  lessons:[], topics:[], unlocked:false },

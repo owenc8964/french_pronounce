@@ -29428,5 +29428,649 @@ const CHUNKS = [
   "fr": "souterrain",
   "zh": "地下的",
   "note": "adj.｜課本寫 sous-terrain"
+ },
+ {
+  "id": "L56_Grâce_à_nos_soins_en_six",
+  "lesson": 56,
+  "fr": "Grâce à nos soins, en six mois, elle allait déjà mieux.",
+  "zh": "多虧我們的照顧，六個月內她就已經好多了。",
+  "note": "⭐ p.86 第 19–20 行；grâce à＋好結果"
+ },
+ {
+  "id": "L56_Nous_avons_dû_nous_arrêt",
+  "lesson": 56,
+  "fr": "Nous avons dû nous arrêter avant à cause d'une chute.",
+  "zh": "因為一次跌倒，我們只好提早停下來。",
+  "note": "⭐ p.86 第 26–28 行；à cause de＋壞結果"
+ },
+ {
+  "id": "L56_On_part_où_tu_veux_du_mo",
+  "lesson": 56,
+  "fr": "On part où tu veux du moment qu'on est ensemble.",
+  "zh": "只要我們在一起，你想去哪我們就去哪。",
+  "note": "⭐ p.86 第 38–39 行；du moment que＝只要"
+ },
+ {
+  "id": "L56_Demain_on_se_retrouve_au",
+  "lesson": 56,
+  "fr": "Demain, on se retrouve au marché de Noël.",
+  "zh": "明天我們在聖誕市集碰面。",
+  "note": "⭐ 🎙 老師打在截圖上；retrouver ≠ trouver"
+ },
+ {
+  "id": "L56_Il_est_allé_à_l_ambassad",
+  "lesson": 56,
+  "fr": "Il est allé à l'ambassade mais, ce jour-là, c'était fermé.",
+  "zh": "他去了大使館，但那天沒開。",
+  "note": "⭐ p.89 練習 2e"
+ },
+ {
+  "id": "L56_La_veille_du_1er_décembr",
+  "lesson": 56,
+  "fr": "La veille du 1er décembre, c'est le 30 novembre.",
+  "zh": "12 月 1 日的前一天是 11 月 30 日。",
+  "note": "🎙 老師解釋 la veille"
+ },
+ {
+  "id": "L56_Le_lendemain_de_Noël_je",
+  "lesson": 56,
+  "fr": "Le lendemain de Noël, je vais à Paris.",
+  "zh": "聖誕節隔天我要去巴黎。",
+  "note": "🎙 老師：le lendemain 也能講未來"
+ },
+ {
+  "id": "L56_Il_a_fallu_établir_notre",
+  "lesson": 56,
+  "fr": "Il a fallu établir notre itinéraire et se remettre en forme.",
+  "zh": "我們得規劃路線，也得把體能練回來。",
+  "note": "⭐ p.89 第 9–11 行（課本中間還有買裝備）"
+ },
+ {
+  "id": "L56_Pour_faire_ce_voyage_nou",
+  "lesson": 56,
+  "fr": "Pour faire ce voyage, nous avons mis 15 000 euros de côté.",
+  "zh": "為了這趟旅行，我們存了一萬五千歐。",
+  "note": "⭐ p.89 第 12 行"
+ },
+ {
+  "id": "L56_Il_nous_arrive_aussi_de",
+  "lesson": 56,
+  "fr": "Il nous arrive aussi de demander l'hospitalité.",
+  "zh": "我們有時也會請人讓我們借住。",
+  "note": "⭐ p.89 第 17–18 行"
+ },
+ {
+  "id": "L56_Tous_les_cinq_du_mois_je",
+  "lesson": 56,
+  "fr": "Tous les cinq du mois, je reçois mon salaire.",
+  "zh": "我每個月五號領薪水。",
+  "note": "🎙 老師解釋 tous les … du mois"
+ },
+ {
+  "id": "L56_On_passe_à_un_nouveau_ch",
+  "lesson": 56,
+  "fr": "On passe à un nouveau chapitre.",
+  "zh": "我們進到新的一章。",
+  "note": "🎙 開場"
+ },
+ {
+  "id": "L56_Si_tu_penses_que_j_aime",
+  "lesson": 56,
+  "fr": "Si tu penses que j'aime faire du sport, tu as tort.",
+  "zh": "如果你以為我喜歡運動，那你就錯了。",
+  "note": "⭐ 🎙 老師解釋 avoir tort"
+ },
+ {
+  "id": "L56_Tu_racontes_n_importe_qu",
+  "lesson": 56,
+  "fr": "Tu racontes n'importe quoi, tu as tort.",
+  "zh": "你在胡說，你錯了。",
+  "note": "🎙 raconter n'importe quoi＝胡說八道"
+ },
+ {
+  "id": "L56_Tous_les_étés_je_partais",
+  "lesson": 56,
+  "fr": "Tous les étés, je partais avec mes grands-parents.",
+  "zh": "每年夏天我都跟祖父母出去玩。",
+  "note": "⭐ 🎙 每年的習慣 → imparfait"
+ },
+ {
+  "id": "L56_Mes_grands_parents_adore",
+  "lesson": 56,
+  "fr": "Mes grands-parents adorent le camping-car.",
+  "zh": "我祖父母超愛開露營車旅行。",
+  "note": "🎙"
+ },
+ {
+  "id": "L56_Est_ce_que_tu_trouves_ça",
+  "lesson": 56,
+  "fr": "Est-ce que tu trouves ça bien, ce qu'elle a fait pour mémé ?",
+  "zh": "你覺得她為奶奶做的這件事好嗎？",
+  "note": "🎙 ce que＝……的事"
+ },
+ {
+  "id": "L56_Ta_fille_elle_est_à_la_c",
+  "lesson": 56,
+  "fr": "Ta fille, elle est à la crèche aujourd'hui ?",
+  "zh": "你女兒今天在托嬰中心嗎？",
+  "note": "🎙 la crèche＝托嬰，比幼兒園（l'école maternelle）更早"
+ },
+ {
+  "id": "L56_Quand_j_étais_petit_à_la",
+  "lesson": 56,
+  "fr": "Quand j'étais petit, à la crèche, je mordais les gens.",
+  "zh": "我小時候在托嬰中心會咬人。",
+  "note": "🎙 mordre＝咬；小時候的習慣 → imparfait"
+ },
+ {
+  "id": "L56_Est_ce_que_tu_as_déjà_do",
+  "lesson": 56,
+  "fr": "Est-ce que tu as déjà dormi sous une tente ?",
+  "zh": "你睡過帳篷嗎？",
+  "note": "🎙"
+ },
+ {
+  "id": "L56_Oh_c_est_déjà_une_heure",
+  "lesson": 56,
+  "fr": "Oh, c'est déjà une heure ?",
+  "zh": "喔，已經一點了？",
+  "note": "🎙 下課前"
+ },
+ {
+  "id": "L56_Quand_j_avais_10_ans_je",
+  "lesson": 56,
+  "fr": "Quand j'avais 10 ans, je voyageais avec mes parents.",
+  "zh": "我 10 歲的時候會跟爸媽去旅行。",
+  "note": "⭐ ❌ 一開始說 je voyage … quand je suis／j'ai 10 ans → 講過去的年紀和習慣都用 imparfait：j'avais、je voyageais（老師拼給你 A-V-A-I-S）"
+ },
+ {
+  "id": "L56_en_route",
+  "lesson": 56,
+  "fr": "en route",
+  "zh": "在路上、出發",
+  "note": "loc.｜Je suis en route."
+ },
+ {
+  "id": "L56_la_crème_de_la_crème",
+  "lesson": 56,
+  "fr": "la crème de la crème",
+  "zh": "精英中的精英",
+  "note": "loc.｜the best of the best"
+ },
+ {
+  "id": "L56_une_drôle_d_histoire",
+  "lesson": 56,
+  "fr": "une drôle d'histoire",
+  "zh": "一段特別的故事",
+  "note": "n.f.｜老師：不是負面的怪"
+ },
+ {
+  "id": "L56_un_Ehpad",
+  "lesson": 56,
+  "fr": "un Ehpad",
+  "zh": "有醫療照護的養老院",
+  "note": "n.m.｜⚠️ 老師說 une"
+ },
+ {
+  "id": "L56_enlever_quelqu_un",
+  "lesson": 56,
+  "fr": "enlever quelqu'un",
+  "zh": "把人帶走、綁走",
+  "note": "v.｜平常是綁架"
+ },
+ {
+  "id": "L56_emmener_quelqu_un",
+  "lesson": 56,
+  "fr": "emmener quelqu'un",
+  "zh": "帶某人去",
+  "note": "v.｜Viens, je t'emmène !"
+ },
+ {
+  "id": "L56_ramener_quelqu_un",
+  "lesson": 56,
+  "fr": "ramener quelqu'un",
+  "zh": "把人帶回來",
+  "note": "v.｜bring back"
+ },
+ {
+  "id": "L56_voir_du_pays",
+  "lesson": 56,
+  "fr": "voir du pays",
+  "zh": "到處走走看看",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L56_parcourir",
+  "lesson": 56,
+  "fr": "parcourir",
+  "zh": "走完一段路程",
+  "note": "v.｜＝effectuer un trajet"
+ },
+ {
+  "id": "L56_avoir_tort",
+  "lesson": 56,
+  "fr": "avoir tort",
+  "zh": "錯了",
+  "note": "loc.v.｜↔ avoir raison"
+ },
+ {
+  "id": "L56_avoir_raison",
+  "lesson": 56,
+  "fr": "avoir raison",
+  "zh": "對了",
+  "note": "loc.v.｜用 avoir 不用 être"
+ },
+ {
+  "id": "L56_complice",
+  "lesson": 56,
+  "fr": "complice",
+  "zh": "很有默契、很要好",
+  "note": "adj.｜比 proche 更多"
+ },
+ {
+  "id": "L56_s_apprivoiser",
+  "lesson": 56,
+  "fr": "s'apprivoiser",
+  "zh": "慢慢熟起來",
+  "note": "v.｜本來是馴服動物"
+ },
+ {
+  "id": "L56_s_entendre_avec_quelqu_u",
+  "lesson": 56,
+  "fr": "s'entendre avec quelqu'un",
+  "zh": "跟某人處得來",
+  "note": "v.｜entendre 聽到"
+ },
+ {
+  "id": "L56_le_style_de_vie",
+  "lesson": 56,
+  "fr": "le style de vie",
+  "zh": "生活方式",
+  "note": "n.m.｜lifestyle"
+ },
+ {
+  "id": "L56_les_soins",
+  "lesson": 56,
+  "fr": "les soins",
+  "zh": "照顧",
+  "note": "n.m.pl.｜老師：不是醫療"
+ },
+ {
+  "id": "L56_une_chute",
+  "lesson": 56,
+  "fr": "une chute",
+  "zh": "跌倒",
+  "note": "n.f.｜tomber 的名詞"
+ },
+ {
+  "id": "L56_attraper_le_virus_du_voy",
+  "lesson": 56,
+  "fr": "attraper le virus du voyage",
+  "zh": "愛上旅行",
+  "note": "loc.｜attraper un virus 染上病毒"
+ },
+ {
+  "id": "L56_du_moment_que",
+  "lesson": 56,
+  "fr": "du moment que",
+  "zh": "只要",
+  "note": "loc.conj.｜as long as"
+ },
+ {
+  "id": "L56_tant_pis",
+  "lesson": 56,
+  "fr": "tant pis",
+  "zh": "算了、沒辦法",
+  "note": "loc.｜⚠️ 不是 tant pire"
+ },
+ {
+  "id": "L56_tant_mieux",
+  "lesson": 56,
+  "fr": "tant mieux",
+  "zh": "太好了",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L56_émouvant",
+  "lesson": 56,
+  "fr": "émouvant",
+  "zh": "感人的",
+  "note": "adj.｜＝touchant"
+ },
+ {
+  "id": "L56_réjouissant",
+  "lesson": 56,
+  "fr": "réjouissant",
+  "zh": "令人開心的",
+  "note": "adj.｜"
+ },
+ {
+  "id": "L56_à_couper_le_souffle",
+  "lesson": 56,
+  "fr": "à couper le souffle",
+  "zh": "美得令人屏息",
+  "note": "loc.｜課本註：incroyables"
+ },
+ {
+  "id": "L56_un_chemin_de_traverse",
+  "lesson": 56,
+  "fr": "un chemin de traverse",
+  "zh": "捷徑、小路",
+  "note": "n.m.｜課本註：plus courts"
+ },
+ {
+  "id": "L56_une_mine_d_or",
+  "lesson": 56,
+  "fr": "une mine d'or",
+  "zh": "金礦",
+  "note": "n.f.｜像金瓜石"
+ },
+ {
+  "id": "L56_revivre",
+  "lesson": 56,
+  "fr": "revivre",
+  "zh": "重新活過來",
+  "note": "v.｜Mémé revit."
+ },
+ {
+  "id": "L56_un_périple",
+  "lesson": 56,
+  "fr": "un périple",
+  "zh": "長途旅程",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L56_réserver_des_surprises",
+  "lesson": 56,
+  "fr": "réserver des surprises",
+  "zh": "會帶來驚喜",
+  "note": "loc.｜réserver 本來是訂位"
+ },
+ {
+  "id": "L56_ravi_de",
+  "lesson": 56,
+  "fr": "ravi de",
+  "zh": "很高興",
+  "note": "adj.｜La mamie est ravie."
+ },
+ {
+  "id": "L56_Elle_n_avait_jamais_beau",
+  "lesson": 56,
+  "fr": "Elle n'avait jamais beaucoup voyagé.",
+  "zh": "她以前沒怎麼旅行過。",
+  "note": "plus-que-parfait：更早"
+ },
+ {
+  "id": "L56_Elle_a_compris_pourquoi",
+  "lesson": 56,
+  "fr": "Elle a compris pourquoi.",
+  "zh": "她懂了為什麼。",
+  "note": "passé composé：發生的事"
+ },
+ {
+  "id": "L56_J_aimais_tant_cela",
+  "lesson": 56,
+  "fr": "J'aimais tant cela.",
+  "zh": "我那麼喜歡這件事。",
+  "note": "imparfait：狀態、背景"
+ },
+ {
+  "id": "L56_j_avais_voyagé",
+  "lesson": 56,
+  "fr": "j'avais voyagé",
+  "zh": "我（之前）旅行過",
+  "note": "avoir 動詞"
+ },
+ {
+  "id": "L56_j_étais_allé",
+  "lesson": 56,
+  "fr": "j'étais allé",
+  "zh": "我（之前）去過",
+  "note": "être 動詞，要配合"
+ },
+ {
+  "id": "L56_je_m_étais_préparé",
+  "lesson": 56,
+  "fr": "je m'étais préparé",
+  "zh": "我（之前）準備好了",
+  "note": "反身動詞用 être"
+ },
+ {
+  "id": "L56_la_veille",
+  "lesson": 56,
+  "fr": "la veille",
+  "zh": "前一天",
+  "note": "hier"
+ },
+ {
+  "id": "L56_ce_jour_là",
+  "lesson": 56,
+  "fr": "ce jour-là",
+  "zh": "那一天",
+  "note": "aujourd'hui"
+ },
+ {
+  "id": "L56_le_lendemain",
+  "lesson": 56,
+  "fr": "le lendemain",
+  "zh": "隔天",
+  "note": "demain"
+ },
+ {
+  "id": "L56_le_surlendemain",
+  "lesson": 56,
+  "fr": "le surlendemain",
+  "zh": "再隔一天",
+  "note": "après-demain（老師補的）"
+ },
+ {
+  "id": "L56_la_semaine_précédente",
+  "lesson": 56,
+  "fr": "la semaine précédente",
+  "zh": "前一週",
+  "note": "la semaine dernière"
+ },
+ {
+  "id": "L56_la_semaine_d_avant",
+  "lesson": 56,
+  "fr": "la semaine d'avant",
+  "zh": "前一週",
+  "note": "la semaine dernière"
+ },
+ {
+  "id": "L56_cette_semaine_là",
+  "lesson": 56,
+  "fr": "cette semaine-là",
+  "zh": "那一週",
+  "note": "cette semaine"
+ },
+ {
+  "id": "L56_la_semaine_suivante",
+  "lesson": 56,
+  "fr": "la semaine suivante",
+  "zh": "下一週",
+  "note": "la semaine prochaine"
+ },
+ {
+  "id": "L56_la_semaine_d_après",
+  "lesson": 56,
+  "fr": "la semaine d'après",
+  "zh": "下一週",
+  "note": "la semaine prochaine"
+ },
+ {
+  "id": "L56_le_mois_précédent",
+  "lesson": 56,
+  "fr": "le mois précédent",
+  "zh": "前一個月",
+  "note": "le mois dernier"
+ },
+ {
+  "id": "L56_le_mois_suivant",
+  "lesson": 56,
+  "fr": "le mois suivant",
+  "zh": "下一個月",
+  "note": "le mois prochain"
+ },
+ {
+  "id": "L56_l_année_précédente",
+  "lesson": 56,
+  "fr": "l'année précédente",
+  "zh": "前一年",
+  "note": "l'année dernière"
+ },
+ {
+  "id": "L56_le_boulot",
+  "lesson": 56,
+  "fr": "le boulot",
+  "zh": "工作（口語）",
+  "note": "n.m.｜＝le travail"
+ },
+ {
+  "id": "L56_tomber_amoureux_de",
+  "lesson": 56,
+  "fr": "tomber amoureux de",
+  "zh": "愛上",
+  "note": "v.｜de la marche"
+ },
+ {
+  "id": "L56_arrêter_son_choix_sur",
+  "lesson": 56,
+  "fr": "arrêter son choix sur",
+  "zh": "選定",
+  "note": "v.｜"
+ },
+ {
+  "id": "L56_la_destination_finale",
+  "lesson": 56,
+  "fr": "la destination finale",
+  "zh": "最終目的地",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L56_le_grand_départ",
+  "lesson": 56,
+  "fr": "le grand départ",
+  "zh": "正式出發那天",
+  "note": "n.m.｜老師：像 D-day"
+ },
+ {
+  "id": "L56_établir_un_itinéraire",
+  "lesson": 56,
+  "fr": "établir un itinéraire",
+  "zh": "規劃路線",
+  "note": "v.｜"
+ },
+ {
+  "id": "L56_le_duvet",
+  "lesson": 56,
+  "fr": "le duvet",
+  "zh": "睡袋",
+  "note": "n.m.｜tente, duvet, matelas"
+ },
+ {
+  "id": "L56_le_matelas",
+  "lesson": 56,
+  "fr": "le matelas",
+  "zh": "床墊",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L56_se_remettre_en_forme",
+  "lesson": 56,
+  "fr": "se remettre en forme",
+  "zh": "把體能練回來",
+  "note": "v.｜être en forme"
+ },
+ {
+  "id": "L56_prévenir_le_risque_de_bl",
+  "lesson": 56,
+  "fr": "prévenir le risque de blessures",
+  "zh": "預防受傷",
+  "note": "v.｜une blessure 傷"
+ },
+ {
+  "id": "L56_mettre_de_côté",
+  "lesson": 56,
+  "fr": "mettre de côté",
+  "zh": "存（錢）",
+  "note": "v.｜15 000 euros"
+ },
+ {
+  "id": "L56_un_tiers",
+  "lesson": 56,
+  "fr": "un tiers",
+  "zh": "三分之一",
+  "note": "n.m.｜un quart 四分之一"
+ },
+ {
+  "id": "L56_voyager_en_bivouac",
+  "lesson": 56,
+  "fr": "voyager en bivouac",
+  "zh": "野外露營過夜",
+  "note": "v.｜不住旅館"
+ },
+ {
+  "id": "L56_au_jour_le_jour",
+  "lesson": 56,
+  "fr": "au jour le jour",
+  "zh": "每天日常",
+  "note": "loc.｜day to day"
+ },
+ {
+  "id": "L56_tous_les_36_du_mois",
+  "lesson": 56,
+  "fr": "tous les 36 du mois",
+  "zh": "極少、幾乎不會",
+  "note": "loc.｜très rarement"
+ },
+ {
+  "id": "L56_tous_les_cinq_du_mois",
+  "lesson": 56,
+  "fr": "tous les cinq du mois",
+  "zh": "每月五號",
+  "note": "loc.｜真的日期"
+ },
+ {
+  "id": "L56_une_pension",
+  "lesson": 56,
+  "fr": "une pension",
+  "zh": "付費寄宿",
+  "note": "n.f.｜住別人家，不是旅館"
+ },
+ {
+  "id": "L56_demander_l_hospitalité",
+  "lesson": 56,
+  "fr": "demander l'hospitalité",
+  "zh": "請人讓你借住",
+  "note": "v.｜免費"
+ },
+ {
+  "id": "L56_il_nous_arrive_de",
+  "lesson": 56,
+  "fr": "il nous arrive de",
+  "zh": "我們有時候會",
+  "note": "loc.｜arriver＝發生"
+ },
+ {
+  "id": "L56_les_inondations",
+  "lesson": 56,
+  "fr": "les inondations",
+  "zh": "水災",
+  "note": "n.f.pl.｜"
+ },
+ {
+  "id": "L56_jusqu_ici",
+  "lesson": 56,
+  "fr": "jusqu'ici",
+  "zh": "到目前為止",
+  "note": "adv.｜"
+ },
+ {
+  "id": "L56_rejoindre_Istanbul",
+  "lesson": 56,
+  "fr": "rejoindre Istanbul",
+  "zh": "到達伊斯坦堡",
+  "note": "v.｜"
  }
 ];
