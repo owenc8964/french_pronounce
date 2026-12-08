@@ -1319,12 +1319,30 @@ function submitExam() {
     (cur.instant ? ' · 看解析 ' + Math.floor(rsecs / 60) + ' 分 ' + String(rsecs % 60).padStart(2, '0') + ' 秒' : '') +
     (blank && !cur.instant ? ' · 空白 ' + blank + ' 題' : '');
 
-  const est = Math.max(100, points);   // 官方分數範圍 100–699
+  /* 12-08 Owen：「做完題目的統計，可以算個分」→ 單題模式也給分：每個難度段照「這段做過的答對率」推到整段題數；
+     做過的段往整體答對率拉一點；比做過最難那段還難、沒做的段每升一段打八折；少於 5 題不推算 */
+  let est = Math.max(100, points);   // 官方分數範圍 100–699
+  if (cur.instant && scorable < t.questions.filter(q => q.answer).length) {   // 全部做完就跟模擬考一樣直接算
+    const okW = LEVELS.reduce((a, l) => a + (byLevel[l[0]] ? byLevel[l[0]].ok * l[3] : 0), 0),
+      nW = LEVELS.reduce((a, l) => a + (byLevel[l[0]] ? byLevel[l[0]].n * l[3] : 0), 0), accAll = nW ? okW / nW : 0;
+    let prev = null;   // 做過的段：答對率往整體拉一點（一段只做 1 題不會變 0% 或 100%）；比做過的最難那段還難、沒做的段：每升一段打八折
+    est = Math.max(100, Math.round(LEVELS.reduce((a, l) => {
+      const cnt = t.questions.filter(q => q.answer && q.q >= l[1] && q.q <= l[2]).length, r = byLevel[l[0]];
+      const acc = r && r.n ? (r.ok + 2 * accAll) / (r.n + 2) : prev !== null ? prev * 0.8 : accAll;
+      if (r && r.n || prev !== null) prev = acc;
+      return a + cnt * l[3] * acc;
+    }, 0)));
+  }
   const cefr = ['A1','A2','B1','B2','C1','C2'][Math.min(5, Math.floor(est / 100) - 1)];
   const band = (CLB_TABLE[t.skill] || []).find(b => est >= b[0] && est <= b[1]);
   document.getElementById('resBand').innerHTML =
     '粗估 <b>' + est + '</b> 分 · 約 <b>' + cefr + '</b> · CLB <b>' + (band ? band[2] : '4 以下') + '</b>';
-  if (cur.instant) document.getElementById('resBand').textContent = '單題模式看過解析，不換算分數';
+  if (cur.instant) {
+    if (scorable < 5) document.getElementById('resBand').textContent = '做不到 5 題，先不推算分數';
+    else document.getElementById('resBand').innerHTML += '<br><small style="color:#8f98a4">' + (scorable < t.questions.filter(q => q.answer).length
+      ? '做了 ' + scorable + ' 題，照各難度段的答對率推到整套；沒做的題照同段推，比做過的還難的段每升一段打八折'
+      : '整套都做了，算法跟模擬考一樣') + '。做過或看過的題分數會偏高。</small>';
+  }
   document.getElementById('resLevels').innerHTML = LEVELS.filter(l => byLevel[l[0]]).map(l =>
     '<div class="lv-row"><span>' + l[0] + '（第 ' + l[1] + '–' + l[2] + ' 題）</span><b>' + byLevel[l[0]].ok + ' / ' + byLevel[l[0]].n + '</b></div>').join('');
   document.getElementById('resCaveat').textContent = cur.instant ? '' :
