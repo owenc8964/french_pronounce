@@ -34,6 +34,11 @@
 >   5. 資料：co_6 第 29 題 tout d'intérêt（應是 taux d'intérêt 利率）、à l'échelle de l'individu；第 30 題 d'après、décode；第 36 題 sur la toile；ce_6 第 8 題 à domicile、第 10 題 prévue、第 17 題 être à la page／a un prix → 新 `_ctx/co_6.*`、`_ctx/ce_6.*`，已 build（這兩套其他字還沒做「在這題」）。ce_6 第 15 題中文段落錯位（「更何況…變老了」是第二段第一句）已移、原文 `( nouveau »` 改 `« nouveau »`；備份 `reading.json.bak-2026-12-07`，已重跑 `exam_build_mock_data.py`。
 >   6. ✅ 後續：ce_6 第 11 題「沒題目」＝Owen 說當時圖沒載入、後來就有了（資料／伺服器都正常，已移 done，沒改東西）。ce_6 第 16 題的點子「解析說出這題在考什麼／看懂哪幾句就會」→ Owen 選「先試第 6 套」：新 `_focus/ce_6.json`（39 題，`{題號:{k:考點, see:[原文片段]}}`，see 每句都驗過是 text_fr 的原字串）→ 寫進 reading.json 的 `focus`（備份 `reading.json.bak-2026-12-07b`）＋重跑 build；mock.html `detailHtml` 閱讀解析最上面多一塊「🎯 這題在考／👀 只要看懂」（`.focus-box`）。沒 focus 的套不顯示。⏸ 等 Owen 看第 6 套覺得有用再做其他套（要寫 1716 題）。
 >   內建瀏覽器實跑（API 全攔截、沒寫進真的紀錄）：DOMICILE／prévue／page 彈窗、三級切換與取消、一鍵回報、圈片語存成非常重要；測試 localStorage 已清。⚠️ iPad 沒實點。
+> - 🎯 **12-08「這題在考什麼」推廣到全部考題＋一顆星＝要會認**（Owen：「一顆星是要會認」「可以廣泛的做這題在考什麼了，只是要放在解析的最後面」「大範圍的整理閱讀聽力到底在考什麼」「不見得要全部聽懂看懂，關鍵字句甚至氛圍抓到就很有可能對」）：
+>   1. mock.html：星星第一級改名「☆ 要會認」（只出辨認題）；focus 框搬到解析最後面、閱讀聽力都顯示（聽力寫「只要聽懂」），標題帶題型。
+>   2. 新 `tools/exam_focus_apply.py`：`_focus/<套>.json` → 驗證（題型要在 11 個清單裡、see 要是原文一字不差子字串）→ 寫進 reading／listening.json 的 `focus`；`--check` 只驗。第 6 套閱讀加題型 `t`，並照排程複核 `research/2026-12-08_閱讀考點解析第6套核對.md` 修第 11、12、16、19、28、34 題。
+>   3. 88 套原文抽成 `assets/tcf/exam/_focus/src/<套>.txt`（排程跑不了 python，給它讀）；TOKEN_QUEUE 加 Q190–Q233（每項 2 套，co_6 最先）＋Q234 歸納研究「TCF 閱讀聽力到底在考什麼」→ 考試方法。⏸ 排程寫完的 `_focus/*.json` 要主 session 跑 `exam_focus_apply.py --check` → 套用 → `exam_build_mock_data.py`。
+>   內建瀏覽器實跑：第 19 題 focus 在解析最後一塊、標題「換句話說」、兩句引文；星星三顆新字樣。
 > - 🚩 **12-08 模考回報 9 則（全清，reports.json 空了）**（Owen：「繼續看 mock 的問題」）：
 >   1. 資料：ce_6 第 18 題 obiets→objets（＋focus 引文）；co_6 第 37 題對照 `_asr/co_test6.json` 改原文三處——「tout entière à leur donner…」其實是兩句（…tout entière.／À leur donner tant d'importance sans les commenter, les médias contournent…，行數不變）、recréer→récréer、**triviaux→lointains**（Owen 聽出來的），中文跟著改；兩題用 `exam_morph.tag()` 只重斷這一題。co_6 第 37 題「在這題」diable／s'attache／imprévu／gaillardement／lointains＋片語 5 個，已 build。備份 `listening.json.bak-2026-12-08`、`reading.json.bak-2026-12-08`。
 >   2. mock.html：統計頁「↩ 按錯了，回到題目」（`undoSubmit`，只單題模式：拿掉剛記的成績、存回進度、重建音檔接回 `cur.auT`）；查字時音檔自動暫停（模擬考作答中除外）；點字時旁邊那句中文上底色（`.zh-hit`，只有一行對一行的版面才有）；彈窗一鍵「✂️ 這句原文怪怪的」（Owen 要「直接點逐字稿回饋」）。

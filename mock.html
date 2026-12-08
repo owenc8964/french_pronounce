@@ -362,7 +362,7 @@ div.opt-btn { cursor: default; }
 .rev-detail h4:first-child { margin-top: 0; }
 .rev-detail p.zh-col.zh-hit, .zh-col.zh-hit { background: #3a3218; color: #f0e0b0 !important; border-radius: 4px; }
 .undo-sub { margin-top: 12px; background: none; border: 1px solid #445060; color: #8f98a4; border-radius: 6px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; }
-.focus-box { background: #182236; border-left: 3px solid #f0c060; border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.85rem; line-height: 1.6; color: #ddd8cc; }
+.focus-box { background: #182236; border-left: 3px solid #f0c060; border-radius: 6px; padding: 10px 12px; margin: 14px 0 4px; font-size: 0.85rem; line-height: 1.6; color: #ddd8cc; }
 .focus-box b { display: block; color: #f0c060; font-size: 0.72rem; margin-top: 4px; }
 .focus-box .see { display: block; font-style: italic; color: #b8d4f0; margin: 2px 0; }
 .focus-box .see::before { content: '« '; } .focus-box .see::after { content: ' »'; }
@@ -1746,10 +1746,11 @@ function vocabStars() { try { return JSON.parse(localStorage.getItem('tcfmock_vo
 /* 12-07 Owen 🚩（ce_6 #17）：「要背是一個層級，很重要跟非常重要又是另一個更高層級，可以區分一下，你出題會更容易」
    → 要背分三級：1 要背／2 很重要／3 非常重要；再按同一顆＝取消。舊資料存的 1 就是「要背」。
    送單字庫的列多一個 lvl（dev_server 記進 vocab.json），標記字特訓照等級多出現 */
-const STAR_LV = ['', '⭐ 要背', '⭐⭐ 很重要', '⭐⭐⭐ 非常重要'];
+/* 12-08 Owen：「我覺得一顆星是要會認」→ 一顆星改叫「要會認」（看到／聽到認得就好，不用會用） */
+const STAR_LV = ['', '⭐ 要會認', '⭐⭐ 很重要', '⭐⭐⭐ 非常重要'];
 function starBtns(cur, cls, k) {
   cur = +cur || 0;
-  return `<span class="stars">` + [1, 2, 3].map(n => `<button class="${cls}${cur === n ? ' on' : ''}" data-k="${k}" data-lv="${n}">${cur === n ? STAR_LV[n] : ['', '☆ 要背', '☆☆ 很重要', '☆☆☆ 非常重要'][n]}</button>`).join('') + `</span>`;
+  return `<span class="stars">` + [1, 2, 3].map(n => `<button class="${cls}${cur === n ? ' on' : ''}" data-k="${k}" data-lv="${n}">${cur === n ? STAR_LV[n] : ['', '☆ 要會認', '☆☆ 很重要', '☆☆☆ 非常重要'][n]}</button>`).join('') + `</span>`;
 }
 function starSet(key, n) {   // 回傳新的等級（0＝取消）
   const S = vocabStars(), nv = (+S[key] || 0) === n ? 0 : n;
@@ -1868,9 +1869,6 @@ function detailHtml(q, t, inline) {   // inline：單題模式直接展開，圖
   let h = open;
   if (t.skill === 'reading') {
     if (q.img && !inline) h += `<img src="${DATA_DIR}${q.img}" alt="document">`;
-    /* 12-07 Owen：「解析可以說出這題其實在考什麼、只要看懂哪幾句就會」→ 先放第 6 套試做（reading.json 的 focus，來源 _focus/<套>.json） */
-    if (q.focus) h += '<div class="focus-box"><div><b>🎯 這題在考</b>' + esc(q.focus.k) + '</div>' +
-      (q.focus.see && q.focus.see.length ? '<div><b>👀 只要看懂</b>' + q.focus.see.map(x => '<span class="see">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>';
     /* 11-28 Owen：「翻譯跟內文分段不太對」→ 原文和翻譯段數一樣時，一段法文配一段中文（點兩下查字的「這句」也會變成這一段的中文） */
     const zr = q.src_zh ? q.src_zh.split('\n').filter(l => l.trim()) : [], fr = q.text_fr ? q.text_fr.split('\n').filter(l => l.trim()) : [];
     if (q.text_fr && zr.length > 1 && zr.length === fr.length) {
@@ -1901,6 +1899,10 @@ function detailHtml(q, t, inline) {   // inline：單題模式直接展開，圖
     if (q.script_fr) h += scriptBiHtml(q, t);
     else if (q.script_zh) h += '<h4>翻譯與解析</h4><p>' + esc(q.script_zh) + '</p>';
   }
+  /* 12-07 Owen：「解析可以說出這題其實在考什麼、只要看懂哪幾句就會」；12-08：「放在解析的後面，也就是最後面」，閱讀聽力都做
+     資料：reading.json／listening.json 的 focus {t:題型, k:考點, see:[原文片段]}，來源 assets/tcf/exam/_focus/<套>.json */
+  if (q.focus) h += '<div class="focus-box"><div><b>🎯 這題在考' + (q.focus.t ? '・' + esc(q.focus.t) : '') + '</b>' + esc(q.focus.k) + '</div>' +
+    (q.focus.see && q.focus.see.length ? '<div><b>👀 只要' + (t.skill === 'listening' ? '聽' : '看') + '懂</b>' + q.focus.see.map(x => '<span class="see">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>';
   if (h === open) h += '<p>（這題沒有附解析）</p>';
   return h + '</div>';
 }
