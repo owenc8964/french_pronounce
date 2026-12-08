@@ -360,6 +360,8 @@ div.opt-btn { cursor: default; }
 .rev-detail h4 { font-size: 0.68rem; color: #f0c060; text-transform: uppercase;
   letter-spacing: 1px; margin: 10px 0 4px; }
 .rev-detail h4:first-child { margin-top: 0; }
+.rev-detail p.zh-col.zh-hit, .zh-col.zh-hit { background: #3a3218; color: #f0e0b0 !important; border-radius: 4px; }
+.undo-sub { margin-top: 12px; background: none; border: 1px solid #445060; color: #8f98a4; border-radius: 6px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; }
 .focus-box { background: #182236; border-left: 3px solid #f0c060; border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.85rem; line-height: 1.6; color: #ddd8cc; }
 .focus-box b { display: block; color: #f0c060; font-size: 0.72rem; margin-top: 4px; }
 .focus-box .see { display: block; font-style: italic; color: #b8d4f0; margin: 2px 0; }
@@ -746,6 +748,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
     <div class="result-band" id="resBand"></div>
     <div class="lv-table" id="resLevels"></div>
     <div class="caveat" id="resCaveat"></div>
+    <button class="undo-sub" id="resUndo" onclick="undoSubmit()">↩ 按錯了，回到題目</button>
   </div>
 
   <div class="card">
@@ -1293,6 +1296,7 @@ function submitExam() {
   const blank = cur.answers.filter(a => a === null).length;
   if (blank && !cur.instant && !confirm('還有 ' + blank + ' 題沒作答，要現在交卷嗎？')) return;
   clearInterval(timerId);
+  cur.auT = audioEl ? audioEl.currentTime : 0;   // 「按錯了，回到題目」要接回這個位置
   stopAudio();
   tickTime(); cur.submitted = true; lastClear(cur.test.id);
   const secs = Math.floor(cur.ans / 1000), rsecs = Math.floor(cur.rev / 1000);
@@ -1360,7 +1364,19 @@ function submitExam() {
   lsSet(LS_HIST, hist.slice(-200));
   if (cur.instant) clearSingle(t.id);
 
+  document.getElementById('resUndo').style.display = cur.instant ? '' : 'none';
   show('resultPanel');
+}
+/* 12-08 Owen 🚩（co_6 #37）：「有時候不小心按結束統計，只是要去下一題，統計頁面設個按鈕『按錯了 回到題目』」
+   → 單題模式才有：剛記的那筆成績拿掉、作答進度存回去、回到最後那題（模擬考交了就交了，不給反悔） */
+function undoSubmit() {
+  if (!cur || !cur.instant || !cur.submitted) return;
+  const h = getHist(), last = h[h.length - 1];
+  if (last && last.id === cur.test.id && last.single) { h.pop(); lsSet(LS_HIST, h); }
+  cur.submitted = false; cur.tick = Date.now();
+  buildAudio(cur.test);
+  if (audioEl && cur.auT) { const t0 = cur.auT; audioEl.addEventListener('loadedmetadata', () => { try { audioEl.currentTime = t0; } catch (e) {} }, { once: true }); }
+  saveSingle(); show('examPanel'); renderQ(); startTimer(); window.scrollTo(0, 0);
 }
 
 function scrollRev(i) {
@@ -1526,7 +1542,7 @@ document.addEventListener('click', e => {
   if (wpLast === el && now - wpT < 450) { wpLast = null; wordPopShow(el); }
   else { wpLast = el; wpT = now; }
 });
-function wordPopHide() { const p = document.getElementById('wordPop'); if (p) p.classList.remove('show'); document.querySelectorAll('.tw.hit, .tw.ph-hit').forEach(x => x.classList.remove('hit', 'ph-hit')); }
+function wordPopHide() { const p = document.getElementById('wordPop'); if (p) p.classList.remove('show'); document.querySelectorAll('.zh-hit').forEach(x => x.classList.remove('zh-hit')); document.querySelectorAll('.tw.hit, .tw.ph-hit').forEach(x => x.classList.remove('hit', 'ph-hit')); }
 /* 一個字所在的那一句（往前往後找到句號） */
 function sentOf(el) {
   const blk = el.closest('p'), sp = [...blk.querySelectorAll('.tw')], i = sp.indexOf(el), w = el.textContent;
@@ -1624,6 +1640,8 @@ function wordPopShow(el) {
   let pop = document.getElementById('wordPop');
   if (!pop) { pop = document.createElement('div'); pop.id = 'wordPop'; pop.className = 'word-pop'; document.body.appendChild(pop); }
   document.querySelectorAll('.tw.hit, .tw.ph-hit').forEach(x => x.classList.remove('hit', 'ph-hit')); el.classList.add('hit');
+  /* 12-08 Owen 🚩：「播放音檔時點了字可以暫停嗎？」→ 查字就先停，看完自己按播放 */
+  if (audioEl && !audioEl.paused && !(cur && cur.mock && !cur.submitted)) audioEl.pause();
   const w = el.textContent, l = el.dataset.l, p = el.dataset.p, f = el.dataset.f || '';
   let ten = '';
   if (f.startsWith('Aux@')) ten = '助動詞，跟後面的「' + esc(el.dataset.h || '') + '」一起組成：' + morphZh(f.slice(f.indexOf('|') + 1));
@@ -1654,6 +1672,9 @@ function wordPopShow(el) {
   if (P.t) vocabSend([row].concat(phs.map(phRow)));   /* 查過就記（統計用）；⭐ 才進複習 */
   const ctxZh = ((TCF_CTX[P.t] || {})[P.q] || {})[P.o !== undefined ? 'o' + P.o + '.' + el.dataset.s : el.dataset.s] || '';   // 選項的字鍵是 o選項序.位置（11-28），不能借原文的位置
   const nx = blk.nextElementSibling, lineZh = nx && (nx.classList.contains('zh-col') || nx.classList.contains('opt-zh')) ? nx.textContent.trim() : '';
+  /* 12-08 Owen 🚩：「點了單字，翻譯的那整句也同時上底色，不然文字太多找不到」 */
+  document.querySelectorAll('.zh-hit').forEach(x => x.classList.remove('zh-hit'));
+  if (nx && nx.classList.contains('zh-col')) nx.classList.add('zh-hit');
   if (ctxZh) row.ctx = ctxZh;
   /* 12-02：高頻單字頁的例句（沒有考題來源）也能按「要背」→ 交給 LV 排進今天 */
   /* 12-03 Owen 🚩（口說二問句選擇題）：「裡頭的單字應該要點兩下就能背的」→ 不是考題的頁面（Lucas 口說二／三、統整、高頻單字）都給 */
@@ -1683,7 +1704,9 @@ function wordPopShow(el) {
       `<div class="zh">${ctxZh || lineZh || gg ? '<span class="k">' + (gg ? '字典・猜原形 ' + esc(gg.lem) : '字典') + '</span>' : ''}${zh ? esc(zh) : (GLOSS_ST === 1 ? '…' : '<span style="color:#606878">（字義表還沒收這個字）</span>')}</div>` +
       /* 12-07 Owen：「應該可以直接有個按鍵回報，太多了」→ 最常見的兩種一鍵送，不用打字（打字的 🚩 回報照舊在下面） */
       (P.t ? `<div class="lk quick">` + (!zh && GLOSS_ST !== 1 ? `<button class="wq" data-q="沒翻譯">🚩 沒翻譯</button>` : '') +
-        (!ctxZh ? `<button class="wq" data-q="這裡是什麼意思？">❓ 這裡是什麼意思</button>` : '') + `</div>` : '') +
+        (!ctxZh ? `<button class="wq" data-q="這裡是什麼意思？">❓ 這裡是什麼意思</button>` : '') +
+        /* 12-08 Owen 🚩：「斷句感覺有問題，應該要可以直接點逐字稿做回饋，比較精準」→ 點這句任一個字，一鍵回報這句 */
+        `<button class="wq" data-q="這句原文怪怪的（斷句／聽寫／錯字）">✂️ 這句原文怪怪的</button></div>` : '') +
       `<div class="lk"><a target="_blank" rel="noopener" href="https://www.wordreference.com/fren/${encodeURIComponent(l)}">WordReference</a>` +
       `<a target="_blank" rel="noopener" href="https://www.deepl.com/translator#fr/zh-hant/${encodeURIComponent(sent)}">整句 DeepL</a>` +
       (P.t ? starBtns(S0[key], 'wps', 0) : '') +
