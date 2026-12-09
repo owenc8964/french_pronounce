@@ -125,10 +125,9 @@ window.METHOD = (() => {
       PRIOR.map(([q, d, r]) => `<div class="mm-ask small"><div class="mm-q">${q}</div><div class="mm-d">${d}</div><div class="mm-exs">${ex(r)}</div></div>`).join('') +
       `<div class="mm-col" style="margin-top:10px">⚠️ 這時候不要信「最合理的那個」</div>` +
       WARN.map(([q, d, r]) => `<div class="mm-ask small"><div class="mm-q">${q}</div><div class="mm-d">${d}</div><div class="mm-exs">${ex(r)}</div></div>`).join('') +
-      `<h3 class="mm-h3">六、出題老師的世界：搬去住一年</h3>` +
-      `<div class="mm-sub">故事是虛構的，裡面的制度和習慣都是真的。TCF Canada 一半寫法國、一半寫魁北克，所以兩邊都去。這裡沒有任何題目內容，只講背景。</div>` +
-      STORY.map(([t, h], i) => `<details class="mm-story"${i === 0 ? ' open' : ''}><summary>${t}</summary>${h}</details>`).join('') +
-      `<div class="mm-d" style="margin-top:6px">${STORY_FOOT}</div>` +
+      `<h3 class="mm-h3">六、出題老師的世界</h3>` +
+      `<div class="mm-sub">法國和魁北克的生活背景、口說寫作的習慣、每個主題的常見單字，還有「搬去住一年」的故事，都搬到另一頁了。</div>` +
+      `<button class="go" onclick="BG.open()">🌍 打開生活與溝通背景</button>` +
       `<div class="mm-foot">題型和陷阱是 Claude 分的，不是官方分類；有 83 題答案可能有爭議，解析裡會標 ⚠️。完整報告：research/2026-12-08_TCF閱讀聽力在考什麼.md</div>`;
   }
   function go(id, q) {
@@ -137,6 +136,8 @@ window.METHOD = (() => {
     document.getElementById('mockMode').checked = false;
     startTest(id, () => { jump(q - 1); });
   }
-  return { card, open, go, back: () => show(back) };
+  const story = () => `<div class="mm-sub">故事是虛構的，裡面的制度和習慣都是真的。TCF Canada 一半寫法國、一半寫魁北克，所以兩邊都去。</div>` +
+    STORY.map(([t, h]) => `<details class="mm-story"><summary>${t}</summary>${h}</details>`).join('') + `<div class="mm-d" style="margin-top:6px">${STORY_FOOT}</div>`;
+  return { card, open, go, story, back: () => show(back) };
 })();
 METHOD.card();

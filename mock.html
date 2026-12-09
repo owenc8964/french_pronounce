@@ -398,6 +398,14 @@ div.opt-btn { cursor: default; }
 .mm-story summary { cursor: pointer; color: #f0c060; font-weight: bold; padding: 4px 0; }
 .mm-story p { margin: 6px 0; } .mm-story ul { margin: 4px 0; padding-left: 20px; }
 .mm-story .mm-think { background: #22304a; border-radius: 6px; padding: 6px 10px; color: #b8d4f0; }
+.bg-ex { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.bg-ex > span { background: #22304a; border-radius: 6px; padding: 3px 8px; color: #b8d4f0; font-style: italic; }
+.bg-ex small { margin-left: 6px; font-style: normal; color: #889; font-size: 0.68rem; }
+.bg-w { cursor: pointer; } .bg-w:hover { text-decoration: underline; }
+.bg-lab { margin-top: 8px; font-size: 0.72rem; color: #9aa; }
+.bg-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.bg-chip { background: #22304a; border-radius: 12px; padding: 2px 10px; font-size: 0.82rem; color: #e8e4da; }
+.bg-chip i { font-style: normal; color: #9aa; margin-left: 5px; font-size: 0.75rem; }
 .mm-foot { margin-top: 20px; font-size: 0.72rem; color: #889; }
 /* 詳解旁的大按鈕：貼在畫面下緣，邊讀詳解邊倒退重聽（11-10 Owen） */
 /* 11-13 Owen：「可以順著頁面上下滑時一起滑動，不要死死在原地」→ sticky 只在它自己那一小段有效，改成固定在畫面下緣
@@ -669,6 +677,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 <!-- ══ 選單 ══ -->
 <div class="panel active" id="setupPanel">
   <div id="methodCard"></div>
+  <div id="bgCard"></div>
   <div id="sxCard"></div>
   <div id="dexCard"></div>
   <div id="dictCard"></div>
@@ -774,6 +783,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 <div class="panel" id="dexPanel"><div class="card" id="dexApp"></div></div>
 <div class="panel" id="dictPanel"><div class="card" id="dictApp"></div></div>
 <div class="panel" id="methodPanel"><div class="card" id="methodApp"></div></div>
+<div class="panel" id="bgPanel"><div class="card" id="bgApp"></div></div>
 
 <div class="panel" id="resultPanel">
   <div class="card result-head">
@@ -892,7 +902,7 @@ function saveSettings() {
 
 /* ── panels ──────────────────────────────────────────────────── */
 function show(id) {
-  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't2Panel', 't3Panel', 'sxPanel', 'dexPanel', 'dictPanel', 'methodPanel'].forEach(p =>
+  ['setupPanel', 'examPanel', 'resultPanel', 'lvPanel', 't2Panel', 't3Panel', 'sxPanel', 'dexPanel', 'dictPanel', 'methodPanel', 'bgPanel'].forEach(p =>
     document.getElementById(p).classList.toggle('active', p === id));
   const tt = document.getElementById('topTabs');   /* 作答／看結果時不顯示，免得點到就丟了作答 */
   if (tt) { tt.style.display = id === 'setupPanel' || id === 'lvPanel' || id === 't2Panel' || id === 't3Panel' ? '' : 'none';
@@ -939,7 +949,7 @@ function renderTestGrid() {
   renderResume();
   try { SX.card(); } catch (e) {}   /* 第一次載入時 SX 還沒定義，定義完自己會補叫 */
   try { DEX.card(); DEX.badges(); } catch (e) {}
-  try { METHOD.card(); } catch (e) {}
+  try { METHOD.card(); BG.card(); } catch (e) {}
   try { DICT.card(); } catch (e) {}   /* mock_dict.js 最後才載，第一次會失敗，它自己載完會補叫 */
 }
 
@@ -3475,5 +3485,6 @@ try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 ===
 </script>
 <script src="mock_dict.js"></script>
 <script src="mock_method.js"></script>
+<script src="mock_bg.js"></script>
 </body>
 </html>
