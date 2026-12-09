@@ -29,7 +29,7 @@ window.METHOD = (() => {
   ];
 
   const READ = [
-    ['先讀題目，認清在問哪一種：原因、目的、立場、賣什麼、給誰', []],
+    ['先讀題目＋選項，認清在問哪一種，<b>心裡押一個</b>（見第五節）；讀的時候只找能證實或推翻它的那一句', [['ce_13', 18]]],
     ['問「賣什麼／提供什麼」→ 先看標題和第一句', [['ce_6', 11]]],
     ['問「缺點／批評／作者怎麼想」→ 先掃 mais、pourtant、cependant，讀後面那句', [['ce_31', 20]]],
     ['找到那句，<b>往上歸一層</b>再對選項：一串例子 → 一個類別', [['ce_23', 5], ['ce_6', 16]]],
@@ -37,7 +37,7 @@ window.METHOD = (() => {
     ['第 30 題以後讀不懂 → 數評價字正負，選方向一致的', [['ce_10', 37]]],
   ];
   const LISTEN = [
-    ['選項一出現就掃一眼，<b>只抓主題範圍</b>；⛔ 不先挑、⛔ 聽到同一個字不要就選', []],
+    ['選項一出現就掃：<b>認出劇本，心裡押一個方向</b>（見第五節）；⛔ 聽到選項裡的同一個字不要就選', [['co_2s', 25]]],
     ['第 1–10 題回應題：聽疑問詞——Quand 答時間、depuis combien de temps 答一段時間、邀約答接受或拒絕', [['co_13', 8], ['co_23', 9]]],
     ['對話題：記住「誰要什麼」；別人的理由、被反駁的理由不算', [['co_25', 18]]],
     ['聽到 mais 就豎起耳朵，立場常在它後面', [['co_20', 16]]],
@@ -60,11 +60,25 @@ window.METHOD = (() => {
     ['單字', '各 2%', '一整串同類字', '例如衣服、天氣的字', '—', [['ce_6', 16]]],
   ];
 
+  /* 12-09 盲測：research/2026-12-09_先看選項能猜多少_盲測.md（只收在沒用過的套上也成立的） */
+  const PRIOR = [
+    ['① 劇本（最好用）', '先認出這是什麼：催款信、抽獎廣告、請假電話、電台訪談…再選「這種文本本來就會做的事」。約 70%', [['ce_13', 18], ['ce_13', 14], ['co_2s', 25]]],
+    ['② 溫和合理', '選說得通、不誇張的，不選強烈動作（治好、禁止、拒絕、強迫）。約 65–70%', [['ce_13', 30], ['co_15', 19]]],
+    ['③ 成對、落單', '兩個剛好相反 → 答案多半在這兩個裡（哪邊要看文章）；三個同方向、一個相反 → 多半是落單的', [['co_2s', 21], ['ce_18', 36]]],
+    ['④ 分清「確定」和「感覺」', '很確定的先猜約 85–90% 對；只是感覺的只有五成多 → 感覺的那種要整段讀', []],
+  ];
+  const WARN = [
+    ['「大家都這樣說」的標準答案', '螢幕有害、減碳、罷工…題目問的是這篇的具體重點時，常是陷阱', [['co_41', 16], ['ce_18', 37]]],
+    ['答案在轉折後面', '先講大家以為的，再 mais／pourtant／sauf que 翻轉 → 「第一印象」那個是錯的', [['ce_18', 39]]],
+    ['溫和其實只是模糊', '動詞很空（connaître、donner des conseils、réduire）vs 一件明確的事 → 先考慮明確的', [['co_2s', 26], ['co_12', 22]]],
+    ['問「發現了什麼」', 'constat、découvert → 正解常是一句尖銳、具體的話', [['ce_13', 36]]],
+    ['四個都是日常小事、都很短', '聽力第 11–30 題常見 → 看選項沒用，只能靠聽', [['co_15', 16]]],
+  ];
   const app = () => document.getElementById('methodApp');
   function card() {
     const box = document.getElementById('methodCard'); if (!box) return;
     box.innerHTML = `<div class="resume-card method-card"><div class="rc-t">🧭 <b>考試方法</b>　88 套 3428 題整理出來的<br>` +
-      `<small>跟原文字最像的選項只有兩成是答案・陷阱的四問・每種題怎麼抓</small></div>` +
+      `<small>先看選項就能猜一半以上・陷阱的四問・每種題怎麼抓</small></div>` +
       `<button class="go" onclick="METHOD.open()">打開</button></div>`;
   }
   let back = 'setupPanel';
@@ -92,6 +106,12 @@ window.METHOD = (() => {
       `<h3 class="mm-h3">四、每種題怎麼抓</h3><div class="mm-sub">名稱跟解析最後「🎯 這題在考・…」一樣</div><div class="mm-types">` +
       TYPES.map(([t, pct, where, what, trap, r], i) => `<div class="mm-type" id="mmT_${t}"><div class="mm-tt">4-${i + 1}　${t}<span>${pct}</span></div>` +
         `<div><span class="k">先看</span>${where}</div><div><span class="k">抓</span>${what}</div><div><span class="k">陷阱</span>${trap}</div><div class="mm-exs">${ex(r)}</div></div>`).join('') + `</div>` +
+      `<h3 class="mm-h3">五、先看選項就能猜一半以上</h3>` +
+      `<div class="mm-sub">盲測（12-09）：不給文章，閱讀第 11–39 題猜中約 <b>70%</b>；聽力只看選項，猜中約 <b>60%</b>（亂猜 25%）。兩輪、不同的套，結果一樣。<br>` +
+      `⛔ 靠的不是字：絕對字、照抄題幹、最長的選項，拿其他 76 套驗證全都沒用。靠的是下面三種判斷。⛔ 先猜不是不讀，是讓你讀的時候只要找一句。</div>` +
+      PRIOR.map(([q, d, r]) => `<div class="mm-ask small"><div class="mm-q">${q}</div><div class="mm-d">${d}</div><div class="mm-exs">${ex(r)}</div></div>`).join('') +
+      `<div class="mm-col" style="margin-top:10px">⚠️ 這時候不要信「最合理的那個」</div>` +
+      WARN.map(([q, d, r]) => `<div class="mm-ask small"><div class="mm-q">${q}</div><div class="mm-d">${d}</div><div class="mm-exs">${ex(r)}</div></div>`).join('') +
       `<div class="mm-foot">題型和陷阱是 Claude 分的，不是官方分類；有 83 題答案可能有爭議，解析裡會標 ⚠️。完整報告：research/2026-12-08_TCF閱讀聽力在考什麼.md</div>`;
   }
   function go(id, q) {
