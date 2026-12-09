@@ -5183,13 +5183,14 @@ Owen 貼進 2026-09-07 課堂逐字稿＋10 張截圖（`~/Desktop/0907/`，Édi
 - ⏭ 下一步（可選）：純變位 122 題要不要也補一句（例如「主詞 nous → 字尾 -ons」）——小鎮已經會列變位表，優先度低；`node tools/check_weak_anote.js --all -v` 可以看清單。
 
 #### 三之一百二十一、12-07：第56課筆記
+- ⚠️ **老師是誰（12-09 Owen 更正）**：這堂是從一開始就在上課本的家教老師，⛔ 不是 Lucas（Lucas 是 TCF 口說寫作那位，他的東西在 mock／`assets/tcf/lucas/`）。commit 4cc6d47 的說明誤寫成「Lucas 課」，筆記和這裡都只寫「老師」，沒有 Lucas 字樣。
 - **材料**：逐字稿從另一個 session 的對話紀錄抽出，原文存在 `assets/_inbox/2026-12-07_class_transcript.txt`（⚠️ 跟 11-13、11-24 那兩份一樣沒進 git）＋`~/Desktop/1207/` 6 張 12-07 截圖，對到 Édito B1 p.85（第6單元封面）、86、88、89（含 Production écrite 3）。資料夾另 1 張 11-09 是第50課，沒收。老師打在截圖上的字照收：un centenaire、demain on se retrouve au marché de noel、練習 4 配對數字、練習 5 和練習 2 的黃色答案、2600/4500。
 - **french_notes.html lesson-56**（8 unit、check_notes 0／0）：🧳 p.85–86 A Viens, je t'emmène !（37 字詞彙表＋13 句課文）｜📐 p.88 plus-que-parfait 和其他過去時態（錨點 `topic-plus-que-parfait-recit`；暖身、練習 4、5 全部句子）｜📐 p.89 indicateurs de temps (2)（錨點 `topic-indicateurs-temps-recit`；13 列對照表＋練習 2）｜🥾 p.89 D Du projet au voyage｜✍️ 回家作業｜🎙｜🔊｜📋。
 - **連動**：chunks +92（L56_，檢查過沒有背面是描述句的卡）；questions.js +49（plus-que-parfait 21、indicateurs-temps-recit 12、vocab-voyage-tourisme 15、pc-imparfait-recit 1，全部是選擇題）；新 topic `indicateurs-temps-recit`（quiz TOPIC_LABELS／TOPIC_NOTE_ANCHORS、dashboard 標籤；名字裡有 recit，所以小鎮的 FAM 分家表自動歸到動詞家族，不用改 town.html）；sentences.js S_L56_1–15；table_drill `pqp-l56`（11）、`indic-l56`（9）；map CURRENT_LESSON＝56＋地塊 `en-route-pqp`；gram_rules pluperfect 的 lessons 加 56、points 加 3 條、examples 加 2 句，新增文法點 `indicateurs-temps`（B1、cat base）；gen_town_field_extra 重跑仍是 1533（這次沒有填空題可轉）、check 全過。
 - **標出來的衝突**：練習 4 <i>ils ne m'ont pas écoutée</i>：逐字稿裡老師好像說 avoir 不配合、要拿掉 e → 課本對（直接受詞 m' 在前、說話者是女生）｜老師說 une Ehpad → 課本 un Ehpad｜老師家 pépé／mémé＝曾祖父母，字典是爺爺奶奶的親暱說法｜老師示範 <i>Quand j'étais petit, je n'avais jamais beaucoup voyagé</i> 可以但描述小時候一般用 imparfait｜逐字稿 tant pire → tant pis、l'endemain → le lendemain、rouler jeunesse → 課本 Roulez jeunesse !
 - **我的判斷**：p.86 題 9 的答案是我對課文找的；練習 4、5、練習 2 的答案照截圖上老師的標記。老師用英文講的話只寫在說明裡，⛔ 沒有翻成法文句子進卡片。交辦清單裡提到的「Taïwan」錯誤，逐字稿只有一句聽不出脈絡的「c'est Taiwan」（老師在講自己買股票），看不出是你的錯，沒收。
 - **驗證**：check_notes 0／0、check_town_field_extra 全過、audit_questions 沒有第56課的問題、49 題 id 不撞且正解都在選項裡、node 解析 map／quiz／table_drill／dashboard／french_notes 的 script 全部無語法錯、TABLES 115 張讀得到兩張新表、gram_rules 用 gramPointOfTopic 查得到新點且 unlocked。⚠️ 沒開瀏覽器看畫面（筆記頁會載入同步程式，沒擋 ROOM 就不開）。
-- 📝 **回家作業**：p.89 Production écrite 3 <i>Racontez une anecdote de voyage. Variez les indicateurs de temps.</i>；老師說講最近跟家人的小旅行，用 plus-que-parfait＋時間詞。照 memory `feedback_writing_homework_flow`：他先寫、我只標錯，條件放寬。
+- 📝 **回家作業**：p.89 Production écrite 3 <i>Racontez une anecdote de voyage. Variez les indicateurs de temps.</i>；老師說講最近跟家人的小旅行，用 plus-que-parfait＋時間詞。他先寫、我只標錯不代寫（個人化內容原則），條件放寬。
 - ⏭ **下次課**：p.86 閱讀題 1–8、口說題 10；p.87 整頁；p.88 練習 6；p.89 D 閱讀題 1–4。
 
 #### 三之一百二十、12-04：第55課筆記
