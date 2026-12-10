@@ -1539,7 +1539,9 @@ const INV_CONC = new Set('soit soient fût fussent dût dussent'.split(' '));
 function invIsB(txt, i) { return (/[.!?…？]/.test(txt[i]) && !(txt[i] === '.' && /(?:^|[\s(])(?:M|Mme|Mlle|Dr|St|etc)$/.test(txt.slice(Math.max(0, i - 5), i)))) || (txt[i] === '\n' && /^\s*[–—-]/.test(txt.slice(i + 1, i + 4))); }
 /* 原文標點錯（漏問號、多句號）分類工具判不準的幾處，人工指定（草稿第三節第 9 類）；'' ＝不顯示說明（逐字稿糊掉） */
 const INV_FIX = [[/l'autre et est-ce obligatoire/, 'Q-simple'], [/le prix n'est-il pas/, 'Q-complex', 'le prix'], [/Luxembourg ne serait-il pas tant/, ''],
-  [/s'intitule Faut-il/, 'Q-simple'], [/Parfait\. ?Suivez-vous/, 'Q-simple'], [/tout ça me semble-t-il est/, 'INC'], [/Se condamne-t-il/, 'ADV']];
+  [/s'intitule Faut-il/, 'Q-simple'], [/Parfait\. ?Suivez-vous/, 'Q-simple'], [/tout ça me semble-t-il est/, 'INC'], [/Se condamne-t-il/, 'ADV'], [/les gens cultivés doivent-ils/, 'Q-complex', 'les gens cultivés'],
+  [/quel sujet économique la rubrique porte-t-elle/, 'Q-complex', 'la rubrique'],
+  [/l'ouverture des magasins le dimanche aurait-elle/, 'Q-complex', "l'ouverture des magasins le dimanche"]];
 function invClassify(txt, a, vEnd, end, sj, tok, ti) {
   const near = txt.slice(Math.max(0, a - 40), end + 20);
   for (const f of INV_FIX) if (f[0].test(near) && f[0].exec(near).index <= a - Math.max(0, a - 40) && f[0].exec(near).index + f[0].exec(near)[0].length >= end - Math.max(0, a - 40)) return f[1] ? [f[1], f[2]] : ['CMP'];
@@ -1575,16 +1577,39 @@ function invClassify(txt, a, vEnd, end, sj, tok, ti) {
   if (endCh === '?' || (!isImp && (qStart || qBefore || vStart))) {
     const bef = tok.filter(x => x[1] <= a && x[0] >= a - clause.length - 2 && !/^(ADV|PART)$/.test(x[3]) && !/^(ne|n'|pas|se|s')$/i.test(txt.slice(x[0], x[1])));
     let L = bef[bef.length - 1], L2 = bef[bef.length - 2], L3 = bef[bef.length - 3];
+    const Lend = L ? L[1] : 0;
     if (L && L[3] === 'ADJ' && L2 && /^(NOUN|PROPN)$/.test(L2[3])) { L = L2; L2 = L3; L3 = bef[bef.length - 4]; }
     const w = x => x ? txt.slice(x[0], x[1]).toLowerCase() : '';
     let N = '';
-    if (L && /^(NOUN|PROPN)$/.test(L[3]) && !/^(diable|question|selon)$/i.test(w(L)) && !/^(quel|quelle|quels|quelles|combien|lequel|laquelle)$/.test(w(L2)) &&
+    const third = /^(il|elle|ils|elles)$/.test(sj);              // 名詞主詞只會用 il／elle／ils／elles 再說一次（résidais-tu 不是）
+    if (third && L && /^(NOUN|PROPN)$/.test(L[3]) && !/^(diable|question|selon)$/i.test(w(L)) && !/^(quel|quelle|quels|quelles|combien|lequel|laquelle)$/.test(w(L2)) &&
         !(/^(de|d')$/.test(w(L2)) && /^(combien|beaucoup|peu|trop|plus|moins)$/.test(w(L3)))) {
       // 名詞主詞：往前帶上限定詞／形容詞（la femme、cet homme）
-      let i0 = bef.indexOf(L); while (i0 > 0 && bef[i0 - 1][3] === 'ADJ') i0--; if (i0 > 0 && bef[i0 - 1][3] === 'DET') i0--;
-      N = txt.slice(bef[i0][0], L[1]);
+      // 名詞片語往前接：DET? (ADJ|NUM)* 名詞，再用 de／d'／du／des 串起前面的名詞（les créateurs de musique、la première observation d'un trou noir）
+      const QW = /^(quel|quelle|quels|quelles|combien|lequel|laquelle)$/i;
+      const cs = j => { let k = j; while (k > 0 && /^(ADJ|NUM)$/.test(bef[k - 1][3]) && !QW.test(w(bef[k - 1]))) k--; if (k > 0 && bef[k - 1][3] === 'DET' && !QW.test(w(bef[k - 1]))) k--; return k; };
+      let j = bef.indexOf(L), i0 = cs(j);
+      for (let guard = 0; guard < 4; guard++) {
+        const lnk = bef[i0 - 1], startW = w(bef[i0]);
+        let nj = -1;
+        if (lnk && /^(de|d'|d’|du|des|à|au|aux)$/.test(w(lnk)) && lnk[3] === 'ADP') nj = i0 - 2;
+        else if (/^(des|du|au|aux)$/.test(startW) && lnk && /^(NOUN|PROPN|ADJ)$/.test(lnk[3])) nj = i0 - 1;
+        if (nj < 0 || !bef[nj]) break;
+        while (nj > 0 && bef[nj][3] === 'ADJ' && /^(NOUN|PROPN)$/.test(bef[nj - 1][3])) nj--;
+        if (!/^(NOUN|PROPN)$/.test(bef[nj][3]) || QW.test(w(bef[nj - 1]))) break;
+        j = nj; i0 = cs(j);
+      }
+      N = txt.slice(bef[i0][0], Lend);
     }
-    if (L && L[3] === 'PRON' && /^(cela|ceci|ça|tout|chacun|personne|rien|celui|celle|ceux|celles)$/i.test(w(L))) N = txt.slice(L[0], L[1]);
+    if (third && L && L[3] === 'PRON' && /^(cela|ceci|ça|tout|chacun|personne|rien|celui|celle|ceux|celles)$/i.test(w(L))) N = txt.slice(L[0], L[1]);
+    if (N) {   // 顯示用：疑問詞和動詞之間整段（l'un des interlocuteurs、changer de prénom、l'exposition sur Monet），太長才退回名詞片語
+      const QRE = /(?:^|[\s'’,])((?:(?:à|a|de|dans|pour|par|sur|avec|en|selon|vers)\s+)?(?:quel|quelle|quels|quelles)\s+\S+(?:\s+(?:de|d['’])\s*\S+)?|(?:(?:à|a|de|en|sur|vers|par|pour|avec)\s+)?(?:quoi|qui)|pourquoi|comment|où|quand|combien(?:\s+de\s+\S+)?|que|qu['’])(?=[\s'’]|$)/gi;
+      let qe = -1, mm; while ((mm = QRE.exec(clause))) qe = mm.index + mm[0].length;
+      const N2 = (qe >= 0 ? clause.slice(qe) : clause).replace(/^\s*[B-Z]\s+(?=\S)/, '')
+        .replace(/(?:\s*\b(?:ne|n['’]|se|s['’]|y|en|le|la|les|lui|leur))+\s*$/i, '').trim();
+      if (N2 && N2.length <= 70 && N2.indexOf(N.split(' ').pop()) >= 0) N = N2;
+      else if (!N2) N = '';
+    }
     return [N ? 'Q-complex' : 'Q-simple', N];
   }
   if (/^(nous|vous|tu)$/.test(sj) && isImp) return ['IMP'];

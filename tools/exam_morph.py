@@ -88,6 +88,50 @@ def fix_inv(tok, text, nlp):
             if not (prev and prev[1] == a and text[prev[0]:prev[1]].lower() == 'rendez'):
                 t = [a, b, '', 'PRON', '']
         out.append(t)
+    # 12-10：spaCy 把 -tu／-elles 拆成「-」＋「tu」（連字號被丟掉、tu 還被標成名詞）→ 主詞片段接回連字號，動詞照正常語序重判
+    out2 = []
+    for i, t in enumerate(out):
+        a, b = t[0], t[1]
+        if out2 and a >= 1 and text[a - 1] == '-' and out2[-1][1] == a - 1 and re.match(r'^(?:il|elle|on|ils|elles|je|tu|nous|vous|ce)$', text[a:b], re.I) \
+                and text[out2[-1][0]:out2[-1][1]].lower() not in ('rendez', 'peut', 'c', 'est') and not (b < len(text) and text[b] == '-'):
+            prev = out2[-1]; w = text[prev[0]:prev[1]]
+            if prev[3] not in ('VERB', 'AUX') or not prev[4]:
+                r = reverb(w, text[a:b].lower(), nlp)
+                if r: out2[-1] = [prev[0], prev[1]] + r
+            if out2[-1][3] in ('VERB', 'AUX'):
+                out2.append([a - 1, b, '', 'PRON', '']); continue
+        out2.append(t)
+    out = out2
+    # 12-10：倒裝的動詞時態被標錯（Avez-vous 標成命令式、accepte-t-elle 標成虛擬式）→ 照「主詞＋動詞」語序重判
+    #   只改：主詞是 il／elle／on／ils／elles／je／tu／ce（不可能是命令句），或 -nous／-vous 但同句以 ? 收尾
+    for i, t in enumerate(out):
+        nx = out[i + 1] if i + 1 < len(out) else None
+        if not nx or nx[0] != t[1] or t[3] not in ('VERB', 'AUX') or (t[4] or '').startswith('Aux@'): continue
+        pw = text[nx[0]:nx[1]]
+        if pw.lower() == '-t' and i + 2 < len(out): pw = '-t' + text[out[i + 2][0]:out[i + 2][1]]
+        m = re.match(r'^-(?:t-)?(il|elle|on|ils|elles|je|tu|nous|vous|ce)$', pw, re.I)
+        if not m: continue
+        sj = m.group(1).lower(); f = t[4] or ''
+        if sj in ('nous', 'vous'):
+            k = nx[1]
+            while k < len(text) and text[k] not in '.!?…？\n': k += 1
+            if not (k < len(text) and text[k] in '?？') or not f.startswith('Imp.'): continue
+        elif not re.match(r'^(Imp|Sub)\.', f): continue
+        if text[t[0]:t[1]].lower() in ('soit', 'soient', 'fût', 'fussent', 'dût', 'dussent'): continue   # 讓步倒裝本來就是虛擬式
+        r = reverb(text[t[0]:t[1]], sj, nlp)
+        if r and r[2] and r[2].startswith(('Ind.', 'Cnd.')): out[i] = [t[0], t[1], r[0] or t[2], r[1], r[2]]
+        else: out[i] = t[:4] + [re.sub(r'^(Imp|Sub)\.', 'Ind.', f)]                 # 倒裝不會是命令式／虛擬式（形態相同，改直陳式）
+    # 倒裝的人稱一律照後面的主詞（spaCy 常把 tu vas 標成第一人稱）
+    PN = {'je': '1.S', 'tu': '2.S', 'il': '3.S', 'elle': '3.S', 'on': '3.S', 'ce': '3.S', 'nous': '1.P', 'vous': '2.P', 'ils': '3.P', 'elles': '3.P'}
+    for i, t in enumerate(out):
+        nx = out[i + 1] if i + 1 < len(out) else None
+        if not nx or nx[0] != t[1] or t[3] not in ('VERB', 'AUX'): continue
+        pw = text[nx[0]:nx[1]]
+        if pw.lower() == '-t' and i + 2 < len(out): pw = '-t' + text[out[i + 2][0]:out[i + 2][1]]
+        m = re.match(r'^-(?:t-)?(il|elle|on|ils|elles|je|tu|nous|vous|ce)$', pw, re.I)
+        f = t[4] or ''
+        if not m or not re.match(r'^(Ind|Cnd)\.', f): continue
+        out[i] = t[:4] + [re.sub(r'\.\d\.[SP]$|$', '.' + PN[m.group(1).lower()], f, count=1)]
     # 11-23：「je n'en revenais pas」spaCy 標成第三人稱 → -ais 結尾不可能是 il／elle，看前面三個字有沒有 je／tu
     for i, t in enumerate(out):
         w = text[t[0]:t[1]].lower(); m = re.match(r'^(Ind\.Imp|Ind\.Pres|Cnd\.Pres|Ind\.Fut)\.3\.S$', t[4] or '')
