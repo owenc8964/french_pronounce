@@ -325,7 +325,7 @@ makeDrill({
   title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
-  acts: [{ btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
+  acts: [{ btn: '🧭 問句脈絡', call: 'T2PATH.open()' }, { btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
   refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
     hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
     groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
