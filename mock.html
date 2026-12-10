@@ -1524,6 +1524,96 @@ function hardBreaks(text) {
   return H;
 }
 const ROW_SEP = '\u0001';
+/* 12-10 倒裝說明分類（搬自 tools/tmp_q81_inversion_classify.js，草稿 drafts/倒裝說明替換文案草稿_2026-11-26.md）
+   舊版一律講「倒裝問句」：祈使句 Envoyez-nous 被說成「＝nous envoyez」、插入句 dit-il、句首副詞 Aussi faut-il 都被說成問句。
+   回傳 [類型, 名詞主詞]；類型：Q-simple／Q-complex／Q-estceque／Q-nestcepas／IMP／INC／ADV／CONC／NESC／CMP／OTH */
+const INV_SAY = new Set(('dire expliquer ajouter avouer poursuivre lancer répondre déclarer affirmer préciser souligner raconter confier ' +
+  'estimer indiquer conclure rappeler exclamer demander interroger sembler paraître lire écrire noter observer insister répliquer ' +
+  'assurer reconnaître admettre constater remarquer résumer commenter ironiser sourire plaisanter murmurer continuer reprendre ' +
+  'juger penser croire annoncer témoigner prévenir regretter détailler s\'exclamer s\'interroger ' +
+  'analyser nuancer conseiller avertir confirmer signaler rire soupirer s\'amuser s\'étonner étonner lâcher marteler ' +
+  'rapporter relever énumérer argumenter défendre protester entendre répéter souffler').split(/\s+/));
+const INV_ADV = /(?:^|[,;:]\s*|\b(?:et|mais|or|donc)\s+)(peut-être|peut-etre|sans doute|sans aucun doute|aussi|ainsi|à peine|a peine|encore|du moins|au moins|tout au plus|rarement|toujours|en vain|à plus forte raison|tout juste|de même|difficilement|probablement)\b[^.!?…]*$/i;
+const INV_IND = new Set('avez avons êtes sommes pouvez pouvons voulez voulons savez savons devez devons connaissez pensez croyez trouvez'.split(' '));
+const INV_CONC = new Set('soit soient fût fussent dût dussent'.split(' '));
+function invIsB(txt, i) { return (/[.!?…？]/.test(txt[i]) && !(txt[i] === '.' && /(?:^|[\s(])(?:M|Mme|Mlle|Dr|St|etc)$/.test(txt.slice(Math.max(0, i - 5), i)))) || (txt[i] === '\n' && /^\s*[–—-]/.test(txt.slice(i + 1, i + 4))); }
+/* 原文標點錯（漏問號、多句號）分類工具判不準的幾處，人工指定（草稿第三節第 9 類）；'' ＝不顯示說明（逐字稿糊掉） */
+const INV_FIX = [[/l'autre et est-ce obligatoire/, 'Q-simple'], [/le prix n'est-il pas/, 'Q-complex', 'le prix'], [/Luxembourg ne serait-il pas tant/, ''],
+  [/s'intitule Faut-il/, 'Q-simple'], [/Parfait\. ?Suivez-vous/, 'Q-simple'], [/tout ça me semble-t-il est/, 'INC'], [/Se condamne-t-il/, 'ADV']];
+function invClassify(txt, a, vEnd, end, sj, tok, ti) {
+  const near = txt.slice(Math.max(0, a - 40), end + 20);
+  for (const f of INV_FIX) if (f[0].test(near) && f[0].exec(near).index <= a - Math.max(0, a - 40) && f[0].exec(near).index + f[0].exec(near)[0].length >= end - Math.max(0, a - 40)) return f[1] ? [f[1], f[2]] : ['CMP'];
+  const t0 = tok[ti], sf = txt.slice(a, end), v = txt.slice(a, vEnd), lsf = sf.toLowerCase(), lv = v.toLowerCase();
+  let s = a; while (s > 0 && !invIsB(txt, s - 1)) s--;
+  let k = end; while (k < txt.length && !invIsB(txt, k)) k++;
+  const endCh = k < txt.length ? (txt[k] === '？' ? '?' : txt[k]) : '';
+  const pre = txt.slice(s, a);
+  const preTrim = pre.replace(/(?:\b(?:se|s'|ne|n'|me|m'|te|t'|nous|vous|le|la|les|l'|lui|leur|y|en)\s*)+$/i, '').replace(/\s+$/, '');
+  const after = txt.slice(end, end + 30);
+  if (lsf === 'rendez-vous' || txt[end] === '-' || txt[a - 1] === '-') return ['CMP'];
+  if (sj === 'ce' && /^est$/i.test(v)) {
+    if (/n['’]\s*$/i.test(pre) && /^\s+pas\b/i.test(after)) return ['Q-nestcepas'];
+    if (/^\s+qu/i.test(after)) return ['Q-estceque'];
+  }
+  if (/^serait$/i.test(v) && sj === 'ce' && /\bne\s*$/i.test(pre) && /^\s+qu/i.test(after)) return ['NESC'];
+  let lem = String(t0[2] || '').toLowerCase();
+  if (/^(avoir|être)$/.test(lem)) { const nx = tok[ti + (/-t-/i.test(sf) ? 3 : 2)]; if (nx && INV_SAY.has(String(nx[2]).toLowerCase())) lem = String(nx[2]).toLowerCase(); }
+  const say = INV_SAY.has(lem) || INV_SAY.has(lv);
+  const quoteBefore = /[«»"”“–—]\s*,?$/.test(preTrim), commaBefore = preTrim.slice(-1) === ',';
+  const nv = /^(nous|vous)$/.test(sj);
+  if (!nv && quoteBefore && (say || endCh !== '?')) return ['INC'];
+  if (!nv && commaBefore && say && endCh !== '?') return ['INC'];
+  if (!nv && say && endCh !== '?' && /^\s*[.,]/.test(txt.slice(end, end + 3))) return ['INC'];
+  const PRE = pre.trim();
+  if (endCh !== '?' && INV_CONC.has(lv)) return ['CONC'];
+  if (endCh !== '?' && INV_ADV.test(PRE)) return ['ADV', INV_ADV.exec(PRE)[1]];
+  const clause = PRE.replace(/^.*[,:;]\s*/, '').replace(/^[«»"“”'\s]+/, '').replace(/^.*[»”"]\s*$/, '');
+  const qStart = /^(?:(?:mais|et|alors|donc)\s+)?(?:que|qu['’]|pourquoi|comment|où|quand|combien|quel\w*|lequel|laquelle|à quel\w*|dans quel\w*|pour quel\w*|de quel\w*)/i.test(clause);
+  const qBefore = /(?:^|[\s'’])(?:que|qu['’](?:\s*en)?|pourquoi|comment|où|quand|combien)\s*(?:(?:se|s['’]|ne|n['’]|y|en|le|la|les|lui|leur|vous|nous)\s*)*$/i.test(clause);
+  const isImp = nv && !INV_IND.has(lv) && !/(iez|ait)$|^.{3,}ais$/i.test(lv) && !(/ions$/i.test(lv) && endCh !== '!');
+  const vStart = clause === '' && !isImp;
+  if (endCh === '?' || (!isImp && (qStart || qBefore || vStart))) {
+    const bef = tok.filter(x => x[1] <= a && x[0] >= a - clause.length - 2 && !/^(ADV|PART)$/.test(x[3]) && !/^(ne|n'|pas|se|s')$/i.test(txt.slice(x[0], x[1])));
+    let L = bef[bef.length - 1], L2 = bef[bef.length - 2], L3 = bef[bef.length - 3];
+    if (L && L[3] === 'ADJ' && L2 && /^(NOUN|PROPN)$/.test(L2[3])) { L = L2; L2 = L3; L3 = bef[bef.length - 4]; }
+    const w = x => x ? txt.slice(x[0], x[1]).toLowerCase() : '';
+    let N = '';
+    if (L && /^(NOUN|PROPN)$/.test(L[3]) && !/^(diable|question|selon)$/i.test(w(L)) && !/^(quel|quelle|quels|quelles|combien|lequel|laquelle)$/.test(w(L2)) &&
+        !(/^(de|d')$/.test(w(L2)) && /^(combien|beaucoup|peu|trop|plus|moins)$/.test(w(L3)))) {
+      // 名詞主詞：往前帶上限定詞／形容詞（la femme、cet homme）
+      let i0 = bef.indexOf(L); while (i0 > 0 && bef[i0 - 1][3] === 'ADJ') i0--; if (i0 > 0 && bef[i0 - 1][3] === 'DET') i0--;
+      N = txt.slice(bef[i0][0], L[1]);
+    }
+    if (L && L[3] === 'PRON' && /^(cela|ceci|ça|tout|chacun|personne|rien|celui|celle|ceux|celles)$/i.test(w(L))) N = txt.slice(L[0], L[1]);
+    return [N ? 'Q-complex' : 'Q-simple', N];
+  }
+  if (/^(nous|vous|tu)$/.test(sj) && isImp) return ['IMP'];
+  if (INV_CONC.has(lv)) return ['CONC'];
+  return ['OTH'];
+}
+/* 說明文字：info＝sf|v|sj|類型|名詞主詞 */
+function invExplain(info) {
+  const [sf, v, sj, typ, N] = info.split('|'), lv = v.toLowerCase(), B = '<b>' + esc(sf) + '</b>';
+  const flat = sj === 'ce' ? (/^[aeiouéèêh]/i.test(lv) ? "c'" + lv : 'ce ' + lv) : sj === 'je' && /^[aeiouéèêh]/i.test(lv) ? "j'" + lv : sj + ' ' + lv;
+  let t;
+  switch (typ) {
+    case 'Q-simple': t = '倒裝問句：' + B + '＝' + esc(flat) + '。問句的寫法之一：主詞代名詞放到動詞後面、用連字號接起來（比 est-ce que 正式）'; break;
+    case 'Q-complex': t = '倒裝問句（名詞主詞）：' + B + '。主詞是前面的 <b>' + esc(N || '名詞') + '</b>，它沒有搬家；動詞後面的 -' + esc(sj) + ' 只是把主詞<b>再說一次</b>，問句才這樣寫，不用另外翻'; break;
+    case 'Q-estceque': t = '<b>est-ce que</b>＝問句開頭的記號，整塊不用翻（est-ce 是 c\'est 倒過來）；後面照一般順序：主詞＋動詞。qu\'est-ce que＝什麼（受詞）、qu\'est-ce qui＝什麼（主詞）'; break;
+    case 'Q-nestcepas': t = '<b>n\'est-ce pas</b>＝放在句尾的「不是嗎／對吧」，整塊記，不用拆'; break;
+    case 'IMP': t = '命令句：' + B + '＝命令「' + esc(lv) + '」＋ -' + esc(sj) + '。這裡的 ' + esc(sj) + ' <b>不是主詞</b>，是受詞或反身代名詞（命令句的代名詞放在動詞後面，用連字號接）。不是問句'; break;
+    case 'INC': t = '插入句：' + B + '＝' + esc(flat) + '（「某人說／似乎…」）。引述的話後面或句子中間插一句「誰說」時，主詞放到動詞後面。<b>不是問句</b>'; break;
+    case 'ADV': t = '書面語倒裝：' + B + '＝' + esc(flat) + '。句子開頭是 peut-être、ainsi、aussi、à peine、encore、sans doute 這類副詞時，主詞放到動詞後面（名詞主詞就用代名詞再說一次）。<b>不是問句</b>；口語常不倒' +
+      (/^aussi$/i.test(N || '') ? '。⚠️ <b>aussi 在句首＝「所以」</b>，不是「也」' : ''); break;
+    case 'CONC': t = '讓步：' + B + '（虛擬式）＝「不管多…／就算…」，如 aussi belles soient-elles＝不管她們多美。不是問句'; break;
+    case 'NESC': t = '<b>ne serait-ce que</b>＝固定片語「哪怕只是…／光是…」，整塊記（serait-ce＝ce serait），不是問句'; break;
+    default: t = '倒裝：' + B + '＝' + esc(flat) + '（主詞放到動詞後面）';
+  }
+  if (/-t-/i.test(sf)) t += '；中間的 <b>-t-</b> 沒有意思，只是好念：動詞<b>拼字</b>以 -e 或 -a 結尾、後面接 il／elle／on 時就加（問句、插入句、副詞開頭都一樣）';
+  else if (/d$/i.test(lv) && /^(il|elle|on)$/.test(sj)) t += '；這裡的 <b>d</b> 唸 [t]，所以不用再加 -t-';
+  if (sj === 'je' && lv === 'puis') t += '；平常說 je peux，倒裝問句時要用 <b>puis</b>（不說 peux-je）';
+  return t;
+}
 function frTokHtml(text, tok, reflow, lined) {   // lined：資料已經標好分段（潤飾時一人一段），換行全照資料
   text = String(text || '');
   if (reflow === 'rows') {                     // 回傳用 ROW_SEP 分開的一段一段
@@ -1544,7 +1634,10 @@ function frTokHtml(text, tok, reflow, lined) {   // lined：資料已經標好�
     let w1 = text.slice(n1[0], n1[1]), grp = [ti, ti + 1], end = n1[1];
     if (/^-t$/i.test(w1)) { const n2 = tok[ti + 2]; if (!n2 || n2[0] !== n1[1]) return; w1 = '-t' + text.slice(n2[0], n2[1]); grp.push(ti + 2); end = n2[1]; }
     const m = /^-(?:t-)?(il|elle|on|ils|elles|je|tu|nous|vous|ce)$/i.exec(w1); if (!m) return;
-    const info = text.slice(t[0], end) + '|' + text.slice(t[0], t[1]) + '|' + m[1].toLowerCase();
+    const sj = m[1].toLowerCase(); let cl = ['OTH'];
+    try { cl = invClassify(text, t[0], t[1], end, sj, tok, ti); } catch (e) {}
+    if (cl[0] === 'CMP') return;
+    const info = [text.slice(t[0], end), text.slice(t[0], t[1]), sj, cl[0], String(cl[1] || '').replace(/\|/g, ' ')].join('|');
     grp.forEach(k => { INV[k] = info; });
   });
   let h = '', pos = 0;
@@ -1711,9 +1804,8 @@ function wordPopShow(el) {
   if (f.startsWith('Aux@')) ten = '助動詞，跟後面的「' + esc(el.dataset.h || '') + '」一起組成：' + morphZh(f.slice(f.indexOf('|') + 1));
   else ten = morphZh(f);
   /* 11-23 Owen：「tire-t-il 不是專有名詞，應該是 tire il 的那個文法」→ 倒裝問句講清楚 */
-  if (el.dataset.inv) { const [sf, v, sj] = el.dataset.inv.split('|');
-    ten = (ten ? ten + '<br>' : '') + '倒裝問句：<b>' + esc(sf) + '</b>＝' + esc(sj === 'ce' ? 'c\'' + v.toLowerCase() : sj + ' ' + v.toLowerCase()) +
-      '（問句把主詞搬到動詞後面）' + (/-t-/i.test(sf) ? '；中間的 <b>-t-</b> 沒有意思，只是兩個母音碰在一起時加來好念的' : ''); }
+  /* 12-10：先分類（問句／命令句／插入句／副詞開頭…）再說明，見 invExplain */
+  if (el.dataset.inv) ten = (ten ? ten + '<br>' : '') + invExplain(el.dataset.inv);
   const blk = el.closest('p'), sent = sentOf(el);
   const key = String(l).toLowerCase() + '|' + p, P = blk.dataset;
   const row = { ts: Date.now(), w, lemma: l, pos: p, f, zh: glossOf(l, p), test: P.t, q: +P.q, skill: P.k, res: P.r, sent };
