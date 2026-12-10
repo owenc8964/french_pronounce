@@ -811,6 +811,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 </div>
 
 <script src="assets/tcf/exam/index.js"></script>
+<script src="assets/tcf/exam/private_text.js"></script>   <!-- 考題／Lucas 原文片段（不進 git）；檔案不在也能跑 -->
 <script src="mock_lucas.js"></script>
 <script src="assets/tcf/exam/cues.js"></script>
 <script src="tcf_phrases.js"></script>
@@ -1539,10 +1540,7 @@ const INV_IND = new Set('avez avons êtes sommes pouvez pouvons voulez voulons s
 const INV_CONC = new Set('soit soient fût fussent dût dussent'.split(' '));
 function invIsB(txt, i) { return (/[.!?…？]/.test(txt[i]) && !(txt[i] === '.' && /(?:^|[\s(])(?:M|Mme|Mlle|Dr|St|etc)$/.test(txt.slice(Math.max(0, i - 5), i)))) || (txt[i] === '\n' && /^\s*[–—-]/.test(txt.slice(i + 1, i + 4))); }
 /* 原文標點錯（漏問號、多句號）分類工具判不準的幾處，人工指定（草稿第三節第 9 類）；'' ＝不顯示說明（逐字稿糊掉） */
-const INV_FIX = [[/l'autre et est-ce obligatoire/, 'Q-simple'], [/le prix n'est-il pas/, 'Q-complex', 'le prix'], [/Luxembourg ne serait-il pas tant/, ''],
-  [/s'intitule Faut-il/, 'Q-simple'], [/Parfait\. ?Suivez-vous/, 'Q-simple'], [/tout ça me semble-t-il est/, 'INC'], [/Se condamne-t-il/, 'ADV'], [/les gens cultivés doivent-ils/, 'Q-complex', 'les gens cultivés'],
-  [/quel sujet économique la rubrique porte-t-elle/, 'Q-complex', 'la rubrique'],
-  [/l'ouverture des magasins le dimanche aurait-elle/, 'Q-complex', "l'ouverture des magasins le dimanche"]];
+const INV_FIX = (window.TCF_INV_FIX || []).map(f => [new RegExp(f[0])].concat(f.slice(1)));   // 12-10：原文片段放在不上傳的 assets/tcf/exam/private_text.js
 function invClassify(txt, a, vEnd, end, sj, tok, ti) {
   const near = txt.slice(Math.max(0, a - 40), end + 20);
   for (const f of INV_FIX) if (f[0].test(near) && f[0].exec(near).index <= a - Math.max(0, a - 40) && f[0].exec(near).index + f[0].exec(near)[0].length >= end - Math.max(0, a - 40)) return f[1] ? [f[1], f[2]] : ['CMP'];

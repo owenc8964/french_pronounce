@@ -369,14 +369,7 @@ makeDrill({
     ['yn', '是不是、會不會', 'Est-ce que… ／直接用語調', 'yn', /./]];
   const BY = {}; TAGS.forEach(t => { BY[t[0]] = t; });
   /* 12-03 Owen：「標題也改成法文」→ 每個標題都是從 Lucas 那題的法文題目裡摘出來的詞組（不是另外造句），中文標題縮小放旁邊 */
-  const FRT = { s42c0e2: 'Un séjour touristique à Ottawa', sba3d8d: 'Une ville pour un week-end', s352cdd: 'Des cours de théâtre',
-    s819730: 'Un club de randonnée', s3e98c3: 'Garder ma fille de 3 ans', sfb2266: 'Les magasins les plus proches',
-    sa72702: 'Les transports publics', s6c01c8: 'Louer un logement', s1b1fd3: 'Mettre votre appartement en location',
-    sde72ff: 'Louer une voiture pour les vacances', s1959c0: 'Une voiture en vente', s1ab692: 'Le télétravail',
-    s49fe9b: 'Des questions sur l’entreprise', sa44ee9: 'Poursuivre ses études au Canada', sa69c57: 'Une compétition sportive',
-    sa67011: 'Un film au cinéma', sed061b: 'Un article sur un livre', sda3662: 'Commencer une série',
-    sc7564c: 'La cuisine à domicile', s5e170c: 'Le rythme du travail au Canada', sf47fe2: 'S’installer au Québec',
-    s18b063: 'Un cadeau d’anniversaire', s59719f: 'Chercher des parents à l’aéroport' };
+  const FRT = window.LT2_FRT || {};   // 12-10：Lucas 題目摘出的法文標題放在不上傳的 assets/tcf/exam/private_text.js
   const frT = it => FRT[it.id] || it.title;
   const tagOf = fr => TAGS.find(t => t[4].test(String(fr).split('?')[0].trim()))[0];
   const app = () => document.getElementById('t2App');
