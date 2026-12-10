@@ -397,7 +397,7 @@ const GRAM_POINTS = [
       why:'寫作和閱讀很常把「誰怎麼樣」濃縮成一個名詞：Il est patient → sa patience。字尾沒有規則可循（老師：lent 不會變 lente，是 la lenteur），只能一個一個記；但記住常見字尾，看到生字就能反推它從哪個形容詞來。',
       points:[
         '-té／-ité：bon → la bonté、actif → l\'activité、rapide → la rapidité、beau → la beauté',
-        '-eur：lent → la lenteur｜-ise：franc → la franchise｜-isme／-iste：humain → l\'humanisme、l\'humaniste',
+        '-eur：lent → la lenteur｜-ise：franc → la franchise｜-isme／-iste：humain → l\'humanisme、l\'humaniste（⚠️ -isme 是陽性，例外）',
         '-ance／-ence：tolérant → la tolérance、intelligent → l\'intelligence',
         '-esse：gentil → la gentillesse、souple → la souplesse、fin → la finesse（⚠️ 不是 finalité）',
         '-itude：exact → l\'exactitude、seul → la solitude｜-tion：concentré → la concentration',

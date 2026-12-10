@@ -28741,7 +28741,7 @@ const CHUNKS = [
   "lesson": 55,
   "fr": "Il n'y a pas foule.",
   "zh": "沒什麼人。",
-  "note": "⭐ 老師打在截圖上"
+  "note": "⭐ 老師打在截圖上；固定說法不加冠詞（Il n'y a pas de foule 也對）"
  },
  {
   "id": "L55_En_France_à_la_station_s",
@@ -29006,8 +29006,8 @@ const CHUNKS = [
   "id": "L55_verbaliser",
   "lesson": 55,
   "fr": "verbaliser",
-  "zh": "開罰單",
-  "note": "v.｜⭐ 你猜成「講出來」"
+  "zh": "開罰單；也有「用言語說出來」",
+  "note": "v.｜⭐ 你猜的「講出來」是另一個意思，這篇是開罰單"
  },
  {
   "id": "L55_davantage",
@@ -29133,7 +29133,7 @@ const CHUNKS = [
   "lesson": 55,
   "fr": "l'humanisme",
   "zh": "人文主義",
-  "note": "humain → -isme"
+  "note": "n.m.｜humain → -isme（-isme 是陽性，例外）"
  },
  {
   "id": "L55_la_tolérance",
@@ -29224,7 +29224,7 @@ const CHUNKS = [
   "lesson": 55,
   "fr": "l'aménagement urbain",
   "zh": "都市規劃",
-  "note": "n.m.｜≈ la disposition"
+  "note": "n.m.｜課本同一組詞：la disposition 配置（不是同義）"
  },
  {
   "id": "L55_l_espace_public",
@@ -29273,7 +29273,7 @@ const CHUNKS = [
   "lesson": 55,
   "fr": "la foule",
   "zh": "人群",
-  "note": "n.f.｜比 le monde 多"
+  "note": "n.f.｜課本：＝le monde；老師：foule 人更多"
  },
  {
   "id": "L55_le_bouchon",
@@ -29321,8 +29321,8 @@ const CHUNKS = [
   "id": "L55_le_cabinet_médical",
   "lesson": 55,
   "fr": "le cabinet médical",
-  "zh": "聯合診所",
-  "note": "n.m.｜"
+  "zh": "診所",
+  "note": "n.m.｜一位醫生的也叫 cabinet；牙醫診所＝le cabinet dentaire"
  },
  {
   "id": "L55_le_petit_commerce",
@@ -29609,7 +29609,7 @@ const CHUNKS = [
   "lesson": 56,
   "fr": "un Ehpad",
   "zh": "有醫療照護的養老院",
-  "note": "n.m.｜⚠️ 老師說 une"
+  "note": "n.m.｜⚠️ 逐字稿一處聽成 une，不確定"
  },
  {
   "id": "L56_enlever_quelqu_un",
@@ -29693,7 +29693,7 @@ const CHUNKS = [
   "lesson": 56,
   "fr": "les soins",
   "zh": "照顧",
-  "note": "n.m.pl.｜老師：不是醫療"
+  "note": "n.m.pl.｜這篇是家人的照顧；也可以是醫療護理（les soins dentaires）"
  },
  {
   "id": "L56_une_chute",
@@ -29840,84 +29840,84 @@ const CHUNKS = [
   "lesson": 56,
   "fr": "la veille",
   "zh": "前一天",
-  "note": "hier"
+  "note": "以現在為準＝hier"
  },
  {
   "id": "L56_ce_jour_là",
   "lesson": 56,
   "fr": "ce jour-là",
   "zh": "那一天",
-  "note": "aujourd'hui"
+  "note": "以現在為準＝aujourd'hui"
  },
  {
   "id": "L56_le_lendemain",
   "lesson": 56,
   "fr": "le lendemain",
   "zh": "隔天",
-  "note": "demain"
+  "note": "以現在為準＝demain"
  },
  {
   "id": "L56_le_surlendemain",
   "lesson": 56,
   "fr": "le surlendemain",
   "zh": "再隔一天",
-  "note": "après-demain（老師補的）"
+  "note": "以現在為準＝après-demain（老師補的）"
  },
  {
   "id": "L56_la_semaine_précédente",
   "lesson": 56,
   "fr": "la semaine précédente",
   "zh": "前一週",
-  "note": "la semaine dernière"
+  "note": "以現在為準＝la semaine dernière"
  },
  {
   "id": "L56_la_semaine_d_avant",
   "lesson": 56,
   "fr": "la semaine d'avant",
   "zh": "前一週",
-  "note": "la semaine dernière"
+  "note": "以現在為準＝la semaine dernière"
  },
  {
   "id": "L56_cette_semaine_là",
   "lesson": 56,
   "fr": "cette semaine-là",
   "zh": "那一週",
-  "note": "cette semaine"
+  "note": "以現在為準＝cette semaine"
  },
  {
   "id": "L56_la_semaine_suivante",
   "lesson": 56,
   "fr": "la semaine suivante",
   "zh": "下一週",
-  "note": "la semaine prochaine"
+  "note": "以現在為準＝la semaine prochaine"
  },
  {
   "id": "L56_la_semaine_d_après",
   "lesson": 56,
   "fr": "la semaine d'après",
   "zh": "下一週",
-  "note": "la semaine prochaine"
+  "note": "以現在為準＝la semaine prochaine"
  },
  {
   "id": "L56_le_mois_précédent",
   "lesson": 56,
   "fr": "le mois précédent",
   "zh": "前一個月",
-  "note": "le mois dernier"
+  "note": "以現在為準＝le mois dernier"
  },
  {
   "id": "L56_le_mois_suivant",
   "lesson": 56,
   "fr": "le mois suivant",
   "zh": "下一個月",
-  "note": "le mois prochain"
+  "note": "以現在為準＝le mois prochain"
  },
  {
   "id": "L56_l_année_précédente",
   "lesson": 56,
   "fr": "l'année précédente",
   "zh": "前一年",
-  "note": "l'année dernière"
+  "note": "以現在為準＝l'année dernière"
  },
  {
   "id": "L56_le_boulot",
@@ -30035,8 +30035,8 @@ const CHUNKS = [
   "id": "L56_une_pension",
   "lesson": 56,
   "fr": "une pension",
-  "zh": "付費寄宿",
-  "note": "n.f.｜住別人家，不是旅館"
+  "zh": "民宿、家庭式小旅館",
+  "note": "n.f.｜比 hôtel 小、常含餐；老師講成住別人家"
  },
  {
   "id": "L56_demander_l_hospitalité",
@@ -30072,5 +30072,19 @@ const CHUNKS = [
   "fr": "rejoindre Istanbul",
   "zh": "到達伊斯坦堡",
   "note": "v.｜"
+ },
+ {
+  "id": "L56_le_mois_d_avant",
+  "lesson": 56,
+  "fr": "le mois d'avant",
+  "zh": "前一個月",
+  "note": "以現在為準＝le mois dernier"
+ },
+ {
+  "id": "L56_le_mois_d_après",
+  "lesson": 56,
+  "fr": "le mois d'après",
+  "zh": "下一個月",
+  "note": "以現在為準＝le mois prochain"
  }
 ];
