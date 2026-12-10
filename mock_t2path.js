@@ -58,11 +58,48 @@ const MOVES = [
   { id: 'D', name: '確認', when: '對方給了數字、條件、規定 → 用自己的話說一遍確認', pat: 'Donc, …, c\'est ça ?' },
   { id: 'E', name: '反應＋換下一塊', when: '這一塊問完了 → 先回一句，再換話題', pat: 'D\'accord ! Et pour … ?' }];
 const typeOf = op => TYPES.find(t => t.ops.includes(op));
+/* ── 換個說法（12-10：官方評「詞彙與句型的廣度」和「符合情境」；網路上唯一一致的建議是句型要有變化）──
+   每個開頭 2 個替代說法，標「客氣」（對店員、仲介、櫃台用 vous）或「口語」（對朋友）；全部是 Claude 依文法組的
+   ⛔ 不追倒裝（官方沒要求、Lucas 說不用），Y a-t-il 這種固定小塊例外 */
+const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+const qu = gn => ({ ms: 'quel est', fs: 'quelle est', mp: 'quels sont', fp: 'quelles sont' })[gn];
+const pl = gn => /p$/.test(gn);
+const si = cl => /^ils?\b/.test(cl) ? "s'" + cl : 'si ' + cl;
+const tuOr = (who, v, t) => who === 'tu' ? t : v;
+const ALTS = {
+  Q1: (th, gn, who) => [['客氣', `Je voudrais savoir ${qu(gn)} ${th}.`], ['客氣', `${tuOr(who, 'Pourriez-vous', 'Tu pourrais')} me dire ${qu(gn)} ${th} ?`]],
+  Q2: (th, gn, who) => [['客氣', `Je voudrais savoir ce qu'il y a comme ${th}.`], ['也可以', `Il y a quoi comme ${th} ?`]],
+  C1: (th, gn) => [['客氣', `Je voudrais savoir combien ${pl(gn) ? 'coûtent' : 'coûte'} ${th}.`], ['口語', `Ça coûte combien, ${th} ?`]],
+  C2: (th, gn, who) => [['客氣', `Je voudrais savoir combien de ${th} il y a.`.replace(/de ([aeiouyhâéèêîô])/i, "d'$1")], ['客氣', `${tuOr(who, 'Pourriez-vous', 'Tu pourrais')} me dire combien de ${th} il y a ?`.replace(/de ([aeiouyhâéèêîô])/i, "d'$1")]],
+  C3: (th, gn) => [['客氣', `Je voudrais savoir combien de temps ${pl(gn) ? 'durent' : 'dure'} ${th}.`], ['口語', `Ça dure combien de temps, ${th} ?`]],
+  M1: (th, gn, who) => [['客氣', `Comment est-ce qu'on peut ${th} ?`], ['客氣', `${tuOr(who, 'Pourriez-vous', 'Tu pourrais')} m'expliquer comment ${th} ?`]],
+  E1: (th, gn) => [['客氣', `Je voudrais savoir comment ${pl(gn) ? 'sont' : 'est'} ${th}.`], ['口語', `${cap(th)}, c'est comment ?`]],
+  O1: (th, gn) => [['客氣', `Je voudrais savoir où ${pl(gn) ? 'se trouvent' : 'se trouve'} ${th}.`], ['口語', `${cap(th)}, c'est où ?`]],
+  O2: (th, gn, who) => [['客氣', `${tuOr(who, 'Pourriez-vous', 'Tu pourrais')} me dire où on peut ${th} ?`], ['口語', `On peut ${th} où ?`]],
+  W1: th => [['也可以', `Quand est ${th} ?`]],
+  W2: (th, gn) => [['也可以', `À quelle heure ${pl(gn) ? 'sont' : 'est'} ${th} ?`]],
+  R1: (th, gn, who) => [['客氣', `Je voudrais savoir qui ${pl(gn) ? 'sont' : 'est'} ${th}.`], ['客氣', `${tuOr(who, 'Pourriez-vous', 'Tu pourrais')} me dire qui ${pl(gn) ? 'sont' : 'est'} ${th} ?`]],
+  P1: th => [['客氣', `Je voudrais savoir pourquoi ${th}.`]],
+  Y1: th => [['口語', `Il y a ${th} ?`], ['也可以', `Y a-t-il ${th} ?`]],
+  Y2: th => [['口語', `On peut ${th} ?`], ['客氣', `Est-ce qu'il est possible ${/^[aeiouyhâéèêîô]/i.test(th) ? "d'" : 'de '}${th} ?`]],
+  Y3: th => [['口語', `${cap(th)} ?`], ['客氣', `Je voudrais savoir ${si(th)}.`]],
+};
+const alts = (it, who) => (ALTS[it.op] ? ALTS[it.op](it.th, it.gn, who) : []).map(([tag, fr]) => ({ tag, fr: fr.replace(/ de le /g, ' du ').replace(/ de les /g, ' des ') }));
+
+/* ── 開場與收尾（每題都能用；Claude 寫的通用句）── */
+const OPENCLOSE = {
+  vous: { open: ["Bonjour, j'aurais quelques questions à vous poser.", "Bonjour, je vous appelle parce que je cherche des informations.", "Bonjour, j'ai vu votre annonce et j'aimerais avoir quelques renseignements."],
+    ctx: ["Je viens d'arriver au Canada et je cherche…", "J'ai deux enfants, alors je voudrais savoir…", "Je suis intéressé(e) par…, mais j'ai quelques questions."],
+    close: ["Donc, si je comprends bien, …, c'est ça ?", "Merci beaucoup pour toutes ces informations, c'est très clair.", "Je vais réfléchir et je vous rappelle. Bonne journée !"] },
+  tu: { open: ["Salut ! J'ai quelques questions à te poser.", "Dis, tu as deux minutes ? J'aimerais te demander quelque chose."],
+    ctx: ["Je pense à…, et tu connais bien, alors…", "Je cherche…, et je me demande…"],
+    close: ["Donc, si je comprends bien, …, c'est ça ?", "Super, merci ! Ça m'aide beaucoup.", "Merci, je te dis bientôt ce que je décide !"] } };
+
 function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th, post: ' ?' }; }
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
 const norm = s => String(s || '').replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/\s*\?\s*$/, '').trim().toLowerCase();
 const gnTag = gn => ({ ms: '陽', fs: '陰', mp: '陽・複', fp: '陰・複' })[gn] || '';
-if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm }; return; }
+if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm, alts, OPENCLOSE }; return; }
 
 let D = null, LOAD = 0, cur = null, VIEW = 'map';
 const app = () => document.getElementById('t2App');
@@ -103,6 +140,7 @@ function examples(t, n) {
 function typeCard(t) {
   return `<div class="tp-type"><div class="tp-tn">${esc(t.name)}</div><div class="tp-cue">${esc(t.cue)}</div>` +
     t.ops.map(o => `<div class="tp-opl"><span class="tp-op fr">${esc(OPS[o].show)}</span><div class="tp-cue">${esc(OPS[o].hint)}</div>` +
+      (() => { const ex = D.items.find(it => it.op === o); return ex ? `<div class="tp-cue">🔁 換個說法：${alts(ex, 'vous').map(a => `<span class="fr">${esc(a.fr)}</span>（${a.tag}）`).join('　')}</div>` : ''; })() +
       examples({ ops: [o] }, 2).map(it => `<div class="tp-ex"><span class="fr">${sentHtml(it)}</span>${say(sentence(it))}<small>${esc(it.zh)}</small></div>`).join('') + `</div>`).join('') +
     `</div>`;
 }
@@ -112,9 +150,18 @@ function mapHtml() {
     `<span class="tp-op">黃色</span>＝開頭，<span class="tp-th">藍色</span>＝要問的東西。例句是照路徑組出來的，跟 Lucas 原句一樣或是 Claude 組的，演練時會標出來。</div>` +
     `<div class="tp-br"><div class="tp-brh">🌳 主幹：打開一個區塊（開放式，對方會多講幾句）</div>${TYPES.filter(t => t.br === 'open').map(typeCard).join('')}</div>` +
     `<div class="tp-br yn"><div class="tp-brh">🌿 支線：確認、追問（是非題，對方可能只回 oui／non，偶爾用）</div>${TYPES.filter(t => t.br === 'yn').map(typeCard).join('')}</div>` +
+    ocHtml() +
     `<div class="tp-br fol"><div class="tp-brh">💬 接話：對方回答之後，接著追問（每塊先打開、再追一兩句，句數自然就夠）</div>` +
     MOVES.map(m => `<div class="tp-type"><div class="tp-tn">${esc(m.name)}</div><div class="tp-cue">${esc(m.when)}</div><div class="tp-opl"><span class="tp-op fr">${esc(m.pat)}</span></div></div>`).join('') + `</div>` +
     `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.open('drill')">🎯 開始演練</button><button onclick="T2PATH.open('fol')">💬 練接話</button></div>`;
+}
+
+function ocList(xs) { return xs.map(x => `<div class="tp-ex"><span class="fr">${esc(x)}</span>${x.includes('…') ? '' : say(x)}</div>`).join(''); }
+function ocHtml() {
+  const blk = (w, lab) => `<div class="tp-type"><div class="tp-tn">${lab}</div><div class="tp-cue">開場</div>${ocList(OPENCLOSE[w].open)}` +
+    `<div class="tp-cue">先說自己的狀況（再接問題，聽起來更像真的對話）</div>${ocList(OPENCLOSE[w].ctx)}<div class="tp-cue">收尾</div>${ocList(OPENCLOSE[w].close)}</div>`;
+  return `<div class="tp-br oc"><div class="tp-brh">🚪 開場與收尾（每題都能用，背熟就好；官方評「符合情境」，網路上一致建議要打招呼、說來意、最後確認並道謝）</div>` +
+    blk('vous', '用 vous（店員、仲介、櫃台、同事）') + blk('tu', '用 tu（朋友、鄰居）') + `<small class="tp-cue">✏️ Claude 寫的通用句。</small></div>`;
 }
 
 /* ── 📖 分類單字：情境 → 區塊 → 要問的東西 ── */
@@ -213,6 +260,11 @@ function resultHtml() {
   h += same ? `<div class="tp-src ok">✓ 跟 Lucas 的原句一樣</div>`
     : !it.luc ? `<div class="tp-src">✏️ 這題 Lucas 的表上沒有，是 Claude 補的（句子也是 Claude 組的）</div>`
     : `<div class="tp-src">✏️ 這句是 Claude 照路徑組的${it.luc ? `。Lucas 原本問：<span class="fr">${esc(it.luc)}</span>${say(it.luc)}<small>${esc(it.lucz)}</small>` : ''}</div>`;
+  const who = T.who || (/\b(tu|ton|ta|tes|te|toi)\b|\bt'/i.test(sentence(it)) ? 'tu' : 'vous');
+  const A = alts(it, who);
+  if (A.length) h += `<div class="tp-alts"><div class="tp-sh">🔁 換個說法（${who === 'tu' ? '對朋友：口語的最自然' : '對店員、仲介、櫃台：客氣的最得體'}）</div>` +
+    A.map(a => `<div class="tp-ex"><span class="tp-tag${(who === 'tu' ? a.tag === '口語' : a.tag === '客氣') ? ' on' : ''}">${a.tag}</span><span class="fr">${esc(a.fr)}</span>${say(a.fr)}</div>`).join('') +
+    `<small class="tp-cue">✏️ Claude 依文法組的。考場上同一種問題換著用，句型才不會單調。</small></div>`;
   if (cur.ty.br === 'yn') h += `<div class="tp-note">這是是非題（確認／追問用）。想多聽對方講，可以改走主幹，例如「什麼／哪些」或「…怎麼樣」。</div>`;
   return h + `</div>`;
 }
@@ -303,7 +355,7 @@ function fillNew() {
   const ok = D.sits.map((x, i) => i).filter(i => !(d.fskip || []).includes(i) && !(F[i] && t - F[i].last < 7) && !(FILL && FILL.i === i));
   const pool = ok.length ? ok : D.sits.map((x, i) => i);
   const i = pool[Math.floor(Math.random() * pool.length)], fr = D.sits[i][1];
-  FILL = { i, step: 0, sel: [], chips: aspects(fr), n: {}, open: {}, done: false };
+  FILL = { i, step: 0, sel: [], chips: aspects(fr), n: {}, open: {}, oc: {}, done: false };
   if (FT) { clearInterval(FT); FT = null; }
 }
 const fillWho = fr => /pose-moi|\bton |\bta |\btes |\btu\b/i.test(fr) ? 'tu' : 'vous';
@@ -326,6 +378,10 @@ function fillPaint() {
     const tot = fillTotal();
     h += `<div class="tp-fillhead"><span>已問 <b>${tot}</b> 句・目標 10–12</span><button onclick="T2PATH.fTimer()" id="tpTimer">${FT ? '' : '⏱ 3 分半'}</button></div>`;
     if (who === 'tu') h += `<div class="tp-note">對朋友用 tu：提示裡的 vos／votre 換成 tes／ton／ta。</div>`;
+    const ocCard = (k, lab, xs) => `<div class="tp-blkc${FILL.oc[k] ? ' on' : ''}"><div class="tp-blkr"><span>${lab}</span><span class="tp-cnt"><button class="${FILL.oc[k] ? 'go' : ''}" onclick="T2PATH.fOc('${k}')">${FILL.oc[k] ? '✓ 說了' : '說了'}</button></span></div>` +
+      `<button class="tp-hbtn" onclick="T2PATH.fHint('oc_${k}')">${FILL.open['oc_' + k] ? '收起提示' : '💡 提示'}</button>${FILL.open['oc_' + k] ? `<div class="tp-hint">${ocList(xs)}</div>` : ''}</div>`;
+    const OC = OPENCLOSE[who];
+    h += ocCard('open', '🚪 開場：打招呼＋說來意', OC.open.concat(OC.ctx));
     h += FILL.sel.map(key => {
       const a = key[0] === 'a' ? FILL.chips[+key.slice(1)] : null, g = a ? a.g : +key.slice(1), lab = a ? a.lab : G.sides[g], n = FILL.n[key] || 0;
       let hint = '';
@@ -338,9 +394,11 @@ function fillPaint() {
         `<span class="tp-cnt"><button onclick="T2PATH.fN('${key}',-1)">－</button><b>${n}</b><button class="go" onclick="T2PATH.fN('${key}',1)">＋1 問了一句</button></span></div>` +
         `<button class="tp-hbtn" onclick="T2PATH.fHint('${key}')">${FILL.open[key] ? '收起提示' : '💡 提示'}</button>${hint}</div>`;
     }).join('');
+    h += ocCard('close', '🚪 收尾：確認＋道謝', OC.close);
     if (FILL.done) {
       const tot2 = fillTotal(), blocks = FILL.sel.filter(k => FILL.n[k]).length;
-      h += `<div class="tp-res">這題問了 ${tot2} 句、分 ${blocks} 塊。` + (tot2 < 10 ? `Lucas 說考場上大約 10–12 句：下次每塊再往下多問一句就夠了。` : `句數夠了 👍`) + `</div>` +
+      h += `<div class="tp-res">這題問了 ${tot2} 句、分 ${blocks} 塊。` + (tot2 < 10 ? `Lucas 說考場上大約 10–12 句：下次每塊再往下多問一句就夠了。` : `句數夠了 👍`) +
+        (!FILL.oc.open || !FILL.oc.close ? `<br>開場、收尾各一兩句，背熟了每題都能用。` : '') + `</div>` +
         `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.fNext()">下一題</button></div>`;
     } else h += `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.fDone()">問完了</button></div>`;
   }
@@ -350,6 +408,7 @@ function fillPaint() {
 function fSel(k) { const i = FILL.sel.indexOf(k); if (i >= 0) FILL.sel.splice(i, 1); else FILL.sel.push(k); fillPaint(); }
 function fGo() { if (FILL.sel.length < 2) return; FILL.step = 1; fillPaint(); }
 function fN(k, dx) { if (FILL.done) return; FILL.n[k] = Math.max(0, (FILL.n[k] || 0) + dx); fillPaint(); }
+function fOc(k) { if (FILL.done) return; FILL.oc[k] = !FILL.oc[k]; fillPaint(); }
 function fHint(k) { FILL.open[k] = !FILL.open[k]; fillPaint(); }
 function fTimer() {
   if (FT) return; const end = Date.now() + 210000;
@@ -462,5 +521,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
