@@ -1,20 +1,32 @@
 /* 口說二「問句脈絡」資料產生器（2026-12-10）
    來源：assets/tcf/lucas/t2path_items.txt（Claude 依 Lucas 口语T2 問句整理：種類＋開頭＋要問的東西；不進 git）
-        assets/tcf/exam/lucas/t2s.js（Lucas 原句，用 ref 對回去）
+        assets/tcf/exam/lucas/t2s.js（Lucas 各情境原句，ref「情境.區塊.句」）、assets/tcf/exam/lucas/t2q.js（Lucas 100 問，ref「q.大類.列」）
+        assets/tcf/exam_isle/exam_t2_sits.js（考試口說二題目 137 題，給「湊滿練習」用）
    輸出：assets/tcf/exam/lucas/t2path.js（window.LT2PATH，不進 git）
-   開頭模板與組句邏輯在公開的 mock_t2path.js（T2PATH_CORE），這裡只打包內容
+   開頭模板與組句邏輯在公開的 mock_t2path.js，這裡只打包內容
    用法：node tools/lucas_t2path_build.js  */
 const fs = require('fs'), vm = require('vm');
 const W = {}; vm.runInNewContext(fs.readFileSync('assets/tcf/exam/lucas/t2s.js', 'utf8'), { window: W });
-const S = W.LT2S.items;
+vm.runInNewContext(fs.readFileSync('assets/tcf/exam/lucas/t2q.js', 'utf8'), { window: W });
+const X = {}; vm.runInNewContext(fs.readFileSync('assets/tcf/exam_isle/exam_t2_sits.js', 'utf8') + ';this.S=EXAM_T2_SITS;this.C=EXAM_T2_CATS', X);
+const S = W.LT2S.items, Q = W.LT2Q.secs;
+const GEN = { title: '通用區塊（任何情境都能套）', cat: '通用', who: 'vous', sides: ['內容和活動', '時間', '地點和交通', '費用', '報名和條件', '人', '設備和文件', '意見和建議'] };
 const rows = fs.readFileSync('assets/tcf/lucas/t2path_items.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#'));
-const items = rows.map((l, i) => {
+const items = rows.map(l => {
   const [t, s, zh, op, th, thz, gn, ref, alt] = l.split('|');
-  const [a, b, c] = (ref || '').split('.').map(Number), p = ref ? S[a].sides[b].pts[c] : null;
-  if (ref && !p) throw new Error('ref 找不到：' + l);
-  return { t: +t, s: +s, zh, op, th, thz, gn: gn || '', luc: p ? p.fr : '', lucz: p ? p.zh : '', alt: alt ? { ty: alt.split(':')[0], fr: alt.slice(alt.indexOf(':') + 1) } : null };
+  if (!zh || !op || !th) throw new Error('欄位不足：' + l);
+  let p = null;
+  if (ref) {
+    const r = ref.split('.');
+    p = r[0] === 'q' ? Q[+r[1]].rows[+r[2]] : S[+r[0]].sides[+r[1]].pts[+r[2]];
+    if (!p) throw new Error('ref 找不到：' + l);
+  }
+  return { t: t === 'G' ? 'G' : +t, s: +s, zh, op, th, thz, gn: gn || '', luc: p ? p.fr : '', lucz: p ? p.zh : '',
+    alt: alt ? { ty: alt.split(':')[0], fr: alt.slice(alt.indexOf(':') + 1) } : null };
 });
 const topics = {};
-items.forEach(it => { if (!topics[it.t]) { const T = S[it.t]; topics[it.t] = { title: T.title, cat: T.cat, who: T.who || '', sides: T.sides.map(d => d.lab) }; } });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items }) + ';\n');
-console.log('items', items.length, 'topics', Object.keys(topics).length);
+items.forEach(it => { if (!topics[it.t]) { if (it.t === 'G') topics.G = GEN; else { const T = S[it.t]; topics[it.t] = { title: T.title, cat: T.cat, who: T.who || '', sides: T.sides.map(d => d.lab) }; } } });
+const sits = X.S.map(x => [x[0], x[1], x[2]]);
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C }) + ';\n');
+const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
+console.log('items', items.length, 'sits', sits.length, JSON.stringify(c));

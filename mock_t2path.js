@@ -83,9 +83,9 @@ function tabs() {
   const d = day();
   const b = (v, t) => `<button class="${VIEW === v ? 'on' : ''}" onclick="T2PATH.open('${v}')">${t}</button>`;
   return `<div class="lv-head"><span><button class="t3-back" onclick="LT2P.home()">↩ 口說二</button></span><span>${d.n ? `今天問了 ${d.n} 句` : ''}</span></div>` +
-    `<div class="tp-tabs">${b('map', '🗺 脈絡圖')}${b('drill', '🎯 演練')}${b('lib', '📖 分類單字')}</div>`;
+    `<div class="tp-tabs">${b('map', '🗺 脈絡圖')}${b('drill', '🎯 演練')}${b('fill', '🧩 湊滿')}${b('lib', '📖 分類單字')}</div>`;
 }
-function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } app().innerHTML = tabs() + (VIEW === 'map' ? mapHtml() : libHtml()); bind(); }
+function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); app().innerHTML = tabs() + (VIEW === 'map' ? mapHtml() : libHtml()); bind(); }
 
 /* ── 🗺 脈絡圖 ── */
 function examples(t, n) {
@@ -202,6 +202,7 @@ function resultHtml() {
   let h = `<div class="tp-res"><div class="tp-path">${chips.map(c => `<span>${esc(c)}</span>`).join('<b>›</b>')}</div>` +
     `<div class="tp-sent fr">${sentHtml(it)} ${say(s)}</div>`;
   h += same ? `<div class="tp-src ok">✓ 跟 Lucas 的原句一樣</div>`
+    : !it.luc ? `<div class="tp-src">✏️ 這題 Lucas 的表上沒有，是 Claude 補的（句子也是 Claude 組的）</div>`
     : `<div class="tp-src">✏️ 這句是 Claude 照路徑組的${it.luc ? `。Lucas 原本問：<span class="fr">${esc(it.luc)}</span>${say(it.luc)}<small>${esc(it.lucz)}</small>` : ''}</div>`;
   if (cur.ty.br === 'yn') h += `<div class="tp-note">這是是非題（確認／追問用）。想多聽對方講，可以改走主幹，例如「什麼／哪些」或「…怎麼樣」。</div>`;
   return h + `</div>`;
@@ -269,5 +270,93 @@ document.addEventListener('keydown', e => {
   if (!cur || VIEW !== 'drill' || !P || !P.classList.contains('active') || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
   if (e.key === 'Enter') { const b = document.getElementById('tpNext'); if (b) b.click(); }
 });
-window.T2PATH = { open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep };
+/* ── 🧩 湊滿練習：考試真題目 → 挑 3–4 塊 → 每塊問幾句 → 數到 10–12 句（12-10 Owen：題目少、要能湊滿）──
+   題目＝考場島同一份（exam_t2_sits，137 題）；區塊從題目括號拆，對得上通用區塊就給那一塊的問句當提示
+   自己開口、自己按 ＋1（口說不用麥克風）；⏱ 3 分半可開可不開 */
+const K_FILL = K + '_fill';
+const GEN_MAP = [
+  [0, /activit|contenu|déroulement|programme|type|service|cours|atelier|spectacle|exposition|plat|repas|méthode|tâche|loisir|\bsport|visite|organisation|planning|préparation|modalité|menu|restaura|concert|attraction|circuit|musée|zoo|aquarium/i],
+  [1, /horaire|durée|fréquence|date|calendrier|période|congé|délai/i],
+  [2, /lieu|localisation|emplacement|transport|trajet|accès|quartier|situation|itinéraire|piste|distance|hébergement|destination|ville/i],
+  [3, /prix|tarif|coût|budget|abonnement|formule|paiement|loyer|salaire|réduction|offre|frais/i],
+  [4, /inscription|condition|démarche|document|niveau|règle|admission|contrat|emprunt|retour/i],
+  [5, /participant|collègue|voisin|habitant|ambiance|personnalit|invité|professeur|gardien|accueil|médecin|membre|acteur|artiste|organisateur|personne|partenaire/i],
+  [6, /équipement|matériel|instrument|vélo|pièce|chambre/i],
+  [7, /conseil|avis|recommandation|intérêt|expérience|goût|habitude/i]];
+let FILL = null, FT = null;
+function aspects(fr) {
+  const m = [...fr.matchAll(/\(([^)]{4,})\)/g)].pop() || /questions?\s+(?:sur|concernant)\s+([^.?!]+)/i.exec(fr); if (!m) return [];   /* 跳過 ami(e) 這種括號；沒括號的題目抓「des questions sur …」後面那串 */
+  return m[1].replace(/\b(?:(?:le|la|les|votre|vos|ton|ta|tes|son|sa|ses|leur|leurs|ce|cette|ces|des|du)\s+|l['’])/gi, '').split(/,|\bet\b|\//).map(x => x.replace(/\betc\b\.?|…|\.\.\./g, '').trim()).filter(x => x.length > 1)
+    .map(lab => { const g = GEN_MAP.find(r => r[1].test(lab)); return { lab, g: g ? g[0] : null }; });
+}
+function fillNew() {
+  const d = day(), F = get(K_FILL, {}), t = today();
+  const ok = D.sits.map((x, i) => i).filter(i => !(d.fskip || []).includes(i) && !(F[i] && t - F[i].last < 7) && !(FILL && FILL.i === i));
+  const pool = ok.length ? ok : D.sits.map((x, i) => i);
+  const i = pool[Math.floor(Math.random() * pool.length)], fr = D.sits[i][1];
+  FILL = { i, step: 0, sel: [], chips: aspects(fr), n: {}, open: {}, done: false };
+  if (FT) { clearInterval(FT); FT = null; }
+}
+const fillWho = fr => /pose-moi|\bton |\bta |\btes |\btu\b/i.test(fr) ? 'tu' : 'vous';
+const fillTotal = () => Object.values(FILL.n).reduce((a, b) => a + b, 0);
+function fillPaint() {
+  const d = day();
+  if (d.foff) { app().innerHTML = tabs() + `<div class="lv-done">今天先不湊滿了。<br><button class="lv-main" onclick="T2PATH.fUnOff()">還是要做</button></div>`; return; }
+  if (!FILL) fillNew();
+  const X = D.sits[FILL.i], fr = X[1], who = fillWho(fr), G = D.topics.G;
+  let h = tabs() + `<div class="lv-tag">${esc((D.sitCats || {})[X[0]] || X[0])}・考試口說二・用 ${who}</div>` +
+    `<div class="tp-sit fr">${esc(fr)} ${say(fr)}</div><details class="tp-zh"><summary>中文</summary>${esc(X[2])}</details>`;
+  if (FILL.step === 0) {
+    const chip = (key, lab, sub) => `<button class="tp-chip${FILL.sel.includes(key) ? ' on' : ''}" onclick="T2PATH.fSel('${key}')">${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    h += `<div class="tp-sh">① 像考場那 2 分鐘：挑 3–4 塊要問的（題目括號裡的優先，不夠就加通用區塊）</div>` +
+      (FILL.chips.length ? '' : `<div class="tp-note">這題沒列方向：直接從下面的通用區塊挑，或想想這個情境自己會擔心什麼。</div>`) +
+      `<div class="tp-chips">${FILL.chips.map((c, k) => chip('a' + k, c.lab, c.g != null ? G.sides[c.g] : '')).join('')}</div>` +
+      `<div class="tp-sh" style="margin-top:8px">通用區塊</div><div class="tp-chips">${G.sides.map((l, g) => chip('g' + g, l)).join('')}</div>` +
+      `<div class="lv-btns" style="justify-content:center"><button class="go" ${FILL.sel.length < 2 ? 'disabled' : ''} onclick="T2PATH.fGo()">開始問（${FILL.sel.length} 塊）</button></div>`;
+  } else {
+    const tot = fillTotal();
+    h += `<div class="tp-fillhead"><span>已問 <b>${tot}</b> 句・目標 10–12</span><button onclick="T2PATH.fTimer()" id="tpTimer">${FT ? '' : '⏱ 3 分半'}</button></div>`;
+    if (who === 'tu') h += `<div class="tp-note">對朋友用 tu：提示裡的 vos／votre 換成 tes／ton／ta。</div>`;
+    h += FILL.sel.map(key => {
+      const a = key[0] === 'a' ? FILL.chips[+key.slice(1)] : null, g = a ? a.g : +key.slice(1), lab = a ? a.lab : G.sides[g], n = FILL.n[key] || 0;
+      let hint = '';
+      if (FILL.open[key]) {
+        const xs = g != null ? D.items.filter(it => it.t === 'G' && it.s === g) : [];
+        hint = `<div class="tp-hint">` + (xs.length ? xs.map(it => `<div class="tp-ex"><span class="fr">${sentHtml(it)}</span>${say(sentence(it))}<small>${esc(it.zh)}</small></div>`).join('') : '') +
+          (a ? `<div class="tp-cue">「${esc(a.lab)}」套開頭：${['Q1', 'Q2', 'E1', 'C1', 'M1', 'Y1'].map(o => `<span class="tp-op fr">${esc(OPS[o].show)}</span>`).join('　')}</div>` : '') + `</div>`;
+      }
+      return `<div class="tp-blkc${n ? ' on' : ''}"><div class="tp-blkr"><span class="fr">${esc(lab)}</span>${a && g != null ? `<small>${esc(G.sides[g])}</small>` : ''}` +
+        `<span class="tp-cnt"><button onclick="T2PATH.fN('${key}',-1)">－</button><b>${n}</b><button class="go" onclick="T2PATH.fN('${key}',1)">＋1 問了一句</button></span></div>` +
+        `<button class="tp-hbtn" onclick="T2PATH.fHint('${key}')">${FILL.open[key] ? '收起提示' : '💡 提示'}</button>${hint}</div>`;
+    }).join('');
+    if (FILL.done) {
+      const tot2 = fillTotal(), blocks = FILL.sel.filter(k => FILL.n[k]).length;
+      h += `<div class="tp-res">這題問了 ${tot2} 句、分 ${blocks} 塊。` + (tot2 < 10 ? `Lucas 說考場上大約 10–12 句：下次每塊再往下多問一句就夠了。` : `句數夠了 👍`) + `</div>` +
+        `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.fNext()">下一題</button></div>`;
+    } else h += `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.fDone()">問完了</button></div>`;
+  }
+  h += `<div class="lv-exits"><button onclick="T2PATH.fSkip()">⏭ 換一題</button><button onclick="T2PATH.fOff()">今天先不要</button></div>`;
+  app().innerHTML = h; bind();
+}
+function fSel(k) { const i = FILL.sel.indexOf(k); if (i >= 0) FILL.sel.splice(i, 1); else FILL.sel.push(k); fillPaint(); }
+function fGo() { if (FILL.sel.length < 2) return; FILL.step = 1; fillPaint(); }
+function fN(k, dx) { if (FILL.done) return; FILL.n[k] = Math.max(0, (FILL.n[k] || 0) + dx); fillPaint(); }
+function fHint(k) { FILL.open[k] = !FILL.open[k]; fillPaint(); }
+function fTimer() {
+  if (FT) return; const end = Date.now() + 210000;
+  const tick = () => { const b = document.getElementById('tpTimer'), left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
+    if (b) b.textContent = left ? `⏱ ${m}:${String(sec).padStart(2, '0')}` : '⏱ 時間到'; if (!left) { clearInterval(FT); FT = null; } };
+  FT = setInterval(tick, 500); tick();
+}
+function fDone() {
+  FILL.done = true; if (FT) { clearInterval(FT); FT = null; }
+  const F = get(K_FILL, {}), r = F[FILL.i] || { n: 0 }; r.n++; r.last = today(); r.q = fillTotal(); F[FILL.i] = r; put(K_FILL, F);
+  logSend([{ k: 't2fill:' + FILL.i, r: 'ok', qt: 't2fill', q: fillTotal(), blocks: FILL.sel.length, ts: Date.now() }]);
+  fillPaint();
+}
+function fNext() { fillNew(); fillPaint(); }
+function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
+function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
+function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
+window.T2PATH = { open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
