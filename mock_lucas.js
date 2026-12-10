@@ -108,7 +108,7 @@ function makeDrill(C) {
         (has(it) ? it.sides.map(sideFr).join('') : `<div class="t3-empty">Lucas 還沒給這${C.unit}的問句：可以先自己想。</div>`) + `</div>`).join('') + `</div>`;
     bindSay(app());
     /* 被遮的句子：第一下只是打開（不觸發查字／發音） */
-    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab`).forEach(el => el.addEventListener('click', e => {
+    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab, #${C.app}Ov .t3-orig`).forEach(el => el.addEventListener('click', e => {
       if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
     }, true));
     window.scrollTo(0, 0);
@@ -141,7 +141,7 @@ function makeDrill(C) {
       `<div class="t3-ov${OV_HIDE ? ' hide' : ''}${OV_HIDE === 2 ? ' hidezh' : ''}" id="${C.app}Ov">` +
       G.map((g, j) => `<div class="t3-grp" id="${C.app}G${j}">${G.length > 1 ? `<div class="lv-prompt">${g.title}</div>` : ''}${g.note ? `<div class="t3-tip">${g.note}</div>` : ''}${g.secs.map(sec).join('')}</div>`).join('') + `</div>`;
     bindSay(app());
-    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab, #${C.app}Ov .t3-rlab`).forEach(el => el.addEventListener('click', e => {
+    app().querySelectorAll(`#${C.app}Ov p.t3-fr, #${C.app}Ov .lv-exzh, #${C.app}Ov .t3-lab, #${C.app}Ov .t3-rlab, #${C.app}Ov .t3-orig`).forEach(el => el.addEventListener('click', e => {
       if (getComputedStyle(el).filter !== 'none') { e.stopPropagation(); e.preventDefault(); el.classList.add('show'); }
     }, true));
     window.scrollTo(0, 0);
