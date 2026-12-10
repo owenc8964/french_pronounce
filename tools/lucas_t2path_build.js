@@ -30,10 +30,12 @@ items.forEach(it => { if (!topics[it.t]) { if (it.t === 'G') topics.G = GEN; els
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
-  const [t, q, a, az, mv, f, fz, foc] = l.split('|');
+  const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
   if (!f || !/^[A-E]$/.test(mv)) throw new Error('接話欄位錯：' + l);
   if (foc && !a.includes(foc)) throw new Error('抓的字不在回答裡：' + l);
-  return { t: +t, q, a, az, mv, f, fz, foc: foc || '' };
+  const RX = ["Ah d'accord.", 'Je vois.', 'Super !', "C'est pratique !", 'Ah bon ?'];
+  if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
+  return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
 fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
