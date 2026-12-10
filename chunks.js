@@ -30086,5 +30086,943 @@ const CHUNKS = [
   "fr": "le mois d'après",
   "zh": "下一個月",
   "note": "以現在為準＝le mois prochain"
+ },
+ {
+  "id": "L57_Alors_j_ai_dû_réserver_l",
+  "lesson": 57,
+  "fr": "Alors, j'ai dû réserver les billets d'avion.",
+  "zh": "所以我只好重新訂機票。",
+  "note": "⭐ 老師：les billets du vol → les billets d'avion（機票）或 les vols（班機）；⛔ 法文不說「班機票」"
+ },
+ {
+  "id": "L57_Ça_m_a_pris_deux_heures",
+  "lesson": 57,
+  "fr": "Ça m'a pris deux heures pour les acheter.",
+  "zh": "我花了兩個小時才買到。",
+  "note": "⭐ 老師：ce a pris → ça a pris，更好是 ça m'a pris（是你在訂票：花了「我」的時間）；acheter ça → les acheter"
+ },
+ {
+  "id": "L57_C_est_une_expérience_que",
+  "lesson": 57,
+  "fr": "C'est une expérience que je n'oublierai pas !",
+  "zh": "這是一段我不會忘記的經歷！",
+  "note": "⭐ 老師：mémorable 通常是正面的（美好的回憶），這次是很慘的經驗；用 que je n'oublierai pas（futur simple 否定）"
+ },
+ {
+  "id": "L57_Alors_pourquoi_partir_lo",
+  "lesson": 57,
+  "fr": "Alors pourquoi partir loin quand l'aventure est partout ?",
+  "zh": "冒險到處都有，那何必跑那麼遠？",
+  "note": "⭐ p.92 第 3–4 行；loin、partout 都是副詞"
+ },
+ {
+  "id": "L57_Prenons_le_temps_de_rega",
+  "lesson": 57,
+  "fr": "Prenons le temps de regarder autour de nous.",
+  "zh": "花點時間看看我們周圍吧。",
+  "note": "⭐ p.92 第 31–32 行"
+ },
+ {
+  "id": "L57_On_passe_à_travers_le_dé",
+  "lesson": 57,
+  "fr": "On passe à travers le désert.",
+  "zh": "我們穿越沙漠。",
+  "note": "⭐ p.94 暖身 b"
+ },
+ {
+  "id": "L57_Le_matin_je_me_baladais",
+  "lesson": 57,
+  "fr": "Le matin, je me baladais souvent le long du fleuve.",
+  "zh": "以前早上我常沿著河邊散步。",
+  "note": "⭐ p.94 練習 3d；le fleuve 陽性 → du"
+ },
+ {
+  "id": "L57_Il_suffit_d_aller_ailleu",
+  "lesson": 57,
+  "fr": "Il suffit d'aller ailleurs pour se sentir dépaysé.",
+  "zh": "只要去別的地方，就會有身在異地的感覺。",
+  "note": "⭐ p.94 練習 3e"
+ },
+ {
+  "id": "L57_Au_quotidien_on_devrait",
+  "lesson": 57,
+  "fr": "Au quotidien, on devrait regarder davantage autour de nous.",
+  "zh": "日常生活中，我們應該多看看周圍。",
+  "note": "⭐ p.94 練習 3f"
+ },
+ {
+  "id": "L57_Comme_chacun_sait_s_envo",
+  "lesson": 57,
+  "fr": "Comme chacun sait, s'envoler dans l'espace coûte cher.",
+  "zh": "大家都知道，上太空很貴。",
+  "note": "⭐ p.95；Comme chacun sait＝眾所皆知"
+ },
+ {
+  "id": "L57_Nous_avons_exploré_ce_qu",
+  "lesson": 57,
+  "fr": "Nous avons exploré ce quartier de long en large.",
+  "zh": "我們把這一區從頭到尾都走遍了。",
+  "note": "⭐ p.96 練習 5b（答案我補的）"
+ },
+ {
+  "id": "L57_J_ai_vu_ce_que_tu_as_écr",
+  "lesson": 57,
+  "fr": "J'ai vu ce que tu as écrit, c'est très très bien.",
+  "zh": "我看了你寫的，非常好。",
+  "note": "🎙 開場；ce que＝……的東西"
+ },
+ {
+  "id": "L57_Il_faut_arrêter_son_choi",
+  "lesson": 57,
+  "fr": "Il faut arrêter son choix sur une chose.",
+  "zh": "要把選擇定在一個上面。",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_Je_n_ai_toujours_pas_éta",
+  "lesson": 57,
+  "fr": "Je n'ai toujours pas établi l'itinéraire pour Paris.",
+  "zh": "我到現在還沒排好巴黎的行程。",
+  "note": "⭐ 🎙 ne … toujours pas＝到現在還沒"
+ },
+ {
+  "id": "L57_Il_faut_que_j_établisse",
+  "lesson": 57,
+  "fr": "Il faut que j'établisse l'itinéraire.",
+  "zh": "我得排好行程。",
+  "note": "🎙 il faut que＋虛擬式（établir → que j'établisse）"
+ },
+ {
+  "id": "L57_Pour_mon_voyage_je_privi",
+  "lesson": 57,
+  "fr": "Pour mon voyage, je privilégie le confort.",
+  "zh": "旅行時我最重視舒適。",
+  "note": "⭐ 🎙 le confort"
+ },
+ {
+  "id": "L57_Quand_je_voyage_je_privi",
+  "lesson": 57,
+  "fr": "Quand je voyage, je privilégie la nourriture.",
+  "zh": "我旅行時最重視吃的。",
+  "note": "🎙 老師示範你可以怎麼說"
+ },
+ {
+  "id": "L57_On_est_privilégiés_d_êtr",
+  "lesson": 57,
+  "fr": "On est privilégiés d'être nés à Taïwan.",
+  "zh": "我們生在台灣是很幸運的。",
+  "note": "🎙 être privilégié de＋原形"
+ },
+ {
+  "id": "L57_J_ai_parcouru_100_kilomè",
+  "lesson": 57,
+  "fr": "J'ai parcouru 100 kilomètres pour venir te voir.",
+  "zh": "我跑了一百公里來看你。",
+  "note": "⭐ 🎙 parcourir 不一定是跑步"
+ },
+ {
+  "id": "L57_On_a_traversé_toute_l_It",
+  "lesson": 57,
+  "fr": "On a traversé toute l'Italie en voiture.",
+  "zh": "我們開車穿過整個義大利。",
+  "note": "⭐ 🎙 小時候從法國開車去希臘（逐字稿聽成 Croissy）"
+ },
+ {
+  "id": "L57_Mon_premier_voyage_au_Ja",
+  "lesson": 57,
+  "fr": "Mon premier voyage au Japon m'a donné le goût de ce pays.",
+  "zh": "我第一次去日本，就愛上了這個國家。",
+  "note": "⭐ 🎙 ⚠️ 逐字稿是 en Japon；le Japon 陽性 → au Japon"
+ },
+ {
+  "id": "L57_Je_serai_marqué_à_jamais",
+  "lesson": 57,
+  "fr": "Je serai marqué à jamais par cette expérience.",
+  "zh": "這次經驗會永遠留在我心裡。",
+  "note": "⭐ 🎙 老師：你的作文也可以這樣結尾"
+ },
+ {
+  "id": "L57_Oui_mais_c_est_un_moment",
+  "lesson": 57,
+  "fr": "Oui, mais c'est un moment d'exception.",
+  "zh": "對啊，但這是很特別的時刻。",
+  "note": "🎙 老師女友傳來一人八千台幣的巴黎早午餐"
+ },
+ {
+  "id": "L57_Est_ce_que_tu_es_déjà_to",
+  "lesson": 57,
+  "fr": "Est-ce que tu es déjà tombé amoureux d'un lieu ?",
+  "zh": "你有沒有愛上過一個地方？",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_Le_train_pollue_beaucoup",
+  "lesson": 57,
+  "fr": "Le train pollue beaucoup moins.",
+  "zh": "火車的污染少很多。",
+  "note": "🎙 老師先說 plus 又改成 moins"
+ },
+ {
+  "id": "L57_Au_lieu_d_aller_en_Grèce",
+  "lesson": 57,
+  "fr": "Au lieu d'aller en Grèce, ils vont à Paris.",
+  "zh": "他們不去希臘，改去巴黎。",
+  "note": "⭐ 🎙 au lieu de＋原形＝不…而改…"
+ },
+ {
+  "id": "L57_Qu_est_ce_que_tu_as_réal",
+  "lesson": 57,
+  "fr": "Qu'est-ce que tu as réalisé en 2026 ?",
+  "zh": "你 2026 年完成了哪些事？",
+  "note": "🎙 réaliser＝完成"
+ },
+ {
+  "id": "L57_Au_bout_de_la_rue_il_y_a",
+  "lesson": 57,
+  "fr": "Au bout de la rue, il y a la boulangerie.",
+  "zh": "街的盡頭有一家麵包店。",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_Ailleurs_ce_n_est_pas_me",
+  "lesson": 57,
+  "fr": "Ailleurs, ce n'est pas meilleur.",
+  "zh": "別的地方也沒有比較好。",
+  "note": "🎙 法國觀光宣傳的說法"
+ },
+ {
+  "id": "L57_Ils_sont_déjà_venus_ici",
+  "lesson": 57,
+  "fr": "Ils sont déjà venus ici.",
+  "zh": "他們已經來過這裡了。",
+  "note": "⭐ 🎙 在這裡說「來」：venir ici，⛔ 不說 aller ici"
+ },
+ {
+  "id": "L57_J_arrive_tout_de_suite",
+  "lesson": 57,
+  "fr": "J'arrive tout de suite.",
+  "zh": "我馬上到。",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_Le_plus_long_fleuve_au_m",
+  "lesson": 57,
+  "fr": "Le plus long fleuve au monde, c'est le Nil.",
+  "zh": "世界上最長的河是尼羅河。",
+  "note": "🎙 le plus long … au monde／du monde 都可以"
+ },
+ {
+  "id": "L57_C_est_au_coin_de_la_rue",
+  "lesson": 57,
+  "fr": "C'est au coin de la rue, ce n'est pas très loin.",
+  "zh": "就在附近，不遠。",
+  "note": "⭐ 🎙 口語常說 c'est pas très loin"
+ },
+ {
+  "id": "L57_Je_connais_cet_endroit_d",
+  "lesson": 57,
+  "fr": "Je connais cet endroit de long en large.",
+  "zh": "這個地方我熟透了。",
+  "note": "⭐ 🎙"
+ },
+ {
+  "id": "L57_En_général_les_maisons_s",
+  "lesson": 57,
+  "fr": "En général, les maisons sur les hauteurs sont très chères.",
+  "zh": "一般來說，高處的房子都很貴。",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_Est_ce_que_tu_as_le_vert",
+  "lesson": 57,
+  "fr": "Est-ce que tu as le vertige ?",
+  "zh": "你懼高嗎？",
+  "note": "🎙"
+ },
+ {
+  "id": "L57_C_était_le_premier_voyag",
+  "lesson": 57,
+  "fr": "C'était le premier voyage de ma fille.",
+  "zh": "那是我女兒第一次旅行。",
+  "note": "⭐ ❌ 作文寫 le première voyage → un voyage 是陽性：le premier"
+ },
+ {
+  "id": "L57_L_odyssée_c_est_un_long",
+  "lesson": 57,
+  "fr": "L'odyssée, c'est un long voyage.",
+  "zh": "odyssée 就是一趟很長的旅程。",
+  "note": "⭐ ❌ 當堂說 une longue voyage → 一樣是 un voyage 陽性：un long voyage"
+ },
+ {
+  "id": "L57_Cinq_minutes_après_elle",
+  "lesson": 57,
+  "fr": "Cinq minutes après, elle a encore vomi.",
+  "zh": "五分鐘後她又吐了。",
+  "note": "⭐ ❌ 作文寫 après 5 min → 講過去的「幾分鐘後」說 cinq minutes après；dans cinq minutes 是從現在算的「五分鐘後」（未來）"
+ },
+ {
+  "id": "L57_On_est_allés_voir_le_méd",
+  "lesson": 57,
+  "fr": "On est allés voir le médecin.",
+  "zh": "我們去看了醫生。",
+  "note": "⭐ ❌ 作文寫 on a visité le médecin → 看醫生是 aller voir le médecin；visiter 是參觀景點"
+ },
+ {
+  "id": "L57_Elle_nous_a_dit_qu_on_po",
+  "lesson": 57,
+  "fr": "Elle nous a dit qu'on pourrait voyager le lendemain.",
+  "zh": "醫生說我們隔天就可以飛了。",
+  "note": "⭐ ❌ 作文寫 qu'on a pu voyager → 醫生說的是之後的事，⛔ 不能用 a pu；老師給 on pourra／on va pouvoir，前面是過去的 elle nous a dit，書面寫 on pourrait"
+ },
+ {
+  "id": "L57_acheter_le_matériel",
+  "lesson": 57,
+  "fr": "acheter le matériel",
+  "zh": "買裝備",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_choisir_la_destination",
+  "lesson": 57,
+  "fr": "choisir la destination",
+  "zh": "選目的地",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_établir_l_itinéraire",
+  "lesson": 57,
+  "fr": "établir l'itinéraire",
+  "zh": "排好行程",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_mettre_de_l_argent_de_cô",
+  "lesson": 57,
+  "fr": "mettre de l'argent de côté",
+  "zh": "存錢",
+  "note": "loc.v.｜⛔ 不是 sauver de l'argent"
+ },
+ {
+  "id": "L57_être_privilégié",
+  "lesson": 57,
+  "fr": "être privilégié",
+  "zh": "出身好、很幸運",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_être_en_chemin",
+  "lesson": 57,
+  "fr": "être en chemin",
+  "zh": "在路上了",
+  "note": "loc.｜遲到時的說法"
+ },
+ {
+  "id": "L57_faire_le_tour_d_une_vill",
+  "lesson": 57,
+  "fr": "faire le tour d'une ville",
+  "zh": "把城市繞一圈",
+  "note": "loc.v.｜回到起點"
+ },
+ {
+  "id": "L57_traverser_un_pays",
+  "lesson": 57,
+  "fr": "traverser un pays",
+  "zh": "穿越一個國家",
+  "note": "v.｜這邊到那邊"
+ },
+ {
+  "id": "L57_faire_un_bivouac",
+  "lesson": 57,
+  "fr": "faire un bivouac",
+  "zh": "野外露宿",
+  "note": "loc.v.｜＝bivouaquer"
+ },
+ {
+  "id": "L57_faire_un_circuit",
+  "lesson": 57,
+  "fr": "faire un circuit",
+  "zh": "走一條旅遊路線",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_faire_un_périple",
+  "lesson": 57,
+  "fr": "faire un périple",
+  "zh": "長途旅行",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_être_sur_les_routes",
+  "lesson": 57,
+  "fr": "être sur les routes",
+  "zh": "在旅途上",
+  "note": "loc.｜＝être sur les chemins"
+ },
+ {
+  "id": "L57_prendre_un_raccourci",
+  "lesson": 57,
+  "fr": "prendre un raccourci",
+  "zh": "走捷徑",
+  "note": "loc.v.｜老師打在截圖上"
+ },
+ {
+  "id": "L57_le_dépaysement",
+  "lesson": 57,
+  "fr": "le dépaysement",
+  "zh": "身在異地的新鮮感",
+  "note": "n.m.｜⛔ 不是想家"
+ },
+ {
+  "id": "L57_se_comporter",
+  "lesson": 57,
+  "fr": "se comporter",
+  "zh": "舉止、表現",
+  "note": "v.｜to behave"
+ },
+ {
+  "id": "L57_être_marqué_par",
+  "lesson": 57,
+  "fr": "être marqué par",
+  "zh": "被深深影響",
+  "note": "loc.｜忘不了"
+ },
+ {
+  "id": "L57_le_moment_d_exception",
+  "lesson": 57,
+  "fr": "le moment d'exception",
+  "zh": "非常特別的時刻",
+  "note": "n.m.｜exceptionnel"
+ },
+ {
+  "id": "L57_le_souvenir_de_voyage",
+  "lesson": 57,
+  "fr": "le souvenir de voyage",
+  "zh": "旅行回憶、紀念品",
+  "note": "n.m.｜se souvenir 記得"
+ },
+ {
+  "id": "L57_vivre_une_aventure",
+  "lesson": 57,
+  "fr": "vivre une aventure",
+  "zh": "經歷一場冒險",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_donner_le_goût_de",
+  "lesson": 57,
+  "fr": "donner le goût de",
+  "zh": "讓人愛上",
+  "note": "loc.v.｜donner le goût de voyager"
+ },
+ {
+  "id": "L57_tomber_amoureux_d_un_lie",
+  "lesson": 57,
+  "fr": "tomber amoureux d'un lieu",
+  "zh": "愛上一個地方",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_l_odyssée",
+  "lesson": 57,
+  "fr": "l'odyssée",
+  "zh": "長途冒險旅程",
+  "note": "n.f.｜荷馬史詩"
+ },
+ {
+  "id": "L57_le_tourisme_de_masse",
+  "lesson": 57,
+  "fr": "le tourisme de masse",
+  "zh": "大眾觀光",
+  "note": "n.m.｜人擠人"
+ },
+ {
+  "id": "L57_une_alternative",
+  "lesson": 57,
+  "fr": "une alternative",
+  "zh": "另一種選擇",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L57_à_deux_pas_de_chez_soi",
+  "lesson": 57,
+  "fr": "à deux pas de chez soi",
+  "zh": "離家很近",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_être_dépaysé",
+  "lesson": 57,
+  "fr": "être dépaysé",
+  "zh": "覺得身在異地",
+  "note": "loc.｜le dépaysement"
+ },
+ {
+  "id": "L57_s_émerveiller_de",
+  "lesson": 57,
+  "fr": "s'émerveiller de",
+  "zh": "對…驚嘆",
+  "note": "v.｜"
+ },
+ {
+  "id": "L57_une_merveille",
+  "lesson": 57,
+  "fr": "une merveille",
+  "zh": "奇景、很美的東西",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L57_franchir_des_barrières",
+  "lesson": 57,
+  "fr": "franchir des barrières",
+  "zh": "跨越障礙",
+  "note": "loc.v.｜＝dépasser"
+ },
+ {
+  "id": "L57_hors_des_sentiers_battus",
+  "lesson": 57,
+  "fr": "hors des sentiers battus",
+  "zh": "不走老路",
+  "note": "loc.｜sentier 小徑"
+ },
+ {
+  "id": "L57_la_terre_battue",
+  "lesson": 57,
+  "fr": "la terre battue",
+  "zh": "紅土（網球場）",
+  "note": "n.f.｜battu 被踩實"
+ },
+ {
+  "id": "L57_au_bout_du_monde",
+  "lesson": 57,
+  "fr": "au bout du monde",
+  "zh": "天涯海角",
+  "note": "loc.｜很遠的地方"
+ },
+ {
+  "id": "L57_saturé_de_touristes",
+  "lesson": 57,
+  "fr": "saturé de touristes",
+  "zh": "擠滿觀光客",
+  "note": "adj.｜"
+ },
+ {
+  "id": "L57_méconnu",
+  "lesson": 57,
+  "fr": "méconnu",
+  "zh": "鮮為人知的",
+  "note": "adj.｜un acteur méconnu"
+ },
+ {
+  "id": "L57_la_carte_routière",
+  "lesson": 57,
+  "fr": "la carte routière",
+  "zh": "公路地圖",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L57_des_frissons",
+  "lesson": 57,
+  "fr": "des frissons",
+  "zh": "雞皮疙瘩般的刺激感",
+  "note": "n.m.pl.｜avoir des frissons"
+ },
+ {
+  "id": "L57_en_quête_de",
+  "lesson": 57,
+  "fr": "en quête de",
+  "zh": "在尋找",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_à_leur_porte",
+  "lesson": 57,
+  "fr": "à leur porte",
+  "zh": "就在家門口",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_se_rendre_quelque_part",
+  "lesson": 57,
+  "fr": "se rendre quelque part",
+  "zh": "前往某地",
+  "note": "v.｜老師打在截圖上"
+ },
+ {
+  "id": "L57_se_rendre",
+  "lesson": 57,
+  "fr": "se rendre",
+  "zh": "投降、自首",
+  "note": "v.｜Je me rends."
+ },
+ {
+  "id": "L57_réaliser",
+  "lesson": 57,
+  "fr": "réaliser",
+  "zh": "完成、做到",
+  "note": "v.｜⚠️ 不是英文 realize"
+ },
+ {
+  "id": "L57_un_panneau_solaire",
+  "lesson": 57,
+  "fr": "un panneau solaire",
+  "zh": "太陽能板",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_à_l_arrière_de",
+  "lesson": 57,
+  "fr": "à l'arrière de",
+  "zh": "在…的後面",
+  "note": "loc.prép.｜↔ à l'avant de"
+ },
+ {
+  "id": "L57_Bébé_à_bord",
+  "lesson": 57,
+  "fr": "Bébé à bord",
+  "zh": "車內有嬰兒",
+  "note": "loc.｜à bord 在車上"
+ },
+ {
+  "id": "L57_Ils_ont_très_envie_d_all",
+  "lesson": 57,
+  "fr": "Ils ont très envie d'aller à la mer.",
+  "zh": "他們很想去海邊。",
+  "note": "介系詞＋名詞"
+ },
+ {
+  "id": "L57_Il_est_interdit_de_prend",
+  "lesson": 57,
+  "fr": "Il est interdit de prendre des photos dans le musée.",
+  "zh": "博物館裡禁止拍照。",
+  "note": "介系詞＋名詞"
+ },
+ {
+  "id": "L57_Nous_avons_fait_du_vélo",
+  "lesson": 57,
+  "fr": "Nous avons fait du vélo le long de la Loire.",
+  "zh": "我們沿著羅亞爾河騎腳踏車。",
+  "note": "介系詞＋名詞"
+ },
+ {
+  "id": "L57_Pars_devant_je_te_rejoin",
+  "lesson": 57,
+  "fr": "Pars devant, je te rejoins !",
+  "zh": "你先走，我等等跟上！",
+  "note": "副詞跟著動詞"
+ },
+ {
+  "id": "L57_Je_vais_dehors_il_fait_t",
+  "lesson": 57,
+  "fr": "Je vais dehors, il fait trop chaud.",
+  "zh": "我去外面，太熱了。",
+  "note": "副詞跟著動詞"
+ },
+ {
+  "id": "L57_Vous_ne_pourrez_pas_alle",
+  "lesson": 57,
+  "fr": "Vous ne pourrez pas aller loin.",
+  "zh": "您走不遠的。",
+  "note": "副詞跟著動詞"
+ },
+ {
+  "id": "L57_loin_de",
+  "lesson": 57,
+  "fr": "loin de",
+  "zh": "離…很遠",
+  "note": "loin"
+ },
+ {
+  "id": "L57_hors_de",
+  "lesson": 57,
+  "fr": "hors de",
+  "zh": "在…外面",
+  "note": "dehors"
+ },
+ {
+  "id": "L57_au_bout_de",
+  "lesson": 57,
+  "fr": "au bout de",
+  "zh": "在…的盡頭",
+  "note": "au bout"
+ },
+ {
+  "id": "L57_autour_de",
+  "lesson": 57,
+  "fr": "autour de",
+  "zh": "在…周圍",
+  "note": "autour"
+ },
+ {
+  "id": "L57_à_côté_de",
+  "lesson": 57,
+  "fr": "à côté de",
+  "zh": "在…旁邊",
+  "note": "à côté"
+ },
+ {
+  "id": "L57_au_coin_de",
+  "lesson": 57,
+  "fr": "au coin de",
+  "zh": "在…的轉角",
+  "note": "—"
+ },
+ {
+  "id": "L57_sur_l_avant_de",
+  "lesson": 57,
+  "fr": "sur l'avant de",
+  "zh": "在…的前面那一面",
+  "note": "—"
+ },
+ {
+  "id": "L57_nulle_part",
+  "lesson": 57,
+  "fr": "nulle part",
+  "zh": "哪裡都沒有",
+  "note": "（副詞，配 ne）"
+ },
+ {
+  "id": "L57_là_haut",
+  "lesson": 57,
+  "fr": "là-haut",
+  "zh": "在上面那裡",
+  "note": "（副詞）"
+ },
+ {
+  "id": "L57_le_ferroviaire",
+  "lesson": 57,
+  "fr": "le ferroviaire",
+  "zh": "鐵路運輸",
+  "note": "n.m.｜le fer 鐵"
+ },
+ {
+  "id": "L57_pédaler",
+  "lesson": 57,
+  "fr": "pédaler",
+  "zh": "踩腳踏車",
+  "note": "v.｜les pédales"
+ },
+ {
+  "id": "L57_rouler_toute_la_nuit",
+  "lesson": 57,
+  "fr": "rouler toute la nuit",
+  "zh": "開一整夜的車",
+  "note": "loc.v.｜les roues 輪子"
+ },
+ {
+  "id": "L57_le_train_de_nuit",
+  "lesson": 57,
+  "fr": "le train de nuit",
+  "zh": "夜車",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_la_correspondance",
+  "lesson": 57,
+  "fr": "la correspondance",
+  "zh": "轉乘、轉機",
+  "note": "n.f.｜↔ un vol direct"
+ },
+ {
+  "id": "L57_le_trajet",
+  "lesson": 57,
+  "fr": "le trajet",
+  "zh": "路程、路線",
+  "note": "n.m.｜A 到 B"
+ },
+ {
+  "id": "L57_la_voiture_couchette",
+  "lesson": 57,
+  "fr": "la voiture couchette",
+  "zh": "臥鋪車廂",
+  "note": "n.f.｜在火車上"
+ },
+ {
+  "id": "L57_le_vélo_solaire",
+  "lesson": 57,
+  "fr": "le vélo solaire",
+  "zh": "太陽能腳踏車",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_le_TGV",
+  "lesson": 57,
+  "fr": "le TGV",
+  "zh": "法國高鐵",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_une_fusée",
+  "lesson": 57,
+  "fr": "une fusée",
+  "zh": "火箭",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L57_s_envoler",
+  "lesson": 57,
+  "fr": "s'envoler",
+  "zh": "飛走、飛上天",
+  "note": "v.｜也可比喻"
+ },
+ {
+  "id": "L57_la_ligne_aérienne",
+  "lesson": 57,
+  "fr": "la ligne aérienne",
+  "zh": "航線",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L57_la_nacelle",
+  "lesson": 57,
+  "fr": "la nacelle",
+  "zh": "吊籃、吊掛平台",
+  "note": "n.f.｜熱氣球下面那個"
+ },
+ {
+  "id": "L57_naviguer",
+  "lesson": 57,
+  "fr": "naviguer",
+  "zh": "航行",
+  "note": "v.｜"
+ },
+ {
+  "id": "L57_le_tourisme_spatial",
+  "lesson": 57,
+  "fr": "le tourisme spatial",
+  "zh": "太空旅遊",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_le_voilier",
+  "lesson": 57,
+  "fr": "le voilier",
+  "zh": "帆船",
+  "note": "n.m.｜la voile 帆"
+ },
+ {
+  "id": "L57_le_vol_intérieur",
+  "lesson": 57,
+  "fr": "le vol intérieur",
+  "zh": "國內線",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_la_montgolfière",
+  "lesson": 57,
+  "fr": "la montgolfière",
+  "zh": "熱氣球",
+  "note": "n.f.｜＝le vol en ballon"
+ },
+ {
+  "id": "L57_avoir_le_vertige",
+  "lesson": 57,
+  "fr": "avoir le vertige",
+  "zh": "懼高",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_l_infrastructure_tourist",
+  "lesson": 57,
+  "fr": "l'infrastructure touristique",
+  "zh": "觀光設施",
+  "note": "n.f.｜不只是古蹟"
+ },
+ {
+  "id": "L57_planifier",
+  "lesson": 57,
+  "fr": "planifier",
+  "zh": "規劃",
+  "note": "v.｜"
+ },
+ {
+  "id": "L57_le_prestataire",
+  "lesson": 57,
+  "fr": "le prestataire",
+  "zh": "服務業者",
+  "note": "n.m.｜例如導遊"
+ },
+ {
+  "id": "L57_réserver_à_l_avance",
+  "lesson": 57,
+  "fr": "réserver à l'avance",
+  "zh": "提前預訂",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L57_sur_réservation",
+  "lesson": 57,
+  "fr": "sur réservation",
+  "zh": "需預約",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_se_lancer_dans",
+  "lesson": 57,
+  "fr": "se lancer dans",
+  "zh": "投入、放手去做",
+  "note": "v.｜"
+ },
+ {
+  "id": "L57_à_deux_pas_de",
+  "lesson": 57,
+  "fr": "à deux pas de",
+  "zh": "離…很近",
+  "note": "loc.prép.｜"
+ },
+ {
+  "id": "L57_au_coin_de_la_rue",
+  "lesson": 57,
+  "fr": "au coin de la rue",
+  "zh": "在街角、很近",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_au_sommet",
+  "lesson": 57,
+  "fr": "au sommet",
+  "zh": "在山頂",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L57_de_long_en_large",
+  "lesson": 57,
+  "fr": "de long en large",
+  "zh": "走遍每個角落",
+  "note": "loc.adv.｜"
+ },
+ {
+  "id": "L57_d_en_haut",
+  "lesson": 57,
+  "fr": "d'en haut",
+  "zh": "從上面",
+  "note": "loc.adv.｜≠ en haut"
+ },
+ {
+  "id": "L57_le_lointain",
+  "lesson": 57,
+  "fr": "le lointain",
+  "zh": "遠方",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L57_sur_les_hauteurs_de",
+  "lesson": 57,
+  "fr": "sur les hauteurs de",
+  "zh": "在…的高處",
+  "note": "loc.prép.｜不一定是山頂"
+ },
+ {
+  "id": "L57_une_dizaine_de",
+  "lesson": 57,
+  "fr": "une dizaine de",
+  "zh": "十個左右",
+  "note": "n.f.｜une dizaine de minutes"
+ },
+ {
+  "id": "L57_le_réchauffement_climati",
+  "lesson": 57,
+  "fr": "le réchauffement climatique",
+  "zh": "全球暖化",
+  "note": "n.m.｜"
  }
 ];

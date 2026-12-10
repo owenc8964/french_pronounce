@@ -195,7 +195,7 @@ const GRAM_POINTS = [
       ]}},
 
   { id:'prepositions', name:'Prépositions (lieu · pays · transport)', icon:'📍', zone:'A1', cat:'base',
-    lessons:[2,4,6,11], topics:['preposition-country','preposition-place-transport','prepositions-lieu2'], unlocked:true,
+    lessons:[2,4,6,11,57], topics:['preposition-country','preposition-place-transport','prepositions-lieu2'], unlocked:true,
     rule:{
       title:'介係詞 — 國家看性別、地點看縮合、人用 chez',
       why:'國家介係詞的分裂其實只有一條歷史線：本來都是「à＋冠詞」，陰性的 en la France 講快了冠詞被吃掉剩 en France；陽性的 à le Canada 黏成 au Canada——所以「en＝陰性、au＝陽性」不是兩條規則，是同一次縮合的兩種下場。城市沒有冠詞所以維持乾淨的 à。chez 來自拉丁文 casa（家）——「在某人家/某人的店」，所以只能接人不能接地方。交通工具 en/à 的分界是「進得去的用 en（在裡面），跨上去的用 à」。',
@@ -205,11 +205,16 @@ const GRAM_POINTS = [
         '去店家：à la boucherie / au marché / aux caisses；去「某人那裡」用 chez：chez le poissonnier、chez moi',
         '交通：en + 有廂體（en bus, en voiture）、à + 騎跨/步行（à pied, à vélo）',
         '方位：à droite de / à gauche de / en face du / entre A et B',
+        '⭐ 第57課 B1 p.94：介系詞後面接名詞（dans le musée、le long de la Loire、autour de nous）；副詞自己用，通常跟著動詞（je vais dehors、aller loin）',
+        '成對記：sur／dessus、sous／dessous、dans／dedans、hors de／dehors、loin de／loin；partout ↔ nulle part（配 ne）；ici／là-bas／ailleurs（別的地方）',
+        '⚠️ de＋le 照樣縮：le long du fleuve、au bout du monde；人在這裡說 venir ici，⛔ 不說 aller ici',
       ],
       examples:[
         { fr:'Je vais en France.', zh:'我去法國。（la France 陰性→en）' },
         { fr:'Pour le poisson, je vais chez le poissonnier.', zh:'買魚我去魚販那裡。（人→chez）' },
         { fr:"Je vais à l'école en bus.", zh:'我搭公車上學。' },
+        { fr:"Le guide est sur la table ? Oui, il est dessus.", zh:'旅遊指南在桌上嗎？對，在上面。（有名詞 sur、沒名詞 dessus，第57課）' },
+        { fr:"Alors pourquoi partir loin quand l'aventure est partout ?", zh:'冒險到處都有，何必跑那麼遠？（loin、partout 是副詞，第57課）' },
       ]}},
 
   // ═══ A2 ═══════════════════════════════════════════════════
