@@ -88,6 +88,10 @@ const alts = it => (ALTS[it.op] ? ALTS[it.op](it.th, it.gn) : []).map(([tag, fr]
 const REACT = [["Ah d'accord.", '好，了解（萬用）'], ['Je vois.', '我懂了（對方在解釋、講困難）'], ['Super !', '太好了（好消息）'],
   ["C'est pratique !", '真方便（近、快、包含在內）'], ['Ah bon ?', '是喔？（意外的事）']];
 
+/* ── 救援句：聽不懂時用（請對方重複、解釋本來就算互動能力，不扣分）── */
+const RESCUE = w => [[w === 'tu' ? 'Pardon, tu peux répéter ?' : 'Pardon, vous pouvez répéter ?', '不好意思，可以再說一次嗎？（整句沒聽懂）'],
+  ["C'est-à-dire ?", '什麼意思？（聽到了但不懂某個字）']];
+
 /* ── 開場與收尾：各一句就好（Claude 寫的通用句）── */
 const OPENCLOSE = {
   vous: { open: "Bonjour, j'aurais quelques questions à vous poser.", ctx: "Je cherche…, alors j'ai besoin de quelques informations.", close: "Donc, si je comprends bien, …, c'est ça ? Merci beaucoup !" },
@@ -98,12 +102,17 @@ function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th,
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
 const norm = s => String(s || '').replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/\s*\?\s*$/, '').trim().toLowerCase();
 const gnTag = gn => ({ ms: '陽', fs: '陰', mp: '陽・複', fp: '陰・複' })[gn] || '';
-if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm, alts, OPENCLOSE, REACT }; return; }
+if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm, alts, OPENCLOSE, REACT, RESCUE }; return; }
 
 let D = null, LOAD = 0, cur = null, VIEW = 'map';
 const app = () => document.getElementById('t2App');
 const id = it => it.op + ':' + it.th + ':' + it.t;
 const day = () => { let d = get(K_DAY, null); if (!d || d.d !== today()) { d = { d: today(), n: 0, off: false, skip: [] }; put(K_DAY, d); } return d; };
+function speak(text, rate) {
+  if (!('speechSynthesis' in window) || !text) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = rate || 1;
+    const v = typeof wpVoice === 'function' ? wpVoice() : null; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
 function say(fr) { return typeof wpSayBtn === 'function' ? wpSayBtn(fr) : ''; }
 function bind() { app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); }
 function logSend(rows) { try { fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows }) }).catch(() => {}); } catch (e) {} }
@@ -170,6 +179,8 @@ function ocHtml() {
     blk('vous', '用 vous（店員、仲介、櫃台、同事）') + blk('tu', '用 tu（朋友、鄰居）') +
     `<div class="tp-type"><div class="tp-tn">👂 反應詞：考官回答完，先回一句再問下一句</div>` +
     REACT.map(([fr, zh]) => `<div class="tp-ex"><span class="fr">${esc(fr)}</span>${say(fr)}<small>${esc(zh)}</small></div>`).join('') + `</div>` +
+    `<div class="tp-type"><div class="tp-tn">🛟 救援句：聽不懂就直接問，不扣分（會請對方重複或解釋，本來就算互動能力）</div>` +
+    RESCUE('vous').concat([RESCUE('tu')[0]]).map(([fr, zh]) => `<div class="tp-ex"><span class="fr">${esc(fr)}</span>${say(fr)}<small>${esc(zh)}</small></div>`).join('') + `</div>` +
     `<small class="tp-cue">✏️ Claude 寫的通用句。</small></div>`;
 }
 
@@ -457,8 +468,10 @@ function folNew() {
   const f = folPick(); if (!f) { FOL = { none: true }; return; }
   const others = D.follow.filter(x => x !== f && x.f !== f.f).sort(() => Math.random() - .5);
   const opts = [f.f].concat(others.filter(x => x.t === f.t).concat(others.filter(x => x.t !== f.t)).slice(0, 2).map(x => x.f)).sort(() => Math.random() - .5);
-  FOL = { f, step: get(K_MODE, 'path') === 'say' ? -1 : 0, pick: [], miss: [], alt: false, opts, t0: Date.now(), said: null, rx: null, txt: false };
-  setTimeout(() => { try { if (typeof wpSay === 'function') wpSay(f.a); } catch (e) {} }, 300);
+  const T = D.topics[f.t], who = (T && T.who) || (/\b(tu|ton|ta|tes|te|toi)\b|\bt'/i.test(f.q + ' ' + f.f) ? 'tu' : 'vous');
+  FOL = { f, step: get(K_MODE, 'path') === 'say' ? -1 : 0, pick: [], miss: [], alt: false, opts, t0: Date.now(), said: null, rx: null, txt: false,
+    who, hard: Math.random() < .2, resc: null };
+  setTimeout(() => speak(f.a, FOL && FOL.hard ? 1.15 : 1), 300);
 }
 function ansHtml(f) {
   if (!f.foc) return esc(f.a);
@@ -473,17 +486,20 @@ function folPaint() {
   const f = FOL.f, T = D.topics[f.t], mv = MOVES.find(m => m.id === f.mv);
   let h = tabs() + topicSel() + `<div class="lv-tag">${esc(T.cat)}・${esc(T.title)}${T.who ? `・用 ${T.who}` : ''}</div>` +
     `<div class="tp-dlg"><div class="tp-me"><small>你問</small><span class="fr">${esc(f.q)}</span>${say(f.q)}</div>` +
-    `<div class="tp-ex2"><small>考官</small>` + (FOL.txt || FOL.rx != null || FOL.step === 2 ? `<span class="fr">${ansHtml(f)}</span>${say(f.a)}<details class="tp-zh"><summary>中文</summary>${esc(f.az)}</details>`
-      : `<span>👂 先聽</span>${say(f.a)} <button class="tp-hbtn" onclick="T2PATH.folTxt()">聽不懂，看文字</button>`) + `</div></div>`;
+    `<div class="tp-ex2"><small>考官${FOL.hard ? '（這題講比較快）' : ''}</small>` +
+      (FOL.txt || FOL.resc != null || FOL.rx != null || FOL.step === 2 ? `<span class="fr">${ansHtml(f)}</span>${say(f.a)}<details class="tp-zh"${FOL.resc === 1 ? ' open' : ''}><summary>中文</summary>${esc(f.az)}</details>`
+      : `<span>👂 先聽</span> <button class="tp-hbtn" onclick="T2PATH.folPlay(1)">🔊 再聽</button><button class="tp-hbtn" onclick="T2PATH.folPlay(.7)">🐢 慢速</button>` +
+        (FOL.hard ? '' : ` <button class="tp-hbtn" onclick="T2PATH.folTxt()">看文字</button>`)) + `</div></div>` +
+    (FOL.resc != null ? `<div class="tp-note">👍 考場上就這樣：說「${esc(RESCUE(FOL.who)[FOL.resc][0])}」，考官會${FOL.resc === 0 ? '再說一次（通常會放慢）' : '換個方式解釋'}。這不扣分。</div>` : '');
   if (FOL.step === -1) {
     h += `<div class="lv-hint" style="text-align:center">先聽 → 回一句反應（Ah d'accord…）→ 抓他講的一個點，用法文追問</div>` +
       `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.folReveal()">說好了，看答案</button></div>`;
   } else {
     if (!FOL.say) {
-      h += `<div class="tp-step"><div class="tp-sh">① 先回一句反應（說出來，點你說的那個）</div><div class="tp-cs">` + REACT.map(([fr, zh], k) => {
+      h += `<div class="tp-step"><div class="tp-sh">① 先回一句反應（說出來，點你說的那個）${FOL.hard && FOL.resc == null ? '：聽不懂就先用救援句' : ''}</div><div class="tp-cs">` + REACT.map(([fr, zh], k) => {
         const cls = 'tp-c fr' + (FOL.rx != null ? (fr === FOL.rx ? ' right' : f.rx && fr === f.rx ? ' alt' : ' dim') : '');
         return `<button class="${cls}" ${FOL.rx != null ? 'disabled' : ''} onclick="T2PATH.folRx(${k})">${esc(fr)}</button>`;
-      }).join('') + `</div>` + (FOL.rx != null && f.rx && FOL.rx !== f.rx ? `<div class="tp-note">可以！這裡「${esc(f.rx)}」也很順。</div>` : '') + `</div>`;
+      }).join('') + (FOL.rx == null && FOL.resc == null ? RESCUE(FOL.who).map(([fr], k) => `<button class="tp-c fr yn" onclick="T2PATH.folResc(${k})">🛟 ${esc(fr)}</button>`).join('') : '') + `</div>` + (FOL.rx != null && f.rx && FOL.rx !== f.rx ? `<div class="tp-note">可以！這裡「${esc(f.rx)}」也很順。</div>` : '') + `</div>`;
     }
     if (!FOL.say && FOL.rx != null) {
       const done0 = FOL.pick[0] != null;
@@ -529,6 +545,8 @@ function folChoose(k, v) {
   folPaint();
 }
 function folRx(k) { if (!FOL || FOL.rx != null) return; FOL.rx = REACT[k][0]; folPaint(); }
+function folPlay(r) { if (FOL && FOL.f) speak(FOL.f.a, r); }
+function folResc(k) { if (!FOL || FOL.rx != null || FOL.resc != null) return; FOL.resc = k; folPaint(); speak(FOL.f.a, .7); }
 function folTxt() { if (!FOL) return; FOL.txt = true; folPaint(); }
 function folReveal() { if (!FOL) return; FOL.step = 2; FOL.say = true; FOL.said = null; folPaint(); }
 function folRate(ok) { if (!FOL || FOL.said != null) return; FOL.said = ok; if (!ok) FOL.miss.push(0); folRecord(!!ok); folPaint(); }
@@ -543,5 +561,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { folRx, folTxt, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
