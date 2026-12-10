@@ -50,6 +50,13 @@ const TYPES = [
   { id: 'peut', br: 'yn', name: '可以…嗎', cue: '中文是「可以…嗎、能不能」', ops: ['Y2'] },
   { id: 'oui', br: 'yn', name: '是不是／…嗎', cue: '其他「…嗎」的問題', ops: ['Y3'] },
 ];
+/* 接話的五招（課本《Communication essentielle A2》對話逐字稿裡追問的樣子，見 research/2026-10-22_口說T2四類課本素材索引.md 第五節） */
+const MOVES = [
+  { id: 'A', name: '抓字再問', when: '對方提到一個新東西 → 抓那個字往下問（或直接反問那個字）', pat: 'Et ＋ 那個東西, ＋ 問句 ?' },
+  { id: 'B', name: '問怎麼進行', when: '對方提到一件要做的事、一個活動 → 問實際上怎麼弄', pat: '…, comment ça se passe ?' },
+  { id: 'C', name: '問差別', when: '對方給了兩個選項、兩種方案 → 問差在哪', pat: 'Quelle est la différence (entre…) ?' },
+  { id: 'D', name: '確認', when: '對方給了數字、條件、規定 → 用自己的話說一遍確認', pat: 'Donc, …, c\'est ça ?' },
+  { id: 'E', name: '反應＋換下一塊', when: '這一塊問完了 → 先回一句，再換話題', pat: 'D\'accord ! Et pour … ?' }];
 const typeOf = op => TYPES.find(t => t.ops.includes(op));
 function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th, post: ' ?' }; }
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
@@ -83,9 +90,9 @@ function tabs() {
   const d = day();
   const b = (v, t) => `<button class="${VIEW === v ? 'on' : ''}" onclick="T2PATH.open('${v}')">${t}</button>`;
   return `<div class="lv-head"><span><button class="t3-back" onclick="LT2P.home()">↩ 口說二</button></span><span>${d.n ? `今天問了 ${d.n} 句` : ''}</span></div>` +
-    `<div class="tp-tabs">${b('map', '🗺 脈絡圖')}${b('drill', '🎯 演練')}${b('fill', '🧩 湊滿')}${b('lib', '📖 分類單字')}</div>`;
+    `<div class="tp-tabs">${b('map', '🗺 脈絡圖')}${b('drill', '🎯 演練')}${b('fol', '💬 接話')}${b('fill', '🧩 湊滿')}${b('lib', '📖 分類單字')}</div>`;
 }
-function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); app().innerHTML = tabs() + (VIEW === 'map' ? mapHtml() : libHtml()); bind(); }
+function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); app().innerHTML = tabs() + (VIEW === 'map' ? mapHtml() : libHtml()); bind(); }
 
 /* ── 🗺 脈絡圖 ── */
 function examples(t, n) {
@@ -105,7 +112,9 @@ function mapHtml() {
     `<span class="tp-op">黃色</span>＝開頭，<span class="tp-th">藍色</span>＝要問的東西。例句是照路徑組出來的，跟 Lucas 原句一樣或是 Claude 組的，演練時會標出來。</div>` +
     `<div class="tp-br"><div class="tp-brh">🌳 主幹：打開一個區塊（開放式，對方會多講幾句）</div>${TYPES.filter(t => t.br === 'open').map(typeCard).join('')}</div>` +
     `<div class="tp-br yn"><div class="tp-brh">🌿 支線：確認、追問（是非題，對方可能只回 oui／non，偶爾用）</div>${TYPES.filter(t => t.br === 'yn').map(typeCard).join('')}</div>` +
-    `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.open('drill')">🎯 開始演練</button></div>`;
+    `<div class="tp-br fol"><div class="tp-brh">💬 接話：對方回答之後，接著追問（每塊先打開、再追一兩句，句數自然就夠）</div>` +
+    MOVES.map(m => `<div class="tp-type"><div class="tp-tn">${esc(m.name)}</div><div class="tp-cue">${esc(m.when)}</div><div class="tp-opl"><span class="tp-op fr">${esc(m.pat)}</span></div></div>`).join('') + `</div>` +
+    `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.open('drill')">🎯 開始演練</button><button onclick="T2PATH.open('fol')">💬 練接話</button></div>`;
 }
 
 /* ── 📖 分類單字：情境 → 區塊 → 要問的東西 ── */
@@ -257,8 +266,8 @@ function skip() {
 }
 function off() { const d = day(); d.off = true; put(K_DAY, d); cur = null; next(); }
 function unOff() { const d = day(); d.off = false; put(K_DAY, d); next(); }
-function setTopic(v) { put(K_TOPIC, v); cur = null; next(); }
-function setMode(v) { put(K_MODE, v); cur = null; next(); }
+function setTopic(v) { put(K_TOPIC, v); cur = null; FOL = null; if (VIEW === 'fol') return folPaint(); next(); }
+function setMode(v) { put(K_MODE, v); cur = null; FOL = null; if (VIEW === 'fol') return folPaint(); next(); }
 function rep(btn) {
   if (!cur || typeof repOpen !== 'function') return; const c = cur;
   repOpen(btn, { title: '這題哪裡怪？', k: 't2path:' + id(c.it), qt: 't2path',
@@ -358,5 +367,100 @@ function fNext() { fillNew(); fillPaint(); }
 function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
 function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
 function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
-window.T2PATH = { open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+/* ── 💬 接話：你問 → 考官回答 → 你接著追問（12-10 Owen：要解決追問）──
+   考官回答和追問全部是 Claude 寫的（Owen 同意 T2 可用生成句，要標註）
+   「反應＋換下一塊」永遠是合法的接法：選它不算錯，但會提醒這裡還有東西可以追（冤枉＝不好玩） */
+const K_FOL = K + '_fol';
+let FOL = null;
+const fid = f => f.t + ':' + f.q;
+function folPick() {
+  const S = get(K_FOL, {}), KN = get(K_KNOWN, {}), d = day(), t = today(), topic = get(K_TOPIC, '');
+  let ok = D.follow.filter(f => !(d.folskip || []).includes(fid(f)) && !(FOL && fid(FOL.f) === fid(f)) &&
+    !(KN['fol:' + fid(f)] && t - KN['fol:' + fid(f)].last < 3 * KN['fol:' + fid(f)].n) && (topic === '' || topic === 'G' || String(f.t) === String(topic)));
+  if (!ok.length) return null;
+  const w = ok.map(f => { const r = S[fid(f)]; let x = r ? 1 + (r.miss || 0) : 1.8; if (r && r.day === t) x *= .15; return x; });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return ok[i]; }
+  return ok[ok.length - 1];
+}
+function folNew() {
+  const f = folPick(); if (!f) { FOL = { none: true }; return; }
+  const others = D.follow.filter(x => x !== f && x.f !== f.f).sort(() => Math.random() - .5);
+  const opts = [f.f].concat(others.filter(x => x.t === f.t).concat(others.filter(x => x.t !== f.t)).slice(0, 2).map(x => x.f)).sort(() => Math.random() - .5);
+  FOL = { f, step: get(K_MODE, 'path') === 'say' ? -1 : 0, pick: [], miss: [], alt: false, opts, t0: Date.now(), said: null };
+}
+function ansHtml(f) {
+  if (!f.foc) return esc(f.a);
+  const i = f.a.indexOf(f.foc);
+  return esc(f.a.slice(0, i)) + `<span class="tp-foc">${esc(f.foc)}</span>` + esc(f.a.slice(i + f.foc.length));
+}
+function folPaint() {
+  const d = day();
+  if (d.foloff) { app().innerHTML = tabs() + `<div class="lv-done">今天先不練接話了。<br><button class="lv-main" onclick="T2PATH.folUnOff()">還是要做</button></div>`; return; }
+  if (!FOL) folNew();
+  if (FOL.none) { app().innerHTML = tabs() + topicSel() + `<div class="lv-done">這個範圍今天能出的接話題都出完了 👍</div>`; FOL = null; return; }
+  const f = FOL.f, T = D.topics[f.t], mv = MOVES.find(m => m.id === f.mv);
+  let h = tabs() + topicSel() + `<div class="lv-tag">${esc(T.cat)}・${esc(T.title)}${T.who ? `・用 ${T.who}` : ''}</div>` +
+    `<div class="tp-dlg"><div class="tp-me"><small>你問</small><span class="fr">${esc(f.q)}</span>${say(f.q)}</div>` +
+    `<div class="tp-ex2"><small>考官</small><span class="fr">${ansHtml(f)}</span>${say(f.a)}<details class="tp-zh"><summary>中文</summary>${esc(f.az)}</details></div></div>`;
+  if (FOL.step === -1) {
+    h += `<div class="lv-hint" style="text-align:center">先想：用哪一招接？然後用法文說出你的下一句</div>` +
+      `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.folReveal()">說好了，看答案</button></div>`;
+  } else {
+    if (!FOL.say) {
+      const done0 = FOL.pick[0] != null;
+      h += `<div class="tp-step"><div class="tp-sh">① 對方這樣回，你用哪一招接？</div><div class="tp-cs">` + MOVES.map(m => {
+        let cls = 'tp-c' + (done0 ? (m.id === f.mv ? ' right' : m.id === FOL.pick[0] ? (FOL.alt ? ' alt' : ' wrong') : ' dim') : '');
+        return `<button class="${cls}" ${done0 ? 'disabled' : ''} onclick="T2PATH.folChoose(0,'${m.id}')"><b>${esc(m.name)}</b> <span class="fr tp-op">${esc(m.pat)}</span></button>`;
+      }).join('') + `</div>`;
+      if (done0 && FOL.alt) h += `<div class="tp-note">換下一塊永遠可以，不算錯。不過對方剛給了可以追的東西，先追一句「${esc(mv.name)}」再換塊，句數就多一句、也更像聊天。</div>`;
+      else if (done0 && FOL.pick[0] !== f.mv) h += `<div class="tp-note">這裡用「${esc(mv.name)}」：${esc(mv.when)}</div>`;
+      h += `</div>`;
+      if (FOL.step >= 1) {
+        const done1 = FOL.pick[1] != null;
+        h += `<div class="tp-step"><div class="tp-sh">② 你的下一句是？</div><div class="tp-cs">` + FOL.opts.map((o, k) => {
+          let cls = 'tp-c fr' + (done1 ? (o === f.f ? ' right' : o === FOL.pick[1] ? ' wrong' : ' dim') : '');
+          return `<button class="${cls}" ${done1 ? 'disabled' : ''} onclick="T2PATH.folChoose(1,${k})">${esc(o)}</button>`;
+        }).join('') + `</div>` + (done1 && FOL.pick[1] !== f.f ? `<div class="tp-note">那句接不上考官剛說的話。</div>` : '') + `</div>`;
+      }
+    }
+    if (FOL.step >= 2) {
+      h += `<div class="tp-res"><div class="tp-path"><span>${esc(mv.name)}</span><b>›</b><span class="fr">${esc(mv.pat)}</span></div>` +
+        `<div class="tp-sent fr">${esc(f.f)} ${say(f.f)}</div><div class="tp-src">${esc(f.fz)}</div>` +
+        `<div class="tp-src">✏️ 考官的回答和這句追問都是 Claude 寫的</div></div>` +
+        (FOL.say && FOL.said === null ? `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.folRate(1)">說得出來</button><button onclick="T2PATH.folRate(0)">還要想</button></div>`
+          : `<div class="lv-btns" style="justify-content:center"><button class="go" id="tpNext" onclick="T2PATH.folNext()">下一題</button></div>`);
+    }
+  }
+  h += `<div class="lv-exits"><button onclick="T2PATH.folKnown()">✓ 會了</button><button onclick="T2PATH.folSkip()">⏭ 這題跳過</button>` +
+    `<button onclick="T2PATH.folOff()">今天先不要</button><button onclick="T2PATH.folRep(this)">🚩 回報</button></div>`;
+  app().innerHTML = h; bind();
+}
+function folRecord(ok) {
+  const S = get(K_FOL, {}), k = fid(FOL.f), r = S[k] || { n: 0, miss: 0 };
+  r.n++; if (!ok) r.miss++; r.day = today(); r.last = Date.now(); S[k] = r; put(K_FOL, S);
+  const d = day(); d.n++; put(K_DAY, d);
+  logSend([{ k: 't2fol:' + k, r: ok ? 'ok' : 'bad', qt: 't2fol', ms: Date.now() - FOL.t0, ts: Date.now(), miss: FOL.miss.join(',') }]);
+}
+function folChoose(k, v) {
+  if (!FOL || FOL.pick[k] != null || FOL.step !== k) return;
+  const f = FOL.f;
+  if (k === 0) { FOL.pick[0] = v; if (v !== f.mv) { if (v === 'E') FOL.alt = true; else FOL.miss.push(1); } FOL.step = 1; }
+  else { const o = FOL.opts[v]; FOL.pick[1] = o; if (o !== f.f) FOL.miss.push(2); FOL.step = 2; folRecord(!FOL.miss.length); }
+  folPaint();
+}
+function folReveal() { if (!FOL) return; FOL.step = 2; FOL.say = true; FOL.said = null; folPaint(); }
+function folRate(ok) { if (!FOL || FOL.said != null) return; FOL.said = ok; if (!ok) FOL.miss.push(0); folRecord(!!ok); folPaint(); }
+function folNext() { FOL = null; folPaint(); }
+function folKnown() { if (!FOL || !FOL.f) return; const KN = get(K_KNOWN, {}), k = 'fol:' + fid(FOL.f), r = KN[k] || { n: 0 }; r.n++; r.last = today(); KN[k] = r; put(K_KNOWN, KN); folNext(); }
+function folSkip() { if (!FOL || !FOL.f) return; const d = day(); d.folskip = d.folskip || []; d.folskip.push(fid(FOL.f)); put(K_DAY, d); folNext(); }
+function folOff() { const d = day(); d.foloff = true; put(K_DAY, d); FOL = null; folPaint(); }
+function folUnOff() { const d = day(); d.foloff = false; put(K_DAY, d); folPaint(); }
+function folRep(btn) {
+  if (!FOL || !FOL.f || typeof repOpen !== 'function') return; const c = FOL;
+  repOpen(btn, { title: '這題哪裡怪？', k: 't2fol:' + fid(c.f), qt: 't2fol',
+    types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
+    ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
+}
+window.T2PATH = { folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();

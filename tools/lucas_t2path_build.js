@@ -2,6 +2,7 @@
    來源：assets/tcf/lucas/t2path_items.txt（Claude 依 Lucas 口语T2 問句整理：種類＋開頭＋要問的東西；不進 git）
         assets/tcf/exam/lucas/t2s.js（Lucas 各情境原句，ref「情境.區塊.句」）、assets/tcf/exam/lucas/t2q.js（Lucas 100 問，ref「q.大類.列」）
         assets/tcf/exam_isle/exam_t2_sits.js（考試口說二題目 137 題，給「湊滿練習」用）
+        assets/tcf/lucas/t2follow.txt（「接話」：考官回答＋追問，Claude 寫的）
    輸出：assets/tcf/exam/lucas/t2path.js（window.LT2PATH，不進 git）
    開頭模板與組句邏輯在公開的 mock_t2path.js，這裡只打包內容
    用法：node tools/lucas_t2path_build.js  */
@@ -27,6 +28,13 @@ const items = rows.map(l => {
 const topics = {};
 items.forEach(it => { if (!topics[it.t]) { if (it.t === 'G') topics.G = GEN; else { const T = S[it.t]; topics[it.t] = { title: T.title, cat: T.cat, who: T.who || '', sides: T.sides.map(d => d.lab) }; } } });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C }) + ';\n');
+/* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
+const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
+  const [t, q, a, az, mv, f, fz, foc] = l.split('|');
+  if (!f || !/^[A-E]$/.test(mv)) throw new Error('接話欄位錯：' + l);
+  if (foc && !a.includes(foc)) throw new Error('抓的字不在回答裡：' + l);
+  return { t: +t, q, a, az, mv, f, fz, foc: foc || '' };
+});
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
-console.log('items', items.length, 'sits', sits.length, JSON.stringify(c));
+console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
