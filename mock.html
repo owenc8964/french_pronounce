@@ -210,17 +210,24 @@ div.t2c-opt { cursor: default; }
 .tp-me, .tp-ex2 { padding: 7px 10px; border-radius: 9px; margin: 6px 0; line-height: 1.6; font-size: .95rem; }
 .tp-me { background: #141928; } .tp-ex2 { background: #182030; border-left: 3px solid #7fc8ff; }
 .tp-foc { color: #7fc8ff; text-decoration: underline dotted; }
-.tm-top { font-size: .82rem; color: #aaa8a0; margin-bottom: 4px; }
-.tm-wrap { overflow-x: auto; } .tm { width: 100%; min-width: 720px; display: block; }
-.tm-e { fill: none; stroke: #2a3550; stroke-width: 1.6; } .tm-e.main { stroke: #5a6a88; stroke-width: 2.2; } .tm-e.dash { stroke-dasharray: 5 4; }
-.tm-e.loop { stroke: #8a7a40; stroke-dasharray: 4 3; } .tm-e.on { stroke: #e0b040; stroke-width: 2.6; }
-.tm-lab { fill: #b0a060; font-size: 12px; text-anchor: middle; }
-.tm-n { cursor: pointer; } .tm-n rect { fill: #121a2a; stroke: #34425e; stroke-width: 1.4; } .tm-n text { fill: #d8d4c8; font-size: 13px; text-anchor: middle; }
-.tm-n text.fr { font-size: 12px; fill: #f0d890; } .tm-n.hub rect { fill: #1a2438; stroke: #5a6a88; } .tm-n.hub text { font-size: 14px; font-weight: 600; }
-.tm-n.yn rect { stroke-dasharray: 4 3; } .tm-n.op rect { fill: #221c0c; stroke: #8a7030; }
-.tm-n.on rect { stroke: #e0b040; stroke-width: 2.4; fill: #2a2410; } .tm-n.ok rect { stroke: #50c080; stroke-width: 2.6; fill: #12301e; } .tm-n.bad rect { stroke: #c05050; stroke-width: 2.2; }
-.tm-n:hover rect { stroke: #c0a050; }
-.tm-panel { border: 1px solid #2a3a58; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: .88rem; line-height: 1.7; }
+.tm-top { font-size: .82rem; color: #9a988f; margin: 2px 0 6px; line-height: 1.6; }
+.tm-wrap { overflow-x: auto; background: radial-gradient(ellipse at 30% 0%, #141c2e 0%, #0d1220 70%); border: 1px solid #1c2538; border-radius: 14px; padding: 6px 4px 2px; }
+.tm { width: 100%; min-width: 720px; display: block; font-family: inherit; }
+.tm-main { stroke: #4a5670; stroke-width: 5; stroke-linecap: round; } .tm-main.dash { stroke-dasharray: 2 9; }
+.tm-loop { fill: none; stroke: #8a7a50; stroke-width: 1.6; stroke-dasharray: 5 5; } .tm-lab { fill: #a8986a; font-size: 12px; text-anchor: middle; letter-spacing: .5px; }
+.tm-br { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; } .tm-br.thin { stroke-width: 2; opacity: .6; }
+.tm .hit { fill: transparent; } .tm-h, .tm-k, .tm-op { cursor: pointer; }
+.tm-h circle { fill: #0d1220; stroke-width: 3.5; transition: r .15s; } .tm-h text { fill: #c9c5b8; font-size: 14px; text-anchor: middle; font-weight: 600; }
+.tm-h:hover circle { r: 10; }
+.tm-k circle { fill: #0d1220; stroke-width: 2.5; } .tm-k text { fill: #c9c5b8; font-size: 14px; } .tm-k text.fr { fill: #ead9a8; font-size: 13px; }
+.tm-k:hover text { fill: #fff; } .tm-k.on text { fill: #fff; font-weight: 600; } .tm-k.yn circle { stroke-dasharray: 3 2; }
+.tm-op rect { fill: #0d1220; stroke-width: 1.6; } .tm-op text { fill: #ead9a8; font-size: 12.5px; text-anchor: middle; }
+.tm-op.on text { fill: #10141e; font-weight: 600; } .tm-op:hover rect { fill: #182036; }
+.tm .ok circle, .tm .ok rect { stroke: #50c080 !important; fill: #1d5a36 !important; } .tm .ok text { fill: #8ee0b0 !important; }
+.tm .bad circle, .tm .bad rect { stroke: #d05a5a !important; } .tm .bad text { fill: #e08a8a !important; }
+.tm-panel { border: 1px solid #1c2538; border-left: 4px solid #4a5670; border-radius: 10px; background: #10162a; padding: 10px 14px; margin: 10px 0; font-size: .88rem; line-height: 1.75; }
+.tm-grp { fill: #7a7868; font-size: 11.5px; }
+.tm-ph { font-weight: 700; font-size: .95rem; margin-bottom: 2px; }
 .tm-big { font-size: 1.1rem; margin-bottom: 4px; } .tm-find { border: 1px solid #3a5a48; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
 .tp-alts { margin-top: 10px; border-top: 1px dashed #2a3a58; padding-top: 8px; }
 .tp-tag { font-size: .66rem; color: #8090a0; border: 1px solid #2a3a58; border-radius: 4px; padding: 0 4px; margin-right: 6px; } .tp-tag.on { color: #60d090; border-color: #2a7a50; }

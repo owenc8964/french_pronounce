@@ -35,6 +35,48 @@ out.exam = { date: '2027-04-18', daysLeft: Math.ceil((EXAM - now) / 86400000), r
   out.localLog = { byType: byQt, byDay };
 }
 
+/* 2b. 單字：高頻單字（Lucas 444 字，lv_log 的 new／old）、模考查字（vocab/log.json）、Anki（本機收藏檔，只讀複本） */
+{
+  const V = { lucas: { cards: 0, words: {}, rate: {} }, lookup: { n: 0, words: {}, ok: 0, bad: 0 }, anki: null };
+  (rd('assets/tcf/exam/vocab/lv_log.jsonl') || '').split('\n').forEach(l => {
+    let x; try { x = JSON.parse(l); } catch (e) { return; }
+    if (!x || !x.ts || x.ts < since || !/^(new|old)$/.test(x.qt)) return;
+    V.lucas.cards++; V.lucas.words[x.k] = 1; V.lucas.rate[x.r] = (V.lucas.rate[x.r] || 0) + 1;
+  });
+  try { JSON.parse(rd('assets/tcf/exam/vocab/log.json') || '[]').forEach(x => { if (x.ts < since) return; V.lookup.n++; V.lookup.words[x.lemma || x.w] = 1; if (x.res === 'ok') V.lookup.ok++; else if (x.res === 'bad') V.lookup.bad++; }); } catch (e) {}
+  try {
+    const os = require('os'), COL = path.join(os.homedir(), 'Library/Application Support/Anki2/使用者 1/collection.anki2');
+    if (fs.existsSync(COL)) {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sec-anki-'));
+      fs.copyFileSync(COL, path.join(tmp, 'c.anki2'));
+      ['-wal', '-shm'].forEach(e => { if (fs.existsSync(COL + e)) fs.copyFileSync(COL + e, path.join(tmp, 'c.anki2' + e)); });
+      const q = cp.execFileSync('sqlite3', [path.join(tmp, 'c.anki2'), `select count(*), count(distinct cid), coalesce(sum(time),0), max(id) from revlog where id >= ${since};`], { encoding: 'utf8' }).trim().split('|');
+      const last = cp.execFileSync('sqlite3', [path.join(tmp, 'c.anki2'), 'select max(id) from revlog;'], { encoding: 'utf8' }).trim();
+      fs.rmSync(tmp, { recursive: true, force: true });
+      V.anki = { reviews: +q[0], cards: +q[1], minutes: Math.round(+q[2] / 60000), lastReview: last ? day(+last) : null };
+    }
+  } catch (e) { V.anki = { error: e.message.split('\n')[0] }; }
+  out.vocab = { lucas: { cards: V.lucas.cards, words: Object.keys(V.lucas.words).length, rate: V.lucas.rate },
+    lookup: { n: V.lookup.n, words: Object.keys(V.lookup.words).length, ok: V.lookup.ok, bad: V.lookup.bad }, anki: V.anki };
+}
+
+/* 2c. 家教筆記（french_notes.html 最後三課）＋最近改動日期 */
+{
+  const h = rd('french_notes.html') || '', L = [];
+  const re = /<summary><span class="summary-num">(第\d+課)<\/span><span class="summary-title">([^<]*)<\/span>/g; let m;
+  while ((m = re.exec(h))) L.push(m[1] + ' ' + m[2].replace(/[【】]/g, '').slice(0, 70));
+  let last = ''; try { last = cp.execFileSync('git', ['log', '-1', '--format=%ad', '--date=short', '--', 'french_notes.html'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch (e) {}
+  out.notes = { latest: L.slice(-3), lastUpdate: last };
+}
+
+/* 2d. Lucas：上課逐字稿、Lucas 給的資料、口說二三頁面資料的更新時間（內容在 assets/tcf/，只在本機） */
+{
+  const ls = dir => { try { return fs.readdirSync(path.join(ROOT, dir)).filter(f => !f.startsWith('.')).map(f => { const st = fs.statSync(path.join(ROOT, dir, f)); return { f: dir + '/' + f, t: st.mtimeMs, dir: st.isDirectory() }; }); } catch (e) { return []; } };
+  const files = ls('assets/tcf/lucas').concat(ls('assets/tcf/exam/lucas')).filter(x => !x.dir).sort((a, b) => b.t - a.t);
+  const tr = ls('assets/_inbox').filter(x => /lucas/i.test(x.f)).sort((a, b) => b.t - a.t);
+  out.lucas = { latestTranscript: tr[0] ? tr[0].f : null, recent: files.filter(x => x.t >= since).map(x => `${x.f}（${day(x.t)}）`), all: files.length };
+}
+
 /* 3. 模考回報（🚩，assets/tcf/exam/reports.json）、單字回報（vocab/lv_reports.json） */
 {
   let rep = []; try { rep = JSON.parse(rd('assets/tcf/exam/reports.json') || '[]'); } catch (e) {}
@@ -104,6 +146,13 @@ async function cloud() {
   if (!T.length) L.push('  沒有紀錄');
   T.sort((a, b) => b[1].n - a[1].n).forEach(([q, b]) => L.push(`  ${q}：${b.n} 筆（對 ${b.ok}、錯 ${b.bad}、跳過 ${b.skip}、會了 ${b.known}）`));
   if (Object.keys(out.localLog.byDay).length) L.push('  有作答的日子：' + Object.keys(out.localLog.byDay).sort().join('、'));
+  const V = out.vocab;
+  L.push(`\n🔤 單字（最近 ${DAYS} 天）`);
+  L.push(`  高頻單字（Lucas 444 字）：翻了 ${V.lucas.cards} 張、${V.lucas.words} 個字；自評 ${Object.entries(V.lucas.rate).map(([k, v]) => (({ r0: '不熟', r1: '還行', r2: '熟了' })[k] || k) + ' ' + v).join('、') || '—'}`);
+  L.push(`  模考查字：${V.lookup.n} 次、${V.lookup.words} 個字（認得 ${V.lookup.ok}、不認得 ${V.lookup.bad}）`);
+  L.push('  Anki：' + (!V.anki ? '找不到收藏檔' : V.anki.error ? '讀不到（' + V.anki.error + '）' : `複習 ${V.anki.reviews} 次、${V.anki.cards} 張卡、約 ${V.anki.minutes} 分鐘；最後一次 ${V.anki.lastReview || '—'}`));
+  L.push(`\n📓 家教筆記（最後更新 ${out.notes.lastUpdate || '—'}）`); out.notes.latest.forEach(n => L.push('  ' + n));
+  L.push(`\n👨‍🏫 Lucas：最新逐字稿 ${out.lucas.latestTranscript || '—'}；最近 ${DAYS} 天更新的資料 ${out.lucas.recent.length} 份`); out.lucas.recent.slice(0, 6).forEach(f => L.push('  ' + f));
   L.push(`\n🚩 回報：模考共 ${out.reports.mockTotal} 則（最近 ${out.reports.mockRecent}）；單字回報待處理 ${out.reports.vocabPending} 則`);
   L.push(`\n📊 最新排程報告：${out.scheduledReports.join('、') || '無'}（在 reports/）`);
   L.push(`\n🔧 最近 ${DAYS} 天系統改動 ${out.gitRecent.length} 筆：`); out.gitRecent.slice(0, 8).forEach(g => L.push('  ' + g.slice(0, 90)));
