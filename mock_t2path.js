@@ -137,7 +137,7 @@ function tabs() {
   return `<div class="lv-head"><span><button class="t3-back" onclick="LT2P.home()">↩ 口說二</button></span><span>${d.n ? `今天問了 ${d.n} 句` : ''}</span></div>` +
     `<div class="tp-tabs">${b('map', '🗺 脈絡圖')}${b('drill', '🎯 演練')}${b('fol', '💬 接話')}${b('fill', '🧩 湊滿')}${b('lib', '📖 分類單字')}</div>`;
 }
-function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); app().innerHTML = tabs() + (VIEW === 'map' ? mapHtml() : libHtml()); bind(); }
+function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); app().innerHTML = tabs() + libHtml(); bind(); }
 
 /* ── 🗺 脈絡圖 ── */
 function examples(t, n) {
@@ -151,18 +151,112 @@ function typeCard(t) {
       examples({ ops: [o] }, 2).map(it => `<div class="tp-ex"><span class="fr">${sentHtml(it)}</span>${say(sentence(it))}<small>${esc(it.zh)}</small></div>`).join('') + `</div>`).join('') +
     `</div>`;
 }
-function mapHtml() {
-  return `<div class="tp-intro">心裡冒出一個中文問題時，照這條路走：<b>① 中文裡是哪一種</b> → <b>② 說出那一種的開頭</b>（整塊背，像 j'ai mangé）→ <b>③ 這句屬於哪一塊</b> → <b>④ 填上要問的東西</b>。` +
-    `<br>Lucas：分區塊問、每塊問幾句、總共 10–12 句；日常聊天，越自然越好，不用倒裝。<br>` +
-    `<span class="tp-op">黃色</span>＝開頭，<span class="tp-th">藍色</span>＝要問的東西。例句是照路徑組出來的，跟 Lucas 原句一樣或是 Claude 組的，演練時會標出來。</div>` +
-    varHtml() +
-    `<div class="tp-br"><div class="tp-brh">🌳 主幹：打開一個區塊（開放式，對方會多講幾句）</div>${TYPES.filter(t => t.br === 'open').map(typeCard).join('')}</div>` +
-    `<div class="tp-br yn"><div class="tp-brh">🌿 支線：確認、追問（是非題，對方可能只回 oui／non，偶爾用）</div>${TYPES.filter(t => t.br === 'yn').map(typeCard).join('')}</div>` +
-    ocHtml() +
-    `<div class="tp-br fol"><div class="tp-brh">💬 接話：對方回答之後，接著追問（每塊先打開、再追一兩句，句數自然就夠）</div>` +
-    MOVES.map(m => `<div class="tp-type"><div class="tp-tn">${esc(m.name)}</div><div class="tp-cue">${esc(m.when)}</div><div class="tp-opl"><span class="tp-op fr">${esc(m.pat)}</span></div></div>`).join('') + `</div>` +
-    `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.open('drill')">🎯 開始演練</button><button onclick="T2PATH.open('fol')">💬 練接話</button></div>`;
+/* ── 🗺 脈絡圖＝網（12-11 Owen：「條列式已經是把網又重新條列呈現了，要改成真的脈絡圖，有體感的找路」）──
+   上面一條對話線（開場→打開一塊→聽→反應→追問→換下一塊→收尾）；點一站，下面長出它的分支；點分支再長一層；最下面是那個節點的內容
+   🧭 找路：給一個中文問題，在網上點出路（哪一站→哪種問題→哪個開頭） */
+const HUBS = [['oc', '🚪 開場', 70], ['open', '📦 打開一塊', 235], ['lis', '👂 聽', 400], ['rx', '💬 反應', 545], ['fol', '↪️ 追問', 705], ['end', '🚪 收尾', 865]];
+const SHORT = { quoi: '什麼／哪些', combien: '多少', comment: '怎麼做', eval: '…怎麼樣', ou: '在哪裡', quand: '什麼時候', qui: '誰', pourquoi: '為什麼', ya: '有沒有', peut: '可以…嗎', oui: '…嗎？' };
+const OPSHORT = { Q1: 'Quel(le) est…', Q2: "Qu'est-ce qu'il y a comme…", C1: 'Combien coûte…', C2: 'Il y a combien de…', C3: 'Combien de temps dure…', M1: 'Comment on fait pour…',
+  E1: 'Comment est…', O1: 'Où se trouve…', O2: "Où est-ce qu'on peut…", W1: "C'est quand, …", W2: "C'est à quelle heure, …", R1: 'Qui est…', P1: 'Pourquoi…',
+  Y1: "Est-ce qu'il y a…", Y2: "Est-ce qu'on peut…", Y3: 'Est-ce que…' };
+let MS = { hub: 'open', l1: null, l2: null }, FIND = null;
+function kids(hub) {
+  if (hub === 'open') return TYPES.filter(t => t.br === 'open').map(t => ({ id: 'c:' + t.id, lab: SHORT[t.id], zh: 1 }));
+  if (hub === 'fol') return MOVES.map(m => ({ id: 'm:' + m.id, lab: m.name, zh: 1 })).concat(TYPES.filter(t => t.br === 'yn').map(t => ({ id: 'c:' + t.id, lab: SHORT[t.id], zh: 1, yn: 1 })));
+  if (hub === 'rx') return REACT.map((r, k) => ({ id: 'r:' + k, lab: r[0] }));
+  if (hub === 'lis') return RESCUE('vous').map((r, k) => ({ id: 's:' + k, lab: '🛟 ' + r[0] })).concat([{ id: 's:foc', lab: '抓一個字', zh: 1 }]);
+  if (hub === 'oc') return [{ id: 'o:open', lab: 'Bonjour, j\'aurais…' }, { id: 'o:ctx', lab: '說自己的狀況', zh: 1 }, { id: 'o:tu', lab: 'Salut ! J\'ai…' }];
+  if (hub === 'end') return [{ id: 'e:vous', lab: 'Donc, …, c\'est ça ? Merci !' }, { id: 'e:tu', lab: '…Super, merci !' }];
+  return [];
 }
+function kids2(l1) { if (!l1 || !l1.startsWith('c:')) return []; const t = TYPES.find(x => 'c:' + x.id === l1); return t.ops.map(o => ({ id: 'p:' + o, lab: OPSHORT[o] })); }
+const tw = n => n.zh ? n.lab.length * 14 + 22 : n.lab.length * 6.6 + 22;
+function node(x, y, n, cls, click) {
+  const w = tw(n);
+  return `<g class="tm-n ${cls}" onclick="${click}"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="30" rx="15"/><text x="${x}" y="${y + 5}"${n.zh ? '' : ' class="fr"'}>${esc(n.lab)}</text></g>`;
+}
+const edge = (x1, y1, x2, y2, cls) => `<path class="tm-e ${cls || ''}" d="M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}"/>`;
+function spread(n, cx, gap, W) { const tot = (n - 1) * gap; let x0 = cx - tot / 2; x0 = Math.max(70, Math.min(W - 70 - tot, x0)); return Array.from({ length: n }, (_, i) => x0 + i * gap); }
+function mapSvg() {
+  const W = 940, H = MS.l1 && kids2(MS.l1).length ? 330 : 230;
+  let e = '', nd = '';
+  const st = id => FIND ? (FIND.ok.includes(id) ? ' ok' : FIND.bad.includes(id) ? ' bad' : '') : '';
+  HUBS.forEach(([id, lab, x], i) => {
+    if (i < HUBS.length - 1) e += `<path class="tm-e main${id === 'fol' ? ' dash' : ''}" d="M${x + 48},40 L${HUBS[i + 1][2] - 52},40" marker-end="url(#tmA)"/>`;
+    nd += node(x, 40, { lab, zh: 1 }, 'hub' + (MS.hub === id ? ' on' : '') + st('h:' + id), `T2PATH.mHub('${id}')`);
+  });
+  e += `<path class="tm-e loop" d="M705,24 C705,6 235,6 235,24" marker-end="url(#tmA)"/><text class="tm-lab" x="470" y="-8">換下一塊（重複 4–5 次）</text>`;
+  const hx = HUBS.find(h => h[0] === MS.hub)[2], K = kids(MS.hub);
+  const gap = Math.min(150, (W - 100) / Math.max(1, K.length - 1 || 1)), xs = spread(K.length, hx, K.length > 6 ? (W - 120) / (K.length - 1) : gap, W);
+  K.forEach((k, i) => {
+    const on = MS.l1 === k.id;
+    e += edge(hx, 55, xs[i], 115, on ? 'on' : '');
+    nd += node(xs[i], 130, k, (on ? 'on' : '') + (k.yn ? ' yn' : '') + st(k.id), `T2PATH.mL1('${k.id}')`);
+  });
+  const K2 = kids2(MS.l1);
+  if (K2.length) {
+    const px = xs[K.findIndex(k => k.id === MS.l1)], x2 = spread(K2.length, px, 215, W);
+    K2.forEach((k, i) => { const on = MS.l2 === k.id; e += edge(px, 145, x2[i], 225, on ? 'on' : ''); nd += node(x2[i], 240, k, 'op' + (on ? ' on' : '') + st(k.id), `T2PATH.mL2('${k.id}')`); });
+  }
+  return `<div class="tm-wrap"><svg class="tm" viewBox="0 -24 ${W} ${H + 10}"><defs><marker id="tmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6a88"/></marker></defs>${e}${nd}</svg></div>`;
+}
+const HUBTIP = { oc: '打招呼、說來意，再說一句自己的狀況就可以開始問。', open: '心裡冒出一個中文問題 → 看它是哪一種 → 那一種的開頭整塊說出來 → 補上要問的東西。開放式問題，對方會多講。',
+  lis: '考官回答時，抓一個你聽得懂的字（時間、價錢、地方）。聽不懂就用救援句，不扣分。', rx: '先回一句再往下問，馬上像在聊天。哪一個都不會錯。',
+  fol: '用剛剛抓到的字追問一兩句，這一塊就問完了，再回到「打開一塊」換下一塊。是非題放這裡：確認用。', end: '用自己的話確認一次，再道謝。' };
+function panelHtml() {
+  const id = MS.l2 || MS.l1;
+  if (!id) return `<div class="tm-panel"><b>${esc(HUBS.find(h => h[0] === MS.hub)[1])}</b>　${esc(HUBTIP[MS.hub])}<div class="tp-cue">點下面的分支看內容。</div></div>`;
+  let h = '';
+  if (id.startsWith('p:')) {
+    const o = id.slice(2), ex = D.items.filter(it => it.op === o), A = ex.length ? alts(ex[0]) : [];
+    h = `<div class="tm-big fr">${esc(OPS[o].show)}</div><div class="tp-cue">${esc(OPS[o].hint)}</div>` +
+      examples({ ops: [o] }, 3).map(it => `<div class="tp-ex"><span class="fr">${sentHtml(it)}</span>${say(sentence(it))}<small>${esc(it.zh)}</small></div>`).join('') +
+      (A.length ? `<div class="tp-cue" style="margin-top:6px">🔁 小變化</div>` + A.map(a => `<div class="tp-ex"><span class="tp-tag on">${a.tag}</span><span class="fr">${esc(a.fr)}</span>${say(a.fr)}</div>`).join('') : '');
+  } else if (id.startsWith('c:')) {
+    const t = TYPES.find(x => 'c:' + x.id === id);
+    h = `<div class="tm-big">${esc(t.name)}</div><div class="tp-cue">${esc(t.cue)}</div><div class="tp-cue">點它下面的開頭看例句。</div>`;
+  } else if (id.startsWith('m:')) {
+    const m = MOVES.find(x => 'm:' + x.id === id), f = D.follow.find(x => x.mv === m.id);
+    h = `<div class="tm-big">${esc(m.name)}</div><div class="tp-cue">${esc(m.when)}</div><div class="tm-big fr" style="font-size:1rem">${esc(m.pat)}</div>` +
+      (f ? `<div class="tp-ex"><small>考官</small><span class="fr">${esc(f.a)}</span>${say(f.a)}</div><div class="tp-ex"><small>你</small><span class="fr">${esc(f.f)}</span>${say(f.f)}<small>${esc(f.fz)}</small></div>` : '');
+  } else if (id.startsWith('r:')) { const r = REACT[+id.slice(2)]; h = `<div class="tm-big fr">${esc(r[0])} ${say(r[0])}</div><div class="tp-cue">${esc(r[1])}</div>`; }
+  else if (id === 's:foc') h = `<div class="tm-big">抓一個字</div><div class="tp-cue">考官的回答不用全懂，抓到一個字就能追問：<span class="fr">… le marché By ? → Le marché By, c'est ouvert le dimanche ?</span></div>`;
+  else if (id.startsWith('s:')) { const r = RESCUE('vous')[+id.slice(2)]; h = `<div class="tm-big fr">${esc(r[0])} ${say(r[0])}</div><div class="tp-cue">${esc(r[1])}　對朋友：<span class="fr">${esc(RESCUE('tu')[0][0])}</span></div>`; }
+  else if (id.startsWith('o:')) { const x = id === 'o:open' ? OPENCLOSE.vous.open : id === 'o:tu' ? OPENCLOSE.tu.open : OPENCLOSE.vous.ctx; h = `<div class="tm-big fr">${esc(x)} ${x.includes('…') ? '' : say(x)}</div>` + (id === 'o:ctx' ? `<div class="tp-cue">對朋友：<span class="fr">${esc(OPENCLOSE.tu.ctx)}</span></div>` : ''); }
+  else if (id.startsWith('e:')) { const x = OPENCLOSE[id.slice(2)].close; h = `<div class="tm-big fr">${esc(x)}</div>`; }
+  return `<div class="tm-panel">${h}<small class="tp-cue">✏️ 例句、外框、通用句是 Claude 組的</small></div>`;
+}
+function findHtml() {
+  if (!FIND) return `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.mFind()">🧭 找路：給我一個中文問題</button><button onclick="T2PATH.open('drill')">🎯 演練</button><button onclick="T2PATH.open('fol')">💬 練接話</button></div>`;
+  const it = FIND.it;
+  let h = `<div class="tm-find"><div class="lv-prompt" style="font-size:1.1rem">🧭 你想問：「${esc(it.zh)}」</div>`;
+  h += FIND.done ? `<div class="tp-sent fr">${sentHtml(it)} ${say(sentence(it))}</div>` + alts(it).map(a => `<div class="tp-ex"><span class="tp-tag on">${a.tag}</span><span class="fr">${esc(a.fr)}</span>${say(a.fr)}</div>`).join('') +
+    `<div class="lv-btns" style="justify-content:center"><button class="go" onclick="T2PATH.mFind()">下一題</button></div>`
+    : `<div class="tp-cue" style="text-align:center">在網上點出路：${FIND.step === 0 ? '先點哪一站？' : FIND.step === 1 ? '這是哪一種問題？' : '用哪個開頭？'}</div>`;
+  if (FIND.note) h += `<div class="tp-note">${FIND.note}</div>`;
+  return h + `<div class="lv-exits"><button onclick="T2PATH.mKnown()">✓ 會了</button><button onclick="T2PATH.mFind()">⏭ 這題跳過</button><button onclick="T2PATH.mStop()">結束找路</button></div></div>`;
+}
+function mapHtml() { return `<div class="tm-top">一場對話就是上面這條線。點一站，看它長出的路。</div>` + mapSvg() + (FIND ? findHtml() + panelHtml() : panelHtml() + findHtml()); }
+function mapPaint() { app().innerHTML = tabs() + mapHtml(); bind(); }
+function fTarget() { const ty = typeOf(FIND.it.op); return [ty.br === 'yn' ? 'h:fol' : 'h:open', 'c:' + ty.id, 'p:' + FIND.it.op]; }
+function fCheck(id) {
+  if (!FIND || FIND.done) return true;
+  const tg = fTarget(), want = tg[FIND.step];
+  if (id === want) { FIND.ok.push(id); FIND.step++; FIND.note = ''; if (FIND.step === 3) { FIND.done = true; logSend([{ k: 't2path:' + id_(FIND.it), r: FIND.bad.length ? 'bad' : 'ok', qt: 't2pathmap', ts: Date.now() }]); } return true; }
+  const it = FIND.it;
+  if (FIND.step === 1 && it.alt && id === 'c:' + it.alt.ty) { FIND.note = `也對！<span class="fr">${esc(it.alt.fr)}</span>${say(it.alt.fr)}　地圖上走另一條常用的路：「${esc(SHORT[typeOf(it.op).id])}」`; FIND.ok.push(tg[1]); FIND.step = 2; return 'jump'; }
+  FIND.bad.push(id);
+  FIND.note = FIND.step === 0 ? (want === 'h:fol' ? '這是是非題：放在「↪️ 追問」那站（確認用）。' : '想問新東西＝「📦 打開一塊」。')
+    : FIND.step === 1 ? `這句是「${esc(typeOf(it.op).name)}」：${esc(typeOf(it.op).cue)}` : esc(OPS[it.op].hint);
+  return false;
+}
+const id_ = it => it.op + ':' + it.th + ':' + it.t;
+function mHub(h) { const r = fCheck('h:' + h); MS = { hub: h, l1: null, l2: null }; if (r === false) MS.hub = h; mapPaint(); }
+function mL1(k) { const r = fCheck(k); MS.l1 = r === 'jump' ? fTarget()[1] : k; MS.l2 = null; mapPaint(); }
+function mL2(k) { fCheck(k); MS.l2 = k; mapPaint(); }
+function mFind() { const it = pick(); if (!it) return; FIND = { it, step: 0, ok: [], bad: [], note: '', done: false }; MS = { hub: 'oc', l1: null, l2: null }; mapPaint(); }
+function mStop() { FIND = null; MS = { hub: 'open', l1: null, l2: null }; mapPaint(); }
+function mKnown() { if (!FIND) return; const KN = get(K_KNOWN, {}), k = id(FIND.it), r = KN[k] || { n: 0 }; r.n++; r.last = today(); KN[k] = r; put(K_KNOWN, KN); mFind(); }
 
 function ocList(xs) { return xs.map(x => `<div class="tp-ex"><span class="fr">${esc(x)}</span>${x.includes('…') ? '' : say(x)}</div>`).join(''); }
 function varHtml() {
@@ -561,5 +655,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { mHub, mL1, mL2, mFind, mStop, mKnown, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
