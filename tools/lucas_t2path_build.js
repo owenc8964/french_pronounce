@@ -31,6 +31,9 @@ items.forEach(it => { if (!topics[it.t]) { if (it.t === 'G') topics.G = GEN; els
 /* 情境白話：你是誰、在問誰（assets/tcf/lucas/t2path_scenes.txt，Claude 寫的） */
 fs.readFileSync('assets/tcf/lucas/t2path_scenes.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => { const [t, sc] = l.split('|'); if (!topics[t]) throw new Error('沒有這個情境：' + l); topics[t].scene = sc; });
 Object.keys(topics).forEach(t => { if (!topics[t].scene) throw new Error('缺情境白話：' + t); });
+/* 考題原文：Lucas 情境就是考題；通用區塊沒有自己的考題，借考場島的「運動老師辦集訓」（內容、時間、地點、費用、報名、人、設備都問得到） */
+const GS = X.S.find(x => x[1].includes('(gymnastique, yoga, ping-pong, etc.)')); if (!GS) throw new Error('通用區塊借的考題不見了');
+Object.keys(topics).forEach(t => { if (t === 'G') { topics.G.fr = GS[1]; topics.G.zh = '我是運動老師（體操、瑜伽、桌球等）。我下週末要辦一場集訓，你有興趣，問我問題（地點、程度、參加的人等）。'; } else { topics[t].fr = S[t].fr; topics[t].zh = S[t].zh; } if (!topics[t].fr) throw new Error('缺考題：' + t); });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {

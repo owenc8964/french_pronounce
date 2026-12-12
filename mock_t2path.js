@@ -95,12 +95,13 @@ const REACT = [["Ah d'accord.", '好，了解（萬用）'], ['Je vois.', '我�
 const RESCUE = w => [[w === 'tu' ? 'Pardon, tu peux répéter ?' : 'Pardon, vous pouvez répéter ?', '不好意思，可以再說一次嗎？（整句沒聽懂）'],
   ["C'est-à-dire ?", '什麼意思？（聽到了但不懂某個字）']];
 
-/* ── 開場與收尾：各一句就好（Claude 寫的通用句）── */
+/* ── 開場與收尾：各一句就好（Claude 寫的通用句）──
+   [ ] 裡面＝換成這一題的情況（畫面上藍色）。12-12 Owen：「開場的例句也對一下那一百句」→ j'aurais／alors／j'aimerais 比一百句正式，換成現在式 j'ai… */
 const OPENCLOSE = {
-  vous: { open: "Bonjour, j'aurais quelques questions à vous poser.", ctx: "Je cherche…, alors j'ai besoin de quelques informations.", close: "Donc, si je comprends bien, …, c'est ça ? Merci beaucoup !",
-    zh: ['您好，我有幾個問題想請教。', '我在找…，所以需要一些資訊。（說自己的狀況，可省略）', '所以，如果我沒理解錯，是…，對嗎？非常感謝！'] },
-  tu: { open: "Salut ! J'ai quelques questions à te poser.", ctx: "Je pense à…, et j'aimerais ton avis.", close: "Donc, si je comprends bien, …, c'est ça ? Super, merci !",
-    zh: ['嗨！我有幾個問題想問你。', '我在考慮…，想聽聽你的意見。（說自己的狀況，可省略）', '所以，如果我沒理解錯，是…，對嗎？太好了，謝謝！'] } };
+  vous: { open: "Bonjour, j'ai quelques questions à vous poser.", ctx: "Je cherche [un appartement], et j'ai besoin de quelques informations.", close: "Donc, si je comprends bien, …, c'est ça ? Merci beaucoup !",
+    zh: ['您好，我有幾個問題想請教。', '我在找房子，需要一些資訊。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？非常感謝！'] },
+  tu: { open: "Salut ! J'ai quelques questions à te poser.", ctx: "Je voudrais [habiter au Québec], et j'ai besoin de tes conseils.", close: "Donc, si je comprends bien, …, c'est ça ? Super, merci !",
+    zh: ['嗨！我有幾個問題想問你。', '我想去魁北克住，需要你的建議。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？太好了，謝謝！'] } };
 const whoOf = it => { const T = D.topics[it.t]; return (T && T.who) || (/\b(tu|ton|ta|tes|te|toi)\b|\bt'/i.test(sentence(it)) ? 'tu' : 'vous'); };
 
 function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th, post: ' ?' }; }
@@ -165,7 +166,7 @@ function folChat(f, half) {
   return chat([{ me: 1, fr: esc(f.q), say: f.q, zh: q ? q.zh : '' }, { fr: ex, say: f.a, zh: f.az },
     { me: 1, fr: (r ? `<span class="rx">${esc(r)}</span> ` : '') + esc(f.f), say: (r ? r + ' ' : '') + f.f, zh: (r ? rxZh(r) + '！' : '') + f.fz, note: f.foc ? `聽到 <b class="fr">${esc(f.foc)}</b>，拿來問` : '' }]);
 }
-const txRow = (fr, zh, tag) => ({ fr: esc(fr), say: fr.includes('…') ? '' : fr, zh: useZh(zh || ''), tag });
+const txRow = (fr, zh, tag) => ({ fr: esc(fr).replace(/\[(.*?)\]/g, '<span class="tp-th">$1</span>'), say: fr.includes('…') ? '' : fr.replace(/[[\]]/g, ''), zh: useZh(zh || ''), tag });
 /* 做完的步驟：一行。st＝ok／alt／bad */
 const doneLine = (lab, st, right, picked, note) => `<div class="tp-dn ${st}"><span class="n">${lab}</span><span>${st === 'bad' ? `<s>${picked}</s> → ` : ''}<b>${right}</b></span></div>${note ? `<div class="tp-note">${note}</div>` : ''}`;
 /* 新的一步如果掉到畫面外，捲到剛好看得到 */
@@ -273,7 +274,15 @@ function askOpts(it) {
   return mix([it.op].concat(C.sort((a, b) => (OPS[b].slot === OPS[it.op].slot) - (OPS[a].slot === OPS[it.op].slot)).slice(0, 2)));   /* 接得上同一種字的優先，才有得想 */
 }
 function askNew() { const it = pick(ASK && ASK.it); ASK = it ? { it, opts: askOpts(it), pk: null, t0: Date.now() } : { none: true }; }
-const sceneHtml = t => `<div class="tp-scene">${esc(D.topics[t].scene || D.topics[t].title)}</div>`;
+/* 考題（12-12 Owen：「還是要以考題為主，演練要把最一開始的題目丟上去」）：法文原題＋一句白話，整段中文收起來；同一個考題連問幾句再換（STK） */
+const sceneHtml = t => { const T = D.topics[t]; return `<div class="tp-exam"><div class="h"><span>考題</span>${T.fr ? say(T.fr) : ''}${VIEW !== 'ask' && get(K_TOPIC, '') !== '' ? '' : '<button class="sw" onclick="T2PATH.swap()">換一個考題</button>'}</div>` +
+  `<div class="fr q">${esc(T.fr || '')}</div><details><summary>${esc(T.scene || T.title)}</summary>${esc(T.zh || '')}</details></div>`; };
+let STK = null;   /* { t, n }：現在這個考題、已經連出幾題 */
+const STKN = 5;
+/* 同一個考題還有題就先留在這題；滿 5 題或出完才放開（回傳要從哪些題裡挑） */
+const stick = ok => { if (STK && STK.n < STKN) { const a = ok.filter(x => String(x.t) === STK.t); if (a.length) return a; } const b = STK ? ok.filter(x => String(x.t) !== STK.t) : ok; return b.length ? b : ok; };
+const stuck = x => { if (x) STK = STK && STK.t === String(x.t) && STK.n < STKN ? { t: STK.t, n: STK.n + 1 } : { t: String(x.t), n: 1 }; return x; };
+function swap() { if (STK) STK.n = STKN; if (VIEW === 'ask') return askNext(); if (VIEW === 'fol') return folNext(); next(); }
 function askPaint() {
   if (!ASK) askNew();
   if (ASK.none) { ASK = null; return show(`<div class="lv-done">今天能出的題都出完了 👍</div>`); }
@@ -325,6 +334,7 @@ function pick(not) {
   let ok = D.items.filter(it => it !== not && !d.skip.includes(id(it)) && !(cur && id(cur.it) === id(it)) &&
     !(KN[id(it)] && t - KN[id(it)].last < 3 * KN[id(it)].n) && (topic === '' || String(it.t) === String(topic)));
   if (!ok.length) return null;
+  ok = stick(ok);
   const miss = {}, n = {};
   Object.keys(S).forEach(k => { const it = D.items.find(x => id(x) === k); if (!it) return; const ty = typeOf(it.op).id; n[ty] = (n[ty] || 0) + (S[k].n || 0); miss[ty] = (miss[ty] || 0) + (S[k].miss || 0); });
   const w = ok.map(it => {
@@ -335,8 +345,8 @@ function pick(not) {
     return x;
   });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return ok[i]; }
-  return ok[ok.length - 1];
+  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return stuck(ok[i]); }
+  return stuck(ok[ok.length - 1]);
 }
 function thingOpts(it) {
   const slot = OPS[it.op].slot, same = x => OPS[x.op].slot === slot && x.th !== it.th;
@@ -575,10 +585,11 @@ function folPick() {
   let ok = D.follow.filter(f => !(d.folskip || []).includes(fid(f)) && !(FOL && fid(FOL.f) === fid(f)) &&
     !(KN['fol:' + fid(f)] && t - KN['fol:' + fid(f)].last < 3 * KN['fol:' + fid(f)].n) && (topic === '' || topic === 'G' || String(f.t) === String(topic)));
   if (!ok.length) return null;
+  ok = stick(ok);
   const w = ok.map(f => { const r = S[fid(f)]; let x = r ? 1 + (r.miss || 0) : 1.8; if (r && r.day === t) x *= .15; return x; });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return ok[i]; }
-  return ok[ok.length - 1];
+  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return stuck(ok[i]); }
+  return stuck(ok[ok.length - 1]);
 }
 function folNew() {
   const f = folPick(); if (!f) { FOL = { none: true }; return; }
@@ -672,5 +683,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
