@@ -266,7 +266,7 @@ makeDrill({
     if (it.note) return 'Lucas：' + esc(it.note) + '。先想：你選哪一邊？三個理由？';
     return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
   },
-  acts: [{ btn: '🧭 走一圈找論點', call: 'T3PATH.open()' }],
+  acts: [{ btn: '💡 想講什麼', call: 'T3PATH.open()' }],
   refs: [{ btn: '🧰 串聯工具', file: 'lucas/t3x.js', data: 'LT3X',
     hint1: '法文模糊了：看中文先自己說，點一下那句才顯示', hint2: '只留標題：先自己說出句型和例句，點一下才顯示',
     groups: X => [
