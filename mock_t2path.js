@@ -574,103 +574,90 @@ function fNext() { fillNew(); fillPaint(); }
 function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
 function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
 function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
-/* ── 💡 想問什麼（12-12 第五版）──
-   Owen：「想出其他問句固然好，但會導致結果發散，而且我會沒有精準的背出準備好的題目」「不想在口說二花太多時間，寫作跟口說三才是」
-   → ⛔ 不再給一堆問題挑。固定一小組句型（D.core，多半是 Lucas 的），每個考題都從裡面拿
-   Owen：「分類單字的方向滿好的，但希望主要是能通用又看起來合理，不罐頭」→ 句型不變、只換一個字（‹ › 藍色）；這題會用到的字先列給他，⛔ 字不是考點，句型才是
-   Owen：「太久了，我希望總共只花五小時」→ ⛔ 但不是砍範疇（第四版砍到 12 個被否決：「範疇不要動，是用脈絡走範疇，背誦時間才會變短」）→ 31 個範疇全部分在 5 站
-   Owen：「不是一句一句背，而是用脈絡去記」→ 每題都走同一條線（D.route 5 站，順序永遠不變），整段講完再一次打開對；卡住的從那一站整站重講，⛔ 不拆成單句
-   流程：看考題先沿著線想要問什麼（中文）→ 從第一站講到最後 → 打開對，只標卡住的 → 卡住的那一站重講到順
-   分兩次（不同天）都講順＝熟了；出題優先挑還沒走順的範疇最多的考題。一天 3 題就說可以收工；標「沒講」的句子不算，⛔ 不催 */
+/* ── 💡 想問什麼（12-12 第六版）──
+   Owen：「那個五站實在是有看沒懂。原題目應該才是重點，中文的標題反而才應該是縮起來的」
+   「想好了之後（範疇跟每個範疇兩題），應該要讓我點選我有想出來的範疇，跟範疇中想到的題目，然後才一句一句對想到的題目是否能準確翻成法文」
+   → 流程：法文原題 → 中文想範疇和問題 → 點出想到的 → 只把想到的一句一句翻成法文、打開對 → 沒翻對的當場背到對（隔天再出）→ 最後才看沒想到的
+   ⛔ 畫面上不要再出現「站」「路線」（D.route 只拿來排範疇的順序）；⛔ 沒點的題目不逼他翻
+   先前定案：固定一組句型只換一個字（不發散、不罐頭）、範疇不要砍、口說二不花太多時間。兩個不同天翻對＝熟了；一天 3 題就說可以收工，⛔ 不催 */
 const K_IDEA = K + '_core', IDN = 2;
 let IDEA = null;
 const idGet = () => { const S = get(K_IDEA, {}); return { s: S.s || {}, r: S.r || {} }; };
-const idMain = k => D.route.some(s => s.k.includes(k));
-const idQs = i => D.route.flatMap(s => s.k).map(k => D.idea[i].b.find(b => b.k === k)).filter(Boolean).map(b => ({ k: b.k, n: D.core[b.k].n, q: b.q }));
-/* 照 5 站分好：[{ j 第幾站, n 站名, b 這站有的範疇 }]，沒有東西可問的站不出現 */
-const idStops = B => D.route.map((s, j) => ({ j, n: s.n, b: B.filter(b => s.k.includes(b.k)) })).filter(s => s.b.length);
-const idHd = s => `<h5><i>${s.j + 1}</i>${esc(s.n)}</h5>`;
+const idKs = () => D.route.flatMap(s => s.k);
+const idQs = i => idKs().map(k => D.idea[i].b.find(b => b.k === k)).filter(Boolean).map(b => ({ k: b.k, n: D.core[b.k].n, q: b.q }));
 const idTxt = fr => fr.replace(/[‹›]/g, ''), idFr = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>').replace(/ \?$/, '&nbsp;?');
-const idEnd = () => { const a = D.route.flatMap(s => s.k).flatMap(k => D.core[k].q.map((q, j) => k + j)); return a.filter(idSolid).length >= a.length * .9; };   /* 九成走順就可以停 */
 const idSolid = id => { const r = idGet().r[id]; return !!r && r.ok >= IDN; };
-/* 昨天以前卡住、還沒補回來的 → 今天一打開先把那一站重講，最多 3 個範疇 */
-const idDue = () => { const R = idGet().r, t = today(), k = Object.keys(D.core).filter(k => idMain(k) && D.core[k].q.some((q, j) => { const r = R[k + j]; return r && r.bad && r.last < t; })).slice(0, 3);
-  return idStops(k.map(k => ({ k, n: D.core[k].n, q: D.core[k].q.map((q, j) => ({ id: k + j, z: q.z, fr: q.fr })) }))); };
+const idLib = () => idKs().flatMap(k => D.core[k].q.map((q, j) => ({ id: k + j, z: q.z, fr: q.fr })));
+const idEnd = () => { const a = idLib(); return a.filter(q => idSolid(q.id)).length >= a.length * .9; };   /* 九成熟了就可以停 */
+/* 昨天以前沒翻對、還沒補回來的 → 今天一打開先翻這幾句，最多 5 句 */
+const idDue = () => { const R = idGet().r, t = today(); return idLib().filter(q => { const r = R[q.id]; return r && r.bad && r.last < t; }).slice(0, 5); };
 function idNew(first) {
-  const d = day(), S = idGet(), t = today(), not = d.idskip || [], all = D.sits.map((x, i) => i).filter(i => D.idea[i] && idQs(i).length > 1 && !(IDEA && IDEA.i === i));
-  if (first) { const q = idDue(); if (q.length) { IDEA = { i: null, st: 2, rev: q, up: 1, old: 1, mk: {} }; return; } }
+  const d = day(), S = idGet(), t = today(), not = d.idskip || [], all = D.sits.map((x, i) => i).filter(i => D.idea[i] && !(IDEA && IDEA.i === i));
+  if (first) { const q = idDue(); if (q.length) { IDEA = { i: null, st: 2, run: q, at: 0, up: 0, mk: {}, t0: Date.now() }; return; } }
   let ok = all.filter(i => !not.includes(i) && !(S.s[i] && t - S.s[i] < 7)); if (!ok.length) ok = all;
-  const w = ok.map(i => 1 + idQs(i).flatMap(b => b.q).reduce((n, q) => n + (idSolid(q.id) ? 0 : (S.r[q.id] || {}).bad ? 4 : 2), 0));   /* 有沒背熟的句子的考題多出 */
-  const top = ok.map((i, j) => [w[j] + Math.random(), i]).sort((a, b) => b[0] - a[0]).slice(0, 8);   /* 從沒走順的最多的 8 題裡抽：冷門範疇才輪得到，五小時才走得完 */
-  IDEA = { i: top[Math.floor(Math.random() * top.length)][1], st: 0, mk: {}, rev: [], up: 1, t0: Date.now() };
+  const top = ok.map(i => [idQs(i).flatMap(b => b.q).reduce((n, q) => n + (idSolid(q.id) ? 0 : (S.r[q.id] || {}).bad ? 4 : 2), Math.random()), i]).sort((a, b) => b[0] - a[0]).slice(0, 8);   /* 還沒熟的句子最多的 8 題裡抽，冷門範疇才輪得到 */
+  IDEA = { i: top[Math.floor(Math.random() * top.length)][1], st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() };
 }
-function idRow(q) {
-  const m = IDEA.mk[q.id];
-  return `<div class="id-q op ${m || ''}"><span>${esc(q.z)}</span><div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` +
-    `<div class="mk"><button class="${m === 'bad' ? 'on' : ''}" onclick="T2PATH.idMark('${q.id}','bad')">卡住</button><button class="${m === 'no' ? 'on' : ''}" onclick="T2PATH.idMark('${q.id}','no')">沒講</button></div></div>`;
-}
-/* 中文線索：只給每一站要問的事，不給法文 */
-const idLine = (B, full) => `<ol class="id-line">${idStops(B).map(s => `<li>${idHd(s)}${s.b.map(b => `<p>${full ? b.q.map(q => `<span>${esc(q.z)}</span>`).join('') : esc(b.n)}</p>`).join('')}</li>`).join('')}</ol>`;
-function idAll() {
-  const B = Object.keys(D.core).map(k => ({ k, n: D.core[k].n, q: D.core[k].q }));
-  return `<details class="id-all"><summary>先看一遍這條線</summary>` + idStops(B).map(s => `<div class="id-g">${idHd(s)}${rows(s.b.flatMap(b => b.q).map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc(x.z) })))}</div>`).join('') +
-    `<small class="tp-cue">每題都走這 5 站，順序不變；用不到的站就跳過。<span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
-}
+const idRows = q => rows(q.map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc(x.z) })));
+const idSec = B => B.map(b => `<div class="id-g"><h5>${esc(b.n)}</h5>${idRows(b.q)}</div>`).join('');
+/* 這一句要換進去的字：先給他，字不是考點 */
+const idWord = q => { const f = idTxt(q.fr); const w = D.idea[IDEA.i].w.filter(([x]) => { const y = x.replace(/^(les|le) /, ''); return f.includes(x) || (y !== x && f.includes(y)); }).sort((a, b) => b[0].length - a[0].length)[0]; return /‹/.test(q.fr) && w ? `<div class="id-hw"><b class="fr">${esc(w[0])}</b>${esc(w[1])}</div>` : ''; };
 function idPaint() {
   const d = day();
-  if (d.idoff) return show(`<div class="lv-done">今天先不背了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要背</button></div>`);
+  if (d.idoff) return show(`<div class="lv-done">今天先不練了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要練</button></div>`);
   if (!IDEA) idNew(1);
   const I = IDEA, X = I.i == null ? null : D.sits[I.i], btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T2PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
-  let h = X ? `<div class="id-sit">${esc(X[2])}</div><details class="id-fr"><summary>法文原題</summary><div class="fr">${esc(X[1])} ${say(X[1])}</div></details>` : `<div class="id-sit">先把上次卡住的那一站講順</div>`;
-  if (I.st === 0) h += `<div class="id-do"><b>你會問什麼？</b><p>想像你真的要去，沿著這 5 站走一遍。用中文想就好，用不到的站跳過。</p></div><div class="id-road">${D.route.map((s, j) => `<span><i>${j + 1}</i>${esc(s.n)}</span>`).join('')}</div>` + bar(btn('想好了', 'idGo')) + idAll();
+  let h = X ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(X[1])} ${say(X[1])}</div><details><summary>中文</summary>${esc(X[2])}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
+  if (I.st === 0) h += `<div class="id-do"><p>用中文想四到五個範疇，每個範疇想兩個問題。</p></div>` + bar(btn('想好了', 'idGo')) +
+    `<details class="id-all"><summary>先看一遍所有範疇和句子</summary>${idSec(idKs().map(k => ({ n: D.core[k].n, q: D.core[k].q })))}<small class="tp-cue"><span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
   else if (I.st === 1) {
-    const B = idQs(I.i);
-    h += (D.idea[I.i].w.length ? `<div class="id-w">${D.idea[I.i].w.map(([f, z]) => `<span><b class="fr">${esc(f)}</b>${esc(z)}</span>`).join('')}</div>` : '') +
-      (I.op ? `<div class="tp-sh">對一下。只標卡住的</div>` + idStops(B).map(s => `<div class="id-g">${idHd(s)}${s.b.flatMap(b => b.q).map(idRow).join('')}</div>`).join('') + bar(btn('對完了', 'idNext'))
-        : `<div class="tp-sh">從第一站一路用法文講到最後，中間不要停</div>` + idLine(B, 1) + bar(btn('講完了，打開對', 'idOpen')));
-  }
-  else if (I.st === 2) {
-    const g = I.rev[0], Q = g.b.flatMap(b => b.q);
-    h += `<div class="tp-sh">${I.up === 1 ? '這一站重講：先看，唸一次' : I.up ? '對一下' : '把這一站整段講出來'}</div><div class="id-g id-rev">${idHd(g)}${Q.map(q => `<div class="z">${esc(q.z)}</div>${I.up ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}`).join('')}</div>` +
-      bar((I.up === 1 ? btn('蓋起來講', 'idHide') : I.up === 2 ? btn('講順了', 'idOk') + btn('再看一次', 'idAgain', '') : btn('打開對', 'idShow')) + btn('這站先跳過', 'idDrop', ''));
+    const n = Object.keys(I.pk).length;
+    h += `<div class="tp-sh">點你剛剛有想到的</div><div class="id-pk">` + idQs(I.i).map(b => `<div class="c${I.cat[b.k] ? ' on' : ''}"><button class="n" aria-pressed="${!!I.cat[b.k]}" onclick="T2PATH.idCat('${b.k}')">${esc(b.n)}</button>${b.q.map(q => `<button class="q${I.pk[q.id] ? ' on' : ''}" aria-pressed="${!!I.pk[q.id]}" onclick="T2PATH.idPick('${q.id}','${b.k}')">${esc(q.z)}</button>`).join('')}</div>`).join('') + `</div>` +
+      bar(btn(n ? `把這 ${n} 句翻成法文` : '都沒想到，直接看', 'idRun'));
+  } else if (I.st === 2) {
+    const q = I.run[I.at];
+    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${X && I.up === 0 ? idWord(q) : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}</div>` +
+      bar(I.up === 0 ? btn('打開對', 'idShow') : I.up === 1 ? btn('翻對了', 'idOk') + btn('沒翻對', 'idBad', '') : I.up === 2 ? btn('蓋起來再說一次', 'idHide') : btn('打開對', 'idShow')) +
+      `<div class="id-n">${I.run.length - I.at > 1 ? `後面還有 ${I.run.length - I.at - 1} 句` : '最後一句'}　<button onclick="T2PATH.idDrop()">這句跳過</button></div>`;
   } else {
-    const all = idQs(I.i).flatMap(b => b.q), ok = all.filter(q => !I.mk[q.id]).length, n = d.idn || 0;
-    h += `<div class="id-sum">${ok ? `講順 <b>${ok}</b> 句${I.fix ? `，又補起來 <b>${I.fix}</b> 站` : ''}。` : '這題看過了。'}${idEnd() ? `<small>這條線走熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` + bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go'));
+    const v = Object.values(I.mk), ok = v.filter(x => x === 'ok').length, bad = v.length - ok, n = d.idn || 0, left = idQs(I.i).map(b => ({ n: b.n, q: b.q.filter(q => !I.pk[q.id]) })).filter(b => b.q.length);
+    h += `<div class="id-sum">${v.length ? `一次翻對 <b>${ok}</b> 句${bad ? `，後來補起來 <b>${bad}</b> 句` : ''}。` : ''}${idEnd() ? `<small>這些句子都熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` +
+      bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go')) + (left.length ? `<div class="tp-sh" style="margin-top:26px">這題還可以問</div>` + idSec(left) : '');
   }
   show(h + `<div class="lv-exits">${I.st < 2 ? `<button onclick="T2PATH.idSkip()">⏭ 這題跳過</button>` : ''}<button onclick="T2PATH.idOff()">今天先不要</button><button onclick="T2PATH.idRep(this)">🚩 回報</button></div>`);
 }
-const idTop = () => { const e = app().querySelector('.id-sit'); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); };
-/* ok：同一天只加一次；bad：歸零。rev＝複習後補起來的：只解除 bad，不算一次「背對」 */
+const idTop = () => { const e = app(); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); };
+/* ok：同一天只加一次；bad：歸零，隔天先出 */
 function idSave(id, v) {
   const S = idGet(), r = S.r[id] || { ok: 0, n: 0 }, t = today();
-  if (v === 'ok') { if (r.okd !== t) r.ok++; r.okd = t; r.bad = 0; } else if (v === 'bad') { r.ok = 0; r.okd = 0; r.bad = 1; } else { if (!S.r[id]) return; if (IDEA.old) r.bad = 0; }
+  if (v === 'ok') { if (r.okd !== t) r.ok++; r.okd = t; r.bad = 0; } else { r.ok = 0; r.okd = 0; r.bad = 1; }
   r.n++; r.last = t; S.r[id] = r; put(K_IDEA, S);
 }
-function idGo() { if (IDEA.st) return; IDEA.st = 1; idPaint(); }
-function idOpen() { IDEA.op = 1; idPaint(); idTop(); }
-function idMark(id, v) { if (IDEA.mk[id] === v) delete IDEA.mk[id]; else IDEA.mk[id] = v; idPaint(); }
-function idNext() {
-  const I = IDEA, qs = idQs(I.i).flatMap(b => b.q);
-  qs.forEach(q => { if (I.mk[q.id] !== 'no') idSave(q.id, I.mk[q.id] || 'ok'); });
-  I.rev = idStops(idQs(I.i)).filter(s => s.b.some(b => b.q.some(q => I.mk[q.id] === 'bad'))); I.fix = 0; I.up = 1;
-  const S = idGet(); S.s[I.i] = today(); put(K_IDEA, S); const d = day(); d.idn = (d.idn || 0) + 1; put(K_DAY, d);
-  logSend([{ k: 't2core:' + I.i, r: I.rev.length ? 'bad' : 'ok', qt: 't2core', ms: Date.now() - I.t0, ts: Date.now(), miss: qs.filter(q => I.mk[q.id] === 'bad').map(q => idTxt(q.fr)).join(' / ') }]);
-  I.st = I.rev.length ? 2 : 3; idPaint(); idTop();
+function idGo() { if (IDEA.st) return; IDEA.st = 1; idPaint(); idTop(); }
+function idCat(k) { const I = IDEA; if (I.cat[k]) { delete I.cat[k]; Object.keys(I.pk).forEach(id => { if (id[0] === k) delete I.pk[id]; }); } else I.cat[k] = 1; idPaint(); }
+function idPick(id, k) { const I = IDEA; if (I.pk[id]) delete I.pk[id]; else { I.pk[id] = 1; I.cat[k] = 1; } idPaint(); }
+function idRun() { const I = IDEA; I.run = idQs(I.i).flatMap(b => b.q).filter(q => I.pk[q.id]); I.at = 0; I.up = 0; if (!I.run.length) return idFin(); I.st = 2; idPaint(); idTop(); }
+/* up：0 先自己翻 → 1 打開對 →（沒翻對）2 看著唸 → 3 蓋起來再說 → 1 */
+function idShow() { IDEA.up = 1; idPaint(); }
+function idHide() { IDEA.up = 3; idPaint(); }
+function idOk() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'ok'; idSave(q.id, 'ok'); } idStep(); }
+function idBad() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'bad'; idSave(q.id, 'bad'); } I.up = 2; idPaint(); }
+function idDrop() { const I = IDEA, q = I.run[I.at]; if (I.i == null) { const S = idGet(); S.r[q.id].bad = 0; put(K_IDEA, S); } idStep(); }
+function idStep() { const I = IDEA; I.at++; I.up = 0; if (I.at < I.run.length) { idPaint(); return idTop(); } if (I.i == null) return idNextSit(); idFin(); }
+function idFin() {
+  const I = IDEA, S = idGet(), d = day(), all = idQs(I.i); S.s[I.i] = today(); put(K_IDEA, S); d.idn = (d.idn || 0) + 1; put(K_DAY, d);
+  const miss = I.run.filter(q => I.mk[q.id] === 'bad').map(q => idTxt(q.fr)).join(' / ');
+  logSend([{ k: 't2core:' + I.i, r: miss ? 'bad' : 'ok', qt: 't2core', ms: Date.now() - I.t0, ts: Date.now(), miss, pick: I.run.length + '/' + all.flatMap(b => b.q).length }]);
+  I.st = 3; idPaint(); idTop();
 }
-const idStep = () => { const I = IDEA; I.up = 1; if (!I.rev.length) { if (I.i == null) return idNextSit(); I.st = 3; } idPaint(); idTop(); };
-function idHide() { IDEA.up = 0; idPaint(); }
-function idShow() { IDEA.up = 2; idPaint(); }
-function idAgain() { IDEA.up = 1; if (IDEA.rev.length > 1) IDEA.rev.push(IDEA.rev.shift()); idPaint(); }
-function idOk() { const g = IDEA.rev.shift(); IDEA.fix = (IDEA.fix || 0) + 1; g.b.forEach(b => b.q.forEach(q => idSave(q.id, 'rev'))); idStep(); }
-function idDrop() { const g = IDEA.rev.shift(); if (IDEA.old) g.b.forEach(b => b.q.forEach(q => idSave(q.id, 'rev'))); idStep(); }
 function idNextSit() { idNew(); idPaint(); idTop(); }
 function idSkip() { const d = day(); (d.idskip = d.idskip || []).push(IDEA.i); put(K_DAY, d); idNextSit(); }
 function idOff() { const d = day(); d.idoff = true; put(K_DAY, d); idPaint(); }
 function idUnOff() { const d = day(); d.idoff = false; put(K_DAY, d); idPaint(); }
 function idRep(btn) {
   if (!IDEA || typeof repOpen !== 'function') return; const I = IDEA;
-  repOpen(btn, { title: '這題哪裡怪？', k: 't2core:' + I.i, qt: 't2core', types: [['這句套在這個考題很怪', 'judge'], ['少了一個重要的範疇', 'judge'], ['中文怪', 'zh'], ['法文不自然／錯', 'ex'], ['其他', 'other']],
-    ctx: () => '考題：' + (I.i == null ? '（複習）' : D.sits[I.i][2] + '｜範疇：' + idQs(I.i).map(b => b.n).join('、')) + '｜標記：' + JSON.stringify(I.mk) + '｜畫面：' + repSnap(app(), 500) });
+  repOpen(btn, { title: '這題哪裡怪？', k: 't2core:' + I.i, qt: 't2core', types: [['這句套在這個考題很怪', 'judge'], ['我想到的範疇沒有列', 'judge'], ['中文怪', 'zh'], ['法文不自然／錯', 'ex'], ['其他', 'other']],
+    ctx: () => '考題：' + (I.i == null ? '（複習）' : D.sits[I.i][2] + '｜範疇：' + idQs(I.i).map(b => b.n).join('、')) + '｜選了：' + Object.keys(I.pk || {}).join(',') + '｜標記：' + JSON.stringify(I.mk) + '｜畫面：' + repSnap(app(), 500) });
 }
 /* ── 💬 接話：你問 → 考官回答 → 你接著追問（12-10 Owen：要解決追問）──
    考官回答和追問全部是 Claude 寫的（Owen 同意 T2 可用生成句，要標註）
@@ -781,5 +768,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { idGo, idOpen, idMark, idNext, idHide, idShow, idAgain, idOk, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { idGo, idCat, idPick, idRun, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
