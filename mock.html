@@ -267,6 +267,10 @@ div.t2c-opt { cursor: default; }
 /* 💡 想問什麼 */
 .id-sit { font-size: 1.5rem; font-weight: 800; line-height: 1.4; color: #fff; margin: 10px 0 4px; scroll-margin-top: 12px; } .id-fr { color: var(--cue); font-size: .92rem; margin-bottom: 20px; } .id-fr summary { cursor: pointer; } .id-fr .fr { color: #ddd8cc; line-height: 1.6; margin-top: 4px; font-size: 1rem; }
 .id-do { margin: 0 0 18px; } .id-do b { font-size: 1.15rem; color: #f0b93a; } .id-do p { margin: 4px 0 0; color: var(--zh); line-height: 1.6; }
+/* 🧭 口說三走一圈（mock_t3path.js）：沿用口說二「想問什麼」的樣式 */
+.t3w .id-sit { font-size: 1.3rem; font-weight: 600; } .t3w .sd { margin: 22px 0 10px; font-size: 1.05rem; font-weight: 700; color: #fff; } .t3w .id-line { margin-top: 6px; } .t3w .id-line .ex { color: #8fb8a0; } .t3w .id-line p { display: block; } .t3w .id-line p span { margin-right: 14px; }
+.t3w .id-line li.e h5 i { background: #39435c; color: #ddd8cc; } .t3w .id-g h5 small, .t3w .id-line h5 small { color: var(--cue); font-weight: 400; margin-left: 10px; font-size: .88rem; } .t3w .id-g h5 i.e { background: #39435c; color: #ddd8cc; }
+.t3w .exin { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 4px 0 20px; padding: 10px 14px; border-radius: 10px; background: #0f1422; border: 1.5px solid #2a3550; color: #ddd8cc; } .t3w .exq { color: #8fb8a0; margin: 0 0 12px; line-height: 1.6; }
 /* 這題會用到的字 */
 .id-w { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; margin: 0 0 18px; border-radius: 12px; border: 1.5px dashed #2a4a68; } .id-w span { color: var(--zh); font-size: .95rem; } .id-w b { color: #6db8f0; font-weight: 600; font-size: 1.05rem; margin-right: 7px; }
 .id-g h5 i, .id-road i { font-style: normal; display: inline-block; width: 1.55em; height: 1.55em; line-height: 1.55em; text-align: center; border-radius: 50%; background: #f0b84a; color: #1a1400; font-size: .8em; font-weight: 700; margin-right: 9px; }
@@ -968,6 +972,7 @@ mark.dx-hl { background: #3a3010; color: #f0d070; border-radius: 3px; padding: 0
 <script src="assets/tcf/exam/private_text.js"></script>   <!-- 考題／Lucas 原文片段（不進 git）；檔案不在也能跑 -->
 <script src="mock_lucas.js"></script>
 <script src="mock_t2path.js"></script>
+<script src="mock_t3path.js"></script>
 <script src="assets/tcf/exam/cues.js"></script>
 <script src="tcf_phrases.js"></script>
 <script>
