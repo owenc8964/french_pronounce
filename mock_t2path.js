@@ -102,7 +102,7 @@ const OPENCLOSE = {
     zh: ['您好，我有幾個問題想請教。', '我在找房子，需要一些資訊。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？非常感謝！'] },
   tu: { open: "Salut ! J'ai quelques questions à te poser.", ctx: "Je voudrais [habiter au Québec], et j'ai besoin de tes conseils.", close: "Donc, si je comprends bien, …, c'est ça ? Super, merci !",
     zh: ['嗨！我有幾個問題想問你。', '我想去魁北克住，需要你的建議。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？太好了，謝謝！'] } };
-const whoOf = it => { const T = D.topics[it.t]; return (T && T.who) || (/\b(tu|ton|ta|tes|te|toi)\b|\bt'/i.test(sentence(it)) ? 'tu' : 'vous'); };
+const whoOf = it => { const T = D.topics[it.t]; return (T && T.who) || (/(^|[^\wÀ-ÿ])((tu|ton|ta|tes|te|toi)(?![\wÀ-ÿ])|t')/i.test(sentence(it)) ? 'tu' : 'vous'); };
 
 function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th, post: ' ?' }; }
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
@@ -142,7 +142,7 @@ function open(v) {
 function tabs() {
   const d = day();
   const b = (v, t) => `<button class="${VIEW === v ? 'on' : ''}" onclick="T2PATH.open('${v}')">${t}</button>`;
-  return `<div class="tp-tabs"><button class="back" onclick="LT2P.home()" title="回口說二">↩</button>${b('map', '脈絡圖')}${b('ask', '這句怎麼問？')}${b('drill', '演練')}${b('fol', '接話')}${b('fill', '湊滿')}${b('lib', '分類單字')}</div>`;
+  return `<div class="tp-tabs"><button class="back" onclick="LT2P.home()" title="回口說二">↩</button>${b('map', '脈絡圖')}${b('idea', '想問什麼')}${b('ask', '這句怎麼問？')}${b('drill', '演練')}${b('fol', '接話')}${b('fill', '湊滿')}${b('lib', '分類單字')}</div>`;
 }
 const show = (body, wide) => { const n = day().n; app().innerHTML = `<div class="tp">${tabs()}<div class="tp-body${wide ? ' wide' : ''}">${body}${n && !wide ? `<div class="tp-today">今天問了 ${n} 句</div>` : ''}</div></div>`; bind(); };
 /* 句子組（12-12 第二輪，Owen：「中文的重點不明確、容易跳行、讀得很累」）：中文在上、法文緊貼在下，一組一組讀，⛔ 不再左右分欄
@@ -171,7 +171,7 @@ const txRow = (fr, zh, tag) => ({ fr: esc(fr).replace(/\[(.*?)\]/g, '<span class
 const doneLine = (lab, st, right, picked, note) => `<div class="tp-dn ${st}"><span class="n">${lab}</span><span>${st === 'bad' ? `<s>${picked}</s> → ` : ''}<b>${right}</b></span></div>${note ? `<div class="tp-note">${note}</div>` : ''}`;
 /* 新的一步如果掉到畫面外，捲到剛好看得到 */
 function reveal1() { const e = app().querySelector('.tp-res') || app().querySelector('.tp-step'); if (!e) return; const r = e.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); if (VIEW === 'ask') return askPaint(); show(libHtml(), true); }
+function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); if (VIEW === 'ask') return askPaint(); if (VIEW === 'idea') return idPaint(); show(libHtml(), true); }
 
 /* ── 🗺 脈絡圖 ── */
 function examples(t, n) {
@@ -508,7 +508,7 @@ function fillNew() {
   FILL = { i, step: 0, sel: [], chips: aspects(fr), n: {}, open: {}, oc: {}, done: false };
   if (FT) { clearInterval(FT); FT = null; }
 }
-const fillWho = fr => /pose-moi|\bton |\bta |\btes |\btu\b/i.test(fr) ? 'tu' : 'vous';
+const fillWho = fr => /pose-moi|(^|[^\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])/i.test(fr) ? 'tu' : 'vous';
 const fillTotal = () => Object.values(FILL.n).reduce((a, b) => a + b, 0);
 function fillPaint() {
   const d = day();
@@ -574,6 +574,72 @@ function fNext() { fillNew(); fillPaint(); }
 function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
 function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
 function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
+/* ── 💡 想問什麼（12-12 Owen：「看到一個題目能不能快速想出來要問什麼，都是中文就好，只是在玩」）──
+   他定的流程：自己先想 4–5 個範疇、每個兩題 → 想好了 → 點自己想到的 → 把沒想到的範疇補出來，再各想兩題
+   ⛔ 沒有對錯、沒有倒數、不說「漏了幾個」。範疇先只給名字，點開才看得到問題：不然第二輪要補想的就先被看光了
+   ⭐ 法文不放進主流程（想點子和組句子是兩種力氣，混著做兩個都慢）：玩完才是「加碼」，只翻自己想到的那幾句，可以整段不理 */
+const K_IDEA = K + '_idea';
+let IDEA = null;
+function idNew() {
+  const d = day(), S = get(K_IDEA, { s: {}, b: {} }), t = today(), not = d.idskip || [];
+  let ok = D.sits.map((x, i) => i).filter(i => !not.includes(i) && !(S.s[i] && t - S.s[i].last < 7) && !(IDEA && IDEA.i === i));
+  if (!ok.length) ok = D.sits.map((x, i) => i).filter(i => !(IDEA && IDEA.i === i));
+  const w = ok.map(i => 1 + D.idea[i].reduce((a, b) => a + Math.min(2, S.b[b.n] || 0), 0) * .4);   /* 常沒想到的範疇，有那個範疇的考題多出 */
+  let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < ok.length - 1 && (r -= w[k]) > 0) k++;
+  IDEA = { i: ok[k], st: 0, open: {}, late: {}, got: {}, mine: 0, fr: {}, t0: Date.now(), sec: 0 };
+}
+const idBlk = (b, k, on) => `<div class="id-b${on ? ' on' : ''}"><button class="n" onclick="T2PATH.idOpen(${k})">${esc(b.n)}<i></i></button>` +
+  (on ? `<div class="qs">${b.q.map((q, j) => `<button class="${IDEA.got[k + '.' + j] ? 'on' : ''}" onclick="T2PATH.idQ('${k}.${j}')">${esc(q[0])}</button>`).join('')}` +
+    `<button class="o${IDEA.got[k + '.x'] ? ' on' : ''}" onclick="T2PATH.idQ('${k}.x')">我想的是別的問題</button></div>` : '') + `</div>`;
+function idPaint() {
+  if (day().idoff) return show(`<div class="lv-done">今天先不玩這個了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要玩</button></div>`);
+  if (!IDEA) idNew();
+  const I = IDEA, X = D.sits[I.i], B = D.idea[I.i], go = (t, f) => `<div class="lv-btns"><button class="go" onclick="T2PATH.${f}()">${t}</button></div>`;
+  let h = `<div class="id-sit">${esc(X[2])}</div><details class="id-fr"><summary>法文原題</summary><div class="fr">${esc(X[1])} ${say(X[1])}</div></details>`;
+  if (I.st === 0) h += `<div class="id-do"><b>你會問什麼？</b><p>先想 4–5 個範疇，每個範疇想兩個問題。用中文想就好。</p></div>` + go('想好了', 'idGo');
+  else if (I.st === 1) h += `<div class="tp-sh">你想到哪幾個範疇？點開，再點你想到的問題</div><div class="id-bs">${B.map((b, k) => idBlk(b, k, I.open[k])).join('')}</div>` +
+    `<button class="id-mine${I.mine ? ' on' : ''}" onclick="T2PATH.idMine()">＋ 我還想到別的範疇${I.mine ? `（${I.mine} 個）` : ''}</button>` + go('點好了', 'idNext');
+  else if (I.st === 2) h += `<div class="tp-sh">還可以問這幾個。每個再想兩題，想好了就點開看</div><div class="id-bs">${I.miss.map(k => idBlk(B[k], k, I.late[k])).join('')}</div>` + go('好了', 'idNext');
+  else {
+    const n = Object.keys(I.open).filter(k => I.open[k]).length + I.mine, q = Object.keys(I.got).filter(k => I.got[k]), l = Object.keys(I.late).filter(k => q.some(x => x.startsWith(k + '.'))).length;
+    h += `<div class="id-sum">你先想到 <b>${n}</b> 個範疇${l ? `，後來又補了 <b>${l}</b> 個` : ''}，總共 <b>${q.length}</b> 個問題。<small>想了 ${I.sec} 秒${I.prev ? `，上一題 ${I.prev} 秒` : ''}</small></div>`;
+    const F = q.filter(k => !k.endsWith('x'));
+    if (F.length) h += `<div class="tp-sh">加碼：挑一兩句，先自己說成法文，再點開對</div><div class="id-flip">${F.map(k => { const [a, j] = k.split('.'), y = B[a].q[j];
+      return I.fr[k] ? `<div class="f"><div class="z">${esc(y[0])}</div><div class="fr">${esc(y[1]).replace(/ \?$/, '&nbsp;?')} ${say(y[1])}</div></div>` : `<button class="f" onclick="T2PATH.idQ('${k}')"><span class="z">${esc(y[0])}</span></button>`; }).join('')}</div>` +
+      (F.some(k => I.fr[k]) ? `<small class="tp-cue">✏️ 法文是 Claude 寫的，意思到了就算對，不用一模一樣</small>` : '');
+    h += go('下一題', 'idNew');
+  }
+  show(h + `<div class="lv-exits">${I.st < 3 ? `<button onclick="T2PATH.idSkip()">⏭ 這題跳過</button>` : ''}<button onclick="T2PATH.idOff()">今天先不要</button><button onclick="T2PATH.idRep(this)">🚩 回報</button></div>`);
+}
+function idGo() { if (IDEA.st) return; IDEA.sec = Math.round((Date.now() - IDEA.t0) / 1000); IDEA.st = 1; idPaint(); }
+function idOpen(k) {
+  const o = IDEA.st === 2 ? IDEA.late : IDEA.open; o[k] = !o[k];
+  if (!o[k]) Object.keys(IDEA.got).forEach(x => { if (x.startsWith(k + '.')) delete IDEA.got[x]; });
+  idPaint();
+}
+function idQ(k) { const o = IDEA.st === 3 ? IDEA.fr : IDEA.got; o[k] = !o[k]; idPaint(); }
+function idMine() { IDEA.mine = (IDEA.mine + 1) % 4; idPaint(); }
+function idNext() {
+  const I = IDEA, B = D.idea[I.i];
+  if (I.st === 1) { I.miss = B.map((b, k) => k).filter(k => !I.open[k]).sort(() => Math.random() - .5).slice(0, 3); I.st = I.miss.length ? 2 : 3; }
+  else I.st = 3;
+  if (I.st === 3) {
+    const S = get(K_IDEA, { s: {}, b: {} });
+    B.forEach((b, k) => { const c = S.b[b.n] || 0; S.b[b.n] = I.open[k] ? Math.max(0, c - 1) : Math.min(4, c + 1); });
+    I.prev = S.sec || 0; S.sec = I.sec; S.s[I.i] = { n: ((S.s[I.i] || {}).n || 0) + 1, last: today() }; put(K_IDEA, S);
+    logSend([{ k: 't2idea:' + I.i, r: 'ok', qt: 't2idea', ms: I.sec * 1000, ts: Date.now(), miss: B.filter((b, k) => !I.open[k]).map(b => b.n).join(',') }]);
+  }
+  idPaint(); const e = app().querySelector('.id-sit'); if (e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' });
+}
+function idNextSit() { idNew(); idPaint(); const e = app().querySelector('.id-sit'); if (e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); }
+function idSkip() { const d = day(); (d.idskip = d.idskip || []).push(IDEA.i); put(K_DAY, d); idNextSit(); }
+function idOff() { const d = day(); d.idoff = true; put(K_DAY, d); idPaint(); }
+function idUnOff() { const d = day(); d.idoff = false; put(K_DAY, d); idPaint(); }
+function idRep(btn) {
+  if (!IDEA || typeof repOpen !== 'function') return; const I = IDEA;
+  repOpen(btn, { title: '這題哪裡怪？', k: 't2idea:' + I.i, qt: 't2idea', types: [['範疇不適合這個考題', 'judge'], ['少了一個範疇', 'judge'], ['問題怪怪的', 'zh'], ['法文不自然／錯', 'ex'], ['其他', 'other']],
+    ctx: () => '考題：' + D.sits[I.i][2] + '｜範疇：' + D.idea[I.i].map(b => b.n).join('、') + '｜點了：' + Object.keys(I.got).filter(k => I.got[k]).join(',') + '｜畫面：' + repSnap(app(), 400) });
+}
 /* ── 💬 接話：你問 → 考官回答 → 你接著追問（12-10 Owen：要解決追問）──
    考官回答和追問全部是 Claude 寫的（Owen 同意 T2 可用生成句，要標註）
    「反應＋換下一塊」永遠是合法的接法：選它不算錯，但會提醒這裡還有東西可以追（冤枉＝不好玩） */
@@ -595,7 +661,7 @@ function folNew() {
   const f = folPick(); if (!f) { FOL = { none: true }; return; }
   const others = D.follow.filter(x => x !== f && x.f !== f.f).sort(() => Math.random() - .5);
   const opts = [f.f].concat(others.filter(x => x.t === f.t).concat(others.filter(x => x.t !== f.t)).slice(0, 2).map(x => x.f)).sort(() => Math.random() - .5);
-  const T = D.topics[f.t], who = (T && T.who) || (/\b(tu|ton|ta|tes|te|toi)\b|\bt'/i.test(f.q + ' ' + f.f) ? 'tu' : 'vous');
+  const T = D.topics[f.t], who = (T && T.who) || (/(^|[^\wÀ-ÿ])((tu|ton|ta|tes|te|toi)(?![\wÀ-ÿ])|t')/i.test(f.q + ' ' + f.f) ? 'tu' : 'vous');
   FOL = { f, step: get(K_MODE, 'path') === 'say' ? -1 : 0, pick: [], miss: [], alt: false, opts, t0: Date.now(), said: null, rx: null, txt: false,
     who, hard: Math.random() < .2, resc: null };
   setTimeout(() => speak(f.a, FOL && FOL.hard ? 1.15 : 1), 300);
@@ -683,5 +749,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { idGo, idOpen, idQ, idMine, idNext, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
 })();
