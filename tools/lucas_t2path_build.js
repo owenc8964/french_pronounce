@@ -3,6 +3,7 @@
         assets/tcf/exam/lucas/t2s.js（Lucas 各情境原句，ref「情境.區塊.句」）、assets/tcf/exam/lucas/t2q.js（Lucas 100 問，ref「q.大類.列」）
         assets/tcf/exam_isle/exam_t2_sits.js（考試口說二題目 137 題，給「湊滿練習」用）
         assets/tcf/lucas/t2follow.txt（「接話」：考官回答＋追問，Claude 寫的）
+        assets/tcf/lucas/t2path_scenes.txt（每個情境一句白話）
    輸出：assets/tcf/exam/lucas/t2path.js（window.LT2PATH，不進 git）
    開頭模板與組句邏輯在公開的 mock_t2path.js，這裡只打包內容
    用法：node tools/lucas_t2path_build.js  */
@@ -27,6 +28,9 @@ const items = rows.map(l => {
 });
 const topics = {};
 items.forEach(it => { if (!topics[it.t]) { if (it.t === 'G') topics.G = GEN; else { const T = S[it.t]; topics[it.t] = { title: T.title, cat: T.cat, who: T.who || '', sides: T.sides.map(d => d.lab) }; } } });
+/* 情境白話：你是誰、在問誰（assets/tcf/lucas/t2path_scenes.txt，Claude 寫的） */
+fs.readFileSync('assets/tcf/lucas/t2path_scenes.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => { const [t, sc] = l.split('|'); if (!topics[t]) throw new Error('沒有這個情境：' + l); topics[t].scene = sc; });
+Object.keys(topics).forEach(t => { if (!topics[t].scene) throw new Error('缺情境白話：' + t); });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
