@@ -574,15 +574,15 @@ function fNext() { fillNew(); fillPaint(); }
 function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
 function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
 function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
-/* ── 💡 想問什麼（12-12 第四版）──
+/* ── 💡 想問什麼（12-12 第五版）──
    Owen：「想出其他問句固然好，但會導致結果發散，而且我會沒有精準的背出準備好的題目」「不想在口說二花太多時間，寫作跟口說三才是」
    → ⛔ 不再給一堆問題挑。固定一小組句型（D.core，多半是 Lucas 的），每個考題都從裡面拿
    Owen：「分類單字的方向滿好的，但希望主要是能通用又看起來合理，不罐頭」→ 句型不變、只換一個字（‹ › 藍色）；這題會用到的字先列給他，⛔ 字不是考點，句型才是
-   Owen：「太久了，我希望總共只花五小時」→ 只背 D.route 裡那 12 個範疇，其他範疇收起來當參考、不出；要背的都熟了就直接說口說二可以停
+   Owen：「太久了，我希望總共只花五小時」→ ⛔ 但不是砍範疇（第四版砍到 12 個被否決：「範疇不要動，是用脈絡走範疇，背誦時間才會變短」）→ 31 個範疇全部分在 5 站
    Owen：「不是一句一句背，而是用脈絡去記」→ 每題都走同一條線（D.route 5 站，順序永遠不變），整段講完再一次打開對；卡住的從那一站整站重講，⛔ 不拆成單句
    流程：看考題先沿著線想要問什麼（中文）→ 從第一站講到最後 → 打開對，只標卡住的 → 卡住的那一站重講到順
-   分三次（不同天）都背對＝熟了，之後不用點開。一天 3 題就說可以收工；標「沒講」的句子不算，⛔ 不催 */
-const K_IDEA = K + '_core', IDN = 3;
+   分兩次（不同天）都講順＝熟了；出題優先挑還沒走順的範疇最多的考題。一天 3 題就說可以收工；標「沒講」的句子不算，⛔ 不催 */
+const K_IDEA = K + '_core', IDN = 2;
 let IDEA = null;
 const idGet = () => { const S = get(K_IDEA, {}); return { s: S.s || {}, r: S.r || {} }; };
 const idMain = k => D.route.some(s => s.k.includes(k));
@@ -591,18 +591,18 @@ const idQs = i => D.route.flatMap(s => s.k).map(k => D.idea[i].b.find(b => b.k =
 const idStops = B => D.route.map((s, j) => ({ j, n: s.n, b: B.filter(b => s.k.includes(b.k)) })).filter(s => s.b.length);
 const idHd = s => `<h5><i>${s.j + 1}</i>${esc(s.n)}</h5>`;
 const idTxt = fr => fr.replace(/[‹›]/g, ''), idFr = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>').replace(/ \?$/, '&nbsp;?');
-const idEnd = () => D.route.flatMap(s => s.k).every(k => D.core[k].q.every((q, j) => idSolid(k + j)));   /* 要背的全熟了 */
+const idEnd = () => { const a = D.route.flatMap(s => s.k).flatMap(k => D.core[k].q.map((q, j) => k + j)); return a.filter(idSolid).length >= a.length * .9; };   /* 九成走順就可以停 */
 const idSolid = id => { const r = idGet().r[id]; return !!r && r.ok >= IDN; };
-/* 昨天以前卡住、還沒補回來的 → 今天一打開先把那一站重講，最多 2 站 */
-const idDue = () => { const R = idGet().r, t = today(), k = Object.keys(D.core).filter(k => idMain(k) && D.core[k].q.some((q, j) => { const r = R[k + j]; return r && r.bad && r.last < t; }));
-  return idStops(k.map(k => ({ k, n: D.core[k].n, q: D.core[k].q.map((q, j) => ({ id: k + j, z: q.z, fr: q.fr })) }))).slice(0, 2); };
+/* 昨天以前卡住、還沒補回來的 → 今天一打開先把那一站重講，最多 3 個範疇 */
+const idDue = () => { const R = idGet().r, t = today(), k = Object.keys(D.core).filter(k => idMain(k) && D.core[k].q.some((q, j) => { const r = R[k + j]; return r && r.bad && r.last < t; })).slice(0, 3);
+  return idStops(k.map(k => ({ k, n: D.core[k].n, q: D.core[k].q.map((q, j) => ({ id: k + j, z: q.z, fr: q.fr })) }))); };
 function idNew(first) {
   const d = day(), S = idGet(), t = today(), not = d.idskip || [], all = D.sits.map((x, i) => i).filter(i => D.idea[i] && idQs(i).length > 1 && !(IDEA && IDEA.i === i));
   if (first) { const q = idDue(); if (q.length) { IDEA = { i: null, st: 2, rev: q, up: 1, old: 1, mk: {} }; return; } }
   let ok = all.filter(i => !not.includes(i) && !(S.s[i] && t - S.s[i] < 7)); if (!ok.length) ok = all;
   const w = ok.map(i => 1 + idQs(i).flatMap(b => b.q).reduce((n, q) => n + (idSolid(q.id) ? 0 : (S.r[q.id] || {}).bad ? 4 : 2), 0));   /* 有沒背熟的句子的考題多出 */
-  let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < ok.length - 1 && (r -= w[k]) > 0) k++;
-  IDEA = { i: ok[k], st: 0, mk: {}, rev: [], up: 1, t0: Date.now() };
+  const top = ok.map((i, j) => [w[j] + Math.random(), i]).sort((a, b) => b[0] - a[0]).slice(0, 8);   /* 從沒走順的最多的 8 題裡抽：冷門範疇才輪得到，五小時才走得完 */
+  IDEA = { i: top[Math.floor(Math.random() * top.length)][1], st: 0, mk: {}, rev: [], up: 1, t0: Date.now() };
 }
 function idRow(q) {
   const m = IDEA.mk[q.id];
@@ -612,10 +612,9 @@ function idRow(q) {
 /* 中文線索：只給每一站要問的事，不給法文 */
 const idLine = (B, full) => `<ol class="id-line">${idStops(B).map(s => `<li>${idHd(s)}${s.b.map(b => `<p>${full ? b.q.map(q => `<span>${esc(q.z)}</span>`).join('') : esc(b.n)}</p>`).join('')}</li>`).join('')}</ol>`;
 function idAll() {
-  const K1 = Object.keys(D.core), seen = {}, c = {}, B = K1.map(k => ({ k, n: D.core[k].n, q: D.core[k].q })); D.idea.forEach(o => o && o.b.forEach(b => { c[b.k] = (c[b.k] || 0) + 1; }));
-  const list = () => K1.filter(k => !idMain(k)).sort((a, b) => c[b] - c[a]).map(k => { const q = D.core[k].q.filter(x => !seen[x.fr] && (seen[x.fr] = 1)); return q.length ? sec(esc(D.core[k].n), '', rows(q.map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc(x.z) })))) : ''; }).join('');
+  const B = Object.keys(D.core).map(k => ({ k, n: D.core[k].n, q: D.core[k].q }));
   return `<details class="id-all"><summary>先看一遍這條線</summary>` + idStops(B).map(s => `<div class="id-g">${idHd(s)}${rows(s.b.flatMap(b => b.q).map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc(x.z) })))}</div>`).join('') +
-    `<small class="tp-cue">每題都走這 5 站，順序不變；用不到的站就跳過。<span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details><details class="id-all"><summary>其他句型（不用背，想看再看）</summary>` + list() + `</details>`;
+    `<small class="tp-cue">每題都走這 5 站，順序不變；用不到的站就跳過。<span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
 }
 function idPaint() {
   const d = day();
@@ -636,7 +635,7 @@ function idPaint() {
       bar((I.up === 1 ? btn('蓋起來講', 'idHide') : I.up === 2 ? btn('講順了', 'idOk') + btn('再看一次', 'idAgain', '') : btn('打開對', 'idShow')) + btn('這站先跳過', 'idDrop', ''));
   } else {
     const all = idQs(I.i).flatMap(b => b.q), ok = all.filter(q => !I.mk[q.id]).length, n = d.idn || 0;
-    h += `<div class="id-sum">${ok ? `講順 <b>${ok}</b> 句${I.fix ? `，又補起來 <b>${I.fix}</b> 站` : ''}。` : '這題看過了。'}${idEnd() ? `<small>要背的句型都熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` + bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go'));
+    h += `<div class="id-sum">${ok ? `講順 <b>${ok}</b> 句${I.fix ? `，又補起來 <b>${I.fix}</b> 站` : ''}。` : '這題看過了。'}${idEnd() ? `<small>這條線走熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` + bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go'));
   }
   show(h + `<div class="lv-exits">${I.st < 2 ? `<button onclick="T2PATH.idSkip()">⏭ 這題跳過</button>` : ''}<button onclick="T2PATH.idOff()">今天先不要</button><button onclick="T2PATH.idRep(this)">🚩 回報</button></div>`);
 }

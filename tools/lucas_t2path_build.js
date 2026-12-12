@@ -61,6 +61,7 @@ fs.readFileSync('assets/tcf/lucas/t2core.txt', 'utf8').split('\n').filter(l => l
   const used = bl.flatMap(b => b.q).map(q => q.fr).join(' '), wl = []; Object.values(wd).forEach(x => { if (x !== '-' && !wl.some(y => y[0] === x.fr) && used.includes(x.fr.replace(/^(les |le )/, ''))) wl.push([x.fr, x.zh]); });
   idea[+i] = { b: bl, w: wl };
 });
+{ const r = route.flatMap(s => s.k); if (new Set(r).size !== r.length || r.length !== Object.keys(core).length || r.some(k => !core[k])) throw new Error('每個範疇要剛好在一站'); }
 X.S.forEach((x, i) => { if (idea[i] === undefined) throw new Error('考題缺範疇：' + i + ' ' + x[2]); });
 /* 「先看一遍」的例子：報名課程那題的字；沒用到的範疇各補一個 */
 { const EX = { N: { fr: 'le cours', zh: '課程' }, L: { fr: 'la salle de cours', zh: '教室' }, V: { fr: "s'inscrire au cours", zh: '報名課程' }, G: { fr: 'les participants', zh: '參加的人' }, M: { fr: 'le professeur', zh: '老師' }, B: { fr: 'les cours', zh: '課' },
