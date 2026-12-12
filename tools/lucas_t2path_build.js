@@ -36,7 +36,7 @@ const GS = X.S.find(x => x[1].includes('(gymnastique, yoga, ping-pong, etc.)'));
 Object.keys(topics).forEach(t => { if (t === 'G') { topics.G.fr = GS[1]; topics.G.zh = '我是運動老師（體操、瑜伽、桌球等）。我下週末要辦一場集訓，你有興趣，問我問題（地點、程度、參加的人等）。'; } else { topics[t].fr = S[t].fr; topics[t].zh = S[t].zh; } if (!topics[t].fr) throw new Error('缺考題：' + t); });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
 /* 想問什麼：固定句型（assets/tcf/lucas/t2core.txt）＋每個考題用到哪幾個範疇、換成哪幾個字。組好的句子直接寫進資料；換進去的字用 ‹ › 包起來（畫面標藍） */
-const core = {}, idea = [], nrm = x => x.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+const core = {}, idea = [], route = [], nrm = x => x.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 const who = fr => /\bami\b|ami\(e\)/i.test(fr) || /(?<![\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])|pose-moi/i.test(fr) ? 'tu' : 'vous';
 const de = x => x.startsWith('les ') ? 'des ' + x.slice(4) : x.startsWith('le ') ? 'du ' + x.slice(3) : x.startsWith('un') ? "d'" + x : 'de ' + x;
 const bare = x => { const n = x.replace(/^les /, ''); return (/^[aeiouyhéèêâîô]/i.test(n) ? "d'" : 'de ') + n; };   /* combien de…／types de… 不加冠詞 */
@@ -50,10 +50,12 @@ const fill = (q, k, wd, w) => {
   return { z: zh, fr };
 };
 fs.readFileSync('assets/tcf/lucas/t2core.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
+  if (l[0] === '!') { const [n, k] = l.slice(1).trim().split('|'); route.push({ n, k: [...k] }); return; }
   if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l); core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, f }; }) }; return; }
   const [hd, ...ws] = l.slice(1).split('|'), [i, ...k0] = hd.trim().split(/ +/), ks = k0.filter(k => k === '-' || k[0] !== '-'), no = k0.filter(k => k.length > 1).map(k => k.slice(1)); if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
   if (ks[0] === '-') { idea[+i] = null; return; }
   if (new Set(ks).size !== ks.length || ks.some(k => !core[k])) throw new Error('範疇代號錯：' + l);
+  if (!ks.includes('C')) ks.push('C');   /* 每題都收在「請教對方」 */
   const wd = {}, w = who(X.S[+i][1]); ws.filter(Boolean).forEach(x => { const [c, v] = x.split('='); if (v === '-') { wd[c] = '-'; return; } const [fr, zh] = v.split(':'); if (!zh) throw new Error('字少中文：' + l); wd[c] = { fr, zh }; });
   const bl = ks.map(k => ({ k, q: core[k].q.map((q, j) => ({ id: k + j, q })).filter(x => !no.includes(x.id) && !(wd.M === '-' && x.q.f.includes('[M]'))).map(x => ({ id: x.id, ...fill(x.q, k, wd, w) })) }));
   const used = bl.flatMap(b => b.q).map(q => q.fr).join(' '), wl = []; Object.values(wd).forEach(x => { if (x !== '-' && !wl.some(y => y[0] === x.fr) && used.includes(x.fr.replace(/^(les |le )/, ''))) wl.push([x.fr, x.zh]); });
@@ -73,6 +75,6 @@ const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
   return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, route }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
 console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
