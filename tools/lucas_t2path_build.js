@@ -35,18 +35,21 @@ Object.keys(topics).forEach(t => { if (!topics[t].scene) throw new Error('缺情
 const GS = X.S.find(x => x[1].includes('(gymnastique, yoga, ping-pong, etc.)')); if (!GS) throw new Error('通用區塊借的考題不見了');
 Object.keys(topics).forEach(t => { if (t === 'G') { topics.G.fr = GS[1]; topics.G.zh = '我是運動老師（體操、瑜伽、桌球等）。我下週末要辦一場集訓，你有興趣，問我問題（地點、程度、參加的人等）。'; } else { topics[t].fr = S[t].fr; topics[t].zh = S[t].zh; } if (!topics[t].fr) throw new Error('缺考題：' + t); });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
-/* 想問什麼：範疇庫（assets/tcf/lucas/t2idea.txt，Claude 寫的）。法文的 {您的說法/你的說法} 在這裡照考題選好 */
-const idB = {}, idea = [];
-const ideaWho = fr => /\bami\b|ami\(e\)/i.test(fr) || /(?<![\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])|pose-moi/i.test(fr) ? 'tu' : 'vous';
-fs.readFileSync('assets/tcf/lucas/t2idea.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
-  if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (idB[k] || q.length !== 3) throw new Error('範疇格式錯：' + l); idB[k] = { n, q: q.map(x => x.split('=')) }; return; }
-  const [i, ...ks] = l.slice(1).split(' '), X1 = X.S[+i]; if (!X1 || idea[+i]) throw new Error('考題編號錯：' + l);
-  const who = ideaWho(X1[1]);
-  idea[+i] = ks.map(k => { if (!idB[k]) throw new Error('沒有這個範疇：' + k);
-    return { n: idB[k].n, q: idB[k].q.map(([z, f]) => { const fr = f.replace(/\{(.*?)\/(.*?)\}/g, who === 'tu' ? '$2' : '$1');
-      const bad = who === 'tu' ? /\b(vous (?:me|avez|faites|êtes)|votre|vos)\b/i : /(?<![\wÀ-ÿ])(tu|ton|ta|tes|toi)(?![\wÀ-ÿ])/i; if (bad.test(fr)) console.log('⚠️ 稱呼不一致', i, who, fr); return [z, fr]; }) }; });
+/* 想問什麼：固定要背的一組句子（assets/tcf/lucas/t2core.txt）＋每個考題用到哪幾個範疇。跟 Lucas 原句一樣的自動標 luc */
+const core = {}, idea = [], nrm = x => x.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(), LUC = new Set();
+Q.forEach(x => x.rows.forEach(r => LUC.add(nrm(r.fr)))); S.forEach(x => x.sides.forEach(d => d.pts.forEach(q => LUC.add(nrm(q.fr)))));
+const who = fr => /\bami\b|ami\(e\)/i.test(fr) || /(?<![\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])|pose-moi/i.test(fr) ? 'tu' : 'vous';
+const vt = (f, w) => f.replace(/\{(.*?)\/(.*?)\}/g, w === 'tu' ? '$2' : '$1');
+fs.readFileSync('assets/tcf/lucas/t2core.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
+  if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l);
+    core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, v: vt(f, 'vous'), t: vt(f, 'tu'), luc: LUC.has(nrm(vt(f, 'vous'))) || LUC.has(nrm(vt(f, 'tu'))) }; }) }; return; }
+  const [i, ...ks] = l.slice(1).split(' '); if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
+  if (ks[0] === '-') { idea[+i] = null; return; }
+  if (new Set(ks).size !== ks.length || ks.some(k => !core[k])) throw new Error('範疇代號錯：' + l);
+  idea[+i] = { w: who(X.S[+i][1]), k: ks };
 });
-X.S.forEach((x, i) => { if (!idea[i]) throw new Error('考題缺範疇：' + i + ' ' + x[2]); });
+X.S.forEach((x, i) => { if (idea[i] === undefined) throw new Error('考題缺範疇：' + i + ' ' + x[2]); });
+{ const a = Object.values(core).flatMap(c => c.q); console.log('固定句', a.length, 'Lucas 原句', a.filter(q => q.luc).length, '不是：', a.filter(q => !q.luc).map(q => q.v).join(' / ')); }
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
   const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
@@ -56,6 +59,6 @@ const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
   return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, idea }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
 console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
