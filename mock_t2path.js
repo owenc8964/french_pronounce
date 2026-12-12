@@ -25,7 +25,7 @@ const OPS = {
   C1: { slot: 'def', show: 'Combien coûte(nt)…', hint: '多少錢', pre: gn => /p$/.test(gn) ? 'Combien coûtent ' : 'Combien coûte ' },
   C2: { slot: 'bare', show: 'Il y a combien de…', hint: '多少個（數量）：de 後面接名詞複數，不加冠詞', pre: (gn, th) => vowel(th) ? "Il y a combien d'" : 'Il y a combien de ' },
   C3: { slot: 'def', show: 'Combien de temps dure(nt)…', hint: '多久（時間長度）', pre: gn => /p$/.test(gn) ? 'Combien de temps durent ' : 'Combien de temps dure ' },
-  M1: { slot: 'inf', show: 'Comment on fait pour…', hint: '怎麼做、怎麼去：後面接動詞原形', pre: () => 'Comment on fait pour ' },
+  M1: { slot: 'inf', show: 'Comment faire pour…', hint: '怎麼做、怎麼去：後面接動詞原形', pre: () => 'Comment faire pour ' },
   E1: { slot: 'def', show: 'Comment est ／ Comment sont…', hint: '「…怎麼樣」：請對方描述、評價', pre: gn => /p$/.test(gn) ? 'Comment sont ' : 'Comment est ' },
   O1: { slot: 'def', show: 'Où se trouve(nt)…', hint: '某個東西在哪裡', pre: gn => /p$/.test(gn) ? 'Où se trouvent ' : 'Où se trouve ' },
   O2: { slot: 'inf', show: "Où est-ce qu'on peut…", hint: '在哪裡可以做某件事：後面接動詞原形', pre: () => "Où est-ce qu'on peut " },
@@ -33,7 +33,7 @@ const OPS = {
   W1: { slot: 'cl', show: 'Quand est-ce que…', hint: '哪一天、什麼時候：後面接一句普通的話（主詞＋動詞）', pre: (gn, th) => vowel(th) ? "Quand est-ce qu'" : 'Quand est-ce que ' },
   W2: { slot: 'cl', show: 'À quelle heure est-ce que…', hint: '幾點：後面接一句普通的話（主詞＋動詞）', pre: (gn, th) => vowel(th) ? "À quelle heure est-ce qu'" : 'À quelle heure est-ce que ' },
   R1: { slot: 'def', show: 'Qui est ／ Qui sont…', hint: '是誰', pre: gn => /p$/.test(gn) ? 'Qui sont ' : 'Qui est ' },
-  P1: { slot: 'cl', show: 'Pourquoi…', hint: '為什麼：後面接一句話（主詞＋動詞）', pre: () => 'Pourquoi ' },
+  P1: { slot: 'cl', show: 'Pourquoi est-ce que…', hint: '為什麼：後面接一句普通的話（主詞＋動詞）', pre: (gn, th) => vowel(th) ? "Pourquoi est-ce qu'" : 'Pourquoi est-ce que ' },
   Y1: { slot: 'indef', show: "Est-ce qu'il y a…", hint: '有沒有：後面接 un／une／des＋名詞', pre: () => "Est-ce qu'il y a " },
   Y2: { slot: 'inf', show: "Est-ce qu'on peut…", hint: '可不可以：後面接動詞原形', pre: () => "Est-ce qu'on peut " },
   Y3: { slot: 'cl', show: 'Est-ce que…', hint: '是不是、…嗎：後面接一句普通的話', pre: (gn, th) => vowel(th) ? "Est-ce qu'" : 'Est-ce que ' },
@@ -61,24 +61,25 @@ const MOVES = [
 const typeOf = op => TYPES.find(t => t.ops.includes(op));
 /* ── 小變化：三種說法（12-10 Owen 定案：「太複雜我一定跳過，太簡單會考不好，重點是要有點小變化」）──
    直接問（原句）／客氣：Je voudrais savoir ＋ 疑問詞（只配不用轉換的開頭）／口語：把東西先講、句尾 c'est où ? 之類
+   ⭐ 口語的上限＝Lucas 的 100 問（12-12 Owen：「不要比 Lucas 給的一百句口語就好，不用超正式」）：他有 Ça va durer combien de temps ?、Comment ça se passe ?，
+   所以疑問詞放後面可以；⛔ C'est quoi／Il y a quoi／C'est qui、Pourquoi＋直接接主詞，一百句裡都沒有，不放
    ⛔ 不放 Pourriez-vous、si 子句、倒裝：要現場轉換文法，會拖慢也容易錯 */
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 const qu = gn => ({ ms: 'quel est', fs: 'quelle est', mp: 'quels sont', fp: 'quelles sont' })[gn];
 const pl = gn => /p$/.test(gn);
 const dE = th => /^[aeiouyhâéèêîô]/i.test(th) ? "d'" + th : 'de ' + th;
 const ALTS = {
-  Q1: (th, gn) => [['客氣', `Je voudrais savoir ${qu(gn)} ${th}.`], ['口語', `C'est quoi, ${th} ?`]],
-  Q2: th => [['口語', `Il y a quoi comme ${th} ?`]],
+  Q1: (th, gn) => [['客氣', `Je voudrais savoir ${qu(gn)} ${th}.`]],
   C1: (th, gn) => [['客氣', `Je voudrais savoir combien ${pl(gn) ? 'coûtent' : 'coûte'} ${th}.`], ['口語', `Ça coûte combien, ${th} ?`]],
-  C2: th => [['客氣', `Je voudrais savoir combien ${dE(th)} il y a.`]],
+  C2: th => [['客氣', `Je voudrais savoir combien il y a ${dE(th)}.`]],
   C3: (th, gn) => [['客氣', `Je voudrais savoir combien de temps ${pl(gn) ? 'durent' : 'dure'} ${th}.`], ['口語', `Ça dure combien de temps, ${th} ?`]],
-  M1: th => [['客氣', `Je voudrais savoir comment on fait pour ${th}.`], ['口語', `On fait comment pour ${th} ?`]],
+  M1: th => [['客氣', `Je voudrais savoir comment on fait pour ${th}.`], ['口語', `Comment on fait pour ${th} ?`]],
   E1: (th, gn) => [['客氣', `Je voudrais savoir comment ${pl(gn) ? 'sont' : 'est'} ${th}.`], ['口語', `${cap(th)}, c'est comment ?`]],
   O1: (th, gn) => [['客氣', `Je voudrais savoir où ${pl(gn) ? 'se trouvent' : 'se trouve'} ${th}.`], ['口語', `${cap(th)}, c'est où ?`]],
   O2: th => [['客氣', `Je voudrais savoir où on peut ${th}.`], ['口語', `On peut ${th} où ?`]],
   W1: th => [['客氣', `Je voudrais savoir quand ${th}.`], ['口語', `${cap(th)} quand ?`]],
   W2: th => [['客氣', `Je voudrais savoir à quelle heure ${th}.`], ['口語', `${cap(th)} à quelle heure ?`]],
-  R1: (th, gn) => [['客氣', `Je voudrais savoir qui ${pl(gn) ? 'sont' : 'est'} ${th}.`], ['口語', `C'est qui, ${th} ?`]],
+  R1: (th, gn) => [['客氣', `Je voudrais savoir qui ${pl(gn) ? 'sont' : 'est'} ${th}.`]],
   P1: th => [['客氣', `Je voudrais savoir pourquoi ${th}.`]],
   Y1: th => [['口語', `Il y a ${th} ?`]],
   Y2: th => [['口語', `On peut ${th} ?`]],
@@ -412,7 +413,7 @@ function paint() {
   let h = topicSel() +
     sceneHtml(it.t) +
     `<div class="tp-q">你想問：<b>${esc(it.zh)}</b></div>` +
-    (cur.style ? `<div class="tp-note">🔁 這題用<b>${cur.style.tag}</b>的說法講${cur.style.tag === '客氣' ? '（Je voudrais savoir ＋ 問句）' : "（對朋友的短句，像 …, c'est où ?／C'est quoi, … ?）"}</div>` : '');
+    (cur.style ? `<div class="tp-note">🔁 這題用<b>${cur.style.tag}</b>的說法講${cur.style.tag === '客氣' ? '（Je voudrais savoir ＋ 問句）' : "（對朋友的短句，像 …, c'est où ?／Tu pars quand ?）"}</div>` : '');
   if (cur.step === -1) {
     h += `<div class="lv-hint">先自己走一遍：哪一種 → 開頭 → 哪一塊 → 要問什麼，用法文說出整句</div>` +
       `<div class="lv-btns"><button class="go" onclick="T2PATH.reveal()">說好了，看答案</button></div>`;
