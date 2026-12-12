@@ -35,21 +35,35 @@ Object.keys(topics).forEach(t => { if (!topics[t].scene) throw new Error('缺情
 const GS = X.S.find(x => x[1].includes('(gymnastique, yoga, ping-pong, etc.)')); if (!GS) throw new Error('通用區塊借的考題不見了');
 Object.keys(topics).forEach(t => { if (t === 'G') { topics.G.fr = GS[1]; topics.G.zh = '我是運動老師（體操、瑜伽、桌球等）。我下週末要辦一場集訓，你有興趣，問我問題（地點、程度、參加的人等）。'; } else { topics[t].fr = S[t].fr; topics[t].zh = S[t].zh; } if (!topics[t].fr) throw new Error('缺考題：' + t); });
 const sits = X.S.map(x => [x[0], x[1], x[2]]);
-/* 想問什麼：固定要背的一組句子（assets/tcf/lucas/t2core.txt）＋每個考題用到哪幾個範疇。跟 Lucas 原句一樣的自動標 luc */
-const core = {}, idea = [], nrm = x => x.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(), LUC = new Set();
-Q.forEach(x => x.rows.forEach(r => LUC.add(nrm(r.fr)))); S.forEach(x => x.sides.forEach(d => d.pts.forEach(q => LUC.add(nrm(q.fr)))));
+/* 想問什麼：固定句型（assets/tcf/lucas/t2core.txt）＋每個考題用到哪幾個範疇、換成哪幾個字。組好的句子直接寫進資料；換進去的字用 ‹ › 包起來（畫面標藍） */
+const core = {}, idea = [], nrm = x => x.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 const who = fr => /\bami\b|ami\(e\)/i.test(fr) || /(?<![\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])|pose-moi/i.test(fr) ? 'tu' : 'vous';
-const vt = (f, w) => f.replace(/\{(.*?)\/(.*?)\}/g, w === 'tu' ? '$2' : '$1');
+const de = x => x.startsWith('les ') ? 'des ' + x.slice(4) : x.startsWith('le ') ? 'du ' + x.slice(3) : x.startsWith('un') ? "d'" + x : 'de ' + x;
+const bare = x => { const n = x.replace(/^les /, ''); return (/^[aeiouyhéèêâîô]/i.test(n) ? "d'" : 'de ') + n; };   /* combien de…／types de… 不加冠詞 */
+const fill = (q, k, wd, w) => {
+  const get = c => { const x = ((c === 'N' || (c === 'L' && k === 'O')) && wd[k]) || wd[c]; if (!x) throw new Error(`缺字 ${c}（範疇 ${k}）：` + JSON.stringify(wd)); return x; };
+  let pl = false;
+  const zh = q.z.replace(/\[(\w)\]/g, (m, c) => get(c).zh);
+  let fr = q.f.replace(/\{(.*?)\/(.*?)\}/g, w === 'tu' ? '$2' : '$1').replace(/\[(de )?(\w)\]/g, (m, d, c) => { const x = get(c).fr; if (/^les /.test(x)) pl = true;
+    return '‹' + (!d ? x : 'GB'.includes(c) ? bare(x) : de(x)) + '›'; }).replace(/\(nt\)/g, () => pl ? 'nt' : '');
+  if (w === 'tu') fr = fr.replace(/votre voyage/, 'ton voyage');
+  return { z: zh, fr };
+};
 fs.readFileSync('assets/tcf/lucas/t2core.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
-  if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l);
-    core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, v: vt(f, 'vous'), t: vt(f, 'tu'), luc: LUC.has(nrm(vt(f, 'vous'))) || LUC.has(nrm(vt(f, 'tu'))) }; }) }; return; }
-  const [i, ...ks] = l.slice(1).split(' '); if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
+  if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l); core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, f }; }) }; return; }
+  const [hd, ...ws] = l.slice(1).split('|'), [i, ...k0] = hd.trim().split(/ +/), ks = k0.filter(k => k === '-' || k[0] !== '-'), no = k0.filter(k => k.length > 1).map(k => k.slice(1)); if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
   if (ks[0] === '-') { idea[+i] = null; return; }
   if (new Set(ks).size !== ks.length || ks.some(k => !core[k])) throw new Error('範疇代號錯：' + l);
-  idea[+i] = { w: who(X.S[+i][1]), k: ks };
+  const wd = {}, w = who(X.S[+i][1]); ws.filter(Boolean).forEach(x => { const [c, v] = x.split('='); if (v === '-') { wd[c] = '-'; return; } const [fr, zh] = v.split(':'); if (!zh) throw new Error('字少中文：' + l); wd[c] = { fr, zh }; });
+  const bl = ks.map(k => ({ k, q: core[k].q.map((q, j) => ({ id: k + j, q })).filter(x => !no.includes(x.id) && !(wd.M === '-' && x.q.f.includes('[M]'))).map(x => ({ id: x.id, ...fill(x.q, k, wd, w) })) }));
+  const used = bl.flatMap(b => b.q).map(q => q.fr).join(' '), wl = []; Object.values(wd).forEach(x => { if (x !== '-' && !wl.some(y => y[0] === x.fr) && used.includes(x.fr.replace(/^(les |le )/, ''))) wl.push([x.fr, x.zh]); });
+  idea[+i] = { b: bl, w: wl };
 });
 X.S.forEach((x, i) => { if (idea[i] === undefined) throw new Error('考題缺範疇：' + i + ' ' + x[2]); });
-{ const a = Object.values(core).flatMap(c => c.q); console.log('固定句', a.length, 'Lucas 原句', a.filter(q => q.luc).length, '不是：', a.filter(q => !q.luc).map(q => q.v).join(' / ')); }
+/* 「先看一遍」的例子：報名課程那題的字；沒用到的範疇各補一個 */
+{ const EX = { N: { fr: 'le cours', zh: '課程' }, L: { fr: 'la salle de cours', zh: '教室' }, V: { fr: "s'inscrire au cours", zh: '報名課程' }, G: { fr: 'les participants', zh: '參加的人' }, M: { fr: 'le professeur', zh: '老師' }, B: { fr: 'les cours', zh: '課' },
+    H: { fr: "l'appartement", zh: '公寓' }, J: { fr: "l'appartement", zh: '公寓' }, a: { fr: 'la voiture', zh: '車' }, Y: { fr: 'le film', zh: '電影' }, O: { fr: 'le cours', zh: '課程' } };
+  Object.keys(core).forEach(k => { core[k] = { n: core[k].n, q: core[k].q.map(q => fill(q, k, EX, 'vous')) }; }); console.log('句型', Object.values(core).flatMap(c => c.q).length); }
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
   const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
