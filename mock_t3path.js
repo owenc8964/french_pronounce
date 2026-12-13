@@ -45,15 +45,29 @@ function order(t) {
 const list = q => `<div class="tp-ls">` + q.map(x => `<div class="it"><span class="s">${say(txt(x.fr))}</span><div class="b"><div class="z">${esc(x.z)}</div><div class="f fr">${fmt(x.fr)}</div></div></div>`).join('') + `</div>`;
 const sec = (n, q) => `<div class="id-g"><h5>${esc(n)}</h5>${list(q)}</div>`;
 const hint = q => { if (I.i == null || q.luc || !/‹/.test(q.fr)) return ''; const f = txt(q.fr).toLowerCase(), w = D.items[I.i].w.filter(([x]) => f.includes(x.toLowerCase())).sort((a, b) => b[0].length - a[0].length)[0]; return w ? `<div class="id-hw"><b class="fr">${esc(w[0])}</b>${esc(w[1])}</div>` : ''; };
+/* 12-13：沒有首頁，打開就在練習裡；查資料的兩個分頁畫在 mock_lucas.js */
+let VIEW = 'say';
+function shell(v, b) {
+  VIEW = v; const t = (k, n, f) => `<button class="${v === k ? 'on' : ''}" onclick="${f}()">${n}</button>`;
+  app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '串聯工具', 'LT3P.ref')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${b}</div></div>`;
+  app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
+}
+function menu() {   /* 自己挑題目：下堂課排最前面 */
+  const no = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), mx = Math.max(0, ...D.items.map(no)), nx = D.items.filter(t => mx && no(t) === mx);
+  const g = (n, xs) => xs.length ? `<div class="g"><h5>${n}</h5>${xs.map(t => `<button onclick="T3PATH.go('${t.id}')">${esc(t.zh)}</button>`).join('')}</div>` : '';
+  return `<details class="id-all id-menu"><summary>自己挑題目</summary>${g('下堂課', nx)}${g('其他', D.items.filter(t => !nx.includes(t)))}</details>`;
+}
+/* 卡住先給開頭：連接詞＋前幾個字 */
+const opener = q => { const w = txt(q.fr).split(' '), c = /^(D'un côté|De plus|Mais de l'autre côté|Par ailleurs|Tout d'abord|Ensuite|Enfin), /.exec(txt(q.fr)); return w.slice(0, (c ? c[1].split(' ').length : 0) + 3).join(' ') + ' …'; };
 function paint() {
   const d = day(), btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T3PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
-  const show = b => { app().innerHTML = `<div class="tp t3w"><div class="tp-tabs"><button class="back" onclick="LT3P.home()" title="回口說三">↩</button><button class="on">想講什麼</button></div><div class="tp-body">${b}</div></div>`; app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); };
+  const show = b => shell('say', b);
   if (d.off) return show(`<div class="lv-done">今天先不練這個了。</div>` + bar(btn('還是要練', 'unOff')));
   if (!I) fresh(1);
   const t = I.i == null ? null : D.items[I.i];
   let h = t ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(t.fr)} ${say(t.fr)}</div><details><summary>中文</summary>${esc(t.zh)}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
   if (I.st === 0) h += `<div class="id-do"><p>${t.u ? '選一邊，用中文想三個理由。' : '用中文想：正反兩面，各想兩個論點。'}</p></div>` + bar(btn('想好了', 'start')) +
-    `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] === 'o')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
+    menu() + `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] === 'o')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
     `<small class="tp-cue">「…」換成那一題的字。句型是 Claude 照 Lucas 的論點和動詞改寫的，開頭結尾照你那兩套萬用句</small></details>`;
   else if (I.st === 1) {
     const n = Object.keys(I.pk).length;
@@ -62,8 +76,8 @@ function paint() {
       bar(btn(n ? `把這 ${n} 句翻成法文` : '都沒想到，直接看', 'run')) + (n && order(t).length > n ? `<div class="id-n">還沒熟的開頭和結尾句會一起出</div>` : '');
   } else if (I.st === 2) {
     const q = I.run[I.at];
-    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${I.up === 0 ? hint(q) : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${fmt(q.fr)} ${say(txt(q.fr))}</div>` : ''}</div>` +
-      bar(I.up === 1 ? btn('翻對了', 'ok') + btn('沒翻對', 'bad', '') : I.up === 2 ? btn('蓋起來再說一次', 'hide') : btn('打開對', 'show')) +
+    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${I.up === 0 ? hint(q) : ''}${I.hint && (I.up === 0 || I.up === 3) ? `<div class="fr">${esc(opener(q))}</div>` : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${fmt(q.fr)} ${say(txt(q.fr))}</div>` : ''}</div>` +
+      bar(I.up === 1 ? btn('翻對了', 'ok') + btn('沒翻對', 'bad', '') : I.up === 2 ? btn('蓋起來再說一次', 'hide') : btn('打開對', 'show') + (I.hint || I.up ? '' : btn('給我開頭', 'hint', ''))) +
       `<div class="id-n">${I.run.length - I.at > 1 ? `後面還有 ${I.run.length - I.at - 1} 句` : '最後一句'}　<button onclick="T3PATH.drop()">這句跳過</button></div>`;
   } else {
     const v = Object.values(I.mk), ok = v.filter(x => x === 'ok').length, bad = v.length - ok, E = get(K_EX, {}), C = [...new Set(t.sides.flatMap((s, si) => s.b.filter(b => I.cat[si + b.c]).map(b => b.c)))];
@@ -88,14 +102,16 @@ function fin() {
   try { fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: [{ k: 't3path:' + t.id, r: miss ? 'bad' : 'ok', qt: 't3path', ms: Date.now() - I.t0, ts: Date.now(), miss }] }) }).catch(() => {}); } catch (e) {}
   I.st = 3; go();
 }
-function step() { I.at++; I.up = 0; if (I.at < I.run.length) return go(); if (I.i == null) { fresh(); return go(); } fin(); }
+function step() { I.at++; I.up = 0; I.hint = 0; if (I.at < I.run.length) return go(); if (I.i == null) { fresh(); return go(); } fin(); }
 window.T3PATH = {
   open() {
-    if (LOAD === 2) return paint(); if (LOAD === 1) return; LOAD = 1; app().innerHTML = '載入中…';
+    if (LOAD === 2) return VIEW === 'ref' ? LT3P.ref() : VIEW === 'lib' ? LT3P.lib() : paint(); if (LOAD === 1) return; LOAD = 1; app().innerHTML = '載入中…';
     const sc = document.createElement('script'); sc.src = DATA_DIR + 'lucas/t3path.js?v=' + Date.now();
     sc.onload = () => { D = window.LT3PATH; LOAD = 2; paint(); }; sc.onerror = () => { LOAD = 0; app().innerHTML = '<div class="msg">口說三的資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
     document.head.appendChild(sc);
   },
+  shell, practice() { paint(); }, hint() { I.hint = 1; paint(); },
+  go(id) { I = { i: D.items.findIndex(t => t.id === id), st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; go(); },
   start() { if (I.st) return; I.st = 1; go(); },
   cat(k) { if (I.cat[k]) { delete I.cat[k]; D.items[I.i].sides[+k[0]].b.find(b => b.c === k[1]).q.forEach(q => delete I.pk[q.id]); } else I.cat[k] = 1; paint(); },
   pick(id, k) { if (I.pk[id]) delete I.pk[id]; else { I.pk[id] = 1; I.cat[k] = 1; } paint(); },

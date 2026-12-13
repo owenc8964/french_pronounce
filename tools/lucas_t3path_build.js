@@ -28,7 +28,7 @@ fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l
       const q = { id: 'L' + i + x.slice(0, 2), z: p.zh, fr: p.fr, luc: 1 }, o = C.find(y => y.c === x[2]); if (o) o.q.push(q); else C.push({ c: x[2], q: [q] }); });
     return { n, b: C.sort((x, y) => R.indexOf(x.c) - R.indexOf(y.c)) }; });
   const oq = re => Object.keys(oc).filter(k => re.test(k)).map(k => ({ id: k, ...fill(oc[k], W) }));
-  items[i] = { id: T[i].id, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : /^o[1-8]/), end: oq(u ? /^u9/ : /^o9/), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
+  items[i] = { id: T[i].id, les: T[i].les, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : /^o[1-8]/), end: oq(u ? /^u9/ : /^o9/), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
 });
 T.forEach((t, i) => { if (!items[i]) throw new Error('缺考題：' + i + ' ' + t.zh); });
 { const r = route.flatMap(s => s.k); if (new Set(r).size !== r.length || r.length !== Object.keys(core).length || r.some(k => !core[k] || !fr['+' + k] || !fr['-' + k])) throw new Error('每個範疇要剛好在一圈，而且好壞都要有'); }

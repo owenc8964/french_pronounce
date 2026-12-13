@@ -115,7 +115,9 @@ body {
 .lv-tile.used { visibility: hidden; }
 .lv-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .lv-btns button { padding: 8px 12px; border-radius: 8px; background: none; border: 1px solid #2a3a58; color: #aaa8a0; font-family: inherit; font-size: 0.82rem; cursor: pointer; }
-.lv-hero { text-align: center; margin: 14px 0 26px; } .lv-hero button { font: inherit; font-size: 1.35rem; font-weight: 700; padding: 18px 44px; border-radius: 14px; background: #143022; border: 2px solid #3f9a68; color: #fff; cursor: pointer; } .lv-hero p { margin: 12px 0 0; color: #ddd8cc; } .lv-keep { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; } .lv-keep button { font: inherit; padding: 10px 20px; border-radius: 10px; background: none; border: 1px solid #2a3a58; color: #ddd8cc; cursor: pointer; } .lv-old[open] > summary { margin-bottom: 14px; }
+.lv-sub { display: flex; gap: 8px; margin: 0 0 16px; } .lv-sub button { font: inherit; padding: 8px 18px; border-radius: 999px; background: none; border: 1px solid #2a3a58; color: #aaa8a0; cursor: pointer; } .lv-sub button.on { background: #1c2740; border-color: #f0b93a; color: #f0b93a; }
+.lv-go { font: inherit; font-size: .9rem; margin-left: 10px; padding: 5px 14px; border-radius: 8px; background: #143022; border: 1px solid #2a7a50; color: #60d090; cursor: pointer; }
+.id-menu .g { margin: 0 0 16px; } .id-menu h5 { margin: 0 0 6px; font-size: .95rem; color: #f0b93a; } .id-menu button { font: inherit; text-align: left; margin: 0 8px 8px 0; padding: 9px 14px; border-radius: 10px; background: #0f1422; border: 1.5px solid #2a3550; color: #ddd8cc; cursor: pointer; }
 .lv-btns button.go { border-color: #2a7a50; color: #60d090; }
 .lv-btns button:disabled { opacity: .35; cursor: default; }
 .lv-in { width: 100%; padding: 11px 12px; border-radius: 9px; background: #141928; border: 1.5px solid #2a3a58; color: #fff; font-family: inherit; font-size: 1.1rem; margin-top: 10px; }
@@ -131,23 +133,8 @@ body {
 .t3-skel .fr, .t3-tip .fr { color: #cfe0ff; }
 .t3-tip { margin: 6px 0; line-height: 1.6; }
 .t3-all button { display: block; width: 100%; text-align: left; margin: 4px 0; padding: 7px 10px; border-radius: 8px; background: none; border: 1px solid #1a2438; color: #ddd8cc; font-family: inherit; font-size: .84rem; cursor: pointer; }
-.qs-legend { margin: 10px 0 14px; padding: 10px; border: 1px solid #1a2438; border-radius: 10px; }
-.qs-lh { font-size: .78rem; color: #f0c060; margin: 6px 0 4px; }
-.qs-chip { display: inline-block; margin: 3px 4px 3px 0; padding: 3px 9px; border-radius: 12px; border: 1px solid #2a3a58; font-size: .76rem; color: #ddd8cc; }
-.qs-chip.info { border-color: #2a4a68; }
-.qs-chip.yn { border-color: #3a3a58; }
-.qs-chip .fr { color: #cfe0ff; }
-.qs-chip i { font-style: normal; color: #607080; }
 .qs-cat { border-top: 1px solid #1a2438; padding: 8px 0; }
 .qs-cat summary { cursor: pointer; font-size: .86rem; color: #ddd8cc; line-height: 1.7; }
-.qs-top { font-size: .74rem; color: #607080; margin-top: 2px; }
-.qs-sit { margin: 28px 0 8px 6px; padding: 4px 0 4px 12px; border-left: 2px solid #2a3a58; }   /* 12-03 Owen：題跟題的間隔要大一點 */
-.qs-sit + .qs-sit { border-top: 1px dashed #1a2438; padding-top: 22px; }
-.qs-st { font-size: 1.25rem; font-weight: 700; color: #f0c060; margin-bottom: 6px; }   /* 12-03 Owen：標題字大一點 */
-p.qs-task { color: #cfe0ff; margin-top: 2px; }
-.qs-stz { font-size: .75rem; font-weight: 400; color: #8090a8; margin-left: 6px; }
-.qs-g p.t3-fr { margin-top: 14px; }
-.qs-g { margin: 14px 0; }
 .t3-cat { display: inline-block; font-size: .7rem; color: #8090a0; border: 1px solid #2a3a58; border-radius: 6px; padding: 1px 7px; }
 .t3-head { text-align: center; margin-bottom: 6px; }
 .t3-q { text-align: center; font-size: 1.3rem; color: #f0c060; line-height: 1.5; margin: 8px 0 10px; }
@@ -3755,8 +3742,8 @@ try { DEX.card(); DEX.badges(); } catch (e) {}
 
 function topTab(t) {
   if (t === 'lv') { show('lvPanel'); LV.open(); try { localStorage.setItem('tcfmock_tab', 'lv'); } catch (e) {} }
-  else if (t === 't2') { show('t2Panel'); LT2P.open(); try { localStorage.setItem('tcfmock_tab', 't2'); } catch (e) {} }
-  else if (t === 't3') { show('t3Panel'); LT3P.open(); try { localStorage.setItem('tcfmock_tab', 't3'); } catch (e) {} }
+  else if (t === 't2') { show('t2Panel'); T2PATH.open(); try { localStorage.setItem('tcfmock_tab', 't2'); } catch (e) {} }
+  else if (t === 't3') { show('t3Panel'); T3PATH.open(); try { localStorage.setItem('tcfmock_tab', 't3'); } catch (e) {} }
   else { show('setupPanel'); try { localStorage.setItem('tcfmock_tab', 'mock'); } catch (e) {} }
 }
 try { const t0 = localStorage.getItem('tcfmock_tab'); if ((t0 === 'lv' || t0 === 't2' || t0 === 't3') && document.getElementById('setupPanel').classList.contains('active')) topTab(t0); } catch (e) {}

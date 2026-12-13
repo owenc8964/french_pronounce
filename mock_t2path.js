@@ -58,7 +58,6 @@ const MOVES = [
   { id: 'C', name: '問差別', when: '對方給了兩個選項、兩種方案 → 問差在哪', pat: 'Quelle est la différence (entre…) ?' },
   { id: 'D', name: '確認', when: '對方給了數字、條件、規定 → 用自己的話說一遍確認', pat: 'Donc, …, c\'est ça ?' },
   { id: 'E', name: '附和＋換下一塊', when: '這一塊問完了 → 先回一句，再換話題', pat: 'D\'accord ! Et pour … ?' }];
-const typeOf = op => TYPES.find(t => t.ops.includes(op));
 /* ── 小變化：三種說法（12-10 Owen 定案：「太複雜我一定跳過，太簡單會考不好，重點是要有點小變化」）──
    直接問（原句）／客氣：Je voudrais savoir ＋ 疑問詞（只配不用轉換的開頭）／口語：把東西先講、句尾 c'est où ? 之類
    ⭐ 口語的上限＝Lucas 的 100 問（12-12 Owen：「不要比 Lucas 給的一百句口語就好，不用超正式」）：他有 Ça va durer combien de temps ?、Comment ça se passe ?，
@@ -102,7 +101,6 @@ const OPENCLOSE = {
     zh: ['您好，我有幾個問題想請教。', '我在找房子，需要一些資訊。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？非常感謝！'] },
   tu: { open: "Salut ! J'ai quelques questions à te poser.", ctx: "Je voudrais [habiter au Québec], et j'ai besoin de tes conseils.", close: "Donc, si je comprends bien, …, c'est ça ? Super, merci !",
     zh: ['嗨！我有幾個問題想問你。', '我想去魁北克住，需要你的建議。（藍色換成這題的情況）', '所以，如果我沒理解錯，是…，對嗎？太好了，謝謝！'] } };
-const whoOf = it => { const T = D.topics[it.t]; return (T && T.who) || (/(^|[^\wÀ-ÿ])((tu|ton|ta|tes|te|toi)(?![\wÀ-ÿ])|t')/i.test(sentence(it)) ? 'tu' : 'vous'); };
 
 function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th, post: ' ?' }; }
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
@@ -110,7 +108,7 @@ const norm = s => String(s || '').replace(/[’]/g, "'").replace(/\s+/g, ' ').re
 const gnTag = gn => ({ ms: '陽', fs: '陰', mp: '陽・複', fp: '陰・複' })[gn] || '';
 if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm, alts, OPENCLOSE, REACT, RESCUE }; return; }
 
-let D = null, LOAD = 0, cur = null, VIEW = 'map';
+let D = null, LOAD = 0, VIEW = 'idea';
 const app = () => document.getElementById('t2App');
 const id = it => it.op + ':' + it.th + ':' + it.t;
 const day = () => { let d = get(K_DAY, null); if (!d || d.d !== today()) { d = { d: today(), n: 0, off: false, skip: [] }; put(K_DAY, d); } return d; };
@@ -133,19 +131,20 @@ function open(v) {
   if (LOAD === 1) return;
   LOAD = 1; app().innerHTML = '載入中…';
   const sc = document.createElement('script'); sc.src = DATA_DIR + 'lucas/t2path.js?v=' + Date.now();
-  sc.onload = () => { D = window.LT2PATH; LOAD = 2; render(); };
+  sc.onload = () => { D = window.LT2PATH; const s2 = document.createElement('script'); s2.src = DATA_DIR + 'lucas/t2s.js?v=' + Date.now(); s2.onload = s2.onerror = () => { LOAD = 2; render(); }; document.head.appendChild(s2); };
   sc.onerror = () => { LOAD = 0; app().innerHTML = '<div class="msg">問句脈絡的資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
   document.head.appendChild(sc);
 }
 /* 12-12 閱讀動線：所有分頁同一個外框（show）、同一種句子列（rows：喇叭固定在左、法文、中文緊跟在後）
    原則：視線只往下走。點了之後內容在同一個位置換掉，⛔ 不把答案放到畫面另一頭；做完的步驟收成一行 */
+/* 12-13 Owen：「你要有邏輯的收掉，合併那些功能，全有全無也很奇怪」「要看脈絡圖還要點一堆，又變得更不順暢」→ 沒有首頁，打開就在練習裡，全部一下到：
+   練：想問什麼（併入 練情境、這句怎麼問、演練、問句選擇題、湊滿）、接話　查：脈絡圖、單字、Lucas 句子（併入 總覽、100 問、問句統整）
+   ⛔ 新功能先想併進哪一個，不要再多開分頁 */
 function tabs() {
   const d = day();
   const b = (v, t) => `<button class="${VIEW === v ? 'on' : ''}" onclick="T2PATH.open('${v}')">${t}</button>`;
-  return `<div class="tp-tabs"><button class="back" onclick="LT2P.home()" title="回口說二">↩</button>${b('idea', '想問什麼')}${b('fol', '接話')}${OLD[VIEW] ? b(VIEW, OLD[VIEW]) : ''}</div>`;
+  return `<div class="tp-tabs">${b('idea', '想問什麼')}${b('fol', '接話')}${b('map', '脈絡圖')}${b('lib', '單字')}${b('luc', 'Lucas 句子')}</div>`;
 }
-/* 12-13 收斂：平常只有兩個分頁，舊的從口說二首頁「以前的練習」進來時才多一個 */
-const OLD = { map: '脈絡圖', ask: '這句怎麼問？', drill: '演練', fill: '湊滿', lib: '分類單字' };
 const show = (body, wide) => { const n = day().n; app().innerHTML = `<div class="tp">${tabs()}<div class="tp-body${wide ? ' wide' : ''}">${body}${n && !wide ? `<div class="tp-today">今天問了 ${n} 句</div>` : ''}</div></div>`; bind(); };
 /* 句子組（12-12 第二輪，Owen：「中文的重點不明確、容易跳行、讀得很累」）：中文在上、法文緊貼在下，一組一組讀，⛔ 不再左右分欄
    xs：{ fr（已轉義的 HTML）, say（要唸的字，空＝不給喇叭）, zh（HTML）, tag, alts } */
@@ -157,7 +156,6 @@ const KEY = /為什麼|什麼時候|怎麼樣|有沒有|是不是|能不能|可�
 const keyZh = z => { const e = esc(z); return KEY.test(e) ? e.replace(KEY, '<b>$&</b>') : e.replace(/可以|會不會|能|嗎/g, '<b>$&</b>'); };
 const useZh = z => esc(z).replace(/（([^（）]*)）$/, '<small>$1</small>');
 const itRow = it => ({ fr: sentHtml(it), say: sentence(it), zh: keyZh(it.zh) });
-const altRow = a => ({ fr: esc(a.fr), say: a.fr, tag: a.tag });
 /* 對話＝泡泡（12-12 Owen：「連續性的對話要跟條列式的問題做區別」）：考官靠左、你靠右，照順序往下。xs：{ me, fr（HTML）, say, zh, note（泡泡前面的小提示） } */
 const chat = xs => `<div class="tp-chat">` + xs.map(x => (x.note ? `<div class="nt">${x.note}</div>` : '') +
   `<div class="bu ${x.me ? 'me' : 'ex'}"><div class="w">${x.me ? '你' : '考官'}${x.say ? say(x.say) : ''}</div><div class="z">${esc(x.zh)}</div><div class="f fr">${x.fr}</div></div>`).join('') + `</div>`;
@@ -173,7 +171,7 @@ const txRow = (fr, zh, tag) => ({ fr: esc(fr).replace(/\[(.*?)\]/g, '<span class
 const doneLine = (lab, st, right, picked, note) => `<div class="tp-dn ${st}"><span class="n">${lab}</span><span>${st === 'bad' ? `<s>${picked}</s> → ` : ''}<b>${right}</b></span></div>${note ? `<div class="tp-note">${note}</div>` : ''}`;
 /* 新的一步如果掉到畫面外，捲到剛好看得到 */
 function reveal1() { const e = app().querySelector('.tp-res') || app().querySelector('.tp-step'); if (!e) return; const r = e.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-function render() { if (VIEW === 'drill') { if (!cur) return next(); return paint(); } if (VIEW === 'fill') return fillPaint(); if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); if (VIEW === 'ask') return askPaint(); if (VIEW === 'idea') return idPaint(); show(libHtml(), true); }
+function render() { if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); if (VIEW === 'lib') return show(libHtml(), true); if (VIEW === 'luc') return LT2P.lib(); idPaint(); }
 
 /* ── 🗺 脈絡圖 ── */
 function examples(t, n) {
@@ -264,54 +262,15 @@ function mHub(h) { MS = { hub: h, l1: first(h) }; mapPaint(); }
 function mL1(k) { MS.l1 = k; MS.op = null; mapPaint(); }
 function mNext() { const n = after(); if (!n) return; MS = { hub: n.hub, l1: n.l1 || first(n.hub) }; mapPaint(); const e = app().querySelector('.tm-map'); if (e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); }
 
-/* ── 🎯 這句怎麼問？（12-12 重做，Owen：「題目很多看不懂，而且操作很複雜」）──
-   原本要在地圖上點三層（哪一站→哪一種→哪個開頭）；現在一題只點一次：看情境＋中文 → 選開頭 → 整句出來
-   ⛔ 干擾項不能是「這樣問也通」的開頭（冤枉＝不好玩）：同一種、中文字面那一種、quoi 一律不當干擾項（Quel est l'état…／Comment est… 兩個都通） */
-const LOOK = [['quand', /什麼時候|幾點|哪一?天|年|時/], ['combien', /多少|幾|多久|多長|多大|期|費|價|金/], ['ou', /哪裡|區|地方|城市|哪一?家|哪間|哪一?站|航廈|學校|飯店|餐廳|店/], ['eval', /怎麼樣|程度|狀況|類型|評價|看法|個性/], ['qui', /誰|主辦|作家|角色/], ['comment', /怎麼|方式|流程/], ['ya', /有/], ['pourquoi', /為什麼/]];
-let ASK = null;
-const openerOf = (o, it) => o === 'Q1' ? ({ ms: 'Quel est', fs: 'Quelle est', mp: 'Quels sont', fp: 'Quelles sont' })[it.gn] || 'Quel est' : OPS[o].pre(it.gn, it.th).trim();
-function askOpts(it) {
-  const ty = typeOf(it.op), no = LOOK.filter(x => x[1].test(it.zh)).map(x => x[0]).concat(ty.id, 'quoi', ty.id === 'quoi' ? 'eval' : [], it.alt ? it.alt.ty : [], ty.br === 'yn' ? ['ya', 'peut', 'oui'] : []);
-  const mix = a => a.sort(() => Math.random() - .5), C = mix(TYPES.filter(t => !no.includes(t.id)).map(t => mix(t.ops.slice())[0]));
-  return mix([it.op].concat(C.sort((a, b) => (OPS[b].slot === OPS[it.op].slot) - (OPS[a].slot === OPS[it.op].slot)).slice(0, 2)));   /* 接得上同一種字的優先，才有得想 */
-}
-function askNew() { const it = pick(ASK && ASK.it); ASK = it ? { it, opts: askOpts(it), pk: null, t0: Date.now() } : { none: true }; }
 /* 考題（12-12 Owen：「還是要以考題為主，演練要把最一開始的題目丟上去」）：法文原題＋一句白話，整段中文收起來；同一個考題連問幾句再換（STK） */
-const sceneHtml = t => { const T = D.topics[t]; return `<div class="tp-exam"><div class="h"><span>考題</span>${T.fr ? say(T.fr) : ''}${VIEW !== 'ask' && get(K_TOPIC, '') !== '' ? '' : '<button class="sw" onclick="T2PATH.swap()">換一個考題</button>'}</div>` +
+const sceneHtml = t => { const T = D.topics[t]; return `<div class="tp-exam"><div class="h"><span>考題</span>${T.fr ? say(T.fr) : ''}${get(K_TOPIC, '') !== '' ? '' : '<button class="sw" onclick="T2PATH.swap()">換一個考題</button>'}</div>` +
   `<div class="fr q">${esc(T.fr || '')}</div><details><summary>${esc(T.scene || T.title)}</summary>${esc(T.zh || '')}</details></div>`; };
 let STK = null;   /* { t, n }：現在這個考題、已經連出幾題 */
 const STKN = 5;
 /* 同一個考題還有題就先留在這題；滿 5 題或出完才放開（回傳要從哪些題裡挑） */
 const stick = ok => { if (STK && STK.n < STKN) { const a = ok.filter(x => String(x.t) === STK.t); if (a.length) return a; } const b = STK ? ok.filter(x => String(x.t) !== STK.t) : ok; return b.length ? b : ok; };
 const stuck = x => { if (x) STK = STK && STK.t === String(x.t) && STK.n < STKN ? { t: STK.t, n: STK.n + 1 } : { t: String(x.t), n: 1 }; return x; };
-function swap() { if (STK) STK.n = STKN; if (VIEW === 'ask') return askNext(); if (VIEW === 'fol') return folNext(); next(); }
-function askPaint() {
-  if (!ASK) askNew();
-  if (ASK.none) { ASK = null; return show(`<div class="lv-done">今天能出的題都出完了 👍</div>`); }
-  const it = ASK.it, pk = ASK.pk, ty = typeOf(it.op);
-  let h = sceneHtml(it.t) + `<div class="tp-q"><b>${esc(it.zh)}</b></div>`;
-  if (pk == null) h += `<div class="tp-have"><span class="fr tp-th">${esc(it.th)}</span><span>${esc(it.thz)}</span></div><div class="tp-sh">前面接哪一個？</div>` +
-    `<div class="tp-cs ask">${ASK.opts.map(o => `<button class="tp-c fr" onclick="T2PATH.askPick('${o}')">${esc(openerOf(o, it))}…</button>`).join('')}</div>`;
-  else {
-    const ok = pk === it.op, t2 = typeOf(pk), A = alts(it);
-    h += `<div class="tp-res"><div class="tp-sent fr">${sentHtml(it)} ${say(sentence(it))}</div>` +
-      (ok ? '' : `<p class="tp-note"><span class="fr">${esc(openerOf(pk, it))}…</span> 是問「${esc(SHORT[t2.id])}」；這句要問的是「${esc(SHORT[ty.id])}」。</p>`) +
-      (A.length ? `<div class="tp-var">換個說法</div>` + rows(A.map(altRow)) : '') + `</div>` +
-      `<div class="lv-btns"><button class="go" onclick="T2PATH.askNext()">下一題</button><button onclick="T2PATH.askMap()">看它在脈絡圖的位置</button></div>`;
-  }
-  show(h + `<div class="lv-exits"><button onclick="T2PATH.askKnown()">✓ 會了</button><button onclick="T2PATH.askSkip()">⏭ 這題跳過</button><button onclick="T2PATH.askRep(this)">🚩 回報</button></div>`);
-}
-function askPick(o) { if (!ASK || ASK.pk != null) return; ASK.pk = o; logSend([{ k: 't2path:' + id(ASK.it), r: o === ASK.it.op ? 'ok' : 'bad', qt: 't2pathmap', pick: o, ms: Date.now() - ASK.t0, ts: Date.now() }]); askPaint(); }
-function askNext() { askNew(); askPaint(); }
-function askKnown() { if (!ASK) return; const KN = get(K_KNOWN, {}), k = id(ASK.it), r = KN[k] || { n: 0 }; r.n++; r.last = today(); KN[k] = r; put(K_KNOWN, KN); askNext(); }
-function askSkip() { if (!ASK) return; const d = day(), k = id(ASK.it); if (!d.skip.includes(k)) d.skip.push(k); put(K_DAY, d); askNext(); }
-function askMap() { const ty = typeOf(ASK.it.op); MS = { hub: ty.br === 'yn' ? 'fol' : 'open', l1: 'c:' + ty.id, op: ASK.it.op }; open('map'); }
-function askRep(btn) {
-  if (!ASK || typeof repOpen !== 'function') return; const c = ASK;
-  repOpen(btn, { title: '這題哪裡怪？', k: 't2path:' + id(c.it), qt: 't2pathmap', types: [['中文看不懂', 'zh'], ['選項有兩個都對', 'judge'], ['法文不自然／錯', 'ex'], ['其他', 'other']],
-    ctx: () => '情境：' + (D.topics[c.it.t].scene || '') + '｜題目：' + c.it.zh + '｜正解：' + sentence(c.it) + '｜選項：' + c.opts.join(',') + '｜選了：' + (c.pk || '還沒選') });
-}
-
+function swap() { if (STK) STK.n = STKN; folNext(); }
 /* ── 📖 分類單字：情境 → 區塊 → 要問的東西 ── */
 function libHtml() {
   const tids = Object.keys(D.topics).map(k => k === 'G' ? k : +k);
@@ -329,253 +288,14 @@ function libHtml() {
     }).join('');
 }
 
-/* ── 🎯 演練 ── */
-/* not：剛做過、這次別出的那題（「這句怎麼問？」不受演練的情境篩選影響） */
-function pick(not) {
-  const S = get(K, {}), KN = get(K_KNOWN, {}), d = day(), t = today(), topic = VIEW === 'ask' ? '' : get(K_TOPIC, '');
-  let ok = D.items.filter(it => it !== not && !d.skip.includes(id(it)) && !(cur && id(cur.it) === id(it)) &&
-    !(KN[id(it)] && t - KN[id(it)].last < 3 * KN[id(it)].n) && (topic === '' || String(it.t) === String(topic)));
-  if (!ok.length) return null;
-  ok = stick(ok);
-  const miss = {}, n = {};
-  Object.keys(S).forEach(k => { const it = D.items.find(x => id(x) === k); if (!it) return; const ty = typeOf(it.op).id; n[ty] = (n[ty] || 0) + (S[k].n || 0); miss[ty] = (miss[ty] || 0) + (S[k].miss || 0); });
-  const w = ok.map(it => {
-    const r = S[id(it)], ty = typeOf(it.op).id;
-    let x = 1 + 3 * (miss[ty] || 0) / ((n[ty] || 0) + 2) + (r ? (r.miss || 0) * .7 : .8);   /* 常錯的種類、錯過的題、沒做過的題優先 */
-    if (r && r.day === t) x *= .15;                                                          /* 今天做過的少出 */
-    if (typeOf(it.op).br === 'yn') x *= .6;                                                  /* 主幹是開放式 */
-    return x;
-  });
-  let r = Math.random() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return stuck(ok[i]); }
-  return stuck(ok[ok.length - 1]);
-}
-function thingOpts(it) {
-  const slot = OPS[it.op].slot, same = x => OPS[x.op].slot === slot && x.th !== it.th;
-  const pool = D.items.filter(x => same(x) && x.t === it.t).sort(() => Math.random() - .5)
-    .concat(D.items.filter(x => same(x) && x.t !== it.t).sort(() => Math.random() - .5));
-  const out = [it.th]; pool.forEach(x => { if (out.length < 4 && !out.includes(x.th)) out.push(x.th); });
-  return out.sort(() => Math.random() - .5);
-}
-function next() {
-  const d = day();
-  if (d.off) { cur = null; show(`<div class="lv-done">今天先不演練了。<br><button class="lv-main" onclick="T2PATH.unOff()">還是要做</button></div>`); return; }
-  const it = pick();
-  if (!it) { cur = null; show(topicSel() + `<div class="lv-done">這個範圍今天能出的題都出完了 👍</div>`); return; }
-  const ty = typeOf(it.op);
-  cur = { it, ty, step: 0, pick: [], miss: [], done: false, t0: Date.now(), opts: thingOpts(it), said: null };
-  const A = alts(it);
-  if (A.length && Math.random() < .35) { const want = whoOf(it) === 'tu' ? '口語' : '客氣'; cur.style = A.find(a => a.tag === want) || A[0]; }
-  if (get(K_MODE, 'path') === 'say') cur.step = -1;
-  paint();
-}
 function topicSel() {
   const topic = get(K_TOPIC, ''), mode = get(K_MODE, 'path');
   return `<div class="tp-sel"><select onchange="T2PATH.setTopic(this.value)"><option value="">全部情境</option>${Object.keys(D.topics).map(t =>
     `<option value="${t}"${String(topic) === t ? ' selected' : ''}>${esc(D.topics[t].title)}</option>`).join('')}</select>` +
     `<select onchange="T2PATH.setMode(this.value)"><option value="path"${mode === 'path' ? ' selected' : ''}>選路徑</option><option value="say"${mode === 'say' ? ' selected' : ''}>自己說（看中文直接開口）</option></select></div>`;
 }
-const STEPS = ['① 這是哪一種問題？', '② 用哪個開頭？', '③ 這句屬於哪一塊？', '④ 要問的東西是？'], STEPD = ['① 哪一種', '② 開頭', '③ 哪一塊', '④ 問什麼'];
-function stepChoices(k) {
-  const it = cur.it, T = D.topics[it.t];
-  if (k === 0) return { right: cur.ty.id, list: TYPES.map(t => [t.id, t.name, t.br]) };
-  if (k === 1) return { right: it.op, list: cur.ty.ops.map(o => [o, OPS[o].show]) };
-  if (k === 2) return { right: String(it.s), list: T.sides.map((l, s) => [String(s), l]).filter(x => D.items.some(y => y.t === it.t && String(y.s) === x[0])) };
-  return { right: it.th, list: cur.opts.map(o => [o, o]) };
-}
-function stepHtml(k) {
-  const C = stepChoices(k), done = cur.pick[k] != null, fr = k === 1 || k === 3;
-  const btn = ([v, lab, br]) => `<button class="tp-c${br === 'yn' ? ' yn' : ''}${fr ? ' fr' : ''}" onclick="T2PATH.choose(${k}, this.dataset.v)" data-v="${esc(v)}">${esc(lab)}</button>`;
-  let note = '';
-  if (done && k === 0 && cur.altHit) {
-    note = `也對！這樣問也可以：<span class="fr">${esc(cur.it.alt.fr)}</span>${say(cur.it.alt.fr)} <small>（✏️ Claude 組的）</small><br>下面走另一個常用說法：「${esc(cur.ty.name)}」。`;
-  } else if (done && cur.pick[k] !== C.right) {
-    const TRAP = { combien: '中文說「多少」，但問的是一個號碼、金額或數值本身 → 法文當成「是哪個」來問：Quel est le numéro／le montant…（combien 問的是「有幾個、要多少錢」）',
-      quand: '問的是時刻表或一段時間 → 把它當成一樣東西問：Quels sont les horaires…／Quelle est la durée…',
-      ou: '這裡把地點當成一個名詞來問：Quel est le lieu…', eval: '這裡把狀況當成一個名詞來問：Quel est l\'état…' };
-    if (k === 0) note = cur.ty.id === 'quoi' && TRAP[cur.pick[0]] ? TRAP[cur.pick[0]] : `這句是「${esc(cur.ty.name)}」：${esc(cur.ty.cue)}`;
-    if (k === 1) note = esc(OPS[cur.it.op].hint);
-    if (k === 2) note = `這句在「${esc(D.topics[cur.it.t].sides[cur.it.s])}」那一塊`;
-    if (k === 3) note = `要問的是「${esc(cur.it.thz)}」`;
-  }
-  if (done) {
-    const lab = v => { const x = C.list.find(y => y[0] === v); return `<span${fr ? ' class="fr"' : ''}>${esc(x ? x[1] : v)}</span>`; };
-    return doneLine(STEPD[k], cur.pick[k] === C.right ? 'ok' : cur.altHit && k === 0 ? 'alt' : 'bad', lab(C.right), lab(cur.pick[k]), note);
-  }
-  return `<div class="tp-step"><div class="tp-sh">${STEPS[k]}</div><div class="tp-cs${k % 2 === 0 ? ' types' : ''}">${C.list.map(btn).join('')}</div></div>`;
-}
-function resultHtml() {
-  const it = cur.it, s = sentence(it), same = it.luc && norm(it.luc) === norm(s), T = D.topics[it.t];
-  const chips = [cur.ty.name, OPS[it.op].show, T.sides[it.s], it.th + '＝' + it.thz];
-  let h = `<div class="tp-res"><div class="tp-path">${chips.map(c => `<span>${esc(c)}</span>`).join('<b>›</b>')}</div>` +
-    `<div class="tp-sent fr">${sentHtml(it)} ${say(s)}</div>`;
-  h += same ? `<div class="tp-src ok">✓ 跟 Lucas 的原句一樣</div>`
-    : !it.luc ? `<div class="tp-src">✏️ 這題 Lucas 的表上沒有，是 Claude 補的（句子也是 Claude 組的）</div>`
-    : `<div class="tp-src">✏️ 這句是 Claude 照路徑組的${it.luc ? `。Lucas 原本問：<span class="fr">${esc(it.luc)}</span>${say(it.luc)}<small>${esc(it.lucz)}</small>` : ''}</div>`;
-  const A = alts(it);
-  if (cur.style) h += `<div class="tp-alts"><div class="tp-sh">🔁 這題要的說法（${cur.style.tag}）</div><div class="tp-sent fr">${esc(cur.style.fr)} ${say(cur.style.fr)}</div><small class="tp-cue">✏️ Claude 依文法組的</small></div>`;
-  else if (A.length) h += `<details class="tp-alts"><summary class="tp-sh">🔁 其他說法</summary>` +
-    rows(A.map(altRow)) + `<small class="tp-cue">✏️ Claude 依文法組的</small></details>`;
-  if (cur.ty.br === 'yn') h += `<div class="tp-note">這是是非題（確認／追問用）。想多聽對方講，可以改走主幹，例如「什麼／哪些」或「…怎麼樣」。</div>`;
-  return h + `</div>`;
-}
-function paint() {
-  if (!cur) return next();
-  const it = cur.it, T = D.topics[it.t];
-  let h = topicSel() +
-    sceneHtml(it.t) +
-    `<div class="tp-q">你想問：<b>${esc(it.zh)}</b></div>` +
-    (cur.style ? `<div class="tp-note">🔁 這題用<b>${cur.style.tag}</b>的說法講${cur.style.tag === '客氣' ? '（Je voudrais savoir ＋ 問句）' : "（對朋友的短句，像 …, c'est où ?／Tu pars quand ?）"}</div>` : '');
-  if (cur.step === -1) {
-    h += `<div class="lv-hint">先自己走一遍：哪一種 → 開頭 → 哪一塊 → 要問什麼，用法文說出整句</div>` +
-      `<div class="lv-btns"><button class="go" onclick="T2PATH.reveal()">說好了，看答案</button></div>`;
-  } else if (cur.said !== undefined && cur.step === 4 && cur.pick.length === 0) {
-    h += resultHtml() + (cur.said == null ? `<div class="lv-btns"><button class="go" onclick="T2PATH.rate(1)">說得出來</button><button onclick="T2PATH.rate(0)">還要想</button></div>`
-      : `<div class="lv-btns"><button class="go" id="tpNext" onclick="T2PATH.next()">下一題</button></div>`);
-  } else {
-    for (let k = 0; k <= Math.min(cur.step, 3); k++) if (cur.step < 4 || cur.pick[k] !== stepChoices(k).right) h += stepHtml(k);   /* 做完後只留要看的那幾步，對的在結果裡 */
-    if (cur.step >= 4) h += resultHtml() + `<div class="lv-btns"><button class="go" id="tpNext" onclick="T2PATH.next()">下一題</button></div>`;
-  }
-  h += `<div class="lv-exits"><button onclick="T2PATH.known()">✓ 會了</button><button onclick="T2PATH.skip()">⏭ 這題跳過</button>` +
-    `<button onclick="T2PATH.off()">今天先不要</button><button onclick="T2PATH.rep(this)">🚩 回報</button></div>`;
-  show(h);
-}
-function record(ok) {
-  const S = get(K, {}), k = id(cur.it), r = S[k] || { n: 0, miss: 0 };
-  r.n++; if (!ok) r.miss++; r.day = today(); r.last = Date.now(); S[k] = r; put(K, S);
-  const d = day(); d.n++; put(K_DAY, d);
-  logSend([{ k: 't2path:' + k, r: ok ? 'ok' : 'bad', qt: 't2path', ms: Date.now() - cur.t0, ts: Date.now(), miss: cur.miss.join(',') }]);
-}
-function choose(k, v) {
-  if (!cur || cur.pick[k] != null || k !== cur.step) return;
-  const C = stepChoices(k); cur.pick[k] = v;
-  if (k === 0 && v !== C.right && cur.it.alt && cur.it.alt.ty === v) cur.altHit = true;   /* 中文表面那一種也能問：算對，再帶他走常用說法 */
-  else if (v !== C.right) cur.miss.push(k + 1);
-  cur.step = k + 1;
-  if (cur.step === 1 && cur.ty.ops.length === 1) { cur.pick[1] = cur.it.op; cur.step = 2; }   /* 只有一個開頭就直接亮出來 */
-  if (cur.step === 4) { cur.done = true; record(!cur.miss.length); }
-  paint(); reveal1();
-}
-function reveal() { if (!cur) return; cur.step = 4; cur.said = null; paint(); }
-function rate(ok) { if (!cur || cur.said != null) return; cur.said = ok; cur.done = true; if (!ok) cur.miss.push(0); record(!!ok); paint(); }
-function known() {
-  if (!cur) return; const KN = get(K_KNOWN, {}), k = id(cur.it), r = KN[k] || { n: 0 };
-  r.n++; r.last = today(); KN[k] = r; put(K_KNOWN, KN);
-  logSend([{ k: 't2path:' + k, r: 'known', qt: 't2path', ts: Date.now() }]); next();
-}
-function skip() {
-  if (!cur) return; const d = day(), k = id(cur.it); if (!d.skip.includes(k)) d.skip.push(k); put(K_DAY, d);
-  if (!cur.done) logSend([{ k: 't2path:' + k, r: 'skip', qt: 't2path', ts: Date.now() }]);
-  next();
-}
-function off() { const d = day(); d.off = true; put(K_DAY, d); cur = null; next(); }
-function unOff() { const d = day(); d.off = false; put(K_DAY, d); next(); }
-function setTopic(v) { put(K_TOPIC, v); cur = null; FOL = null; if (VIEW === 'fol') return folPaint(); next(); }
-function setMode(v) { put(K_MODE, v); cur = null; FOL = null; if (VIEW === 'fol') return folPaint(); next(); }
-function rep(btn) {
-  if (!cur || typeof repOpen !== 'function') return; const c = cur;
-  repOpen(btn, { title: '這題哪裡怪？', k: 't2path:' + id(c.it), qt: 't2path',
-    types: [['組出來的法文不自然／錯', 'ex'], ['中文怪', 'zh'], ['分類（種類／區塊）不對', 'judge'], ['選項有兩個都對', 'judge'], ['其他', 'other']],
-    ctx: () => '題目：' + c.it.zh + '｜組句：' + sentence(c.it) + '｜Lucas：' + (c.it.luc || '').slice(0, 160) + '｜錯在第 ' + (c.miss.join(',') || '無') + ' 步｜畫面：' + repSnap(app(), 300) });
-}
-document.addEventListener('keydown', e => {
-  const P = document.getElementById('t2Panel');
-  if (!cur || VIEW !== 'drill' || !P || !P.classList.contains('active') || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
-  if (e.key === 'Enter') { const b = document.getElementById('tpNext'); if (b) b.click(); }
-});
-/* ── 🧩 湊滿練習：考試真題目 → 挑 3–4 塊 → 每塊問幾句 → 數到 10–12 句（12-10 Owen：題目少、要能湊滿）──
-   題目＝考場島同一份（exam_t2_sits，137 題）；區塊從題目括號拆，對得上通用區塊就給那一塊的問句當提示
-   自己開口、自己按 ＋1（口說不用麥克風）；⏱ 3 分半可開可不開 */
-const K_FILL = K + '_fill';
-const GEN_MAP = [
-  [0, /activit|contenu|déroulement|programme|type|service|cours|atelier|spectacle|exposition|plat|repas|méthode|tâche|loisir|\bsport|visite|organisation|planning|préparation|modalité|menu|restaura|concert|attraction|circuit|musée|zoo|aquarium/i],
-  [1, /horaire|durée|fréquence|date|calendrier|période|congé|délai/i],
-  [2, /lieu|localisation|emplacement|transport|trajet|accès|quartier|situation|itinéraire|piste|distance|hébergement|destination|ville/i],
-  [3, /prix|tarif|coût|budget|abonnement|formule|paiement|loyer|salaire|réduction|offre|frais/i],
-  [4, /inscription|condition|démarche|document|niveau|règle|admission|contrat|emprunt|retour/i],
-  [5, /participant|collègue|voisin|habitant|ambiance|personnalit|invité|professeur|gardien|accueil|médecin|membre|acteur|artiste|organisateur|personne|partenaire/i],
-  [6, /équipement|matériel|instrument|vélo|pièce|chambre/i],
-  [7, /conseil|avis|recommandation|intérêt|expérience|goût|habitude/i]];
-let FILL = null, FT = null;
-function aspects(fr) {
-  const m = [...fr.matchAll(/\(([^)]{4,})\)/g)].pop() || /questions?\s+(?:sur|concernant)\s+([^.?!]+)/i.exec(fr); if (!m) return [];   /* 跳過 ami(e) 這種括號；沒括號的題目抓「des questions sur …」後面那串 */
-  return m[1].replace(/\b(?:(?:le|la|les|votre|vos|ton|ta|tes|son|sa|ses|leur|leurs|ce|cette|ces|des|du)\s+|l['’])/gi, '').split(/,|\bet\b|\//).map(x => x.replace(/\betc\b\.?|…|\.\.\./g, '').trim()).filter(x => x.length > 1)
-    .map(lab => { const g = GEN_MAP.find(r => r[1].test(lab)); return { lab, g: g ? g[0] : null }; });
-}
-function fillNew() {
-  const d = day(), F = get(K_FILL, {}), t = today();
-  const ok = D.sits.map((x, i) => i).filter(i => !(d.fskip || []).includes(i) && !(F[i] && t - F[i].last < 7) && !(FILL && FILL.i === i));
-  const pool = ok.length ? ok : D.sits.map((x, i) => i);
-  const i = pool[Math.floor(Math.random() * pool.length)], fr = D.sits[i][1];
-  FILL = { i, step: 0, sel: [], chips: aspects(fr), n: {}, open: {}, oc: {}, done: false };
-  if (FT) { clearInterval(FT); FT = null; }
-}
-const fillWho = fr => /pose-moi|(^|[^\wÀ-ÿ])(ton|ta|tes|tu)(?![\wÀ-ÿ])/i.test(fr) ? 'tu' : 'vous';
-const fillTotal = () => Object.values(FILL.n).reduce((a, b) => a + b, 0);
-function fillPaint() {
-  const d = day();
-  if (d.foff) { show(`<div class="lv-done">今天先不湊滿了。<br><button class="lv-main" onclick="T2PATH.fUnOff()">還是要做</button></div>`); return; }
-  if (!FILL) fillNew();
-  const X = D.sits[FILL.i], fr = X[1], who = fillWho(fr), G = D.topics.G;
-  let h = `<div class="lv-tag">${esc((D.sitCats || {})[X[0]] || X[0])}・考試口說二・用 ${who}</div>` +
-    `<div class="tp-sit fr">${esc(fr)} ${say(fr)}</div><details class="tp-zh"><summary>中文</summary>${esc(X[2])}</details>`;
-  if (FILL.step === 0) {
-    const chip = (key, lab, sub) => `<button class="tp-chip${FILL.sel.includes(key) ? ' on' : ''}" onclick="T2PATH.fSel('${key}')">${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
-    h += `<div class="tp-sh">① 像考場那 2 分鐘：挑 3–4 塊要問的（題目括號裡的優先，不夠就加通用區塊）</div>` +
-      (FILL.chips.length ? '' : `<div class="tp-note">這題沒列方向：直接從下面的通用區塊挑，或想想這個情境自己會擔心什麼。</div>`) +
-      `<div class="tp-chips">${FILL.chips.map((c, k) => chip('a' + k, c.lab, c.g != null ? G.sides[c.g] : '')).join('')}</div>` +
-      `<div class="tp-sh" style="margin-top:8px">通用區塊</div><div class="tp-chips">${G.sides.map((l, g) => chip('g' + g, l)).join('')}</div>` +
-      `<div class="lv-btns"><button class="go" ${FILL.sel.length < 2 ? 'disabled' : ''} onclick="T2PATH.fGo()">開始問（${FILL.sel.length} 塊）</button></div>`;
-  } else {
-    const tot = fillTotal();
-    h += `<div class="tp-fillhead"><span>已問 <b>${tot}</b> 句・目標 10–12</span><button onclick="T2PATH.fTimer()" id="tpTimer">${FT ? '' : '⏱ 3 分半'}</button></div>`;
-    if (who === 'tu') h += `<div class="tp-note">對朋友用 tu：提示裡的 vos／votre 換成 tes／ton／ta。</div>`;
-    const ocCard = (k, lab, xs) => `<div class="tp-blkc${FILL.oc[k] ? ' on' : ''}"><div class="tp-blkr"><span>${lab}</span><button class="tp-hbtn" onclick="T2PATH.fHint('oc_${k}')">${FILL.open['oc_' + k] ? '收起提示' : '💡 提示'}</button><span class="tp-cnt"><button class="${FILL.oc[k] ? 'go' : ''}" onclick="T2PATH.fOc('${k}')">${FILL.oc[k] ? '✓ 說了' : '說了'}</button></span></div>${FILL.open['oc_' + k] ? `<div class="tp-hint">${rows(xs)}</div>` : ''}</div>`;
-    const OC = OPENCLOSE[who];
-    h += ocCard('open', '🚪 開場：打招呼＋說來意', [txRow(OC.open, OC.zh[0]), txRow(OC.ctx, OC.zh[1])]);
-    h += FILL.sel.map(key => {
-      const a = key[0] === 'a' ? FILL.chips[+key.slice(1)] : null, g = a ? a.g : +key.slice(1), lab = a ? a.lab : G.sides[g], n = FILL.n[key] || 0;
-      let hint = '';
-      if (FILL.open[key]) {
-        const xs = g != null ? D.items.filter(it => it.t === 'G' && it.s === g) : [];
-        hint = `<div class="tp-hint">` + (xs.length ? rows(xs.map(itRow)) : '') +
-          (a ? `<div class="tp-cue">「${esc(a.lab)}」套開頭：${['Q1', 'Q2', 'E1', 'C1', 'M1', 'Y1'].map(o => `<span class="tp-op fr">${esc(OPS[o].show)}</span>`).join('　')}</div>` : '') + `</div>`;
-      }
-      return `<div class="tp-blkc${n ? ' on' : ''}"><div class="tp-blkr"><span class="fr">${esc(lab)}</span>${a && g != null ? `<small>${esc(G.sides[g])}</small>` : ''}` +
-        `<button class="tp-hbtn" onclick="T2PATH.fHint('${key}')">${FILL.open[key] ? '收起提示' : '💡 提示'}</button><span class="tp-cnt"><button onclick="T2PATH.fN('${key}',-1)">－</button><b>${n}</b><button class="go" onclick="T2PATH.fN('${key}',1)">＋1 問了一句</button></span></div>${hint}</div>`;
-    }).join('');
-    h += ocCard('close', '🚪 收尾：確認＋道謝', [txRow(OC.close, OC.zh[2])]);
-    if (FILL.done) {
-      const tot2 = fillTotal(), blocks = FILL.sel.filter(k => FILL.n[k]).length;
-      h += `<div class="tp-res">這題問了 ${tot2} 句、分 ${blocks} 塊。` + (tot2 < 10 ? `Lucas 說考場上大約 10–12 句：下次每塊再往下多問一句就夠了。` : `句數夠了 👍`) +
-        (!FILL.oc.open || !FILL.oc.close ? `<br>開場、收尾各一兩句，背熟了每題都能用。` : '') + `</div>` +
-        `<div class="lv-btns"><button class="go" onclick="T2PATH.fNext()">下一題</button></div>`;
-    } else h += `<div class="lv-btns"><button class="go" onclick="T2PATH.fDone()">問完了</button></div>`;
-  }
-  h += `<div class="lv-exits"><button onclick="T2PATH.fSkip()">⏭ 換一題</button><button onclick="T2PATH.fOff()">今天先不要</button></div>`;
-  show(h);
-}
-function fSel(k) { const i = FILL.sel.indexOf(k); if (i >= 0) FILL.sel.splice(i, 1); else FILL.sel.push(k); fillPaint(); }
-function fGo() { if (FILL.sel.length < 2) return; FILL.step = 1; fillPaint(); }
-function fN(k, dx) { if (FILL.done) return; FILL.n[k] = Math.max(0, (FILL.n[k] || 0) + dx); fillPaint(); }
-function fOc(k) { if (FILL.done) return; FILL.oc[k] = !FILL.oc[k]; fillPaint(); }
-function fHint(k) { FILL.open[k] = !FILL.open[k]; fillPaint(); }
-function fTimer() {
-  if (FT) return; const end = Date.now() + 210000;
-  const tick = () => { const b = document.getElementById('tpTimer'), left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
-    if (b) b.textContent = left ? `⏱ ${m}:${String(sec).padStart(2, '0')}` : '⏱ 時間到'; if (!left) { clearInterval(FT); FT = null; } };
-  FT = setInterval(tick, 500); tick();
-}
-function fDone() {
-  FILL.done = true; if (FT) { clearInterval(FT); FT = null; }
-  const F = get(K_FILL, {}), r = F[FILL.i] || { n: 0 }; r.n++; r.last = today(); r.q = fillTotal(); F[FILL.i] = r; put(K_FILL, F);
-  logSend([{ k: 't2fill:' + FILL.i, r: 'ok', qt: 't2fill', q: fillTotal(), blocks: FILL.sel.length, ts: Date.now() }]);
-  fillPaint();
-}
-function fNext() { fillNew(); fillPaint(); }
-function fSkip() { const d = day(); d.fskip = d.fskip || []; if (!d.fskip.includes(FILL.i)) d.fskip.push(FILL.i); put(K_DAY, d); fNext(); }
-function fOff() { const d = day(); d.foff = true; put(K_DAY, d); fillPaint(); }
-function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint(); }
+function setTopic(v) { put(K_TOPIC, v); FOL = null; folPaint(); }
+function setMode(v) { put(K_MODE, v); FOL = null; folPaint(); }
 /* ── 💡 想問什麼（12-12 第六版）──
    Owen：「那個五站實在是有看沒懂。原題目應該才是重點，中文的標題反而才應該是縮起來的」
    「想好了之後（範疇跟每個範疇兩題），應該要讓我點選我有想出來的範疇，跟範疇中想到的題目，然後才一句一句對想到的題目是否能準確翻成法文」
@@ -585,14 +305,19 @@ function fUnOff() { const d = day(); d.foff = false; put(K_DAY, d); fillPaint();
 const K_IDEA = K + '_core', IDN = 2;
 let IDEA = null;
 const idGet = () => { const S = get(K_IDEA, {}); return { s: S.s || {}, r: S.r || {} }; };
+/* I.i：數字＝考題（D.sits）；'L…'＝Lucas 的情境（範疇＝他的區塊，問題＝他的原句）；null＝複習 */
+const lucAll = () => ((window.LT2S && LT2S.items) || []).filter(t => t.sides.some(s => s.pts.length));
+const lucBy = i => lucAll().find(t => 'L' + t.id === i);
+const lucQs = t => t.sides.filter(s => s.pts.length).map((s, n) => ({ k: 'b' + n, n: s.lab, q: s.pts.map((x, j) => ({ id: 'L' + t.id + '_' + n + '_' + j, z: x.zh, fr: x.fr })) }));
+const idSit = i => { const t = lucBy(i); return t ? [t.fr, t.zh] : D.sits[i].slice(1); };
 const idKs = () => D.route.flatMap(s => s.k);
-const idQs = i => idKs().map(k => D.idea[i].b.find(b => b.k === k)).filter(Boolean).map(b => ({ k: b.k, n: D.core[b.k].n, q: b.q }));
+const idQs = i => lucBy(i) ? lucQs(lucBy(i)) : idKs().map(k => D.idea[i].b.find(b => b.k === k)).filter(Boolean).map(b => ({ k: b.k, n: D.core[b.k].n, q: b.q }));
 const idTxt = fr => fr.replace(/[‹›]/g, ''), idFr = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>').replace(/ \?$/, '&nbsp;?');
 const idSolid = id => { const r = idGet().r[id]; return !!r && r.ok >= IDN; };
 const idLib = () => idKs().flatMap(k => D.core[k].q.map((q, j) => ({ id: k + j, z: q.z, fr: q.fr })));
 const idEnd = () => { const a = idLib(); return a.filter(q => idSolid(q.id)).length >= a.length * .9; };   /* 九成熟了就可以停 */
 /* 昨天以前沒翻對、還沒補回來的 → 今天一打開先翻這幾句，最多 5 句 */
-const idDue = () => { const R = idGet().r, t = today(); return idLib().filter(q => { const r = R[q.id]; return r && r.bad && r.last < t; }).slice(0, 5); };
+const idDue = () => { const R = idGet().r, t = today(); return idLib().concat(lucAll().flatMap(lucQs).flatMap(b => b.q)).filter(q => { const r = R[q.id]; return r && r.bad && r.last < t; }).slice(0, 5); };
 function idNew(first) {
   const d = day(), S = idGet(), t = today(), not = d.idskip || [], all = D.sits.map((x, i) => i).filter(i => D.idea[i] && !(IDEA && IDEA.i === i));
   if (first) { const q = idDue(); if (q.length) { IDEA = { i: null, st: 2, run: q, at: 0, up: 0, mk: {}, t0: Date.now() }; return; } }
@@ -603,23 +328,31 @@ function idNew(first) {
 const idRows = q => rows(q.map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc(x.z) })));
 const idSec = B => B.map(b => `<div class="id-g"><h5>${esc(b.n)}</h5>${idRows(b.q)}</div>`).join('');
 /* 這一句要換進去的字：先給他，字不是考點 */
-const idWord = q => { const f = idTxt(q.fr); const w = D.idea[IDEA.i].w.filter(([x]) => { const y = x.replace(/^(les|le) /, ''); return f.includes(x) || (y !== x && f.includes(y)); }).sort((a, b) => b[0].length - a[0].length)[0]; return /‹/.test(q.fr) && w ? `<div class="id-hw"><b class="fr">${esc(w[0])}</b>${esc(w[1])}</div>` : ''; };
+const idWord = q => { if (!D.idea[IDEA.i]) return ''; const f = idTxt(q.fr); const w = D.idea[IDEA.i].w.filter(([x]) => { const y = x.replace(/^(les|le) /, ''); return f.includes(x) || (y !== x && f.includes(y)); }).sort((a, b) => b[0].length - a[0].length)[0]; return /‹/.test(q.fr) && w ? `<div class="id-hw"><b class="fr">${esc(w[0])}</b>${esc(w[1])}</div>` : ''; };
+/* 自己挑 Lucas 的情境：他標的最後一課＝下堂課，排最前面 */
+function idMenu() {
+  const A = lucAll(), no = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), mx = Math.max(0, ...A.map(no)), nx = A.filter(t => mx && no(t) === mx), cats = [...new Set(A.map(t => t.cat))];
+  const one = t => `<button onclick="T2PATH.idPickSit('${t.id}')">${esc(t.title)}</button>`, g = (n, xs) => xs.length ? `<div class="g"><h5>${esc(n)}</h5>${xs.map(one).join('')}</div>` : '';
+  return A.length ? `<details class="id-all id-menu"><summary>自己挑 Lucas 的題目</summary>${g('下堂課', nx)}${cats.map(c => g(c, A.filter(t => t.cat === c && !nx.includes(t)))).join('')}</details>` : '';
+}
+/* 卡住先給開頭（取代「這句怎麼問」「選擇題」「演練」） */
+const idOpenr = q => { const w = idTxt(q.fr).split(' '); return w.slice(0, /^(Combien de|À quelle|Quel)/.test(q.fr) ? 3 : 2).join(' ') + ' …'; };
 function idPaint() {
   const d = day();
   if (d.idoff) return show(`<div class="lv-done">今天先不練了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要練</button></div>`);
   if (!IDEA) idNew(1);
-  const I = IDEA, X = I.i == null ? null : D.sits[I.i], btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T2PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
-  let h = X ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(X[1])} ${say(X[1])}</div><details><summary>中文</summary>${esc(X[2])}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
+  const I = IDEA, X = I.i == null ? null : idSit(I.i), btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T2PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
+  let h = X ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(X[0])} ${say(X[0])}</div><details><summary>中文</summary>${esc(X[1])}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
   if (I.st === 0) h += `<div class="id-do"><p>用中文想四到五個範疇，每個範疇想兩個問題。</p></div>` + bar(btn('想好了', 'idGo')) +
-    `<details class="id-all"><summary>先看一遍所有範疇和句子</summary>${idSec(idKs().map(k => ({ n: D.core[k].n, q: D.core[k].q })))}<small class="tp-cue"><span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
+    idMenu() + `<details class="id-all"><summary>先看一遍所有範疇和句子</summary>${idSec(idKs().map(k => ({ n: D.core[k].n, q: D.core[k].q })))}<small class="tp-cue"><span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
   else if (I.st === 1) {
     const n = Object.keys(I.pk).length;
     h += `<div class="tp-sh">點你剛剛有想到的</div><div class="id-pk">` + idQs(I.i).map(b => `<div class="c${I.cat[b.k] ? ' on' : ''}"><button class="n" aria-pressed="${!!I.cat[b.k]}" onclick="T2PATH.idCat('${b.k}')">${esc(b.n)}</button>${b.q.map(q => `<button class="q${I.pk[q.id] ? ' on' : ''}" aria-pressed="${!!I.pk[q.id]}" onclick="T2PATH.idPick('${q.id}','${b.k}')">${esc(q.z)}</button>`).join('')}</div>`).join('') + `</div>` +
-      bar(btn(n ? `把這 ${n} 句翻成法文` : '都沒想到，直接看', 'idRun'));
+      bar(btn(n ? `把這 ${n} 句翻成法文` : '都沒想到，直接看', 'idRun')) + `<div class="id-n">考場 3 分半大約問 10 到 12 句，追問也算</div>`;
   } else if (I.st === 2) {
     const q = I.run[I.at];
-    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${X && I.up === 0 ? idWord(q) : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}</div>` +
-      bar(I.up === 0 ? btn('打開對', 'idShow') : I.up === 1 ? btn('翻對了', 'idOk') + btn('沒翻對', 'idBad', '') : I.up === 2 ? btn('蓋起來再說一次', 'idHide') : btn('打開對', 'idShow')) +
+    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${X && I.up === 0 ? idWord(q) : ''}${I.hint && (I.up === 0 || I.up === 3) ? `<div class="fr">${esc(idOpenr(q))}</div>` : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}</div>` +
+      bar(I.up === 0 ? btn('打開對', 'idShow') + (I.hint ? '' : btn('給我開頭', 'idHint', '')) : I.up === 1 ? btn('翻對了', 'idOk') + btn('沒翻對', 'idBad', '') : I.up === 2 ? btn('蓋起來再說一次', 'idHide') : btn('打開對', 'idShow')) +
       `<div class="id-n">${I.run.length - I.at > 1 ? `後面還有 ${I.run.length - I.at - 1} 句` : '最後一句'}　<button onclick="T2PATH.idDrop()">這句跳過</button></div>`;
   } else {
     const v = Object.values(I.mk), ok = v.filter(x => x === 'ok').length, bad = v.length - ok, n = d.idn || 0, left = idQs(I.i).map(b => ({ n: b.n, q: b.q.filter(q => !I.pk[q.id]) })).filter(b => b.q.length);
@@ -636,16 +369,18 @@ function idSave(id, v) {
   r.n++; r.last = t; S.r[id] = r; put(K_IDEA, S);
 }
 function idGo() { if (IDEA.st) return; IDEA.st = 1; idPaint(); idTop(); }
-function idCat(k) { const I = IDEA; if (I.cat[k]) { delete I.cat[k]; Object.keys(I.pk).forEach(id => { if (id[0] === k) delete I.pk[id]; }); } else I.cat[k] = 1; idPaint(); }
+function idCat(k) { const I = IDEA; if (I.cat[k]) { delete I.cat[k]; idQs(I.i).find(b => b.k === k).q.forEach(q => delete I.pk[q.id]); } else I.cat[k] = 1; idPaint(); }
 function idPick(id, k) { const I = IDEA; if (I.pk[id]) delete I.pk[id]; else { I.pk[id] = 1; I.cat[k] = 1; } idPaint(); }
 function idRun() { const I = IDEA; I.run = idQs(I.i).flatMap(b => b.q).filter(q => I.pk[q.id]); I.at = 0; I.up = 0; if (!I.run.length) return idFin(); I.st = 2; idPaint(); idTop(); }
 /* up：0 先自己翻 → 1 打開對 →（沒翻對）2 看著唸 → 3 蓋起來再說 → 1 */
+function idHint() { IDEA.hint = 1; idPaint(); }
+function idPickSit(t) { IDEA = { i: 'L' + t, st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; VIEW = 'idea'; idPaint(); idTop(); }
 function idShow() { IDEA.up = 1; idPaint(); }
 function idHide() { IDEA.up = 3; idPaint(); }
 function idOk() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'ok'; idSave(q.id, 'ok'); } idStep(); }
 function idBad() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'bad'; idSave(q.id, 'bad'); } I.up = 2; idPaint(); }
 function idDrop() { const I = IDEA, q = I.run[I.at]; if (I.i == null) { const S = idGet(); S.r[q.id].bad = 0; put(K_IDEA, S); } idStep(); }
-function idStep() { const I = IDEA; I.at++; I.up = 0; if (I.at < I.run.length) { idPaint(); return idTop(); } if (I.i == null) return idNextSit(); idFin(); }
+function idStep() { const I = IDEA; I.at++; I.up = 0; I.hint = 0; if (I.at < I.run.length) { idPaint(); return idTop(); } if (I.i == null) return idNextSit(); idFin(); }
 function idFin() {
   const I = IDEA, S = idGet(), d = day(), all = idQs(I.i); S.s[I.i] = today(); put(K_IDEA, S); d.idn = (d.idn || 0) + 1; put(K_DAY, d);
   const miss = I.run.filter(q => I.mk[q.id] === 'bad').map(q => idTxt(q.fr)).join(' / ');
@@ -659,7 +394,7 @@ function idUnOff() { const d = day(); d.idoff = false; put(K_DAY, d); idPaint();
 function idRep(btn) {
   if (!IDEA || typeof repOpen !== 'function') return; const I = IDEA;
   repOpen(btn, { title: '這題哪裡怪？', k: 't2core:' + I.i, qt: 't2core', types: [['這句套在這個考題很怪', 'judge'], ['我想到的範疇沒有列', 'judge'], ['中文怪', 'zh'], ['法文不自然／錯', 'ex'], ['其他', 'other']],
-    ctx: () => '考題：' + (I.i == null ? '（複習）' : D.sits[I.i][2] + '｜範疇：' + idQs(I.i).map(b => b.n).join('、')) + '｜選了：' + Object.keys(I.pk || {}).join(',') + '｜標記：' + JSON.stringify(I.mk) + '｜畫面：' + repSnap(app(), 500) });
+    ctx: () => '考題：' + (I.i == null ? '（複習）' : idSit(I.i)[1] + '｜範疇：' + idQs(I.i).map(b => b.n).join('、')) + '｜選了：' + Object.keys(I.pk || {}).join(',') + '｜標記：' + JSON.stringify(I.mk) + '｜畫面：' + repSnap(app(), 500) });
 }
 /* ── 💬 接話：你問 → 考官回答 → 你接著追問（12-10 Owen：要解決追問）──
    考官回答和追問全部是 Claude 寫的（Owen 同意 T2 可用生成句，要標註）
@@ -770,5 +505,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { idGo, idCat, idPick, idRun, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, askPick, askNext, askKnown, askSkip, askMap, askRep, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, open, next, choose, reveal, rate, known, skip, off, unOff, setTopic, setMode, rep, fSel, fGo, fN, fOc, fHint, fTimer, fDone, fNext, fSkip, fOff, fUnOff };
+window.T2PATH = { open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
 })();
