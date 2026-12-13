@@ -554,6 +554,7 @@
 - [ ] ⏸ 2026-12-06 週報排程（`clb7-weekly-review`）：連續第五次——需要 Owen 開放授權：Bash `curl -s "<URL>/rest/v1/clb7_sync?id=eq.<ROOM>&select=payload" -H apikey…`（唯讀 GET）；Bash `cp "/Users/owen/Library/Application Support/Anki2/使用者 1/collection.anki2" <scratchpad>/col.anki2`；⭐ 新被擋：Bash `node "<專案>/tools/gen_external_time.js" --write`（上週可以跑，這次用絕對路徑被擋）；另外 `cd "<專案>"; …` 前綴、`;` 串多個指令、`git -C`、`sort -t` 也擋。可以用的：單一 `grep`／`ls`／`head`／`tail`、`grep | sort | uniq`。已跳過、沒有繞過，報告只有本機模考資料（`reports/2026-12-06-weekly.md`）
 - [ ] ⚠️ **12-06 佇列快見底，請互動 session 補新項目**：第三節「⬜ 待做」只剩 B16（等 Owen 看庫存名單）、B18（互動 session），D 項空；排程今天自補 R147（重做同一套模考）、R148（猜對要不要看回饋），兩篇都落到同一個地方——**模考交卷頁的題號格**（標「兩次同一個錯」與「★＋答對」），互動 session 點頭就能排成一個 B 項。
 - [ ] ⏸ 2026-12-10 研究月報排程（`clb7-research-survey`）：連續第七次——需要 Owen 開放授權：Bash `cd "<專案>"; eval "$(grep -E "var (URL|KEY|ROOM)" sync_supabase.js | sed …)"; curl -s -m 30 "$URL/rest/v1/clb7_sync?id=eq.$ROOM&select=payload" -H apikey… -o <scratchpad>/sync.json`（唯讀 GET）。Anki cp 沒試（同類已知會擋）。已跳過、沒有繞過，報告缺雲端與 Anki（`reports/2026-12-10-research.md`）
+- [ ] ⏸ 2026-12-13 週報排程（`clb7-weekly-review`）：連續第六次——需要 Owen 開放授權：Bash `curl -s "<URL>/rest/v1/clb7_sync?id=eq.<ROOM>&select=payload" -H apikey… -o <scratchpad>/sync.json`（唯讀 GET）；Bash `cp "/Users/owen/Library/Application Support/Anki2/使用者 1/collection.anki2" <scratchpad>/col.anki2`。⭐ 最省事的開法：只允許 `node tools/secretary_status.js`（12-11 的秘書腳本，只讀雲端與 Anki 複本），這次沒有拿它繞過。`node tools/gen_external_time.js --write`（相對路徑、不加 cd）這次可以跑。已跳過，報告只有本機資料（`reports/2026-12-13-weekly.md`）
 
 ---
 
