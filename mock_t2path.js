@@ -142,8 +142,10 @@ function open(v) {
 function tabs() {
   const d = day();
   const b = (v, t) => `<button class="${VIEW === v ? 'on' : ''}" onclick="T2PATH.open('${v}')">${t}</button>`;
-  return `<div class="tp-tabs"><button class="back" onclick="LT2P.home()" title="回口說二">↩</button>${b('map', '脈絡圖')}${b('idea', '想問什麼')}${b('ask', '這句怎麼問？')}${b('drill', '演練')}${b('fol', '接話')}${b('fill', '湊滿')}${b('lib', '分類單字')}</div>`;
+  return `<div class="tp-tabs"><button class="back" onclick="LT2P.home()" title="回口說二">↩</button>${b('idea', '想問什麼')}${b('fol', '接話')}${OLD[VIEW] ? b(VIEW, OLD[VIEW]) : ''}</div>`;
 }
+/* 12-13 收斂：平常只有兩個分頁，舊的從口說二首頁「以前的練習」進來時才多一個 */
+const OLD = { map: '脈絡圖', ask: '這句怎麼問？', drill: '演練', fill: '湊滿', lib: '分類單字' };
 const show = (body, wide) => { const n = day().n; app().innerHTML = `<div class="tp">${tabs()}<div class="tp-body${wide ? ' wide' : ''}">${body}${n && !wide ? `<div class="tp-today">今天問了 ${n} 句</div>` : ''}</div></div>`; bind(); };
 /* 句子組（12-12 第二輪，Owen：「中文的重點不明確、容易跳行、讀得很累」）：中文在上、法文緊貼在下，一組一組讀，⛔ 不再左右分欄
    xs：{ fr（已轉義的 HTML）, say（要唸的字，空＝不給喇叭）, zh（HTML）, tag, alts } */

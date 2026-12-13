@@ -60,19 +60,20 @@ function makeDrill(C) {
     const nextLes = NEXT ? P.filter(it => lesNo(it.les) === NEXT && !S[it.id]).length : 0;
     app().innerHTML = `<div class="lv-prompt">${C.title}</div>` +
       /* 12-13 Owen：「沒有找到我們昨天設計的流程」→ 主要的練習放首頁第一顆、最大，⛔ 不要埋在分頁裡 */
-      `<div class="lv-hero"><button onclick="${C.main.call}">${C.main.btn}</button><p>${C.main.say}</p></div><div class="lv-more">其他練習</div>` + C.skeleton() +
+      `<div class="lv-hero"><button onclick="${C.main.call}">${C.main.btn}</button><p>${C.main.say}</p></div>` +
+      /* 12-13 Owen：「練習選擇有點太多了，要不要收斂一下」→ 首頁只留主要練習＋keep，其他收進「以前的練習」。⛔ 沒刪（他說過不要砍內容）；新練習要進首頁就得換掉一個 */
+      `<div class="lv-keep">${C.keep.map(a => `<button onclick="${a.call}">${a.btn}</button>`).join('')}</div>` + C.skeleton() + `<details class="t3-all lv-old"><summary>以前的練習</summary>` +
       `<div class="lv-done">${D.off ? `今天先不練${C.noun}了。` : (D.n ? `今天練過 <b>${D.n}</b> ${C.unit}。` : C.intro)}` +
       `${!D.off && (due || fresh) ? `<br><span style="font-size:.8rem;color:#607080">${due ? '有題目該回來了' : nextLes ? `第${NEXT}課（下堂課）還有 ${nextLes} ${C.unit}沒練過，會先出` : '還有沒練過的題目'}</span>` : ''}</div>` +
       `<div class="lv-btns" style="justify-content:center">` +
       (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
       `<button onclick="${N}.overview()">📖 總覽（看著背）</button>` +
-      (C.refs || []).map((r, i) => `<button onclick="${N}.ref(${i})">${r.btn}</button>`).join('') +
       (C.acts || []).map(a => `<button onclick="${a.call}">${a.btn}</button>`).join('') + `</div>` +
-      `<details class="t3-all"><summary>全部 ${T.length} ${C.unit}（點一${C.unit}直接練）</summary>` +
+      `<details class="t3-all sub"><summary>全部 ${T.length} ${C.unit}（點一${C.unit}直接練）</summary>` +
       T.map(it => { const s = S[it.id]; const m = !s ? '' : s.r === 2 ? '　✓' : s.r === 1 ? '　◐' : '　·';
         return `<button onclick="${N}.go('${it.id}')">${tags(it)} ${C.listLine(it)}<span style="color:#445060">${m}</span>` +
           `<div class="t3-zhs">${C.listSub(it)}${has(it) ? '' : '　（Lucas 還沒給問句）'}</div></button>`; }).join('') +
-      `</details>`;
+      `</details></details>`;
     bindSay(app());
   }
 
@@ -269,6 +270,7 @@ makeDrill({
     return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
   },
   main: { btn: '💡 想講什麼', call: 'T3PATH.open()', say: '看法文原題 → 點你想到的論點 → 一句一句翻成法文' },
+  keep: [{ btn: '🧰 串聯工具', call: 'LT3P.ref(0)' }],
   refs: [{ btn: '🧰 串聯工具', file: 'lucas/t3x.js', data: 'LT3X',
     hint1: '法文模糊了：看中文先自己說，點一下那句才顯示', hint2: '只留標題：先自己說出句型和例句，點一下才顯示',
     groups: X => [
@@ -329,7 +331,8 @@ makeDrill({
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
   main: { btn: '💡 想問什麼', call: "T2PATH.open('idea')", say: '看法文原題 → 點你想到的範疇和題目 → 一句一句翻成法文' },
-  acts: [{ btn: '🧭 問句脈絡', call: "T2PATH.open('map')" }, { btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
+  keep: [{ btn: '💬 接話', call: "T2PATH.open('fol')" }, { btn: '📋 Lucas 100 問', call: 'LT2P.ref(0)' }],
+  acts: [{ btn: '🧭 脈絡圖', call: "T2PATH.open('map')" }, { btn: '❓ 這句怎麼問？', call: "T2PATH.open('ask')" }, { btn: '🎬 演練', call: "T2PATH.open('drill')" }, { btn: '⏱ 湊滿', call: "T2PATH.open('fill')" }, { btn: '🗂 分類單字', call: "T2PATH.open('lib')" }, { btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
   refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
     hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
     groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
