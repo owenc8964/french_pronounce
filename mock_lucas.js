@@ -58,11 +58,13 @@ function makeDrill(C) {
     const D = day(), S = get(K_SRS, {}), t = today(), P = T.filter(has);
     const due = P.filter(it => S[it.id] && S[it.id].due <= t).length, fresh = P.filter(it => !S[it.id]).length;
     const nextLes = NEXT ? P.filter(it => lesNo(it.les) === NEXT && !S[it.id]).length : 0;
-    app().innerHTML = `<div class="lv-prompt">${C.title}</div>` + C.skeleton() +
+    app().innerHTML = `<div class="lv-prompt">${C.title}</div>` +
+      /* 12-13 Owen：「沒有找到我們昨天設計的流程」→ 主要的練習放首頁第一顆、最大，⛔ 不要埋在分頁裡 */
+      `<div class="lv-hero"><button onclick="${C.main.call}">${C.main.btn}</button><p>${C.main.say}</p></div><div class="lv-more">其他練習</div>` + C.skeleton() +
       `<div class="lv-done">${D.off ? `今天先不練${C.noun}了。` : (D.n ? `今天練過 <b>${D.n}</b> ${C.unit}。` : C.intro)}` +
       `${!D.off && (due || fresh) ? `<br><span style="font-size:.8rem;color:#607080">${due ? '有題目該回來了' : nextLes ? `第${NEXT}課（下堂課）還有 ${nextLes} ${C.unit}沒練過，會先出` : '還有沒練過的題目'}</span>` : ''}</div>` +
       `<div class="lv-btns" style="justify-content:center">` +
-      (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button class="go" onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
+      (D.off ? `<button class="go" onclick="${N}.unOff()">還是要練</button>` : `<button onclick="${N}.next()">${D.n ? '再練一' + C.unit : '開始練一' + C.unit}</button>`) +
       `<button onclick="${N}.overview()">📖 總覽（看著背）</button>` +
       (C.refs || []).map((r, i) => `<button onclick="${N}.ref(${i})">${r.btn}</button>`).join('') +
       (C.acts || []).map(a => `<button onclick="${a.call}">${a.btn}</button>`).join('') + `</div>` +
@@ -266,7 +268,7 @@ makeDrill({
     if (it.note) return 'Lucas：' + esc(it.note) + '。先想：你選哪一邊？三個理由？';
     return '先自己想：<b>正方兩點、反方兩點</b>（中文就好，想不出來也沒關係）';
   },
-  acts: [{ btn: '💡 想講什麼', call: 'T3PATH.open()' }],
+  main: { btn: '💡 想講什麼', call: 'T3PATH.open()', say: '看法文原題 → 點你想到的論點 → 一句一句翻成法文' },
   refs: [{ btn: '🧰 串聯工具', file: 'lucas/t3x.js', data: 'LT3X',
     hint1: '法文模糊了：看中文先自己說，點一下那句才顯示', hint2: '只留標題：先自己說出句型和例句，點一下才顯示',
     groups: X => [
@@ -326,7 +328,8 @@ makeDrill({
   title: '🛎 口說第二題：分區塊問問題', noun: '情境題', unit: '個情境', what: '問句（照區塊排）',
   intro: '看題目 → 像考場那 2 分鐘一樣，先用中文想要問哪幾塊 → 再用法文問出來。', rateZhQ: '你想到的區塊和問題，跟 Lucas 的差多少？',
   zhBy: '（Claude 翻）', sideCls: () => 'ask',
-  acts: [{ btn: '🧭 問句脈絡', call: 'T2PATH.open()' }, { btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
+  main: { btn: '💡 想問什麼', call: "T2PATH.open('idea')", say: '看法文原題 → 點你想到的範疇和題目 → 一句一句翻成法文' },
+  acts: [{ btn: '🧭 問句脈絡', call: "T2PATH.open('map')" }, { btn: '📚 問句統整', call: 'LT2SUM.open()' }, { btn: '🎯 問句選擇題', call: 'LT2C.open()' }],
   refs: [{ btn: '📋 Lucas 100 問', file: 'lucas/t2q.js', data: 'LT2Q',
     hint1: '問句的法文模糊了：看中文先自己問，點一下那句才顯示', hint2: '只留大類：先想這一類會問什麼，點一下才顯示',
     groups: Q => [{ title: '📋 Lucas 100 問', secs: Q.secs, note: '照 Lucas 表上的大類／小類排。換情境也能用的萬用問句，考場上想不到問什麼就從這裡拿。' }] }],
