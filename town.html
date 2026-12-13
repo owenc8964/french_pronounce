@@ -703,11 +703,12 @@ function ruleBrief(topic){
 /* 🧭 概念卡（10-25 Owen：「這個解釋沒解釋到 que 跟 où 的差別，我分不出來，你寫的解釋不在點上」「不懂，但是是 ils 吧？」）
    → 他自己說「分不出來」＝概念缺口（教學鐵律）：給「怎麼判斷」的步驟，不是再寫一次答案 */
 var CONCEPT_CARD={
-  'qui-que':function(q,right,pick){ var w=[right,pick].join(' '); if(!/\b(où|que|qu'|qui)\b/i.test(w)) return '';
-    return '🧭 <b>qui／que／où 怎麼分</b>：把空格前的名詞放回後半句，看它在那裡是什麼角色——'+
+  'qui-que':function(q,right,pick){ var w=[right,pick].join(' '); if(!/(^|\s)(où|que|qu'|qui|dont)(\s|$)/i.test(w)) return '';
+    return '🧭 <b>qui／que／où／dont 怎麼分</b>：把空格前的名詞放回後半句，看它在那裡是什麼角色——'+
       '<br>・後面直接接動詞，名詞當<b>主詞</b> → <b>qui</b>（l\'annonce <u>qui</u> est sur le site）'+
       '<br>・後半句的動詞<b>少了一個東西</b>、中間沒有介系詞 → <b>que</b>（vous proposez <u>l\'annonce</u> → l\'annonce <u>que</u> vous proposez）'+
       '<br>・原本是<b>介系詞＋地點／時間</b>（dans, à, en…）→ <b>où</b>（vous habitez <u>dans</u> la ville → la ville <u>où</u> vous habitez）'+
+      '<br>・原本前面有 <b>de</b>（parler de, avoir besoin de, la réputation de…）→ <b>dont</b>（ils parlent <u>de</u> l\'entreprise → l\'entreprise <u>dont</u> ils parlent）'+
       '<br>⚠️ 名詞是不是地點不重要：la pièce <u>que</u> je préfère（je préfère la pièce，沒有介系詞）'; },
   'accord-participe-passe':function(q,right,pick){
     return '🧭 <b>過去分詞要不要配合</b>：先看助動詞——'+

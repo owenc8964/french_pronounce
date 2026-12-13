@@ -31024,5 +31024,880 @@ const CHUNKS = [
   "fr": "le réchauffement climatique",
   "zh": "全球暖化",
   "note": "n.m.｜"
+ },
+ {
+  "id": "L58_Quant_au_mot_flâner_il_a",
+  "lesson": 58,
+  "fr": "Quant au mot « flâner », il a disparu du langage.",
+  "zh": "至於「閒逛」這個字，已經從語言裡消失了。",
+  "note": "⭐ p.95 第 25 行；quant à＝至於"
+ },
+ {
+  "id": "L58_Je_reste_à_votre_disposi",
+  "lesson": 58,
+  "fr": "Je reste à votre disposition pour un éventuel entretien.",
+  "zh": "如需面試，我隨時可以配合。",
+  "note": "⭐ p.103；正式信固定句"
+ },
+ {
+  "id": "L58_C_est_un_étudiant_sérieu",
+  "lesson": 58,
+  "fr": "C'est un étudiant sérieux dont le travail est remarquable.",
+  "zh": "他是個認真的學生，作品非常出色。",
+  "note": "⭐ p.104 練習 3c；le travail de cet étudiant → dont le travail（⛔ dont son travail）"
+ },
+ {
+  "id": "L58_C_est_une_université_don",
+  "lesson": 58,
+  "fr": "C'est une université dont la réputation est bonne.",
+  "zh": "這是一所名聲很好的大學。",
+  "note": "⭐ p.104 練習 4c；la réputation de l'université"
+ },
+ {
+  "id": "L58_Il_a_raté_le_concours_de",
+  "lesson": 58,
+  "fr": "Il a raté le concours de médecine.",
+  "zh": "他沒考上醫學系。",
+  "note": "⭐ p.106 練習 4c"
+ },
+ {
+  "id": "L58_Je_vais_me_renseigner_po",
+  "lesson": 58,
+  "fr": "Je vais me renseigner pour savoir comment ça fonctionne.",
+  "zh": "我去打聽一下這是怎麼運作的。",
+  "note": "⭐ p.109 練習 3d；je veux 拿掉"
+ },
+ {
+  "id": "L58_Vous_avez_toujours_rêvé",
+  "lesson": 58,
+  "fr": "Vous avez toujours rêvé de devenir pilote d'avion de ligne ?",
+  "zh": "您一直夢想當民航機師嗎？",
+  "note": "⭐ p.109 J 第 1 行；rêver de＋原形"
+ },
+ {
+  "id": "L58_C_est_un_ami_que_je_n_ai",
+  "lesson": 58,
+  "fr": "C'est un ami que je n'ai pas vu depuis le lycée.",
+  "zh": "這個朋友我高中之後就沒見過了。",
+  "note": "⭐ 🎙 開場閒聊當堂打的；que＋depuis"
+ },
+ {
+  "id": "L58_Je_suis_content_de_l_avo",
+  "lesson": 58,
+  "fr": "Je suis content de l'avoir vu.",
+  "zh": "我很高興見到了他。",
+  "note": "🎙 être content de＋avoir＋過去分詞"
+ },
+ {
+  "id": "L58_C_était_mieux_avant",
+  "lesson": 58,
+  "fr": "C'était mieux avant.",
+  "zh": "還是以前好。",
+  "note": "⭐ 🎙 老師：每個年代的人都這樣說"
+ },
+ {
+  "id": "L58_Ma_copine_elle_veut_que",
+  "lesson": 58,
+  "fr": "Ma copine, elle veut que tout soit planifié.",
+  "zh": "我女友什麼都要先排好。",
+  "note": "⭐ 🎙 vouloir que＋虛擬式（soit）"
+ },
+ {
+  "id": "L58_Quand_il_y_a_trop_de_tou",
+  "lesson": 58,
+  "fr": "Quand il y a trop de touristes, ça dégrade l'endroit.",
+  "zh": "觀光客太多會把那個地方弄壞。",
+  "note": "⭐ 🎙 講環境和觀光很好用"
+ },
+ {
+  "id": "L58_Depuis_que_j_ai_fini_l_u",
+  "lesson": 58,
+  "fr": "Depuis que j'ai fini l'université, j'apprends un peu moins.",
+  "zh": "大學畢業以後，我學得比較少了。",
+  "note": "⭐ 🎙 depuis que＋一句話"
+ },
+ {
+  "id": "L58_Il_faut_que_je_me_force",
+  "lesson": 58,
+  "fr": "Il faut que je me force à apprendre.",
+  "zh": "我得逼自己學。",
+  "note": "⭐ 🎙 se forcer à＋原形"
+ },
+ {
+  "id": "L58_Maintenant_l_IA_le_fait",
+  "lesson": 58,
+  "fr": "Maintenant, l'IA le fait pour toi.",
+  "zh": "現在 AI 會幫你做。",
+  "note": "🎙 l'IA＝l'intelligence artificielle"
+ },
+ {
+  "id": "L58_Si_tu_mets_une_photo_tu",
+  "lesson": 58,
+  "fr": "Si tu mets une photo, tu ne seras pas pris.",
+  "zh": "你放照片就不會被錄取。",
+  "note": "⭐ 🎙 英文履歷；si＋現在式 → futur；être pris＝被錄取"
+ },
+ {
+  "id": "L58_À_la_fin_de_ton_alternan",
+  "lesson": 58,
+  "fr": "À la fin de ton alternance, ils vont te donner un travail.",
+  "zh": "你的建教合作結束時，他們會給你一份工作。",
+  "note": "🎙"
+ },
+ {
+  "id": "L58_Comme_ça_tu_travailles_d",
+  "lesson": 58,
+  "fr": "Comme ça, tu travailles directement après.",
+  "zh": "這樣你之後就直接上班。",
+  "note": "🎙 Comme ça＝這樣一來"
+ },
+ {
+  "id": "L58_Le_master_que_j_ai_fait",
+  "lesson": 58,
+  "fr": "Le master que j'ai fait, je ne le connaissais pas.",
+  "zh": "我念的那個碩士班，我本來根本不知道。",
+  "note": "⭐ 🎙 後來才聽說很多人夢想念那個"
+ },
+ {
+  "id": "L58_L_année_dernière_elle_ét",
+  "lesson": 58,
+  "fr": "L'année dernière, elle était à trois questions de réussir.",
+  "zh": "去年她差三題就過了。",
+  "note": "⭐ 🎙 être à … de＋原形＝差…就"
+ },
+ {
+  "id": "L58_Est_ce_que_tu_as_déjà_ra",
+  "lesson": 58,
+  "fr": "Est-ce que tu as déjà raté un examen ?",
+  "zh": "你有沒有考試沒過的經驗？",
+  "note": "🎙"
+ },
+ {
+  "id": "L58_C_est_dommage_je_ne_l_ai",
+  "lesson": 58,
+  "fr": "C'est dommage, je ne l'ai pas eu.",
+  "zh": "真可惜，我沒考過。",
+  "note": "⭐ 🎙 avoir un examen＝考過（口語）"
+ },
+ {
+  "id": "L58_Il_faut_vite_se_mettre_s",
+  "lesson": 58,
+  "fr": "Il faut vite se mettre sur le côté.",
+  "zh": "要趕快靠到旁邊。",
+  "note": "🎙 消防車（les pompiers）來的時候"
+ },
+ {
+  "id": "L58_Je_pensais_qu_on_avait_d",
+  "lesson": 58,
+  "fr": "Je pensais qu'on avait déjà vu ça.",
+  "zh": "我以為我們已經看過這個了。",
+  "note": "⭐ 🎙 pensais → avait vu（plus-que-parfait，第56課）"
+ },
+ {
+  "id": "L58_Ce_n_est_pas_que_faire_d",
+  "lesson": 58,
+  "fr": "Ce n'est pas que faire de jolis bouquets.",
+  "zh": "不是只有包漂亮的花束而已。",
+  "note": "⭐ 🎙 ce n'est pas que＝不只是"
+ },
+ {
+  "id": "L58_Je_vais_pouvoir_me_repos",
+  "lesson": 58,
+  "fr": "Je vais pouvoir me reposer.",
+  "zh": "我可以休息一下了。",
+  "note": "🎙"
+ },
+ {
+  "id": "L58_Il_faut_que_j_appelle_ma",
+  "lesson": 58,
+  "fr": "Il faut que j'appelle ma mamie.",
+  "zh": "我得打電話給我奶奶。",
+  "note": "⭐ 🎙 la mamie＝奶奶、外婆（口語）"
+ },
+ {
+  "id": "L58_C_est_un_master_que_beau",
+  "lesson": 58,
+  "fr": "C'est un master que beaucoup d'étudiants rêvent de faire.",
+  "zh": "這是很多學生夢想要念的碩士班。",
+  "note": "⭐ ❌ 練習 3b 先想 qui → 後面是新的主詞 beaucoup d'étudiants，不是動詞 → que"
+ },
+ {
+  "id": "L58_C_est_un_auteur_dont_je",
+  "lesson": 58,
+  "fr": "C'est un auteur dont je n'ai jamais entendu parler.",
+  "zh": "這位作者我從來沒聽過。",
+  "note": "⭐ ❓ 練習 3f 你問 parler 能不能省 → 不行：entendre parler de＝聽人提起；省掉變成「沒親耳聽過他的聲音」（老師：他可能兩百年前就過世了）"
+ },
+ {
+  "id": "L58_C_est_l_année_où_il_a_ré",
+  "lesson": 58,
+  "fr": "C'est l'année où il a réussi ses examens.",
+  "zh": "那是他考試通過的那一年。",
+  "note": "⭐ ❓ 練習 4f 你問為什麼是 où → où 也接時間（le jour où、l'année où），⛔ 不用 quand"
+ },
+ {
+  "id": "L58_Je_me_renseigne_pour_sav",
+  "lesson": 58,
+  "fr": "Je me renseigne pour savoir comment ça marche.",
+  "zh": "我去打聽這是怎麼運作的。",
+  "note": "⭐ ❌ 練習 3d 想保留 je veux → 目的直接說 pour savoir，⛔ 不說 pour vouloir savoir"
+ },
+ {
+  "id": "L58_Elle_a_passé_l_examen_ma",
+  "lesson": 58,
+  "fr": "Elle a passé l'examen, mais elle ne l'a pas réussi.",
+  "zh": "她去考了，但沒考過。",
+  "note": "⭐ ❓ passer＝去考，⛔ 不是英文的 pass；考過是 réussir（我補的例句，整理老師講的）"
+ },
+ {
+  "id": "L58_une_utopie",
+  "lesson": 58,
+  "fr": "une utopie",
+  "zh": "烏托邦、理想世界",
+  "note": "n.f.｜↔ une dystopie"
+ },
+ {
+  "id": "L58_une_dystopie",
+  "lesson": 58,
+  "fr": "une dystopie",
+  "zh": "黑暗的想像社會",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_l_intégralité_de",
+  "lesson": 58,
+  "fr": "l'intégralité de",
+  "zh": "…的全部",
+  "note": "n.f.｜l'intégralité de vos vacances"
+ },
+ {
+  "id": "L58_un_envoyé_spécial",
+  "lesson": 58,
+  "fr": "un envoyé spécial",
+  "zh": "特派記者",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_l_épouse",
+  "lesson": 58,
+  "fr": "l'épouse",
+  "zh": "太太（正式）",
+  "note": "n.f.｜l'époux 先生"
+ },
+ {
+  "id": "L58_le_coucher_de_soleil",
+  "lesson": 58,
+  "fr": "le coucher de soleil",
+  "zh": "夕陽、日落",
+  "note": "n.m.｜↔ le lever de soleil"
+ },
+ {
+  "id": "L58_le_marché_noir",
+  "lesson": 58,
+  "fr": "le marché noir",
+  "zh": "黑市",
+  "note": "n.m.｜au marché noir"
+ },
+ {
+  "id": "L58_être_complet",
+  "lesson": 58,
+  "fr": "être complet",
+  "zh": "客滿",
+  "note": "loc.｜complète／complets"
+ },
+ {
+  "id": "L58_un_voyage_planifié",
+  "lesson": 58,
+  "fr": "un voyage planifié",
+  "zh": "全部排好的旅行",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_les_gorges",
+  "lesson": 58,
+  "fr": "les gorges",
+  "zh": "峽谷",
+  "note": "n.f.pl.｜les gorges de Taroko"
+ },
+ {
+  "id": "L58_flâner",
+  "lesson": 58,
+  "fr": "flâner",
+  "zh": "隨意閒逛",
+  "note": "v.｜沒有目的地"
+ },
+ {
+  "id": "L58_arpenter",
+  "lesson": 58,
+  "fr": "arpenter",
+  "zh": "到處走、來回走",
+  "note": "v.｜arpenter les rues"
+ },
+ {
+  "id": "L58_le_tirage_au_sort",
+  "lesson": 58,
+  "fr": "le tirage au sort",
+  "zh": "抽籤",
+  "note": "n.m.｜tirer au sort"
+ },
+ {
+  "id": "L58_un_gagnant",
+  "lesson": 58,
+  "fr": "un gagnant",
+  "zh": "得主、贏家",
+  "note": "n.m.｜une gagnante"
+ },
+ {
+  "id": "L58_quant_à",
+  "lesson": 58,
+  "fr": "quant à",
+  "zh": "至於…",
+  "note": "loc.prép.｜quant au mot"
+ },
+ {
+  "id": "L58_dégrader",
+  "lesson": 58,
+  "fr": "dégrader",
+  "zh": "破壞、使變差",
+  "note": "v.｜老師說的"
+ },
+ {
+  "id": "L58_une_lettre_de_motivation",
+  "lesson": 58,
+  "fr": "une lettre de motivation",
+  "zh": "動機信、求職信",
+  "note": "n.f.｜cover letter"
+ },
+ {
+  "id": "L58_les_coordonnées",
+  "lesson": 58,
+  "fr": "les coordonnées",
+  "zh": "聯絡資料",
+  "note": "n.f.pl.｜地址電話信箱"
+ },
+ {
+  "id": "L58_le_destinataire",
+  "lesson": 58,
+  "fr": "le destinataire",
+  "zh": "收件人",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_l_objet",
+  "lesson": 58,
+  "fr": "l'objet",
+  "zh": "主旨",
+  "note": "n.m.｜信件上的 Objet :"
+ },
+ {
+  "id": "L58_intégrer_un_master",
+  "lesson": 58,
+  "fr": "intégrer un master",
+  "zh": "進入碩士班",
+  "note": "loc.v.｜to join"
+ },
+ {
+  "id": "L58_la_rentrée",
+  "lesson": 58,
+  "fr": "la rentrée",
+  "zh": "開學",
+  "note": "n.f.｜法國是九月"
+ },
+ {
+  "id": "L58_jusqu_à_présent",
+  "lesson": 58,
+  "fr": "jusqu'à présent",
+  "zh": "到目前為止",
+  "note": "loc.adv.｜"
+ },
+ {
+  "id": "L58_se_diriger_vers",
+  "lesson": 58,
+  "fr": "se diriger vers",
+  "zh": "往…方向走",
+  "note": "v.｜"
+ },
+ {
+  "id": "L58_se_rendre_compte_que",
+  "lesson": 58,
+  "fr": "se rendre compte que",
+  "zh": "發現、意識到",
+  "note": "loc.v.｜to realize"
+ },
+ {
+  "id": "L58_mettre_en_application",
+  "lesson": 58,
+  "fr": "mettre en application",
+  "zh": "實際運用",
+  "note": "loc.v.｜la théorie"
+ },
+ {
+  "id": "L58_se_confronter_à",
+  "lesson": 58,
+  "fr": "se confronter à",
+  "zh": "親身面對",
+  "note": "v.｜à la réalité du terrain"
+ },
+ {
+  "id": "L58_poursuivre_ses_études",
+  "lesson": 58,
+  "fr": "poursuivre ses études",
+  "zh": "繼續念書",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_un_professionnel_en_acti",
+  "lesson": 58,
+  "fr": "un professionnel en activité",
+  "zh": "還在業界工作的人",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_acquérir_de_l_expérience",
+  "lesson": 58,
+  "fr": "acquérir de l'expérience",
+  "zh": "累積經驗",
+  "note": "loc.v.｜p.p. acquis"
+ },
+ {
+  "id": "L58_avoir_l_occasion_de",
+  "lesson": 58,
+  "fr": "avoir l'occasion de",
+  "zh": "有機會…",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_être_ravi_de",
+  "lesson": 58,
+  "fr": "être ravi de",
+  "zh": "對…很滿意、很高興",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L58_l_enseignement",
+  "lesson": 58,
+  "fr": "l'enseignement",
+  "zh": "教學、教育",
+  "note": "n.m.｜enseigner 教"
+ },
+ {
+  "id": "L58_un_séjour_linguistique",
+  "lesson": 58,
+  "fr": "un séjour linguistique",
+  "zh": "語言遊學",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_un_pays_anglophone",
+  "lesson": 58,
+  "fr": "un pays anglophone",
+  "zh": "英語系國家",
+  "note": "n.m.｜francophone 法語系"
+ },
+ {
+  "id": "L58_perfectionner_son_anglai",
+  "lesson": 58,
+  "fr": "perfectionner son anglais",
+  "zh": "加強英文",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_j_envisage_de",
+  "lesson": 58,
+  "fr": "j'envisage de",
+  "zh": "我在考慮要…",
+  "note": "loc.｜＋原形"
+ },
+ {
+  "id": "L58_j_ai_l_intention_de",
+  "lesson": 58,
+  "fr": "j'ai l'intention de",
+  "zh": "我有意要…",
+  "note": "loc.｜＋原形"
+ },
+ {
+  "id": "L58_un_éventuel_entretien",
+  "lesson": 58,
+  "fr": "un éventuel entretien",
+  "zh": "可能的面試",
+  "note": "n.m.｜éventuel 可能有的"
+ },
+ {
+  "id": "L58_C_est_une_entreprise_don",
+  "lesson": 58,
+  "fr": "C'est une entreprise dont ils m'ont parlé.",
+  "zh": "他們跟我提過這家公司。",
+  "note": "ils m'ont parlé de cette entreprise（動詞＋de）｜dont"
+ },
+ {
+  "id": "L58_avoir_besoin_de",
+  "lesson": 58,
+  "fr": "avoir besoin de",
+  "zh": "需要",
+  "note": "le dossier dont elle a besoin"
+ },
+ {
+  "id": "L58_avoir_envie_de",
+  "lesson": 58,
+  "fr": "avoir envie de",
+  "zh": "想要",
+  "note": "le travail dont elle avait envie"
+ },
+ {
+  "id": "L58_avoir_peur_de",
+  "lesson": 58,
+  "fr": "avoir peur de",
+  "zh": "害怕",
+  "note": "la chose dont j'ai le plus peur"
+ },
+ {
+  "id": "L58_rêver_de",
+  "lesson": 58,
+  "fr": "rêver de",
+  "zh": "夢想",
+  "note": "la vie dont je rêvais"
+ },
+ {
+  "id": "L58_être_responsable_de",
+  "lesson": 58,
+  "fr": "être responsable de",
+  "zh": "負責（某件事）",
+  "note": "le projet dont j'étais responsable"
+ },
+ {
+  "id": "L58_entendre_parler_de",
+  "lesson": 58,
+  "fr": "entendre parler de",
+  "zh": "聽說過",
+  "note": "un auteur dont je n'avais jamais entendu parler"
+ },
+ {
+  "id": "L58_un_candidat",
+  "lesson": 58,
+  "fr": "un candidat",
+  "zh": "應考者、申請人",
+  "note": "n.m.｜une candidate"
+ },
+ {
+  "id": "L58_un_doctorant",
+  "lesson": 58,
+  "fr": "un doctorant",
+  "zh": "博士生",
+  "note": "n.m.｜une doctorante"
+ },
+ {
+  "id": "L58_un_enseignant_chercheur",
+  "lesson": 58,
+  "fr": "un enseignant-chercheur",
+  "zh": "教書兼研究的大學老師",
+  "note": "n.m.｜⛔ 沒有 rechercheur"
+ },
+ {
+  "id": "L58_un_tuteur",
+  "lesson": 58,
+  "fr": "un tuteur",
+  "zh": "輔導老師；支撐木棍",
+  "note": "n.m.｜une tutrice"
+ },
+ {
+  "id": "L58_un_universitaire",
+  "lesson": 58,
+  "fr": "un universitaire",
+  "zh": "大學學者",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_le_CAP",
+  "lesson": 58,
+  "fr": "le CAP",
+  "zh": "職業證照（國中後）",
+  "note": "n.m.｜學一門手藝"
+ },
+ {
+  "id": "L58_le_BTS",
+  "lesson": 58,
+  "fr": "le BTS",
+  "zh": "高中後兩年的技術文憑",
+  "note": "n.m.｜bac +2"
+ },
+ {
+  "id": "L58_une_école_de_commerce",
+  "lesson": 58,
+  "fr": "une école de commerce",
+  "zh": "商學院",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_une_école_d_ingénieurs",
+  "lesson": 58,
+  "fr": "une école d'ingénieurs",
+  "zh": "工程師學院",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_le_semestre",
+  "lesson": 58,
+  "fr": "le semestre",
+  "zh": "學期",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_la_thèse",
+  "lesson": 58,
+  "fr": "la thèse",
+  "zh": "博士論文",
+  "note": "n.f.｜faire une thèse"
+ },
+ {
+  "id": "L58_acquérir_des_connaissanc",
+  "lesson": 58,
+  "fr": "acquérir des connaissances",
+  "zh": "學到知識",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_acquérir_des_compétences",
+  "lesson": 58,
+  "fr": "acquérir des compétences",
+  "zh": "學到能力",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_la_formation_initiale",
+  "lesson": 58,
+  "fr": "la formation initiale",
+  "zh": "全時在校的學制",
+  "note": "n.f.｜↔ en alternance"
+ },
+ {
+  "id": "L58_une_formation_diplômante",
+  "lesson": 58,
+  "fr": "une formation diplômante",
+  "zh": "有文憑的課程",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_la_formation_théorique",
+  "lesson": 58,
+  "fr": "la formation théorique",
+  "zh": "理論課程",
+  "note": "n.f.｜↔ pratique"
+ },
+ {
+  "id": "L58_l_insertion_professionne",
+  "lesson": 58,
+  "fr": "l'insertion professionnelle",
+  "zh": "進入職場",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_suivre_une_formation",
+  "lesson": 58,
+  "fr": "suivre une formation",
+  "zh": "上課程、受訓",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_se_professionnaliser",
+  "lesson": 58,
+  "fr": "se professionnaliser",
+  "zh": "讓自己更專業",
+  "note": "v.｜"
+ },
+ {
+  "id": "L58_le_tutorat_individuel",
+  "lesson": 58,
+  "fr": "le tutorat individuel",
+  "zh": "一對一輔導",
+  "note": "n.m.｜≠ collectif"
+ },
+ {
+  "id": "L58_la_gestion",
+  "lesson": 58,
+  "fr": "la gestion",
+  "zh": "管理（科系）",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_candidater",
+  "lesson": 58,
+  "fr": "candidater",
+  "zh": "申請、應徵",
+  "note": "v.｜la candidature"
+ },
+ {
+  "id": "L58_passer_une_épreuve",
+  "lesson": 58,
+  "fr": "passer une épreuve",
+  "zh": "去考試",
+  "note": "loc.v.｜⚠️ 不是考過"
+ },
+ {
+  "id": "L58_réussir_un_concours",
+  "lesson": 58,
+  "fr": "réussir un concours",
+  "zh": "考上、通過競試",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_rater_un_concours",
+  "lesson": 58,
+  "fr": "rater un concours",
+  "zh": "沒考上",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_les_frais_de_scolarité",
+  "lesson": 58,
+  "fr": "les frais de scolarité",
+  "zh": "學費",
+  "note": "n.m.pl.｜payer"
+ },
+ {
+  "id": "L58_s_inscrire_en_licence",
+  "lesson": 58,
+  "fr": "s'inscrire en licence",
+  "zh": "註冊念大學",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_du_premier_coup",
+  "lesson": 58,
+  "fr": "du premier coup",
+  "zh": "第一次就（成功）",
+  "note": "loc.adv.｜"
+ },
+ {
+  "id": "L58_J_ai_quitté_mon_job_pour",
+  "lesson": 58,
+  "fr": "J'ai quitté mon job pour devenir humoriste.",
+  "zh": "我辭職去當諧星。",
+  "note": "我 → 我｜pour＋原形"
+ },
+ {
+  "id": "L58_Elle_s_est_reconvertie_a",
+  "lesson": 58,
+  "fr": "Elle s'est reconvertie afin d'être actrice.",
+  "zh": "她轉行當演員。",
+  "note": "她 → 她｜afin de＋原形"
+ },
+ {
+  "id": "L58_Mon_objectif_c_est_d_avo",
+  "lesson": 58,
+  "fr": "Mon objectif, c'est d'avoir une heure de spectacle.",
+  "zh": "我的目標是做出一小時的表演。",
+  "note": "我 → 我｜c'est de＋原形"
+ },
+ {
+  "id": "L58_Elle_s_est_reconvertie_a_2",
+  "lesson": 58,
+  "fr": "Elle s'est reconvertie afin que sa famille vive mieux.",
+  "zh": "她轉行讓家人過更好。",
+  "note": "她 → 家人｜afin que＋虛擬式"
+ },
+ {
+  "id": "L58_un_pilote_d_avion_de_lig",
+  "lesson": 58,
+  "fr": "un pilote d'avion de ligne",
+  "zh": "民航機師",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_un_développeur_web",
+  "lesson": 58,
+  "fr": "un développeur web",
+  "zh": "網頁工程師",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L58_un_graphiste",
+  "lesson": 58,
+  "fr": "un graphiste",
+  "zh": "平面設計師",
+  "note": "n.m.｜une graphiste"
+ },
+ {
+  "id": "L58_la_fondatrice",
+  "lesson": 58,
+  "fr": "la fondatrice",
+  "zh": "女創辦人",
+  "note": "n.f.｜le fondateur"
+ },
+ {
+  "id": "L58_une_immersion",
+  "lesson": 58,
+  "fr": "une immersion",
+  "zh": "沉浸體驗",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L58_cerner_la_demande",
+  "lesson": 58,
+  "fr": "cerner la demande",
+  "zh": "弄清楚對方要什麼",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_un_stagiaire",
+  "lesson": 58,
+  "fr": "un stagiaire",
+  "zh": "實習生",
+  "note": "n.m.｜une stagiaire"
+ },
+ {
+  "id": "L58_faire_un_bilan",
+  "lesson": 58,
+  "fr": "faire un bilan",
+  "zh": "做總檢討",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_se_reconvertir",
+  "lesson": 58,
+  "fr": "se reconvertir",
+  "zh": "轉行",
+  "note": "v.｜la reconversion"
+ },
+ {
+  "id": "L58_concilier",
+  "lesson": 58,
+  "fr": "concilier",
+  "zh": "兼顧",
+  "note": "v.｜兩件事並存"
+ },
+ {
+  "id": "L58_se_réconcilier",
+  "lesson": 58,
+  "fr": "se réconcilier",
+  "zh": "和好",
+  "note": "v.｜"
+ },
+ {
+  "id": "L58_se_renseigner",
+  "lesson": 58,
+  "fr": "se renseigner",
+  "zh": "打聽、查詢",
+  "note": "v.｜"
+ },
+ {
+  "id": "L58_à_l_issue_de",
+  "lesson": 58,
+  "fr": "à l'issue de",
+  "zh": "在…結束後",
+  "note": "loc.prép.｜"
+ },
+ {
+  "id": "L58_aller_plus_loin",
+  "lesson": 58,
+  "fr": "aller plus loin",
+  "zh": "更進一步",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L58_idem",
+  "lesson": 58,
+  "fr": "idem",
+  "zh": "也一樣、同上",
+  "note": "adv.｜"
  }
 ];

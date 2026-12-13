@@ -757,10 +757,10 @@ const GRAM_POINTS = [
       ]}},
 
   // ═══ B1（已教的部分）══════════════════════════════════════
-  { id:'relatifs', name:'Pronoms relatifs (qui · que · où)', icon:'🔗', zone:'B1', cat:'pronoms',
-    lessons:[16,23], topics:['qui-que'], unlocked:true,
+  { id:'relatifs', name:'Pronoms relatifs (qui · que · dont · où)', icon:'🔗', zone:'B1', cat:'pronoms',
+    lessons:[16,23,58], topics:['qui-que'], unlocked:true,   // 12-13 第58課 Édito B1 p.104 加入 dont
     rule:{
-      title:'關係代名詞 qui / que / où — 看子句裡缺的是主詞、受詞還是地方',
+      title:'關係代名詞 qui / que / dont / où — 看子句裡缺的是主詞、受詞、de 後面那個，還是地方',
       why:'法文早就把拉丁文的「格」（主格/受格字尾）丟光了，唯獨在這裡留了一對活化石：qui 是主格（它自己當子句的主詞），que 是受格（子句另有主詞、它當受詞）。所以選 qui 還是 que 從來不是背搭配，是看你挖掉的那個洞原本是主詞還是受詞——qui 後面直接接動詞（洞在主詞位），que 後面先出現新主詞（洞在受詞位）。où 走的是另一條路：它本來就是疑問詞「哪裡」，被借來補「在那個地方」這個洞，所以先行詞看起來像不像地方不是判準，判準是子句裡缺的到底是哪一格。',
       points:[
         'qui 代替主詞（qui後面直接接動詞）：la France est un pays qui change',
@@ -771,12 +771,17 @@ const GRAM_POINTS = [
         '⚠️ 最常踩的陷阱：先行詞是地方也不一定用 où——la pièce que je préfère（which I prefer，缺的是受詞）、un studio que mes parents ont acheté（買的是那間房＝受詞）',
         'où 也能接時間：le jour où nous nous sommes rencontrés（quand 不是關係代名詞）',
         'qui 永不縮寫；que 母音前變 qu\'：le livre qu\'il lit、un foyer qu\'il aime',
+        '⭐ 第58課 dont＝de＋名詞：名詞＋de（les enseignants de l\'école → une école dont les enseignants…）或動詞＋de（parler de → une entreprise dont ils m\'ont parlé）',
+        '帶 de 的動詞整塊記：avoir besoin de、avoir envie de、avoir peur de、parler de、rêver de、s\'occuper de、être responsable de、entendre parler de → 都用 dont',
+        '⚠️ dont 後面不再放 son／sa／ses（⛔ dont ses enseignants）；陷阱：un master que … rêvent de faire（缺的是 faire 的受詞 → que）',
       ],
       examples:[
         { fr:"L'homme qui parle est mon prof.", zh:'正在說話的那個人是我老師。（qui+動詞）' },
         { fr:"C'est un métier que j'adore.", zh:'這是一個我熱愛的職業。（que+主詞je）' },
         { fr:"Voici la chambre où je dors.", zh:'這就是我睡的房間。（où＝dans la chambre）' },
         { fr:"Le salon est la pièce que je préfère.", zh:'客廳是我最喜歡的房間。（⚠️ 是 que 不是 où）' },
+        { fr:"J'envisage de faire un autre stage dans une entreprise dont ils m'ont parlé.", zh:'我在考慮去他們跟我提過的公司再實習一次。（parler de → dont，第58課）' },
+        { fr:"C'est une université dont la réputation est bonne.", zh:'這是一所名聲很好的大學。（la réputation de l\'université → dont，第58課）' },
       ]}},
 
   // ═══ 未開課（B1/B2 佔位，教到才解鎖） ══════════════════════
@@ -896,7 +901,7 @@ const GRAM_POINTS = [
         { fr:"Ils disent que c'est plus facile pour eux d'avoir un CV d'une page.", zh:'他們說一頁的履歷對他們來說比較容易。' },
       ]}},
   { id:'expression-but', name:"L'expression du but", icon:'🎯', zone:'A2', cat:'discours',
-    lessons:[41], topics:['expression-but'], unlocked:true,   // 10-13（第41課 Édito A2 p.173）
+    lessons:[41,58], topics:['expression-but'], unlocked:true,   // 10-13（第41課 Édito A2 p.173）
     rule:{
       title:'目的 — pour ＋ 原形，pour que ＋ 虛擬式：看主詞換了沒',
       why:'「為了…」在法文有兩種接法，分界線只有一條：後半句的動作是誰做的。如果還是前半句那個人（公雞叫，是為了公雞自己去通知），就不需要再說一次主詞，直接 pour ＋ 原形。如果換了一個人（母雞叫，是為了讓同伴知道），就要用 pour que 把新的主詞帶出來；而 que 後面的事是「希望發生、還沒發生」的，所以用虛擬式。否定時，pour ne pas 兩個字一起放在原形前面；pour que 則是虛擬式照一般方式否定。',
@@ -907,6 +912,7 @@ const GRAM_POINTS = [
         'pour que 遇母音開頭的主詞 → pour qu\'il、pour qu\'elle',
         '🎙 給建議很常用：Pour que tu sois en forme, je te conseille de faire du yoga',
         '比較正式的說法：dans le but de ＋ 原形',
+        '第58課 B1 p.109：pour ↔ afin 可互換——afin de ＋ 原形（⚠️ 有 de）、afin que ＋ 虛擬式；mon objectif, c\'est de ＋ 原形',
       ],
       examples:[
         { fr:"Le coq chante pour informer en cas d'urgence.", zh:'公雞叫是為了在緊急時通知大家。（同一個主詞 → pour）' },
