@@ -337,6 +337,23 @@ function idMenu() {
 }
 /* 卡住先給開頭（取代「這句怎麼問」「選擇題」「演練」） */
 const idOpenr = q => { const w = idTxt(q.fr).split(' '); return w.slice(0, /^(Combien de|À quelle|Quel)/.test(q.fr) ? 3 : 2).join(' ') + ' …'; };
+/* ⏱ 3 分半（12-13 Owen：「把計時器加回來」）：翻句子那一步的右上角，可開可不開，按一下開始、再按一下關掉。
+   去看脈絡圖照樣走；做完或時間到就停在那裡，只說用了多久、問了幾句，⛔ 不評分、不打斷 */
+const IDT = 210000;
+let IDTK = null;
+const idMS = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const idAsk = I => Object.keys(I.mk).length - I.tn;
+const idTmTxt = I => { if (!I.tm) return '⏱ 計時 3 分半'; const left = I.tm + IDT - Date.now(); return left > 0 ? `⏱ ${idMS(left)}` : '⏱ 時間到'; };
+const idTmBar = I => `<div class="tp-fillhead"><span>${I.tm ? `問了 <b>${idAsk(I)}</b> 句` : ''}</span><button id="idTm" aria-label="計時 3 分半，開始或關掉" onclick="T2PATH.idTimer()">${idTmTxt(I)}</button></div>`;
+function idTimer() {
+  const I = IDEA; clearInterval(IDTK);
+  if (I.tm) I.tm = 0;
+  else {
+    I.tm = Date.now(); I.tn = Object.keys(I.mk).length;
+    IDTK = setInterval(() => { if (IDEA !== I || !I.tm || I.st !== 2) return clearInterval(IDTK); const b = document.getElementById('idTm'); if (b) b.textContent = idTmTxt(I); if (Date.now() >= I.tm + IDT) clearInterval(IDTK); }, 250);
+  }
+  idPaint();
+}
 function idPaint() {
   const d = day();
   if (d.idoff) return show(`<div class="lv-done">今天先不練了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要練</button></div>`);
@@ -351,12 +368,12 @@ function idPaint() {
       bar(btn(n ? `把這 ${n} 句翻成法文` : '都沒想到，直接看', 'idRun')) + `<div class="id-n">考場 3 分半大約問 10 到 12 句，追問也算</div>`;
   } else if (I.st === 2) {
     const q = I.run[I.at];
-    h += `<div class="id-one"><div class="z">${esc(q.z)}</div>${X && I.up === 0 ? idWord(q) : ''}${I.hint && (I.up === 0 || I.up === 3) ? `<div class="fr">${esc(idOpenr(q))}</div>` : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}</div>` +
+    h += (X ? idTmBar(I) : '') + `<div class="id-one"><div class="z">${esc(q.z)}</div>${X && I.up === 0 ? idWord(q) : ''}${I.hint && (I.up === 0 || I.up === 3) ? `<div class="fr">${esc(idOpenr(q))}</div>` : ''}${I.up === 1 || I.up === 2 ? `<div class="fr">${idFr(q.fr)} ${say(idTxt(q.fr))}</div>` : ''}</div>` +
       bar(I.up === 0 ? btn('打開對', 'idShow') + (I.hint ? '' : btn('給我開頭', 'idHint', '')) : I.up === 1 ? btn('翻對了', 'idOk') + btn('沒翻對', 'idBad', '') : I.up === 2 ? btn('蓋起來再說一次', 'idHide') : btn('打開對', 'idShow')) +
       `<div class="id-n">${I.run.length - I.at > 1 ? `後面還有 ${I.run.length - I.at - 1} 句` : '最後一句'}　<button onclick="T2PATH.idDrop()">這句跳過</button></div>`;
   } else {
     const v = Object.values(I.mk), ok = v.filter(x => x === 'ok').length, bad = v.length - ok, n = d.idn || 0, left = idQs(I.i).map(b => ({ n: b.n, q: b.q.filter(q => !I.pk[q.id]) })).filter(b => b.q.length);
-    h += `<div class="id-sum">${v.length ? `一次翻對 <b>${ok}</b> 句${bad ? `，後來補起來 <b>${bad}</b> 句` : ''}。` : ''}${idEnd() ? `<small>這些句子都熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` +
+    h += `<div class="id-sum">${v.length ? `一次翻對 <b>${ok}</b> 句${bad ? `，後來補起來 <b>${bad}</b> 句` : ''}。` : ''}${I.tu ? `<small>⏱ ${I.tu >= IDT ? '3 分半到了' : `用了 ${idMS(I.tu)}`}，問了 ${idAsk(I)} 句。</small>` : ''}${idEnd() ? `<small>這些句子都熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` +
       bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go')) + (left.length ? `<div class="tp-sh" style="margin-top:26px">這題還可以問</div>` + idSec(left) : '');
   }
   show(h + `<div class="lv-exits">${I.st < 2 ? `<button onclick="T2PATH.idSkip()">⏭ 這題跳過</button>` : ''}<button onclick="T2PATH.idOff()">今天先不要</button><button onclick="T2PATH.idRep(this)">🚩 回報</button></div>`);
@@ -385,6 +402,7 @@ function idFin() {
   const I = IDEA, S = idGet(), d = day(), all = idQs(I.i); S.s[I.i] = today(); put(K_IDEA, S); d.idn = (d.idn || 0) + 1; put(K_DAY, d);
   const miss = I.run.filter(q => I.mk[q.id] === 'bad').map(q => idTxt(q.fr)).join(' / ');
   logSend([{ k: 't2core:' + I.i, r: miss ? 'bad' : 'ok', qt: 't2core', ms: Date.now() - I.t0, ts: Date.now(), miss, pick: I.run.length + '/' + all.flatMap(b => b.q).length }]);
+  if (I.tm) I.tu = Date.now() - I.tm;
   I.st = 3; idPaint(); idTop();
 }
 function idNextSit() { idNew(); idPaint(); idTop(); }
@@ -505,5 +523,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
+window.T2PATH = { open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idTimer, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
 })();
