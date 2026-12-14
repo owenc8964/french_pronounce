@@ -22,7 +22,7 @@ fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l
   if (/^[+-]\w\|/.test(l)) { fr[p[0]] = p.slice(1).map(pair); if (fr[p[0]].length !== 2) throw new Error('要剛好兩句：' + l); return; }
   if (/^[nou]\d\|/.test(l)) { oc[p[0]] = pair(p.slice(1).join('|')); return; }
   const i = +p[0].slice(1), W = {}, rest = []; let luc = []; if (l[0] !== '@' || !T[i] || items[i]) throw new Error('看不懂：' + l);
-  p.slice(1).forEach(x => { if (/^[QOYZABD]=/.test(x)) W[x[0]] = word(x.slice(2)); else if (x.startsWith('L=')) luc = x.slice(2).split(' '); else rest.push(x); });
+  p.slice(1).forEach(x => { if (/^[QOYZABDEF]=/.test(x)) W[x[0]] = word(x.slice(2)); else if (x.startsWith('L=')) luc = x.slice(2).split(' '); else rest.push(x); });
   const u = !!W.D, cut = rest.indexOf('/'), R = route.flatMap(r => r.k), wl = [];
   const sd = u ? [{ n: '選一邊，三個理由', xs: rest }] : [{ n: '一方面：' + W.Y.zh, xs: rest.slice(0, cut) }, { n: '另一方面：' + W.Z.zh, xs: rest.slice(cut + 1) }];
   const sides = sd.map(({ n, xs }, si) => { if (xs.length !== (u ? 3 : 2)) throw new Error('論點數不對：' + l);
@@ -31,11 +31,11 @@ fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l
       const q = { id: 'L' + i + x.slice(0, 2), z: p.zh, fr: p.fr, luc: 1 }, o = C.find(y => y.c === x[2]); if (o) o.q.push(q); else C.push({ c: x[2], q: [q] }); });
     return { n, b: C.sort((x, y) => R.indexOf(x.c) - R.indexOf(y.c)) }; });
   const oq = re => Object.keys(oc).filter(k => re.test(k) && (oc[k].f.match(/\[(\w)\]/g) || []).every(x => W[x[1]])).map(k => ({ id: k, ...fill(oc[k], W) }));
-  items[i] = { id: T[i].id, les: T[i].les, nx: T[i].nx, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : W.O ? /^n[13]|^o4/ : /^n[23]|^o4/), end: oq(u ? /^u9/ : W.A && W.B ? /^n[789]/ : /^n[67]/).sort((a, b) => (b.id === 'n7') - (a.id === 'n7')), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
+  items[i] = { id: T[i].id, les: T[i].les, nx: T[i].nx, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : W.O ? /^n[13]|^o4/ : /^n[23]|^o4/), end: oq(u ? /^u9/ : W.A && W.B ? /^n[789]/ : W.E && W.F ? /^n[745]/ : /^n[67]/).sort((a, b) => (b.id === 'n7') - (a.id === 'n7')), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
 });
 T.forEach((t, i) => { if (!items[i]) throw new Error('缺考題：' + i + ' ' + t.zh); });
 { const r = route.flatMap(s => s.k); if (new Set(r).size !== r.length || r.length !== Object.keys(core).length || r.some(k => !core[k] || !fr['+' + k] || !fr['-' + k])) throw new Error('每個範疇要剛好在一圈，而且好壞都要有'); }
-const dots = { O: { fr: 'de …', zh: '……' }, A: { fr: '…', zh: '……' }, B: { fr: '…', zh: '……' }, X: { fr: '…', zh: '……' }, Q: { fr: 'si …', zh: '……是不是……' }, Y: { fr: '…', zh: '……' }, Z: { fr: '…', zh: '……' }, D: { fr: '…', zh: '……' } };
+const dots = { E: { fr: '…', zh: '……' }, F: { fr: '…', zh: '……' }, O: { fr: 'de …', zh: '……' }, A: { fr: '…', zh: '……' }, B: { fr: '…', zh: '……' }, X: { fr: '…', zh: '……' }, Q: { fr: 'si …', zh: '……是不是……' }, Y: { fr: '…', zh: '……' }, Z: { fr: '…', zh: '……' }, D: { fr: '…', zh: '……' } };
 const all = {}; Object.keys(fr).forEach(k => { all[k] = fr[k].map((q, i) => ({ id: k + i, ...fill(q, dots) })); });
 const ends = Object.keys(oc).map(k => ({ id: k, ...fill(oc[k], dots) }));
 const used = new Set(items.flatMap(t => [...t.open, ...t.end, ...t.sides.flatMap(s => s.b.flatMap(b => b.q))]).map(q => q.id));
