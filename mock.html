@@ -267,6 +267,7 @@ div.t2c-opt { cursor: default; }
 .t3w .exl { display: block; color: #8fb8a0; margin: 0 0 14px; } .t3w .exin { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 5px 0 0; padding: 10px 14px; border-radius: 10px; background: #0f1422; border: 1.5px solid #2a3550; color: #ddd8cc; }
 /* 這題會用到的字 */
 .id-w { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; margin: 0 0 18px; border-radius: 12px; border: 1.5px dashed #2a4a68; } .id-w span { color: var(--zh); font-size: .95rem; } .id-w b { color: #6db8f0; font-weight: 600; font-size: 1.05rem; margin-right: 7px; }
+.id-st { font: inherit; font-size: .85rem; cursor: pointer; background: none; border: 0; padding: 6px 8px; margin-left: 6px; color: var(--cue); } .id-st.on { color: #f0c060; } .id-one .id-st { margin: 8px 0 0 -8px; }
 .id-g { margin: 0 0 16px; } .id-g h5 { margin: 0 0 6px; font-size: .95rem; color: #f0b93a; font-weight: 700; }
 .id-q { display: block; width: 100%; font: inherit; text-align: left; padding: 12px 16px; margin-bottom: 7px; border-radius: 12px; background: #141a2b; border: 1.5px solid #1f2940; color: #fff; } button.id-q { cursor: pointer; display: flex; align-items: center; } .id-q > span { font-size: 1.1rem; font-weight: 700; } .id-q small { margin-left: auto; color: #6fbf8f; font-size: .82rem; }
 .id-q .fr, .id-rev .fr { color: #e6dfcf; font-size: 1.12rem; line-height: 1.5; margin: 3px 0 9px; } .id-q.ok { border-color: #2f6b4a; } .id-q.bad { border-color: #b98a2a; }
@@ -1012,12 +1013,12 @@ function repOpen(btn, o) {
   if (box && box.classList.contains('rep-box')) { box.remove(); return; }
   box = document.createElement('div'); box.className = 'lv-rep rep-box'; row.after(box);
   box.innerHTML = `${esc(o.title)}<div class="chips">${o.types.map(([lab], i) => `<button data-i="${i}">${esc(lab)}</button>`).join('')}</div>` +
-    `<input maxlength="500" placeholder="補充（可以不寫）"><div class="chips"><button class="rep-send">送出</button><span class="rep-msg"></span></div>`;
+    `<input maxlength="500" placeholder="想說什麼都可以（不選分類也能送）"><div class="chips"><button class="rep-send">送出</button><span class="rep-msg"></span></div>`;
   let on = -1;
   box.querySelectorAll('.chips button[data-i]').forEach(b => b.onclick = () => { on = +b.dataset.i; box.querySelectorAll('.chips button[data-i]').forEach(x => x.classList.toggle('on', x === b)); });
   box.querySelector('.rep-send').onclick = () => {
-    const msg = box.querySelector('.rep-msg'); if (on < 0) { msg.textContent = '先選一種'; return; }
-    const [lab, ty] = o.types[on], note = box.querySelector('input').value.trim();
+    const msg = box.querySelector('.rep-msg'); /* 12-14 Owen：「不一定要選分類吧這個回報」 */
+    const [lab, ty] = on < 0 ? ['沒選分類', 'other'] : o.types[on], note = box.querySelector('input').value.trim();
     let ctx = ''; try { ctx = o.ctx() || ''; } catch (e) {}
     msg.textContent = '傳送中…';
     fetch('api/lv-report', { method: 'POST', headers: { 'Content-Type': 'application/json' },

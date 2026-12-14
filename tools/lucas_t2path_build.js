@@ -49,24 +49,33 @@ const fill = (q, k, wd, w) => {
   if (w === 'tu') fr = fr.replace(/votre voyage/, 'ton voyage');
   return { z: zh, fr };
 };
+/* 句子編號（C0、P2…）＝固定門牌，每題共用同一個 → 熟練度跨題累計。x＝撤掉的句子，位置留著 */
+const one = (id, wd, w, st) => { const q = core[id[0]] && core[id[0]].q[+id.slice(1)]; if (!q || !q.f) throw new Error('沒有這一句：' + id); return { id, ...fill({ z: q.z, f: q.f.replace(/<(.*?)\/(.*?)>/g, st ? '$1' : '$2') }, id[0], wd, w) }; };
+const words = ws => { const wd = {}; ws.filter(Boolean).forEach(x => { const [c, v] = x.split('='); if (v === '-') return; const [fr, zh] = v.split(':'); if (!zh) throw new Error('字少中文：' + x); wd[c] = { fr, zh }; }); return wd; };
+const luc = {};
 fs.readFileSync('assets/tcf/lucas/t2core.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
   if (l[0] === '!') { const [n, k] = l.slice(1).trim().split('|'); route.push({ n, k: [...k] }); return; }
-  if (l[0] !== '@') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l); core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, f }; }) }; return; }
-  const [hd, ...ws] = l.slice(1).split('|'), [i, ...k0] = hd.trim().split(/ +/), ks = k0.filter(k => k === '-' || k[0] !== '-'), no = k0.filter(k => k.length > 1).map(k => k.slice(1)); if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
-  if (ks[0] === '-') { idea[+i] = null; return; }
-  if (new Set(ks).size !== ks.length || ks.some(k => !core[k])) throw new Error('範疇代號錯：' + l);
-  if (!ks.includes('C')) ks.push('C');   /* 每題都收在「請教對方」 */
-  const wd = {}, w = who(X.S[+i][1]); ws.filter(Boolean).forEach(x => { const [c, v] = x.split('='); if (v === '-') { wd[c] = '-'; return; } const [fr, zh] = v.split(':'); if (!zh) throw new Error('字少中文：' + l); wd[c] = { fr, zh }; });
-  const bl = ks.map(k => ({ k, q: core[k].q.map((q, j) => ({ id: k + j, q })).filter(x => !no.includes(x.id) && !(wd.M === '-' && x.q.f.includes('[M]'))).map(x => ({ id: x.id, ...fill(x.q, k, wd, w) })) }));
-  const used = bl.flatMap(b => b.q).map(q => q.fr).join(' '), wl = []; Object.values(wd).forEach(x => { if (x !== '-' && !wl.some(y => y[0] === x.fr) && used.includes(x.fr.replace(/^(les |le )/, ''))) wl.push([x.fr, x.zh]); });
+  if (l[0] !== '@' && l[0] !== '&') { const [k, n, ...q] = l.split('|'); if (core[k] || !q.length) throw new Error('範疇格式錯：' + l); core[k] = { n, q: q.map(x => { const [z, f] = x.split('='); return { z, f }; }) }; return; }
+  const [hd, ...ws] = l.slice(1).split('|'), [i0, ...tk] = hd.trim().split(/ +/), st = i0.endsWith('*'), i = i0.replace('*', ''), wd = words(ws);
+  if (l[0] === '&') { const T = S.find(t => t.id === i); if (!T) throw new Error('沒有這個情境：' + l); const w = T.who || who(T.fr); luc[i] = tk.map(id => one(id, wd, w, st)); return; }
+  if (!X.S[+i] || idea[+i] !== undefined) throw new Error('考題編號錯：' + l);
+  if (tk[0] === '-') { idea[+i] = null; return; }
+  const no = tk.filter(t => t[0] === '-').map(t => t.slice(1)), w = who(X.S[+i][1]), ids = [];
+  tk.filter(t => t[0] !== '-').forEach(t => { if (t[0] === '+') ids.push(t.slice(1)); else { if (!core[t]) throw new Error('範疇代號錯：' + l); core[t].q.forEach((q, j) => { if (q.f) ids.push(t + j); }); } });
+  const use = [...new Set(ids)].filter(x => !no.includes(x)), ks = [...new Set(use.map(x => x[0]))];
+  const bl = ks.map(k => ({ k, q: use.filter(x => x[0] === k).sort().map(x => one(x, wd, w, st)) }));
+  const used = bl.flatMap(b => b.q).map(q => q.fr).join(' '), wl = []; Object.entries(wd).forEach(([c, x]) => { if (c !== 'p' && !wl.some(y => y[0] === x.fr) && used.includes(x.fr.replace(/^(les |le )/, ''))) wl.push([x.fr, x.zh]); });
   idea[+i] = { b: bl, w: wl };
 });
 { const r = route.flatMap(s => s.k); if (new Set(r).size !== r.length || r.length !== Object.keys(core).length || r.some(k => !core[k])) throw new Error('每個範疇要剛好在一站'); }
 X.S.forEach((x, i) => { if (idea[i] === undefined) throw new Error('考題缺範疇：' + i + ' ' + x[2]); });
-/* 「先看一遍」的例子：報名課程那題的字；沒用到的範疇各補一個 */
-{ const EX = { N: { fr: 'le cours', zh: '課程' }, L: { fr: 'la salle de cours', zh: '教室' }, V: { fr: "s'inscrire au cours", zh: '報名課程' }, G: { fr: 'les participants', zh: '參加的人' }, M: { fr: 'le professeur', zh: '老師' }, B: { fr: 'les cours', zh: '課' },
-    H: { fr: "l'appartement", zh: '公寓' }, J: { fr: "l'appartement", zh: '公寓' }, a: { fr: 'la voiture', zh: '車' }, Y: { fr: 'le film', zh: '電影' }, O: { fr: 'le cours', zh: '課程' } };
-  Object.keys(core).forEach(k => { core[k] = { n: core[k].n, q: core[k].q.map(q => fill(q, k, EX, 'vous')) }; }); console.log('句型', Object.values(core).flatMap(c => c.q).length); }
+/* 每句出現在幾題（重複率），順便當「先看一遍」的排序依據 */
+const cnt = {}; idea.filter(Boolean).forEach(x => x.b.forEach(b => b.q.forEach(q => cnt[q.id] = (cnt[q.id] || 0) + 1))); Object.values(luc).forEach(x => x.forEach(q => cnt[q.id] = (cnt[q.id] || 0) + 1));
+/* 「先看一遍」的例子 */
+{ const EX = { N: { fr: 'le film', zh: '電影' }, L: { fr: 'le restaurant', zh: '餐廳' }, G: { fr: 'les participants', zh: '參加的人' }, B: { fr: 'les cours', zh: '課' }, J: { fr: "l'appartement", zh: '公寓' }, p: { fr: 'la', zh: '它' } };
+  const CAR = { fr: 'la voiture', zh: '車' }, BED = { fr: 'le canapé', zh: '沙發' };
+  Object.keys(core).forEach(k => { core[k] = { n: core[k].n, q: core[k].q.map((q, j) => q.f ? { ...one(k + j, k === 'a' ? { ...EX, N: CAR } : k === 'c' ? { ...EX, N: BED } : EX, 'vous', k === 'O' && j < 2), c: cnt[k + j] || 0 } : null).filter(Boolean) }; });
+  const all = Object.values(core).flatMap(c => c.q); console.log('關鍵句', all.length, all.map(q => q.id + ':' + q.c).join(' ')); const z = all.filter(q => !q.c); if (z.length) throw new Error('沒有用到的句子：' + z.map(q => q.id)); }
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
   const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
@@ -76,6 +85,6 @@ const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
   return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, route }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
 console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
