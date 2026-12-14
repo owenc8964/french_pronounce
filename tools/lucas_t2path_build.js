@@ -105,14 +105,17 @@ const frames = {}, home = {};
   });
   const miss = Object.keys(all).filter(k => !home[k]); if (miss.length) throw new Error('共用句沒放進任何問法：' + miss);
   console.log('問法', Object.entries(frames).map(([k, f]) => k + ' ' + f.filter(x => !x.whole).length).join('、')); }
+/* 「你問的」只能用脈絡圖教的開頭（t2frames.txt 的開頭，12-14 Owen：「好，一起換」） */
+const OPEN = /^(Quel(le)?s? (est|sont) |Comment (est|sont) |Comment ça se passe, |Comment puis-je aller |Comment ((bien|les|se) )*[a-zéè]+(er|ir|re)(?= )|Où se trouve |Où peut-on |Quand est-ce qu|À quelle heure (?!est-ce)|Qui (est|sont) |Pourquoi [\wÀ-ÿ]+-(tu|vous) |Y a-t-il |Pouvez-vous |Peux-tu |Peut-on |Est-ce qu(?!['’]il y a|['’]on peut)|Combien de temps (faut-il pour|prend) |Combien de .+ y a-t-il |À quelle distance est )/;
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
-  const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
+  const [t, q, a, az, mv, f, fz, foc, rx, k, qz] = l.split('|');
   if (!f || !/^[A-E]$/.test(mv)) throw new Error('接話欄位錯：' + l);
+  if (!OPEN.test(q)) throw new Error('「你問的」不是脈絡圖教的開頭：' + l);
   if (foc && !a.includes(foc)) throw new Error('抓的字不在回答裡：' + l);
   const RX = ["Ah d'accord.", 'Je vois.', 'Super !', "C'est pratique !", 'Ah bon ?'];
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
-  return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
+  return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '', ...(k ? { k } : {}), ...(qz ? { qz } : {}) };
 });
 fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route, types, frames }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);

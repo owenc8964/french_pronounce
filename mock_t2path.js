@@ -154,10 +154,10 @@ const rows = xs => `<div class="tp-ls">` + xs.map(x => `<div class="it${x.zh ? '
 const useZh = z => esc(z).replace(/（([^（）]*)）$/, '<small>$1</small>');
 /* 對話＝泡泡（12-12 Owen：「連續性的對話要跟條列式的問題做區別」）：考官靠左、你靠右，照順序往下。xs：{ me, fr（HTML）, say, zh, note（泡泡前面的小提示） } */
 const chat = xs => `<div class="tp-chat">` + xs.map(x => (x.note ? `<div class="nt">${x.note}</div>` : '') +
-  `<div class="bu ${x.me ? 'me' : 'ex'}"><div class="w">${x.me ? '你' : '考官'}${x.say ? say(x.say) : ''}</div><div class="z">${esc(x.zh)}</div><div class="f fr">${x.fr}</div></div>`).join('') + `</div>`;
+  `<div class="bu ${x.me ? 'me' : 'ex'}"><div class="w">${x.me ? '你' : '考官'}${x.say ? say(x.say) : ''}</div><div class="z">${esc(x.zh)}</div><div class="f fr">${x.fr.replace(/ ([?!])/g, '&nbsp;$1')}</div></div>`).join('') + `</div>`;
 const rxZh = r => ((REACT.find(x => x[0] === r) || ['', ''])[1]).replace(/（.*）$/, '');
 function folChat(f, half) {
-  const q = D.items.find(it => sentence(it) === f.q), r = f.mv === 'E' ? '' : f.rx;
+  const q = f.qz ? { zh: f.qz } : D.items.find(it => sentence(it) === f.q), r = f.mv === 'E' ? '' : f.rx;
   const ex = half && f.foc ? `<span class="dim">${esc(f.a.slice(0, f.a.indexOf(f.foc)))}</span><span class="tp-foc">${esc(f.foc)}</span><span class="dim">${esc(f.a.slice(f.a.indexOf(f.foc) + f.foc.length))}</span>` : ansHtml(f);
   return chat([{ me: 1, fr: esc(f.q), say: f.q, zh: q ? q.zh : '' }, { fr: ex, say: f.a, zh: f.az },
     { me: 1, fr: (r ? `<span class="rx">${esc(r)}</span> ` : '') + esc(f.f), say: (r ? r + ' ' : '') + f.f, zh: (r ? rxZh(r) + '！' : '') + f.fz, note: f.foc ? `聽到 <b class="fr">${esc(f.foc)}</b>，拿來問` : '' }]);
@@ -230,7 +230,7 @@ function typeHtml() {
   return head(T.n, '看到這類題，照這個順序問。') + `<div class="tm-flow">` + (top.length ? sec('看法和推薦', '', idRows(top)) : '') + G.map(g => sec(esc(D.core[g.k].n), '', idRows(g.q))).join('') + sec('最後請教對方', '', idRows(end)) + `</div>` + go(T);
 }
 /* 圖上的接話例子，你問的那句也要用圖上教的開頭 */
-const mapFol = (mv, n) => { const a = D.follow.filter(x => x.mv === mv), b = a.filter(x => !/^(Qu'est-ce qu'il y a comme|Comment faire pour|Combien (coûte|de temps dure)|Il y a combien|Est-ce qu'(il y a|on peut)|Où est-ce|À quelle heure est-ce|Comment est l'état)/.test(x.q)); return b[n] || b[0] || a[0]; };
+const mapFol = (mv, n) => { const a = D.follow.filter(x => x.mv === mv); return a[n] || a[0]; };
 function contentHtml() {
   if (MS.hub === 'ty') return typeHtml();
   const h = MS.hub, oc = (w, ks) => { const O = OPENCLOSE[w], a = [O.open, O.ctx, O.close]; return rows(ks.map(k => txRow(a[k], O.zh[k]))); };
@@ -465,7 +465,7 @@ function idRep(btn) {
    「反應＋換下一塊」永遠是合法的接法：選它不算錯，但會提醒這裡還有東西可以追（冤枉＝不好玩） */
 const K_FOL = K + '_fol';
 let FOL = null;
-const fid = f => f.t + ':' + f.q;
+const fid = f => f.t + ':' + (f.k || f.q);   /* k＝換問句前的舊問句，以前的練習紀錄照樣接得上 */
 function folPick() {
   const S = get(K_FOL, {}), KN = get(K_KNOWN, {}), d = day(), t = today(), topic = get(K_TOPIC, '');
   let ok = D.follow.filter(f => !(d.folskip || []).includes(fid(f)) && !(FOL && fid(FOL.f) === fid(f)) &&
