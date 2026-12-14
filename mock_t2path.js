@@ -361,11 +361,11 @@ const idWord = q => { if (!D.idea[IDEA.i]) return ''; const f = idTxt(q.fr); con
 /* 自己挑題目（12-14 Owen：「找不到今天要出的四題」「想問什麼可不可以直接讓我挑題目」）：下堂課的題直接攤在最上面，複習、做完、今天先不練的畫面也看得到。
    ⛔ 不要再收到底下。做到一半時才收成一行「換題目」，免得誤點把這題洗掉 */
 const lucNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
-const lucNext = () => { const A = lucAll(), mx = Math.max(0, ...A.map(lucNo)); return A.filter(t => mx && lucNo(t) === mx); };
+const lucNext = () => lucAll().filter(t => t.nx);   /* Lucas 表上紅字＝下堂課要練 */
 function idMenu(mid) {
   const nx = lucNext(), S = idGet().s, cur = IDEA && IDEA.i;
   const one = i => { const t = lucBy(i), on = cur === i; return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T2PATH.idPickSit('${t ? t.id : i}')">${esc(t ? t.title : D.sits[i][2])}${t ? '<small>Lucas</small>' : ''}${S[i] === today() ? '<small>今天練過</small>' : ''}</button>`; };
-  const all = (nx.length ? `<div class="g"><h5>下堂課（第 ${lucNo(nx[0])} 課）</h5>${nx.map(t => one('L' + t.id)).join('')}</div>` : '') + `<details class="id-all"><summary>照題型挑（${D.types.length} 類）</summary>` +
+  const all = (nx.length ? `<div class="g"><h5>下堂課（第 ${Math.max(...nx.map(lucNo))} 課）</h5>${nx.map(t => one('L' + t.id)).join('')}</div>` : '') + `<details class="id-all"><summary>照題型挑（${D.types.length} 類）</summary>` +
     D.types.map(T => `<details class="id-ty"><summary><b>${esc(T.n)}</b><small>${esc(T.sub)}</small></summary><details class="id-all"><summary>這類固定問的句子</summary>${idRows(T.q)}</details>${T.sit.filter(i => typeof i === 'number' || lucBy(i)).map(one).join('')}</details>`).join('') + `</details>`;
   return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
 }

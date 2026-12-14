@@ -89,14 +89,13 @@ const tplNav = () => { const b = (n, i) => `<button class="${TP === i ? 'on' : '
   return row('模板', TPN.map(b).join('')) + row('Lucas 的表', TPL.map((n, i) => b(n, i + 5)).join('')); };
 const tplGo = i => { if (typeof i === 'number') TP = i; return TP < 5 ? shell('ref', tplView(TP)) : LT3P.ref(TP - 5); };
 /* 自己挑題目：下堂課的題攤在最上面（12-14，跟口說二一樣，⛔ 不要再收到底下）；做到一半才收成「換題目」 */
-const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
-/* 下堂課是第幾課看口說二、三合起來標到最大的那一課（D.les）；Lucas 還沒標這一課的口說三，就先放 D.pick */
-const marked = () => D.items.filter(t => D.les && lesNo(t) === D.les), nextLes = () => { const m = marked(); return m.length ? m : D.pick.map(i => D.items.find(t => t.id === i)); };
+/* 下堂課要練的＝Lucas 表上紅字的題（12-14 Owen：「應該就是那些紅色字的」），⛔ 不要看課次數字猜；D.les＝下堂課是第幾課 */
+const nextLes = () => D.items.filter(t => t.nx);
 function menu(mid) {
   const nx = nextLes(), S = st().s, ix = t => D.items.indexOf(t);
   const one = t => { const on = I && I.i === ix(t); return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T3PATH.go('${t.id}')">${esc(t.zh)}${S[ix(t)] === today() ? '<small>今天練過</small>' : ''}</button>`; };
   const g = (n, xs) => xs.length ? `<div class="g">${n ? `<h5>${n}</h5>` : ''}${xs.map(one).join('')}</div>` : '';
-  const all = g(`下堂課（第 ${D.les} 課）` + (marked().length ? '' : '<small style="display:block;font-weight:400;color:var(--cue)">Lucas 還沒標這課的口說三，這幾題是 Claude 先挑的</small>'), nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${g('', D.items.filter(t => !nx.includes(t)))}</details>`;
+  const all = g(`下堂課（第 ${D.les} 課）`, nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${g('', D.items.filter(t => !nx.includes(t)))}</details>`;
   return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
 }
 /* 練的是下堂課的題 → 接著出下堂課還沒練的，練完才回到抽題 */

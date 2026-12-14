@@ -15,17 +15,16 @@ function loadScript(path, ok, bad) {
 }
 function bindSay(root) { root.querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev)); }
 const OV_MODES = ['👀 全部顯示', '🙈 遮住法文', '🙈 中文法文都遮'];
-const lesNo = s => { const m = /(\d+)/.exec(s || ''); return m ? +m[1] : 0; };
 
 function makeLib(C) {
   const N = C.name;
-  let T = null, LOAD = 0, OV_HIDE = 0, NEXT = 0;
+  let T = null, LOAD = 0, OV_HIDE = 0;
   const app = () => document.getElementById(C.app);
   const has = it => it.sides.some(s => s.pts.length);
-  /* 課次標記：Lucas 說「標 2 的就是下節課要念的」→ 最大的那一課＝下堂課 */
+  /* 課次標記；下堂課＝Lucas 表上的紅字（nx） */
   function les(it) {
     if (!it.les) return '';
-    return `<span class="t3-les">${esc(it.les)}${lesNo(it.les) === NEXT ? '・下堂課' : ''}</span>`;
+    return `<span class="t3-les">${esc(it.les)}${it.nx ? '・下堂課' : ''}</span>`;
   }
   function tags(it) { return `<span class="t3-cat">${esc(it.cat)}</span>${C.who ? C.who(it) : ''}${les(it)}`; }
 
@@ -33,7 +32,7 @@ function makeLib(C) {
     if (LOAD === 2) return ok();
     if (LOAD === 1) return;
     LOAD = 1; C.show('載入中…');
-    loadScript(C.file, () => { T = (window[C.data] && window[C.data].items) || []; NEXT = Math.max((window.LT3PATH || {}).les || 0, ...T.map(it => lesNo(it.les))); LOAD = 2; ok(); },
+    loadScript(C.file, () => { T = (window[C.data] && window[C.data].items) || []; LOAD = 2; ok(); },
       () => { LOAD = 0; C.show(`<div class="msg">${C.noun}資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>`); });
   }
   const modes = f => `<div class="lv-btns">` + OV_MODES.map((m, i) => `<button class="${i === OV_HIDE ? 'go' : ''}" onclick="${N}.${f}(${i})">${m}</button>`).join('') + `</div>`;

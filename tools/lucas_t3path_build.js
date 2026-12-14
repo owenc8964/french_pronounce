@@ -3,9 +3,8 @@
 const fs = require('fs');
 global.window = {}; require('../assets/tcf/exam/lucas/t3.js');
 require('../assets/tcf/exam/lucas/t2s.js');
-/* 下堂課＝口說二、三的表上標到最大的那一課（12-14：口說三只標到第 2 課，但下堂課是第 3 課） */
+/* 下堂課＝口說二、三的表上標到最大的那一課；要練哪幾題看紅字（nx，lucas_mock_build.py 讀的） */
 const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), les = Math.max(...window.LT3.items.concat(window.LT2S.items).map(lesNo));
-let pick = [];
 const T = window.LT3.items, route = [], core = {}, fr = {}, oc = {}, items = [];
 const pair = x => { const i = x.indexOf('='); return { z: x.slice(0, i), f: x.slice(i + 1) }; };
 const word = x => { const i = x.lastIndexOf(':'); if (i < 0) throw new Error('字少中文：' + x); return { fr: x.slice(0, i), zh: x.slice(i + 1) }; };
@@ -18,7 +17,6 @@ const pt = x => { const m = /^([+-])(\w)=(.*)$/.exec(x); if (!m || !fr[m[1] + m[
   const k = m[1] + m[2], w = word(m[3]); return { c: m[2], w, q: fr[k].map((q, i) => { const r = fill(q, { X: w }); return { id: k + i, z: r.z, fr: up(r.fr) }; }) }; };
 fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l.trim() && l[0] !== '#').forEach(l => {
   const p = l.split('|');
-  if (l[0] === '&') { if (+p[0].slice(1) === les) pick = p[1].split(' ').map(i => { if (!T[i]) throw new Error('沒有這題：' + l); return T[i].id; }); return; }
   if (l[0] === '!') return route.push({ n: p[0].slice(1), k: [...p[1]] });
   if (l[0] === '*') { core[p[0].slice(1)] = p[1]; return; }
   if (/^[+-]\w\|/.test(l)) { fr[p[0]] = p.slice(1).map(pair); if (fr[p[0]].length !== 2) throw new Error('要剛好兩句：' + l); return; }
@@ -33,7 +31,7 @@ fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l
       const q = { id: 'L' + i + x.slice(0, 2), z: p.zh, fr: p.fr, luc: 1 }, o = C.find(y => y.c === x[2]); if (o) o.q.push(q); else C.push({ c: x[2], q: [q] }); });
     return { n, b: C.sort((x, y) => R.indexOf(x.c) - R.indexOf(y.c)) }; });
   const oq = re => Object.keys(oc).filter(k => re.test(k) && (oc[k].f.match(/\[(\w)\]/g) || []).every(x => W[x[1]])).map(k => ({ id: k, ...fill(oc[k], W) }));
-  items[i] = { id: T[i].id, les: T[i].les, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : W.O ? /^n[13]|^o4/ : /^n[23]|^o4/), end: oq(u ? /^u9/ : W.A && W.B ? /^n[789]/ : /^n[67]/).sort((a, b) => (b.id === 'n7') - (a.id === 'n7')), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
+  items[i] = { id: T[i].id, les: T[i].les, nx: T[i].nx, fr: T[i].fr, zh: T[i].zh, u, w: wl, sides, open: oq(u ? /^u[1-8]/ : W.O ? /^n[13]|^o4/ : /^n[23]|^o4/), end: oq(u ? /^u9/ : W.A && W.B ? /^n[789]/ : /^n[67]/).sort((a, b) => (b.id === 'n7') - (a.id === 'n7')), luc: T[i].sides.map(s => ({ n: s.claim || s.lab, p: s.pts.map(x => [x.fr, x.zh]) })) };
 });
 T.forEach((t, i) => { if (!items[i]) throw new Error('缺考題：' + i + ' ' + t.zh); });
 { const r = route.flatMap(s => s.k); if (new Set(r).size !== r.length || r.length !== Object.keys(core).length || r.some(k => !core[k] || !fr['+' + k] || !fr['-' + k])) throw new Error('每個範疇要剛好在一圈，而且好壞都要有'); }
@@ -56,6 +54,6 @@ const tpl = { how: [], cut: [] }, nrm = x => x.replace(/ \/ /g, ' ').replace(/�
     items[it].full.push({ s: 'ab'.indexOf(p[0][0]), n: p[1], fr: f, z: p[3], ex: p[4], exz: p[5] });
   });
   items.forEach(t => { if (t.full && (t.full.length !== 4 || t.full.map(x => x.s).join('') !== '0011')) throw new Error('完整一篇要正反各兩點：' + t.zh); }); }
-fs.writeFileSync('assets/tcf/exam/lucas/t3path.js', '/* tools/lucas_t3path_build.js 產生，⛔ 不要手改、不進 git */\nwindow.LT3PATH=' + JSON.stringify({ route, core, all, ends, items, tpl, les, pick }) + ';\n');
-console.log('下堂課第', les, '課，口說三標了', items.filter(t => lesNo(t) === les).length, '題，先練', pick.length);
+fs.writeFileSync('assets/tcf/exam/lucas/t3path.js', '/* tools/lucas_t3path_build.js 產生，⛔ 不要手改、不進 git */\nwindow.LT3PATH=' + JSON.stringify({ route, core, all, ends, items, tpl, les }) + ';\n');
+console.log('下堂課第', les, '課，口說三紅字', items.filter(t => t.nx).map(t => t.zh));
 console.log('考題', items.length, '句型', Object.values(all).flat().length, '開頭結尾', ends.length);

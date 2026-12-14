@@ -94,9 +94,17 @@ def parse_sides(txt):
     return '；'.join(note), intro, sides
 
 
+def rows_red(ws, i):
+    """每列的值＋第 i 欄（課次）是不是紅字。Lucas 的習慣：紅字＝下堂課要練，上過就改回黑字（12-02、12-14 兩版對過）"""
+    for cs in ws.iter_rows():
+        c = cs[i] if len(cs) > i else None
+        k = c.font.color if c is not None and c.value else None
+        yield tuple(x.value for x in cs), bool(k is not None and k.type == 'rgb' and k.rgb == 'FFFF0000')
+
+
 def build_t3(wb, nlp):
     items, cat = [], ''
-    for r in wb['T3练习'].iter_rows(values_only=True):
+    for r, red in rows_red(wb['T3练习'], 3):
         r = tuple(r) + (None,) * 8
         if not r[4] or r[4] == '题目':
             continue
@@ -104,6 +112,8 @@ def build_t3(wb, nlp):
         qf, qorig = fr(str(r[4]))
         note, intro, sides = parse_sides(r[6] or '')
         it = {'id': sid('l', str(r[4])), 'cat': cat, 'fr': qf, 'zh': zh(str(r[5] or '')).rstrip('？?') + '？', 'note': note, 'les': zh(str(r[3] or '')), 'sides': sides}
+        if red:
+            it['nx'] = 1
         if qorig:
             it['orig'] = qorig
         if intro:
@@ -183,7 +193,7 @@ def t2zh(s):
 
 def build_t2(wb, nlp):
     items, cat = [], ''
-    for r in wb['口语T2'].iter_rows(values_only=True):
+    for r, red in rows_red(wb['口语T2'], 5):
         r = tuple(r) + (None,) * 8
         if not r[3] or r[3] == '题目':
             continue
@@ -216,6 +226,8 @@ def build_t2(wb, nlp):
         tu = len(re.findall(r'(?:-tu\b|\btu\b|\bt’|\bton\b|\bta\b|\btes\b|\btoi\b)', frs, re.I))
         vs = len(re.findall(r'(?:\bvous\b|\bvotre\b|\bvos\b)', frs, re.I))
         it = {'id': sid('s', key), 'cat': cat, 'title': t2zh(r[4]), 'fr': pf, 'zh': ZHQ, 'who': 'tu' if tu > vs else 'vous' if vs > tu else '', 'les': zh(str(r[5] or '')), 'sides': blocks}
+        if red:
+            it['nx'] = 1
         if porig:
             it['orig'] = porig
         items.append(it)
