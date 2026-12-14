@@ -329,11 +329,16 @@ const idRows = q => rows(q.map(x => ({ fr: idFr(x.fr), say: idTxt(x.fr), zh: esc
 const idSec = B => B.map(b => `<div class="id-g"><h5>${esc(b.n)}</h5>${idRows(b.q)}</div>`).join('');
 /* 這一句要換進去的字：先給他，字不是考點 */
 const idWord = q => { if (!D.idea[IDEA.i]) return ''; const f = idTxt(q.fr); const w = D.idea[IDEA.i].w.filter(([x]) => { const y = x.replace(/^(les|le) /, ''); return f.includes(x) || (y !== x && f.includes(y)); }).sort((a, b) => b[0].length - a[0].length)[0]; return /‹/.test(q.fr) && w ? `<div class="id-hw"><b class="fr">${esc(w[0])}</b>${esc(w[1])}</div>` : ''; };
-/* 自己挑 Lucas 的情境：他標的最後一課＝下堂課，排最前面 */
-function idMenu() {
-  const A = lucAll(), no = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), mx = Math.max(0, ...A.map(no)), nx = A.filter(t => mx && no(t) === mx), cats = [...new Set(A.map(t => t.cat))];
-  const one = t => `<button onclick="T2PATH.idPickSit('${t.id}')">${esc(t.title)}</button>`, g = (n, xs) => xs.length ? `<div class="g"><h5>${esc(n)}</h5>${xs.map(one).join('')}</div>` : '';
-  return A.length ? `<details class="id-all id-menu"><summary>自己挑 Lucas 的題目</summary>${g('下堂課', nx)}${cats.map(c => g(c, A.filter(t => t.cat === c && !nx.includes(t)))).join('')}</details>` : '';
+/* 自己挑題目（12-14 Owen：「找不到今天要出的四題」「想問什麼可不可以直接讓我挑題目」）：下堂課的題直接攤在最上面，複習、做完、今天先不練的畫面也看得到。
+   ⛔ 不要再收到底下。做到一半時才收成一行「換題目」，免得誤點把這題洗掉 */
+const lucNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
+const lucNext = () => { const A = lucAll(), mx = Math.max(0, ...A.map(lucNo)); return A.filter(t => mx && lucNo(t) === mx); };
+function idMenu(mid) {
+  const A = lucAll(), nx = lucNext(), S = idGet().s, cats = [...new Set(A.map(t => t.cat))]; if (!A.length) return '';
+  const one = t => { const on = IDEA && IDEA.i === 'L' + t.id; return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T2PATH.idPickSit('${t.id}')">${esc(t.title)}${S['L' + t.id] === today() ? '<small>今天練過</small>' : ''}</button>`; };
+  const g = (n, xs) => xs.length ? `<div class="g"><h5>${esc(n)}</h5>${xs.map(one).join('')}</div>` : '';
+  const all = g('下堂課', nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${cats.map(c => g(c, A.filter(t => t.cat === c && !nx.includes(t)))).join('')}</details>`;
+  return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
 }
 /* 卡住先給開頭（取代「這句怎麼問」「選擇題」「演練」） */
 const idOpenr = q => { const w = idTxt(q.fr).split(' '); return w.slice(0, /^(Combien de|À quelle|Quel)/.test(q.fr) ? 3 : 2).join(' ') + ' …'; };
@@ -356,12 +361,12 @@ function idTimer() {
 }
 function idPaint() {
   const d = day();
-  if (d.idoff) return show(`<div class="lv-done">今天先不練了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要練</button></div>`);
+  if (d.idoff) return show(idMenu() + `<div class="lv-done">今天先不練了。<br><button class="lv-main" onclick="T2PATH.idUnOff()">還是要練</button></div>`);
   if (!IDEA) idNew(1);
   const I = IDEA, X = I.i == null ? null : idSit(I.i), btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T2PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
-  let h = X ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(X[0])} ${say(X[0])}</div><details><summary>中文</summary>${esc(X[1])}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
+  let h = idMenu(X && (I.st === 1 || I.st === 2)) + (X ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(X[0])} ${say(X[0])}</div><details><summary>中文</summary>${esc(X[1])}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`);
   if (I.st === 0) h += `<div class="id-do"><p>用中文想四到五個範疇，每個範疇想兩個問題。</p></div>` + bar(btn('想好了', 'idGo')) +
-    idMenu() + `<details class="id-all"><summary>先看一遍所有範疇和句子</summary>${idSec(idKs().map(k => ({ n: D.core[k].n, q: D.core[k].q })))}<small class="tp-cue"><span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
+    `<details class="id-all"><summary>先看一遍所有範疇和句子</summary>${idSec(idKs().map(k => ({ n: D.core[k].n, q: D.core[k].q })))}<small class="tp-cue"><span class="tp-th">藍色</span>換成那一題的字。句型大多來自 Lucas，換字是 Claude 配的</small></details>`;
   else if (I.st === 1) {
     const n = Object.keys(I.pk).length;
     h += `<div class="tp-sh">點你剛剛有想到的</div><div class="id-pk">` + idQs(I.i).map(b => `<div class="c${I.cat[b.k] ? ' on' : ''}"><button class="n" aria-pressed="${!!I.cat[b.k]}" onclick="T2PATH.idCat('${b.k}')">${esc(b.n)}</button>${b.q.map(q => `<button class="q${I.pk[q.id] ? ' on' : ''}" aria-pressed="${!!I.pk[q.id]}" onclick="T2PATH.idPick('${q.id}','${b.k}')">${esc(q.z)}</button>`).join('')}</div>`).join('') + `</div>` +
@@ -391,7 +396,7 @@ function idPick(id, k) { const I = IDEA; if (I.pk[id]) delete I.pk[id]; else { I
 function idRun() { const I = IDEA; I.run = idQs(I.i).flatMap(b => b.q).filter(q => I.pk[q.id]); I.at = 0; I.up = 0; if (!I.run.length) return idFin(); I.st = 2; idPaint(); idTop(); }
 /* up：0 先自己翻 → 1 打開對 →（沒翻對）2 看著唸 → 3 蓋起來再說 → 1 */
 function idHint() { IDEA.hint = 1; idPaint(); }
-function idPickSit(t) { IDEA = { i: 'L' + t, st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; VIEW = 'idea'; idPaint(); idTop(); }
+function idPickSit(t) { const d = day(); if (d.idoff) { d.idoff = false; put(K_DAY, d); } IDEA = { i: 'L' + t, st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; VIEW = 'idea'; idPaint(); idTop(); }
 function idShow() { IDEA.up = 1; idPaint(); }
 function idHide() { IDEA.up = 3; idPaint(); }
 function idOk() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'ok'; idSave(q.id, 'ok'); } idStep(); }
@@ -405,7 +410,12 @@ function idFin() {
   if (I.tm) I.tu = Date.now() - I.tm;
   I.st = 3; idPaint(); idTop();
 }
-function idNextSit() { idNew(); idPaint(); idTop(); }
+/* 練的是下堂課的題 → 接著出下堂課還沒練的，練完才回到抽題 */
+function idNextSit() {
+  const nx = lucNext().map(t => 'L' + t.id), S = idGet().s, skip = day().idskip || [];
+  if (IDEA && nx.includes(IDEA.i)) { const n = nx.find(i => i !== IDEA.i && S[i] !== today() && !skip.includes(i)); if (n) return idPickSit(n.slice(1)); }
+  idNew(); idPaint(); idTop();
+}
 function idSkip() { const d = day(); (d.idskip = d.idskip || []).push(IDEA.i); put(K_DAY, d); idNextSit(); }
 function idOff() { const d = day(); d.idoff = true; put(K_DAY, d); idPaint(); }
 function idUnOff() { const d = day(); d.idoff = false; put(K_DAY, d); idPaint(); }

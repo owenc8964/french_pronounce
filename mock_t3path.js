@@ -52,22 +52,33 @@ function shell(v, b) {
   app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '串聯工具', 'LT3P.ref')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${b}</div></div>`;
   app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
 }
-function menu() {   /* 自己挑題目：下堂課排最前面 */
-  const no = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), mx = Math.max(0, ...D.items.map(no)), nx = D.items.filter(t => mx && no(t) === mx);
-  const g = (n, xs) => xs.length ? `<div class="g"><h5>${n}</h5>${xs.map(t => `<button onclick="T3PATH.go('${t.id}')">${esc(t.zh)}</button>`).join('')}</div>` : '';
-  return `<details class="id-all id-menu"><summary>自己挑題目</summary>${g('下堂課', nx)}${g('其他', D.items.filter(t => !nx.includes(t)))}</details>`;
+/* 自己挑題目：下堂課的題攤在最上面（12-14，跟口說二一樣，⛔ 不要再收到底下）；做到一半才收成「換題目」 */
+const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
+const nextLes = () => { const mx = Math.max(0, ...D.items.map(lesNo)); return D.items.filter(t => mx && lesNo(t) === mx); };
+function menu(mid) {
+  const nx = nextLes(), S = st().s, ix = t => D.items.indexOf(t);
+  const one = t => { const on = I && I.i === ix(t); return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T3PATH.go('${t.id}')">${esc(t.zh)}${S[ix(t)] === today() ? '<small>今天練過</small>' : ''}</button>`; };
+  const g = (n, xs) => xs.length ? `<div class="g">${n ? `<h5>${n}</h5>` : ''}${xs.map(one).join('')}</div>` : '';
+  const all = g('下堂課', nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${g('', D.items.filter(t => !nx.includes(t)))}</details>`;
+  return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
+}
+/* 練的是下堂課的題 → 接著出下堂課還沒練的，練完才回到抽題 */
+function nextOne() {
+  const nx = nextLes().map(t => D.items.indexOf(t)), S = st().s, skip = day().skip || [];
+  if (I && nx.includes(I.i)) { const n = nx.find(i => i !== I.i && S[i] !== today() && !skip.includes(i)); if (n != null) return T3PATH.go(D.items[n].id); }
+  fresh(); go();
 }
 /* 卡住先給開頭：連接詞＋前幾個字 */
 const opener = q => { const w = txt(q.fr).split(' '), c = /^(D'un côté|De plus|Mais de l'autre côté|Par ailleurs|Tout d'abord|Ensuite|Enfin), /.exec(txt(q.fr)); return w.slice(0, (c ? c[1].split(' ').length : 0) + 3).join(' ') + ' …'; };
 function paint() {
   const d = day(), btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T3PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
   const show = b => shell('say', b);
-  if (d.off) return show(`<div class="lv-done">今天先不練這個了。</div>` + bar(btn('還是要練', 'unOff')));
+  if (d.off) return show(menu() + `<div class="lv-done">今天先不練這個了。</div>` + bar(btn('還是要練', 'unOff')));
   if (!I) fresh(1);
   const t = I.i == null ? null : D.items[I.i];
-  let h = t ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(t.fr)} ${say(t.fr)}</div><details><summary>中文</summary>${esc(t.zh)}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`;
+  let h = menu(t && (I.st === 1 || I.st === 2)) + (t ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(t.fr)} ${say(t.fr)}</div><details><summary>中文</summary>${esc(t.zh)}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`);
   if (I.st === 0) h += `<div class="id-do"><p>${t.u ? '選一邊，用中文想三個理由。' : '用中文想：正反兩面，各想兩個論點。'}</p></div>` + bar(btn('想好了', 'start')) +
-    menu() + `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] === 'o')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
+    `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] === 'o')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
     `<small class="tp-cue">「…」換成那一題的字。句型是 Claude 照 Lucas 的論點和動詞改寫的，開頭結尾照你那兩套萬用句</small></details>`;
   else if (I.st === 1) {
     const n = Object.keys(I.pk).length;
@@ -111,7 +122,7 @@ window.T3PATH = {
     document.head.appendChild(sc);
   },
   shell, practice() { paint(); }, hint() { I.hint = 1; paint(); },
-  go(id) { I = { i: D.items.findIndex(t => t.id === id), st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; go(); },
+  go(id) { const d = day(); if (d.off) { d.off = false; put(K_DAY, d); } I = { i: D.items.findIndex(t => t.id === id), st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; go(); },
   start() { if (I.st) return; I.st = 1; go(); },
   cat(k) { if (I.cat[k]) { delete I.cat[k]; D.items[I.i].sides[+k[0]].b.find(b => b.c === k[1]).q.forEach(q => delete I.pk[q.id]); } else I.cat[k] = 1; paint(); },
   pick(id, k) { if (I.pk[id]) delete I.pk[id]; else { I.pk[id] = 1; I.cat[k] = 1; } paint(); },
@@ -120,8 +131,8 @@ window.T3PATH = {
   ok() { const q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'ok'; save(q.id, 'ok'); } step(); },
   bad() { const q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'bad'; save(q.id, 'bad'); } I.up = 2; paint(); },
   drop() { if (I.i == null) { const S = st(); S.r[I.run[I.at].id].bad = 0; put(K, S); } step(); },
-  next() { fresh(); go(); },
-  skip() { const d = day(); d.skip.push(I.i); put(K_DAY, d); fresh(); go(); },
+  next() { nextOne(); },
+  skip() { const d = day(); d.skip.push(I.i); put(K_DAY, d); nextOne(); },
   off() { const d = day(); d.off = true; put(K_DAY, d); paint(); }, unOff() { const d = day(); d.off = false; put(K_DAY, d); paint(); },
   setEx(c, v) { const E = get(K_EX, {}); E[c] = v.trim().slice(0, 80); put(K_EX, E); },
   rep(b) {
