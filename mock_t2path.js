@@ -315,8 +315,11 @@ const idSit = i => { const t = lucBy(i); return t ? [t.fr, t.zh] : D.sits[i].sli
 const idKs = () => D.route.flatMap(s => s.k);
 /* Lucas 的情境：關鍵句（D.luc）在前、他的推薦答案在後 */
 const idCore = qs => idKs().map(k => ({ k, n: D.core[k].n, q: qs.filter(q => q.id[0] === k) })).filter(b => b.q.length);
-const idQs = i => { const t = lucBy(i); if (!t) return idCore(D.idea[i].b.flatMap(b => b.q)); const [c, x] = [idCore(D.luc[t.id] || []), lucQs(t)];
-  const A = c.filter(b => b.k === 'C'), o = c.filter(b => b.k !== 'C').flatMap(b => b.q); return A.concat(o.length ? [{ k: 'K*', n: '常用句，這題也合適', q: o }] : [], x); };
+/* 題型（12-14 Owen：「題目有類似題型的你可以歸納，租賃（費用、開店的時間）」）：同一類固定問同一組，排在通用句後面，順序每題一樣 */
+const idType = i => D.types.find(t => t.sit.includes(i));
+const idQs = i => {
+  const t = lucBy(i), T = idType(i), all = t ? D.luc[t.id] || [] : D.idea[i].b.flatMap(b => b.q), C = all.filter(q => q.id[0] === 'C'), K = T.q.map(k => all.find(q => q.id === k.id && q.id[0] !== 'C')).filter(Boolean), o = all.filter(q => !C.includes(q) && !K.includes(q));
+  return [{ k: 'C', n: '幾乎每題都能問', q: C }, { k: 'T*', n: T.n + '：都問這幾句', q: K }].filter(b => b.q.length).concat(t ? (o.length ? [{ k: 'K*', n: '這題也合適', q: o }] : []).concat(lucQs(t)) : idCore(o)); };
 const idTxt = fr => fr.replace(/[‹›]/g, ''), idFr = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>').replace(/ \?$/, '&nbsp;?');
 const idSolid = id => { const r = idGet().r[id]; return !!r && r.ok >= IDN; };
 const idLib = () => idKs().flatMap(k => D.core[k].q);
@@ -347,10 +350,10 @@ const idWord = q => { if (!D.idea[IDEA.i]) return ''; const f = idTxt(q.fr); con
 const lucNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
 const lucNext = () => { const A = lucAll(), mx = Math.max(0, ...A.map(lucNo)); return A.filter(t => mx && lucNo(t) === mx); };
 function idMenu(mid) {
-  const A = lucAll(), nx = lucNext(), S = idGet().s, cats = [...new Set(A.map(t => t.cat))]; if (!A.length) return '';
-  const one = t => { const on = IDEA && IDEA.i === 'L' + t.id; return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T2PATH.idPickSit('${t.id}')">${esc(t.title)}${S['L' + t.id] === today() ? '<small>今天練過</small>' : ''}</button>`; };
-  const g = (n, xs) => xs.length ? `<div class="g"><h5>${esc(n)}</h5>${xs.map(one).join('')}</div>` : '';
-  const all = g('下堂課', nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${cats.map(c => g(c, A.filter(t => t.cat === c && !nx.includes(t)))).join('')}</details>`;
+  const nx = lucNext(), S = idGet().s, cur = IDEA && IDEA.i;
+  const one = i => { const t = lucBy(i), on = cur === i; return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T2PATH.idPickSit('${t ? t.id : i}')">${esc(t ? t.title : D.sits[i][2])}${t ? '<small>Lucas</small>' : ''}${S[i] === today() ? '<small>今天練過</small>' : ''}</button>`; };
+  const all = (nx.length ? `<div class="g"><h5>下堂課</h5>${nx.map(t => one('L' + t.id)).join('')}</div>` : '') + `<details class="id-all"><summary>照題型挑（${D.types.length} 類）</summary>` +
+    D.types.map(T => `<details class="id-ty"><summary><b>${esc(T.n)}</b><small>${esc(T.sub)}</small></summary><details class="id-all"><summary>這類固定問的句子</summary>${idRows(T.q)}</details>${T.sit.filter(i => typeof i === 'number' || lucBy(i)).map(one).join('')}</details>`).join('') + `</details>`;
   return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
 }
 /* 卡住先給開頭（取代「這句怎麼問」「選擇題」「演練」） */
@@ -392,7 +395,7 @@ function idPaint() {
   } else {
     const v = Object.values(I.mk), ok = v.filter(x => x === 'ok').length, bad = v.length - ok, n = d.idn || 0, left = idQs(I.i).map(b => ({ n: b.n, q: b.q.filter(q => !I.pk[q.id]) })).filter(b => b.q.length);
     h += `<div class="id-sum">${v.length ? `一次翻對 <b>${ok}</b> 句${bad ? `，後來補起來 <b>${bad}</b> 句` : ''}。` : ''}${I.tu ? `<small>⏱ ${I.tu >= IDT ? '3 分半到了' : `用了 ${idMS(I.tu)}`}，問了 ${idAsk(I)} 句。</small>` : ''}${idEnd() ? `<small>這些句子都熟了，口說二可以停在這裡，時間給口說三和寫作。</small>` : n >= 3 ? `<small>今天口說二做了 ${n} 題，可以收工，去做口說三或寫作。</small>` : ''}</div>` +
-      bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go')) + (left.length ? `<div class="tp-sh" style="margin-top:26px">這題還可以問</div>` + idSec(left) : '');
+      bar(btn(n >= 3 ? '再一題' : '下一題', 'idNew', n >= 3 ? '' : 'go') + (I.i == null ? '' : btn('同類型再一題', 'idSame', ''))) + (left.length ? `<div class="tp-sh" style="margin-top:26px">這題還可以問</div>` + idSec(left) : '');
   }
   show(h + `<div class="lv-exits">${I.st < 2 ? `<button onclick="T2PATH.idSkip()">⏭ 這題跳過</button>` : ''}<button onclick="T2PATH.idOff()">今天先不要</button><button onclick="T2PATH.idRep(this)">🚩 回報</button></div>`);
 }
@@ -409,7 +412,7 @@ function idPick(id, k) { const I = IDEA; if (I.pk[id]) delete I.pk[id]; else { I
 function idRun() { const I = IDEA; I.run = idQs(I.i).flatMap(b => b.q).filter(q => I.pk[q.id]); I.at = 0; I.up = 0; if (!I.run.length) return idFin(); I.st = 2; idPaint(); idTop(); }
 /* up：0 先自己翻 → 1 打開對 →（沒翻對）2 看著唸 → 3 蓋起來再說 → 1 */
 function idHint() { IDEA.hint = 1; idPaint(); }
-function idPickSit(t) { const d = day(); if (d.idoff) { d.idoff = false; put(K_DAY, d); } IDEA = { i: 'L' + t, st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; VIEW = 'idea'; idPaint(); idTop(); }
+function idPickSit(t) { const d = day(); if (d.idoff) { d.idoff = false; put(K_DAY, d); } IDEA = { i: /^\d+$/.test(t) ? +t : 'L' + t, st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; VIEW = 'idea'; idPaint(); idTop(); }
 function idShow() { IDEA.up = 1; idPaint(); }
 function idHide() { IDEA.up = 3; idPaint(); }
 function idOk() { const I = IDEA, q = I.run[I.at]; if (!I.mk[q.id]) { I.mk[q.id] = 'ok'; idSave(q.id, 'ok'); } idStep(); }
@@ -428,6 +431,12 @@ function idNextSit() {
   const nx = lucNext().map(t => 'L' + t.id), S = idGet().s, skip = day().idskip || [];
   if (IDEA && nx.includes(IDEA.i)) { const n = nx.find(i => i !== IDEA.i && S[i] !== today() && !skip.includes(i)); if (n) return idPickSit(n.slice(1)); }
   idNew(); idPaint(); idTop();
+}
+/* 同一類接著練：固定句在下一題馬上再出現一次 */
+function idSame() {
+  const T = idType(IDEA.i), S = idGet().s, skip = day().idskip || [], A = T.sit.filter(i => i !== IDEA.i && (typeof i === 'number' || lucBy(i)));
+  const ok = A.filter(i => S[i] !== today() && !skip.includes(i)), i = (ok.length ? ok : A).sort((a, b) => (S[a] || 0) - (S[b] || 0))[0];
+  if (i == null) return idNextSit(); idPickSit(String(i).replace(/^L/, ''));
 }
 function idSkip() { const d = day(); (d.idskip = d.idskip || []).push(IDEA.i); put(K_DAY, d); idNextSit(); }
 function idOff() { const d = day(); d.idoff = true; put(K_DAY, d); idPaint(); }
@@ -548,5 +557,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { idGood, open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idTimer, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
+window.T2PATH = { idGood, idSame, open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idTimer, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
 })();

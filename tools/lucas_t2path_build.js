@@ -76,6 +76,16 @@ const cnt = {}; idea.filter(Boolean).forEach(x => x.b.forEach(b => b.q.forEach(q
   const CAR = { fr: 'la voiture', zh: '車' }, BED = { fr: 'le canapé', zh: '沙發' };
   Object.keys(core).forEach(k => { core[k] = { n: core[k].n, q: core[k].q.map((q, j) => q.f ? { ...one(k + j, k === 'a' ? { ...EX, N: CAR } : k === 'c' ? { ...EX, N: BED } : EX, 'vous', k === 'O' && j < 2), c: cnt[k + j] || 0 } : null).filter(Boolean) }; });
   const all = Object.values(core).flatMap(c => c.q); console.log('關鍵句', all.length, all.map(q => q.id + ':' + q.c).join(' ')); const z = all.filter(q => !q.c); if (z.length) throw new Error('沒有用到的句子：' + z.map(q => q.id)); }
+/* 題型分類（assets/tcf/lucas/t2types.txt）：同一類＝固定問同一組句子。q＝這類的固定句，字取自這一類第一個有這句的考題 */
+const types = fs.readFileSync('assets/tcf/lucas/t2types.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
+  const [n, sub, ks, a, b] = l.split('|'), f = x => x.split(' ').filter(Boolean), sit = f(a).map(i => 'L' + S[+i].id).concat(f(b).map(Number));
+  const of = i => typeof i === 'number' ? (idea[i] || { b: [] }).b.flatMap(x => x.q) : luc[i.slice(1)] || [];
+  const all = f(b).map(Number).concat(sit).flatMap(of), q = f(ks).map(k => { const x = all.find(y => y.id === k); if (!x) throw new Error(`「${n}」這類沒有題目用到 ${k}`); return x; });
+  sit.forEach(i => { if (!of(i).length) throw new Error('這題沒有問句，不能分類：' + i); });
+  return { n, sub, q, sit };
+});
+{ const a = types.flatMap(t => t.sit), need = S.map(t => 'L' + t.id).concat(idea.map((x, i) => x ? i : null).filter(x => x !== null)); const miss = need.filter(i => !a.includes(i)), dup = a.filter((x, i) => a.indexOf(x) !== i); if (miss.length || dup.length) throw new Error('分類漏了／重複：' + miss + '／' + dup); }
+console.log('題型', types.map(t => t.n + ' ' + t.sit.length).join('、'));
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
   const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
@@ -85,6 +95,6 @@ const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
   return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route, types }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
 console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
