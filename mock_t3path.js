@@ -17,7 +17,8 @@ const app = () => document.getElementById('t3App');
 const day = () => { let d = get(K_DAY, null); if (!d || d.d !== today()) { d = { d: today(), n: 0, skip: [], off: false }; put(K_DAY, d); } return d; };
 const st = () => { const S = get(K, {}); return { s: S.s || {}, r: S.r || {} }; };
 const say = fr => typeof wpSayBtn === 'function' ? wpSayBtn(fr) : '';
-const txt = fr => fr.replace(/[‹›]/g, ''), fmt = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>');
+/* ‹ ›＝換題目要換的字（藍）；< >＝固定的連接詞（黃）；「 / 」＝唸的時候斷在這裡 */
+const txt = fr => fr.replace(/[‹›<>]/g, '').replace(/ \/ /g, ' '), fmt = fr => esc(fr).replace(/‹(.*?)›/g, '<span class="tp-th">$1</span>').replace(/&lt;(.*?)&gt;/g, '<span class="tp-op">$1</span>').replace(/ \/ /g, ' <span style="opacity:.45">/</span> ');
 const solid = id => { const r = st().r[id]; return !!r && r.ok >= OKN; };
 const cards = t => t.sides.flatMap(s => s.b), base = () => Object.values(D.all).flat().concat(D.ends);
 const ended = () => { const a = base(); return a.filter(q => solid(q.id)).length >= a.length * .9; };
@@ -33,9 +34,9 @@ function fresh(first) {
   const top = ok.map(i => [cards(D.items[i]).flatMap(b => b.q).reduce((n, q) => n + (solid(q.id) ? 0 : (S.r[q.id] || {}).bad ? 4 : 2), Math.random()), i]).sort((a, b) => b[0] - a[0]).slice(0, 6);
   I = { i: top[Math.floor(Math.random() * top.length)][1], st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() };
 }
-/* 連接詞：每個論點的第一句前面加一個。只選了後面那一邊，就從 D'un côté 開始 */
-const CN = [[["D'un côté", '一方面'], ['De plus', '而且']], [["Mais de l'autre côté", '但另一方面'], ['Par ailleurs', '另外']]], CU = [["Tout d'abord", '首先'], ['Ensuite', '接著'], ['Enfin', '最後']];
-const low = s => /^‹?Internet/.test(s) ? s : s.replace(/^(‹?)(\S)/, (m, a, b) => a + b.toLowerCase());
+/* 連接詞：每個論點的第一句前面加一個。只選了後面那一邊，就從 Tout d'abord 開始。12-14 起跟模板同一套 */
+const CN = [[["Tout d'abord", '首先'], ['De plus', '而且']], [['Cependant', '不過'], ['Par ailleurs', '另外']]], CU = [["Tout d'abord", '首先'], ['Ensuite', '接著'], ['Enfin', '最後']];
+const low = s => /^‹?(Internet|Google)/.test(s) ? s : s.replace(/^(‹?)(\S)/, (m, a, b) => a + b.toLowerCase());
 function order(t) {
   const out = t.open.filter(q => !solid(q.id)); let g = 0;
   t.sides.forEach(s => { let j = 0; const B = s.b.map(b => b.q.filter(q => I.pk[q.id])).filter(q => q.length);
@@ -49,8 +50,35 @@ const hint = q => { if (I.i == null || q.luc || !/‹/.test(q.fr)) return ''; co
 let VIEW = 'say';
 function shell(v, b) {
   VIEW = v; const t = (k, n, f) => `<button class="${v === k ? 'on' : ''}" onclick="${f}()">${n}</button>`;
-  app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '串聯工具', 'LT3P.ref')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${b}</div></div>`;
+  app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '模板和工具', 'LT3P.ref')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${v === 'ref' ? tplView() : ''}${b}</div></div>`;
   app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
+}
+/* 完整一篇（12-14）：開場 → 兩點 → 兩點 → 結尾。論點是 Lucas 原句，不改短只斷句；例子是簡單版 */
+function fullView(t) {
+  const pts = s => list(t.full.filter(x => x.s === s).flatMap((x, j) => { const c = CN[s][j]; return [{ z: c[1] + '，' + x.z, fr: '<' + c[0] + '>, ' + low(x.fr) }, { z: '例如，' + x.exz, fr: '<Par exemple>, ' + low(x.ex) }]; }));
+  const nm = s => t.full.filter(x => x.s === s).map(x => x.n).join('、');
+  return `<div class="tp-sec"><h4>開場</h4>${list(t.open)}</div><div class="tp-sec"><h4>一方面<small>${esc(nm(0))}</small></h4>${pts(0)}</div><div class="tp-sec"><h4>另一方面<small>${esc(nm(1))}</small></h4>${pts(1)}</div><div class="tp-sec"><h4>結尾</h4>${list(t.end)}</div>` +
+    `<p class="tp-cue">斜線是唸的時候可以停的地方。唸不順就從最後一段開始，一段一段往前加。論點是 Lucas 的，例子是 Claude 寫的簡單版，有自己的例子就換掉。</p>`;
+}
+/* 模板（12-14 Owen：「做一些清楚的模板分析跟框架」）：開頭結尾從 t3core.txt 來，跟練習用的是同一套；其他在 t3full.txt */
+function tplView() {
+  const E = id => D.ends.find(q => q.id === id), job = (n, q) => ({ ...q, z: n + '：' + q.z }), box = (h, t, b) => `<div class="tp-sec"><h4>${h}${t ? `<small>${t}</small>` : ''}</h4>${b}</div>`;
+  const con = (a, z) => ({ z, fr: '<' + a + '>, ‹…›' }), p = x => `<p class="tp-note" style="margin:0 0 12px">${x}</p>`;
+  const eg = D.items.filter(t => t.full);
+  return `<div class="tp-sh">1. 先聽題目問什麼，決定結構</div>` +
+    box('你覺得呢？你同意嗎？', '大多數的題', p('答「看情況」：一方面兩點，另一方面兩點。用下面第 2 段的模板。')) +
+    box('為什麼？比較喜歡哪個？哪個最重要？', '少數', p('直接選一邊，講三點。不用整理兩邊的看法。') + list([job('直接回答', E('u1')), con("Tout d'abord", '第一點：首先……'), con('Ensuite', '第二點：接著……'), con('Enfin', '第三點：最後……'), job('再說一次立場', E('u9'))])) +
+    `<div class="tp-sh" style="margin-top:34px">2. 「看情況」的模板：只換藍字，其他照背</div><div class="tm-flow">` +
+    box('開場', '約 35 秒', p('三句各做一件事，先不要講理由，留給後面。') + list([job('點出現象', E('n1')), job('兩邊的看法', E('n3')), job('我的立場', E('o4'))]) + `<div class="tp-var">題目不適合講「越來越多」的時候，第一句換成</div>` + list([E('n2')])) +
+    box('一方面：兩點', '主力那點約 75 秒，另一點約 35 秒', list([con("Tout d'abord", '第一點：首先……'), con('De plus', '第二點：而且……')])) +
+    box('另一方面：兩點', '每點約 35 秒', list([con('Cependant', '轉到另一邊：不過……'), con('Par ailleurs', '第二點：另外……')])) +
+    box('結尾', '約 25 秒', p('沒有新內容，把分界線再講一次就好。') + list([job('收尾', E('n7')), job('一邊', E('n8')), job('另一邊', E('n9'))])) + `</div>` +
+    `<div class="tp-sh" style="margin-top:34px">3. 看什麼情況？選一條分界線</div>` + p('選好了，四點放哪一邊和結尾怎麼講就一起決定了。') +
+    D.tpl.cut.map(c => box(esc(c.n), '', p('適合：' + esc(c.t)) + list([{ z: c.z, fr: c.fr.replace(/…/g, '‹…›') }]))).join('') +
+    `<div class="tp-sh" style="margin-top:34px">4. 主力那一點怎麼講長</div>` + p('每講完一句就問自己「為什麼？」「例如？」，各答一句。其他三點講論點加一個例子就夠。下面是 Lucas 範文「養寵物」的一段。') +
+    box('照顧動物 → 耐心和責任感', '', list(D.tpl.how.map(x => job(x.n, x)))) +
+    (eg.length ? `<div class="tp-sh" style="margin-top:34px">套好的完整一篇</div><div class="lv-btns">${eg.map(t => `<button onclick="T3PATH.full('${t.id}')">${esc(t.zh)}</button>`).join('')}</div>` : '') +
+    `<p class="tp-cue">秒數是 Claude 估的，加起來大約 4 分鐘；第二點也講長一些，就接近 4 分半。</p><div class="tp-sh" style="margin-top:40px">其他串聯句和表達法（Lucas 的表）</div>`;
 }
 /* 自己挑題目：下堂課的題攤在最上面（12-14，跟口說二一樣，⛔ 不要再收到底下）；做到一半才收成「換題目」 */
 const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
@@ -69,7 +97,7 @@ function nextOne() {
   fresh(); go();
 }
 /* 卡住先給開頭：連接詞＋前幾個字 */
-const opener = q => { const w = txt(q.fr).split(' '), c = /^(D'un côté|De plus|Mais de l'autre côté|Par ailleurs|Tout d'abord|Ensuite|Enfin), /.exec(txt(q.fr)); return w.slice(0, (c ? c[1].split(' ').length : 0) + 3).join(' ') + ' …'; };
+const opener = q => { const w = txt(q.fr).split(' '), c = /^(Cependant, à long terme|À court terme|En conclusion|De plus|Cependant|Par ailleurs|Tout d'abord|Ensuite|Enfin), /.exec(txt(q.fr)); return w.slice(0, (c ? c[1].split(' ').length : 0) + 3).join(' ') + ' …'; };
 function paint() {
   const d = day(), btn = (t, f, c) => `<button class="${c == null ? 'go' : c}" onclick="T3PATH.${f}()">${t}</button>`, bar = x => `<div class="lv-btns">${x}</div>`;
   const show = b => shell('say', b);
@@ -77,9 +105,10 @@ function paint() {
   if (!I) fresh(1);
   const t = I.i == null ? null : D.items[I.i];
   let h = menu(t && (I.st === 1 || I.st === 2)) + (t ? `<div class="id-ex${I.st ? ' sm' : ''}"><div class="fr">${esc(t.fr)} ${say(t.fr)}</div><details><summary>中文</summary>${esc(t.zh)}</details></div>` : `<div class="tp-sh">先把上次沒翻對的幾句翻一次</div>`);
-  if (I.st === 0) h += `<div class="id-do"><p>${t.u ? '選一邊，用中文想三個理由。' : '用中文想：正反兩面，各想兩個論點。'}</p></div>` + bar(btn('想好了', 'start')) +
-    `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] === 'o')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
-    `<small class="tp-cue">「…」換成那一題的字。句型是 Claude 照 Lucas 的論點和動詞改寫的，開頭結尾照你那兩套萬用句</small></details>`;
+  if (I.st === 0) h += `<div class="id-do"><p>${t.u ? '選一邊，用中文想三個理由。' : '用中文想：正反兩面，各想兩個論點。'}</p></div>` + bar(btn('想好了', 'start') + (t.full ? btn('看完整一篇', 'full', '') : '')) +
+    `<details class="id-all"><summary>先看一遍所有論點和句子</summary>` + D.route.flatMap(r => r.k).map(c => sec(D.core[c], D.all['+' + c].concat(D.all['-' + c]))).join('') + sec('開頭和結尾：正反兩面的題', D.ends.filter(q => q.id[0] !== 'u')) + sec('開頭和結尾：選一邊的題', D.ends.filter(q => q.id[0] === 'u')) +
+    `<small class="tp-cue">「…」換成那一題的字。句型是 Claude 照 Lucas 的論點和動詞改寫的，開頭結尾跟「模板和工具」是同一套</small></details>`;
+  else if (I.st === 4) h += fullView(t) + bar(btn('蓋起來，自己想一次', 'back') + btn('下一題', 'next', ''));
   else if (I.st === 1) {
     const n = Object.keys(I.pk).length;
     h += `<div class="tp-sh">點你剛剛有想到的</div>` + t.sides.map((s, si) => `<div class="sd">${esc(s.n)}</div><div class="id-pk">` + s.b.map(b => { const k = si + b.c; return `<div class="c${I.cat[k] ? ' on' : ''}"><button class="n" aria-pressed="${!!I.cat[k]}" onclick="T3PATH.cat('${k}')">${esc(D.core[b.c])}</button>` +
@@ -95,7 +124,7 @@ function paint() {
     const left = t.sides.map(s => [s.n, s.b.map(b => [D.core[b.c], b.q.filter(q => !I.pk[q.id])]).filter(x => x[1].length)]).filter(x => x[1].length);
     h += `<div class="id-sum">${v.length ? `一次翻對 <b>${ok}</b> 句${bad ? `，後來補起來 <b>${bad}</b> 句` : ''}。` : ''}${ended() ? `<small>這些句子都熟了。接下來拿沒看過的題目，自己整段講。</small>` : ''}</div>` +
       (C.length ? `<div class="tp-sh">每個論點補一個自己的例子</div>` + C.map(c => `<label class="exl">${esc(D.core[c])}<input class="exin" placeholder="中文幾個字就好，別題也能用" value="${esc(E[c] || '').replace(/"/g, '&quot;')}" onchange="T3PATH.setEx('${c}',this.value)"></label>`).join('') : '') +
-      bar(btn('下一題', 'next')) + (I.run.length > 1 ? `<details class="id-all"><summary>把剛剛的句子串起來，整段講一次</summary>${list(I.all)}</details>` : '') +
+      bar(btn('下一題', 'next')) + (t.full ? `<details class="id-all"><summary>這題的完整一篇</summary>${fullView(t)}</details>` : '') + (I.run.length > 1 ? `<details class="id-all"><summary>把剛剛的句子串起來，整段講一次</summary>${list(I.all)}</details>` : '') +
       (left.length ? `<div class="tp-sh" style="margin-top:26px">這題還可以講</div>` + left.map(([n, b]) => `<div class="sd">${esc(n)}</div>` + b.map(x => sec(x[0], x[1])).join('')).join('') : '') +
       `<details class="id-all"><summary>Lucas 這題的論點</summary>${t.luc.map(s => sec(s.n, s.p.map(([fr, z]) => ({ fr, z })))).join('')}</details>`;
   }
@@ -124,6 +153,7 @@ window.T3PATH = {
   shell, practice() { paint(); }, hint() { I.hint = 1; paint(); },
   go(id) { const d = day(); if (d.off) { d.off = false; put(K_DAY, d); } I = { i: D.items.findIndex(t => t.id === id), st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; go(); },
   start() { if (I.st) return; I.st = 1; go(); },
+  full(id) { if (typeof id === 'string') this.go(id); I.st = 4; go(); }, back() { I.st = 0; go(); },
   cat(k) { if (I.cat[k]) { delete I.cat[k]; D.items[I.i].sides[+k[0]].b.find(b => b.c === k[1]).q.forEach(q => delete I.pk[q.id]); } else I.cat[k] = 1; paint(); },
   pick(id, k) { if (I.pk[id]) delete I.pk[id]; else { I.pk[id] = 1; I.cat[k] = 1; } paint(); },
   run() { const n = Object.keys(I.pk).length; I.run = n ? order(D.items[I.i]) : []; I.all = I.run; I.at = 0; I.up = 0; if (!n) return fin(); I.st = 2; go(); },
