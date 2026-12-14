@@ -184,10 +184,12 @@ function examples(t, n) {
    同一種有兩個以上開頭時先收起來（opSec）；原本在圖上點三層的「找路」已改成一題點一次的「這句怎麼問？」（askPaint） */
 /* 12-12 重排：線在最上面；站往下接一個框，左邊是這站的選項、右邊是內容，選一個就把它的開頭和例句全部攤開（⛔ 不再分兩次點） */
 /* 第 4 欄 1＝串接（開場／附和／收尾）：虛線＋虛線框，字小一級；實心的大站才是要花腦力的（Owen：「回一句本身是串接，跟開場收尾一樣，以虛線或括號呈現」） */
-const HUBS = [['oc', '開場', '#b3a68c', 1], ['open', '開新話題', '#f0b93a'], ['lis', '抓關鍵字', '#4fc3d0'], ['rx', '附和', '#b3a68c', 1], ['fol', '追問', '#b39af0'], ['end', '收尾', '#b3a68c', 1]];
+/* 12-14 Owen：「共用的句子應該可以加進脈絡圖，畢竟他是思考脈絡」→ 最前面一站「認題型」（考試先有兩分鐘準備，就是在做這件事）；各種問法底下也列出屬於它的共用句 */
+const HUBS = [['ty', '認題型', '#7fb8f0'], ['oc', '開場', '#b3a68c', 1], ['open', '開新話題', '#f0b93a'], ['lis', '抓關鍵字', '#4fc3d0'], ['rx', '附和', '#b3a68c', 1], ['fol', '追問', '#b39af0'], ['end', '收尾', '#b3a68c', 1]];
 const SHORT = { quoi: '什麼／哪些', combien: '多少', comment: '怎麼做', eval: '…怎麼樣', ou: '在哪裡', quand: '什麼時候', qui: '誰', pourquoi: '為什麼', ya: '有沒有', peut: '可以…嗎', oui: '…嗎？' };
-let MS = { hub: 'open', l1: 'c:quoi' };
+let MS = { hub: 'ty', l1: null }, MSI = null;   /* MSI：圖上次停的是哪一題，換題才重新對到題型 */
 function kids(hub) {
+  if (hub === 'ty') return [{ id: 't:*', lab: '每題都能問' }].concat(D.types.map((T, i) => ({ id: 't:' + i, lab: T.n.split('、')[0] })));
   if (hub === 'open') return TYPES.filter(t => t.br === 'open').map(t => ({ id: 'c:' + t.id, lab: SHORT[t.id] }));
   if (hub === 'fol') return MOVES.map(m => ({ id: 'm:' + m.id, lab: m.name })).concat(TYPES.filter(t => t.br === 'yn').map(t => ({ id: 'c:' + t.id, lab: SHORT[t.id], yn: 1 })));
   return [];   /* 其他站內容短，直接整站攤開 */
@@ -223,7 +225,24 @@ function endHtml() {
     t('對仲介，用 vous', '', [[1, "Donc, si je comprends bien, le loyer est de 900 dollars et je peux visiter samedi, c'est ça ?", '所以，如果我沒理解錯，租金是 900 元，我星期六可以去看房，對嗎？'], [0, "Oui, c'est ça. Samedi à dix heures.", '對，沒錯。星期六十點。'], [1, 'Parfait. ' + V[0], '好極了。' + V[1]]]) +
     t('對朋友，用 tu', '', [[1, "Donc, si je comprends bien, le film dure deux heures et je peux le voir en ligne, c'est ça ?", '所以，如果我沒理解錯，電影兩小時，可以在線上看，對嗎？'], [0, "Oui, c'est ça. Tu vas adorer !", '對，沒錯。你一定會很喜歡！'], [1, T[0], T[1]]]);
 }
+/* 認題型：固定句照問的順序，一塊一塊往下走，最後請教對方 */
+function typeHtml() {
+  const C = D.core.C.q, go = T => `<div class="lv-btns"><button class="go" onclick="T2PATH.idTypeGo(${D.types.indexOf(T)})">練這類的題</button></div>`;
+  if (MS.l1 === 't:*') return head('每題都能問', '哪一種題型都用得到。一塊問完接不下去，就從這裡挑一句。') + sec('共用句', '', idRows(C));
+  const T = D.types[+MS.l1.slice(2)], G = [];
+  T.q.filter(q => q.id[0] !== 'C').forEach(q => { const k = q.id[0], g = G.find(x => x.k === k); if (g) g.q.push(q); else G.push({ k, q: [q] }); });
+  const top = T.q.filter(q => q.id[0] === 'C'), end = C.filter(q => /^C[01]$/.test(q.id));
+  return head(T.n, '看到這類題，照這個順序問。') + `<div class="tm-flow">` + (top.length ? sec('看法和推薦', '', idRows(top)) : '') + G.map(g => sec(esc(D.core[g.k].n), '', idRows(g.q))).join('') + sec('最後請教對方', '', idRows(end)) + `</div>` + go(T);
+}
+/* 一句共用句屬於哪一種問法 */
+const askOf = fr => { const f = fr.replace(/[‹›]/g, '').replace(/’/g, "'"); return /combien|^À quelle distance|^À quel prix/i.test(f) ? 'combien' : /^Comment est|^Quel est l'état/.test(f) ? 'eval' : /^Comment/.test(f) ? 'comment' : /^Où/.test(f) ? 'ou' : /^Quand|^À quelle heure/.test(f) ? 'quand' : /^Qui/.test(f) ? 'qui' :
+  /^Y a-t-il|^Il y a|^Est-ce qu'il y a/.test(f) ? 'ya' : /^(Peut-on|Pouvez-vous|Peux-tu)/.test(f) ? 'peut' : /^Quel/.test(f) ? 'quoi' : 'oui'; };
+function askHtml(t) {
+  const q = idLib().filter(x => askOf(x.fr) === t).sort((a, b) => b.c - a.c); if (!q.length) return '';
+  return sec('這樣問的共用句', '很多題都用得到', idRows(q.slice(0, 4)) + (q.length > 4 ? `<details class="id-all"><summary>還有 ${q.length - 4} 句</summary>${idRows(q.slice(4))}</details>` : ''));
+}
 function contentHtml() {
+  if (MS.hub === 'ty') return typeHtml();
   const h = MS.hub, oc = (w, ks) => { const O = OPENCLOSE[w], a = [O.open, O.ctx, O.close]; return rows(ks.map(k => txRow(a[k], O.zh[k]))); };
   const two = ks => sec('用 vous', '店員、仲介、櫃台、同事', oc('vous', ks)) + sec('用 tu', '朋友、鄰居', oc('tu', ks));
   if (HUBTIP[h]) {
@@ -240,7 +259,7 @@ function contentHtml() {
     return head(m.name, a) + `<section class="tp-sec op"><h4>${esc(b || m.name)}</h4><div class="opn fr">${esc(m.pat)}</div>${f ? folChat(f) : ''}</section>`;
   }
   const t = TYPES.find(x => 'c:' + x.id === MS.l1);
-  return head(t.name, t.cue) + t.ops.map(opSec).join('');
+  return head(t.name, t.cue) + askHtml(t.id) + t.ops.map(opSec).join('');
 }
 /* 一路往下讀：同站下一個 → 下一站 */
 function after() {
@@ -250,15 +269,19 @@ function after() {
 }
 function readHtml() {
   const n = after();
-  return contentHtml() + `<div class="tm-foot"><small class="tp-cue">✏️ 例句、外框、通用句是 Claude 組的</small>${n ? `<button onclick="T2PATH.mNext()">${esc(n.lab)} →</button>` : ''}</div>`;
+  return contentHtml() + `<div class="tm-foot"><small class="tp-cue">${MS.hub === 'ty' ? '都是 Lucas 的句子，<span class="tp-th">藍色</span>換成那一題的名詞' : '共用句是 Lucas 的；✏️ 其他例句、外框是 Claude 組的'}</small>${n ? `<button onclick="T2PATH.mNext()">${esc(n.lab)} →</button>` : ''}</div>`;
 }
 function mapHtml() {
   const C = (HUBS.find(h => h[0] === MS.hub) || [0, 0, '#4a5670'])[2], rail = railHtml();
   return     `<div class="tm-map" style="--c:${C}">${lineHtml()}<div class="tm-box${rail ? '' : ' solo'}">${rail}<div class="tm-pane">${readHtml()}</div></div></div>`;
 }
-function mapPaint() { show(mapHtml(), true); }
+/* 正在練某一題時打開圖 → 直接停在那一題的題型 */
+function mapPaint() {
+  const i = IDEA && IDEA.i; if (MS.hub === 'ty' && (MS.l1 == null || (i != null && MSI !== i))) { MS.l1 = 't:' + (i == null ? '*' : D.types.indexOf(idType(i))); MSI = i; }
+  show(mapHtml(), true);
+}
 const first = h => (kids(h)[0] || { id: null }).id;
-function mHub(h) { MS = { hub: h, l1: first(h) }; mapPaint(); }
+function mHub(h) { MS = { hub: h, l1: h === 'ty' ? null : first(h) }; mapPaint(); }
 function mL1(k) { MS.l1 = k; MS.op = null; mapPaint(); }
 function mNext() { const n = after(); if (!n) return; MS = { hub: n.hub, l1: n.l1 || first(n.hub) }; mapPaint(); const e = app().querySelector('.tm-map'); if (e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); }
 
@@ -334,10 +357,10 @@ function idNew(first) {
   IDEA = { i: top[Math.floor(Math.random() * top.length)][1], st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() };
 }
 /* ⭐ 好問句：他自己標的，這一句在每一題都會亮、排在那一類最前面 */
-const idStar = q => { const on = !!idGet().g[q.id]; return `<button class="id-st${on ? ' on' : ''}" data-g="${q.id}" aria-pressed="${on}" aria-label="標成好問句" onclick="T2PATH.idGood('${q.id}')">${on ? '★' : '☆'} 好問句</button>`; };
+const idStar = q => { const on = !!idGet().g[q.id]; return `<button class="id-st${on ? ' on' : ''}" data-g="${q.id}" aria-pressed="${on}" aria-label="標成好問句" onclick="T2PATH.idGood('${q.id}')">${on ? '★' : '☆'}<span> 好問句</span></button>`; };
 function idGood(id) {
   const S = idGet(), on = !S.g[id]; if (on) S.g[id] = today(); else delete S.g[id]; put(K_IDEA, S);
-  document.querySelectorAll(`.id-st[data-g="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '★' : '☆') + ' 好問句'; });
+  document.querySelectorAll(`.id-st[data-g="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = (on ? '★' : '☆') + '<span> 好問句</span>'; });
   logSend([{ k: 't2core:' + id, r: on ? 'star' : 'unstar', qt: 't2core', ts: Date.now() }]);
 }
 const idSort = q => { const g = idGet().g; return q.filter(x => g[x.id]).concat(q.filter(x => !g[x.id])); };
@@ -438,6 +461,7 @@ function idSame() {
   const ok = A.filter(i => S[i] !== today() && !skip.includes(i)), i = (ok.length ? ok : A).sort((a, b) => (S[a] || 0) - (S[b] || 0))[0];
   if (i == null) return idNextSit(); idPickSit(String(i).replace(/^L/, ''));
 }
+function idTypeGo(n) { const S = idGet().s, A = D.types[n].sit.filter(i => typeof i === 'number' || lucBy(i)), i = A.slice().sort((a, b) => (S[a] || 0) - (S[b] || 0))[0]; idPickSit(String(i).replace(/^L/, '')); }
 function idSkip() { const d = day(); (d.idskip = d.idskip || []).push(IDEA.i); put(K_DAY, d); idNextSit(); }
 function idOff() { const d = day(); d.idoff = true; put(K_DAY, d); idPaint(); }
 function idUnOff() { const d = day(); d.idoff = false; put(K_DAY, d); idPaint(); }
@@ -557,5 +581,5 @@ function folRep(btn) {
     types: [['考官回答不自然', 'ex'], ['追問不自然／錯', 'ex'], ['招式分類不對（別招也行）', 'judge'], ['中文怪', 'zh'], ['其他', 'other']],
     ctx: () => '你問：' + c.f.q + '｜考官：' + c.f.a + '｜追問：' + c.f.f + '｜選了：' + (c.pick.join(',') || '還沒選') + '｜畫面：' + repSnap(app(), 300) });
 }
-window.T2PATH = { idGood, idSame, open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idTimer, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
+window.T2PATH = { idGood, idSame, idTypeGo, open, tabs, show, idGo, idCat, idPick, idPickSit, idRun, idTimer, idHint, idShow, idHide, idOk, idBad, idDrop, idNew: idNextSit, idSkip, idOff, idUnOff, idRep, swap, mHub, mL1, mNext, folRx, folTxt, folPlay, folResc, folChoose, folReveal, folRate, folNext, folKnown, folSkip, folOff, folUnOff, folRep, setTopic, setMode };
 })();
