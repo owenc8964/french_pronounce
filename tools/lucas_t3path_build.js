@@ -2,6 +2,10 @@
    用法：node tools/lucas_t3path_build.js　格式說明在 t3core.txt 開頭。換進去的字用 ‹ › 包起來（畫面標藍） */
 const fs = require('fs');
 global.window = {}; require('../assets/tcf/exam/lucas/t3.js');
+require('../assets/tcf/exam/lucas/t2s.js');
+/* 下堂課＝口說二、三的表上標到最大的那一課（12-14：口說三只標到第 2 課，但下堂課是第 3 課） */
+const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]), les = Math.max(...window.LT3.items.concat(window.LT2S.items).map(lesNo));
+let pick = [];
 const T = window.LT3.items, route = [], core = {}, fr = {}, oc = {}, items = [];
 const pair = x => { const i = x.indexOf('='); return { z: x.slice(0, i), f: x.slice(i + 1) }; };
 const word = x => { const i = x.lastIndexOf(':'); if (i < 0) throw new Error('字少中文：' + x); return { fr: x.slice(0, i), zh: x.slice(i + 1) }; };
@@ -14,6 +18,7 @@ const pt = x => { const m = /^([+-])(\w)=(.*)$/.exec(x); if (!m || !fr[m[1] + m[
   const k = m[1] + m[2], w = word(m[3]); return { c: m[2], w, q: fr[k].map((q, i) => { const r = fill(q, { X: w }); return { id: k + i, z: r.z, fr: up(r.fr) }; }) }; };
 fs.readFileSync('assets/tcf/lucas/t3core.txt', 'utf8').split('\n').filter(l => l.trim() && l[0] !== '#').forEach(l => {
   const p = l.split('|');
+  if (l[0] === '&') { if (+p[0].slice(1) === les) pick = p[1].split(' ').map(i => { if (!T[i]) throw new Error('沒有這題：' + l); return T[i].id; }); return; }
   if (l[0] === '!') return route.push({ n: p[0].slice(1), k: [...p[1]] });
   if (l[0] === '*') { core[p[0].slice(1)] = p[1]; return; }
   if (/^[+-]\w\|/.test(l)) { fr[p[0]] = p.slice(1).map(pair); if (fr[p[0]].length !== 2) throw new Error('要剛好兩句：' + l); return; }
@@ -51,5 +56,6 @@ const tpl = { how: [], cut: [] }, nrm = x => x.replace(/ \/ /g, ' ').replace(/�
     items[it].full.push({ s: 'ab'.indexOf(p[0][0]), n: p[1], fr: f, z: p[3], ex: p[4], exz: p[5] });
   });
   items.forEach(t => { if (t.full && (t.full.length !== 4 || t.full.map(x => x.s).join('') !== '0011')) throw new Error('完整一篇要正反各兩點：' + t.zh); }); }
-fs.writeFileSync('assets/tcf/exam/lucas/t3path.js', '/* tools/lucas_t3path_build.js 產生，⛔ 不要手改、不進 git */\nwindow.LT3PATH=' + JSON.stringify({ route, core, all, ends, items, tpl }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t3path.js', '/* tools/lucas_t3path_build.js 產生，⛔ 不要手改、不進 git */\nwindow.LT3PATH=' + JSON.stringify({ route, core, all, ends, items, tpl, les, pick }) + ';\n');
+console.log('下堂課第', les, '課，口說三標了', items.filter(t => lesNo(t) === les).length, '題，先練', pick.length);
 console.log('考題', items.length, '句型', Object.values(all).flat().length, '開頭結尾', ends.length);

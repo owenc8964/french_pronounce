@@ -50,7 +50,7 @@ const hint = q => { if (I.i == null || q.luc || !/‹/.test(q.fr)) return ''; co
 let VIEW = 'say';
 function shell(v, b) {
   VIEW = v; const t = (k, n, f) => `<button class="${v === k ? 'on' : ''}" onclick="${f}()">${n}</button>`;
-  app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '模板和工具', 'LT3P.ref')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${v === 'ref' ? tplView() : ''}${b}</div></div>`;
+  app().innerHTML = `<div class="tp t3w"><div class="tp-tabs">${t('say', '想講什麼', 'T3PATH.practice')}${t('ref', '模板和工具', 'T3PATH.tpl')}${t('lib', 'Lucas 論點', 'LT3P.lib')}</div><div class="tp-body${v === 'say' ? '' : ' wide'}">${v === 'ref' ? tplNav() : ''}${b}</div></div>`;
   app().querySelectorAll('button.say').forEach(b => b.onclick = ev => wpSay(b.dataset.say, ev));
 }
 /* 完整一篇（12-14）：開場 → 兩點 → 兩點 → 結尾。論點是 Lucas 原句，不改短只斷句；例子是簡單版 */
@@ -61,33 +61,42 @@ function fullView(t) {
     `<p class="tp-cue">斜線是唸的時候可以停的地方。唸不順就從最後一段開始，一段一段往前加。論點是 Lucas 的，例子是 Claude 寫的簡單版，有自己的例子就換掉。</p>`;
 }
 /* 模板（12-14 Owen：「做一些清楚的模板分析跟框架」）：開頭結尾從 t3core.txt 來，跟練習用的是同一套；其他在 t3full.txt */
-function tplView() {
+function tplView(k) {
   const E = id => D.ends.find(q => q.id === id), job = (n, q) => ({ ...q, z: n + '：' + q.z }), box = (h, t, b) => `<div class="tp-sec"><h4>${h}${t ? `<small>${t}</small>` : ''}</h4>${b}</div>`;
   const con = (a, z) => ({ z, fr: '<' + a + '>, ‹…›' }), p = x => `<p class="tp-note" style="margin:0 0 12px">${x}</p>`;
   const eg = D.items.filter(t => t.full);
-  return `<div class="tp-sh">1. 先聽題目問什麼，決定結構</div>` +
-    box('你覺得呢？你同意嗎？', '大多數的題', p('答「看情況」：一方面兩點，另一方面兩點。用下面第 2 段的模板。')) +
-    box('為什麼？比較喜歡哪個？哪個最重要？', '少數', p('直接選一邊，講三點。不用整理兩邊的看法。') + list([job('直接回答', E('u1')), con("Tout d'abord", '第一點：首先……'), con('Ensuite', '第二點：接著……'), con('Enfin', '第三點：最後……'), job('再說一次立場', E('u9'))])) +
-    `<div class="tp-sh" style="margin-top:34px">2. 「看情況」的模板：只換藍字，其他照背</div><div class="tm-flow">` +
-    box('開場', '約 35 秒', p('三句各做一件事，先不要講理由，留給後面。') + list([job('點出現象', E('n1')), job('兩邊的看法', E('n3')), job('我的立場', E('o4'))]) + `<div class="tp-var">題目不適合講「越來越多」的時候，第一句換成</div>` + list([E('n2')])) +
-    box('一方面：兩點', '主力那點約 75 秒，另一點約 35 秒', list([con("Tout d'abord", '第一點：首先……'), con('De plus', '第二點：而且……')])) +
-    box('另一方面：兩點', '每點約 35 秒', list([con('Cependant', '轉到另一邊：不過……'), con('Par ailleurs', '第二點：另外……')])) +
-    box('結尾', '約 25 秒', p('沒有新內容，把分界線再講一次就好。') + list([job('收尾', E('n7')), job('一邊', E('n8')), job('另一邊', E('n9'))])) + `</div>` +
-    `<div class="tp-sh" style="margin-top:34px">3. 看什麼情況？選一條分界線</div>` + p('選好了，四點放哪一邊和結尾怎麼講就一起決定了。') +
-    D.tpl.cut.map(c => box(esc(c.n), '', p('適合：' + esc(c.t)) + list([{ z: c.z, fr: c.fr.replace(/…/g, '‹…›') }]))).join('') +
-    `<div class="tp-sh" style="margin-top:34px">4. 主力那一點怎麼講長</div>` + p('每講完一句就問自己「為什麼？」「例如？」，各答一句。其他三點講論點加一個例子就夠。下面是 Lucas 範文「養寵物」的一段。') +
-    box('照顧動物 → 耐心和責任感', '', list(D.tpl.how.map(x => job(x.n, x)))) +
-    (eg.length ? `<div class="tp-sh" style="margin-top:34px">套好的完整一篇</div><div class="lv-btns">${eg.map(t => `<button onclick="T3PATH.full('${t.id}')">${esc(t.zh)}</button>`).join('')}</div>` : '') +
-    `<p class="tp-cue">秒數是 Claude 估的，加起來大約 4 分鐘；第二點也講長一些，就接近 4 分半。</p><div class="tp-sh" style="margin-top:40px">其他串聯句和表達法（Lucas 的表）</div>`;
+  return [
+    () => `<div class="tp-sh">先聽題目問什麼，決定結構</div>` +
+      box('你覺得呢？你同意嗎？', '大多數', p('答「看情況」：一方面兩點，另一方面兩點。用「看情況」的模板。')) +
+      box('為什麼？比較喜歡哪個？哪個最重要？', '少數', p('直接選一邊，講三點。不用整理兩邊的看法。') + list([job('直接回答', E('u1')), con("Tout d'abord", '第一點：首先……'), con('Ensuite', '第二點：接著……'), con('Enfin', '第三點：最後……'), job('再說一次立場', E('u9'))])),
+    () => `<div class="tp-sh">只換藍字，其他照背</div><div class="tm-flow">` +
+      box('開場', '約 35 秒', p('三句各做一件事，先不要講理由，留給後面。') + list([job('點出現象', E('n1')), job('兩邊的看法', E('n3')), job('我的立場', E('o4'))]) + `<div class="tp-var">題目不適合講「越來越多」的時候，第一句換成</div>` + list([E('n2')])) +
+      box('一方面：兩點', '主力 75 秒，另一點 35 秒', list([con("Tout d'abord", '第一點：首先……'), con('De plus', '第二點：而且……')])) +
+      box('另一方面：兩點', '每點約 35 秒', list([con('Cependant', '轉到另一邊：不過……'), con('Par ailleurs', '第二點：另外……')])) +
+      box('結尾', '約 25 秒', p('沒有新內容，把分界線再講一次就好。') + list([job('收尾', E('n7')), job('一邊', E('n8')), job('另一邊', E('n9'))])) + `</div>` +
+      `<p class="tp-cue">秒數是 Claude 估的，加起來大約 4 分鐘；第二點也講長一些，就接近 4 分半。</p>`,
+    () => `<div class="tp-sh">看什麼情況？選一條線</div>` + p('選好了，四點放哪一邊和結尾怎麼講就一起決定了。') +
+      D.tpl.cut.map(c => box(esc(c.n), '', p('適合：' + esc(c.t)) + list([{ z: c.z, fr: c.fr.replace(/…/g, '‹…›') }]))).join(''),
+    () => `<div class="tp-sh">主力那一點怎麼講長</div>` + p('每講完一句就問自己「為什麼？」「例如？」，各答一句。其他三點講論點加一個例子就夠。下面是 Lucas 範文「養寵物」的一段。') +
+      box('照顧動物 → 耐心和責任感', '', list(D.tpl.how.map(x => job(x.n, x)))),
+    () => `<div class="tp-sh">套好模板的題目，點進去看</div><div class="id-menu">${eg.map(t => `<button onclick="T3PATH.full('${t.id}')">${esc(t.zh)}</button>`).join('')}</div>`,
+  ][k]();
 }
+/* 12-14 Owen：「頁面太長了，幾乎看不到底」「請分段，用小標點選進去」→ 一次只畫一段，⛔ 不要再接成一長頁。後三個是 Lucas 的表（mock_lucas.js 畫） */
+const TPN = ['先看題目', '看情況模板', '分界線', '一點講長', '完整一篇'], TPL = ['開頭結尾', '句型', '表達法'];
+let TP = 1;
+const tplNav = () => { const b = (n, i) => `<button class="${TP === i ? 'on' : ''}" style="padding:7px 14px" aria-pressed="${TP === i}" onclick="T3PATH.tpl(${i})">${n}</button>`, row = (n, xs) => `<div class="tp-cue" style="margin-bottom:6px">${n}</div><div class="lv-sub" style="flex-wrap:wrap;margin-bottom:12px">${xs}</div>`;
+  return row('模板', TPN.map(b).join('')) + row('Lucas 的表', TPL.map((n, i) => b(n, i + 5)).join('')); };
+const tplGo = i => { if (typeof i === 'number') TP = i; return TP < 5 ? shell('ref', tplView(TP)) : LT3P.ref(TP - 5); };
 /* 自己挑題目：下堂課的題攤在最上面（12-14，跟口說二一樣，⛔ 不要再收到底下）；做到一半才收成「換題目」 */
 const lesNo = t => +((/(\d+)/.exec(t.les || '') || [0, 0])[1]);
-const nextLes = () => { const mx = Math.max(0, ...D.items.map(lesNo)); return D.items.filter(t => mx && lesNo(t) === mx); };
+/* 下堂課是第幾課看口說二、三合起來標到最大的那一課（D.les）；Lucas 還沒標這一課的口說三，就先放 D.pick */
+const marked = () => D.items.filter(t => D.les && lesNo(t) === D.les), nextLes = () => { const m = marked(); return m.length ? m : D.pick.map(i => D.items.find(t => t.id === i)); };
 function menu(mid) {
   const nx = nextLes(), S = st().s, ix = t => D.items.indexOf(t);
   const one = t => { const on = I && I.i === ix(t); return `<button class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''} onclick="T3PATH.go('${t.id}')">${esc(t.zh)}${S[ix(t)] === today() ? '<small>今天練過</small>' : ''}</button>`; };
   const g = (n, xs) => xs.length ? `<div class="g">${n ? `<h5>${n}</h5>` : ''}${xs.map(one).join('')}</div>` : '';
-  const all = g('下堂課', nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${g('', D.items.filter(t => !nx.includes(t)))}</details>`;
+  const all = g(`下堂課（第 ${D.les} 課）` + (marked().length ? '' : '<small style="display:block;font-weight:400;color:var(--cue)">Lucas 還沒標這課的口說三，這幾題是 Claude 先挑的</small>'), nx) + `<details class="id-all"><summary>其他 Lucas 的題目</summary>${g('', D.items.filter(t => !nx.includes(t)))}</details>`;
   return mid ? `<details class="id-menu id-top"><summary>換題目</summary>${all}</details>` : `<div class="id-menu id-top">${all}</div>`;
 }
 /* 練的是下堂課的題 → 接著出下堂課還沒練的，練完才回到抽題 */
@@ -145,12 +154,12 @@ function fin() {
 function step() { I.at++; I.up = 0; I.hint = 0; if (I.at < I.run.length) return go(); if (I.i == null) { fresh(); return go(); } fin(); }
 window.T3PATH = {
   open() {
-    if (LOAD === 2) return VIEW === 'ref' ? LT3P.ref() : VIEW === 'lib' ? LT3P.lib() : paint(); if (LOAD === 1) return; LOAD = 1; app().innerHTML = '載入中…';
+    if (LOAD === 2) return VIEW === 'ref' ? tplGo() : VIEW === 'lib' ? LT3P.lib() : paint(); if (LOAD === 1) return; LOAD = 1; app().innerHTML = '載入中…';
     const sc = document.createElement('script'); sc.src = DATA_DIR + 'lucas/t3path.js?v=' + Date.now();
     sc.onload = () => { D = window.LT3PATH; LOAD = 2; paint(); }; sc.onerror = () => { LOAD = 0; app().innerHTML = '<div class="msg">口說三的資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>'; };
     document.head.appendChild(sc);
   },
-  shell, practice() { paint(); }, hint() { I.hint = 1; paint(); },
+  shell, tpl: tplGo, practice() { paint(); }, hint() { I.hint = 1; paint(); },
   go(id) { const d = day(); if (d.off) { d.off = false; put(K_DAY, d); } I = { i: D.items.findIndex(t => t.id === id), st: 0, cat: {}, pk: {}, run: [], at: 0, up: 0, mk: {}, t0: Date.now() }; go(); },
   start() { if (I.st) return; I.st = 1; go(); },
   full(id) { if (typeof id === 'string') this.go(id); I.st = 4; go(); }, back() { I.st = 0; go(); },

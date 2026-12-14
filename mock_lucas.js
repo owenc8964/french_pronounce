@@ -33,7 +33,7 @@ function makeLib(C) {
     if (LOAD === 2) return ok();
     if (LOAD === 1) return;
     LOAD = 1; C.show('載入中…');
-    loadScript(C.file, () => { T = (window[C.data] && window[C.data].items) || []; NEXT = Math.max(0, ...T.map(it => lesNo(it.les))); LOAD = 2; ok(); },
+    loadScript(C.file, () => { T = (window[C.data] && window[C.data].items) || []; NEXT = Math.max((window.LT3PATH || {}).les || 0, ...T.map(it => lesNo(it.les))); LOAD = 2; ok(); },
       () => { LOAD = 0; C.show(`<div class="msg">${C.noun}資料讀不到（要在 Mac mini 的模考伺服器上開這頁）。</div>`); });
   }
   const modes = f => `<div class="lv-btns">` + OV_MODES.map((m, i) => `<button class="${i === OV_HIDE ? 'go' : ''}" onclick="${N}.${f}(${i})">${m}</button>`).join('') + `</div>`;
@@ -67,7 +67,7 @@ function makeLib(C) {
   function ovHide(i) { OV_HIDE = i; paint(); }
 
   /* 📋 參考資料（12-02 Owen：「要能完全取代 Lucas 的網頁跟 sheet」）——跟總覽一樣三種看法、點兩下查字 */
-  let REF = 0;
+  let REF = 0, GRP = null;   /* GRP：一次只看其中一組（口說三） */
   const REF_D = {};
   function ref(i) {
     i = i || 0; REF = i; const R = C.refs[i];
@@ -81,8 +81,8 @@ function makeLib(C) {
       : (r.lab ? `<div class="t3-rlab">${esc(r.lab)}</div>` : '') +
         `<p class="frt t3-fr">${frTokHtml(r.fr, r.tok, false)}${wpSayBtn(r.fr)}</p>` + (r.zh ? `<div class="lv-exzh">${esc(r.zh)}</div>` : '') +
         (r.orig ? `<div class="t3-orig">✏️ Lucas 原文：${esc(r.orig)}</div>` : '') + (r.src ? `<div class="t3-src">📐 ${esc(r.src)}</div>` : '');
-    const sec = s => `<details class="t3-sec" open><summary>${s.no ? s.no + '. ' : ''}${esc(s.h)}</summary>${s.rows.map(row).join('')}</details>`;
-    const G = R.groups(REF_D[i]);
+    const G0 = R.groups(REF_D[i]), G = GRP == null ? G0 : [G0[GRP]], was = new Set([...app().querySelectorAll('.t3-sec[open] > summary')].map(e => e.textContent));
+    const sec = s => `<details class="t3-sec"${GRP == null || G[0].secs.flatMap(x => x.rows).length <= 15 || was.has((s.no ? s.no + '. ' : '') + s.h) ? ' open' : ''}><summary>${s.no ? s.no + '. ' : ''}${esc(s.h)}</summary>${s.rows.map(row).join('')}</details>`;
     C.show(sub('ref') + modes('refHide') +
       `<div class="lv-hint" style="text-align:center">${['法文點兩下可以查字', R.hint1, R.hint2][OV_HIDE]}</div>` +
       (G.length > 1 ? `<div class="lv-btns" style="justify-content:center">${G.map((g, j) => `<button onclick="document.getElementById('${C.app}G${j}').scrollIntoView({behavior:'smooth'})">${g.title}</button>`).join('')}</div>` : '') +
@@ -96,7 +96,7 @@ function makeLib(C) {
   }
   function refHide(j) { OV_HIDE = j; const y = window.scrollY; ref(REF); window.scrollTo(0, y); }
 
-  window[N] = { lib, ovHide, ref: () => ref(0), refHide };
+  window[N] = { lib, ovHide, ref: g => { GRP = typeof g === 'number' ? g : null; ref(0); }, refHide };
 }
 
 /* ══ 💬 口說三 ══ */
