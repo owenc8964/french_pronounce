@@ -39,9 +39,9 @@ const OPS = {
   Y3: { slot: 'cl', show: 'Est-ce que…', hint: '是不是、…嗎：後面接一句普通的話', pre: (gn, th) => vowel(th) ? "Est-ce qu'" : 'Est-ce que ' },
 };
 const TYPES = [
-  { id: 'quoi', br: 'open', name: '什麼／哪些／哪個', cue: '中文有「什麼、哪些、哪個」；⚠️ 「號碼、金額、租期是多少」「時刻表是幾點」也走這裡：法文把那個數值當成一樣東西問（Quel est le numéro…）', ops: ['Q1', 'Q2'] },
-  { id: 'combien', br: 'open', name: '多少（錢、個、多久）', cue: '中文有「多少錢、幾個、幾次、多久」', ops: ['C1', 'C2', 'C3'] },
-  { id: 'comment', br: 'open', name: '怎麼做／怎麼去', cue: '中文有「怎麼、如何」＋動作', ops: ['M1'] },
+  { id: 'quoi', br: 'open', name: '什麼／哪些／哪個', cue: '中文有「什麼、哪些、哪個」；⚠️ 費用、時間表、最好的季節也走這裡：法文當成一樣東西來問', ops: ['Q1', 'Q2'] },
+  { id: 'combien', br: 'open', name: '多少、多久、多遠', cue: '中文有「多少錢、幾個、多久、多遠」', ops: ['C1', 'C2', 'C3'] },
+  { id: 'comment', br: 'open', name: '怎麼進行／怎麼去／怎麼做', cue: '中文有「怎麼、如何」＋動作', ops: ['M1'] },
   { id: 'eval', br: 'open', name: '…怎麼樣', cue: '中文是「…怎麼樣」，請對方描述', ops: ['E1'] },
   { id: 'ou', br: 'open', name: '在哪裡', cue: '中文有「在哪裡、去哪裡買／看」', ops: ['O1', 'O2'] },
   { id: 'quand', br: 'open', name: '什麼時候／幾點', cue: '中文有「什麼時候、哪一天、幾點」', ops: ['W1', 'W2'] },
@@ -151,11 +151,7 @@ const show = (body, wide) => { const n = day().n; app().innerHTML = `<div class=
 const rows = xs => `<div class="tp-ls">` + xs.map(x => `<div class="it${x.zh ? '' : ' nz'}"><span class="s">${x.say ? say(x.say) : ''}</span><div class="b">` +
   (x.zh ? `<div class="z">${x.tag ? `<span class="tp-tag ${x.tag === '考官' ? 'ex' : 'on'}">${x.tag}</span>` : ''}${x.zh}</div>` : '') + `<div class="f fr">${!x.zh && x.tag ? `<span class="tp-tag on">${x.tag}</span>` : ''}${x.fr}</div>` +
   (x.alts && x.alts.length ? `<div class="al"><div class="alh">同一句，換個說法</div>${x.alts.map(a => `<div class="a">${say(a.fr)}<span class="tp-tag on">${a.tag}</span><span class="fr">${esc(a.fr)}</span></div>`).join('')}</div>` : '') + `</div></div>`).join('') + `</div>`;
-/* 中文的重點＝疑問詞，跟法文開頭同一個顏色（金）。⛔ 只用在脈絡圖和提示，題目上不標：標了等於洩題 */
-const KEY = /為什麼|什麼時候|怎麼樣|有沒有|是不是|能不能|可不可以|哪一天|幾點|多少錢|多少|多久|多長|多大|怎麼|如何|哪裡|哪些|哪個|哪一?[區種家條間位台款本]|什麼|幾[個次條天種號樓件]|誰/;
-const keyZh = z => { const e = esc(z); return KEY.test(e) ? e.replace(KEY, '<b>$&</b>') : e.replace(/可以|會不會|能|嗎/g, '<b>$&</b>'); };
 const useZh = z => esc(z).replace(/（([^（）]*)）$/, '<small>$1</small>');
-const itRow = it => ({ fr: sentHtml(it), say: sentence(it), zh: keyZh(it.zh) });
 /* 對話＝泡泡（12-12 Owen：「連續性的對話要跟條列式的問題做區別」）：考官靠左、你靠右，照順序往下。xs：{ me, fr（HTML）, say, zh, note（泡泡前面的小提示） } */
 const chat = xs => `<div class="tp-chat">` + xs.map(x => (x.note ? `<div class="nt">${x.note}</div>` : '') +
   `<div class="bu ${x.me ? 'me' : 'ex'}"><div class="w">${x.me ? '你' : '考官'}${x.say ? say(x.say) : ''}</div><div class="z">${esc(x.zh)}</div><div class="f fr">${x.fr}</div></div>`).join('') + `</div>`;
@@ -174,19 +170,14 @@ function reveal1() { const e = app().querySelector('.tp-res') || app().querySele
 function render() { if (VIEW === 'fol') return folPaint(); if (VIEW === 'map') return mapPaint(); if (VIEW === 'lib') return show(libHtml(), true); if (VIEW === 'luc') return LT2P.lib(); idPaint(); }
 
 /* ── 🗺 脈絡圖 ── */
-function examples(t, n) {
-  const seen = {}, out = [];
-  D.items.filter(it => t.ops.includes(it.op)).forEach(it => { if (out.length < n && !seen[it.t]) { seen[it.t] = 1; out.push(it); } });
-  return out;
-}
 /* ── 🗺 脈絡圖＝網（12-11 Owen：「條列式已經是把網又重新條列呈現了，要改成真的脈絡圖，有體感的找路」）──
    上面一條對話線（開場→打開一塊→聽→反應→追問→換下一塊→收尾）；點一站，下面長出它的分支；點分支再長一層；最下面是那個節點的內容
-   同一種有兩個以上開頭時先收起來（opSec）；原本在圖上點三層的「找路」已改成一題點一次的「這句怎麼問？」（askPaint） */
+   同一種有兩個以上開頭時，第一張攤開、其他先收著（frSec）；原本在圖上點三層的「找路」已改成一題點一次的「這句怎麼問？」（askPaint） */
 /* 12-12 重排：線在最上面；站往下接一個框，左邊是這站的選項、右邊是內容，選一個就把它的開頭和例句全部攤開（⛔ 不再分兩次點） */
 /* 第 4 欄 1＝串接（開場／附和／收尾）：虛線＋虛線框，字小一級；實心的大站才是要花腦力的（Owen：「回一句本身是串接，跟開場收尾一樣，以虛線或括號呈現」） */
 /* 12-14 Owen：「共用的句子應該可以加進脈絡圖，畢竟他是思考脈絡」→ 最前面一站「認題型」（考試先有兩分鐘準備，就是在做這件事）；各種問法底下也列出屬於它的共用句 */
 const HUBS = [['ty', '認題型', '#7fb8f0'], ['oc', '開場', '#b3a68c', 1], ['open', '開新話題', '#f0b93a'], ['lis', '抓關鍵字', '#4fc3d0'], ['rx', '附和', '#b3a68c', 1], ['fol', '追問', '#b39af0'], ['end', '收尾', '#b3a68c', 1]];
-const SHORT = { quoi: '什麼／哪些', combien: '多少', comment: '怎麼做', eval: '…怎麼樣', ou: '在哪裡', quand: '什麼時候', qui: '誰', pourquoi: '為什麼', ya: '有沒有', peut: '可以…嗎', oui: '…嗎？' };
+const SHORT = { quoi: '什麼／哪些', combien: '多少', comment: '怎麼', eval: '…怎麼樣', ou: '在哪裡', quand: '什麼時候', qui: '誰', pourquoi: '為什麼', ya: '有沒有', peut: '可以…嗎', oui: '…嗎？' };
 let MS = { hub: 'ty', l1: null }, MSI = null;   /* MSI：圖上次停的是哪一題，換題才重新對到題型 */
 function kids(hub) {
   if (hub === 'ty') return [{ id: 't:*', lab: '每題都能問' }].concat(D.types.map((T, i) => ({ id: 't:' + i, lab: T.n.split('、')[0] })));
@@ -208,13 +199,17 @@ function railHtml() {
 }
 const sec = (title, cue, body) => `<section class="tp-sec"><h4>${title}${cue ? `<small>${cue}</small>` : ''}</h4>${body}</section>`;
 const head = (t, cue) => { const [a, b] = cue.split('；⚠️'); return `<header class="tm-hd"><h3>${esc(t)}</h3><p>${esc(a)}</p>${b ? `<p class="w">⚠️ ${esc(b.trim())}</p>` : ''}</header>`; };
-/* 一個開頭＝一張卡：中文意思（大）→ 法文開頭（金）→ 怎麼接（小）→ 例句。
-   同一種有兩個以上開頭時預設收起來，先看得到全部開頭，想看再點開（12-12 Owen：「主題比較多就要一直往下看，做伸縮，預設縮小」） */
-function opSec(o, k, all) {
-  const ex = D.items.filter(it => it.op === o), A = ex.length ? alts(ex[0]) : [], [, want, how] = /^(?:問)?([^：]*)(?:：(.*))?$/.exec(OPS[o].hint);
-  const R = examples({ ops: [o] }, 3).map(itRow); if (R[0]) R[0].alts = A;
-  const H = `<h4>${esc(want.replace(/[「」]/g, ''))}</h4><div class="opn fr">${esc(OPS[o].show)}</div>`, B = `${how ? `<p class="how">${esc(how)}</p>` : ''}${rows(R)}`;
-  return all.length > 1 ? `<details class="tp-sec op fold"${MS.op === o ? ' open' : ''}><summary><div>${H}</div><i></i></summary>${B}</details>` : `<section class="tp-sec op">${H}${B}</section>`;
+/* 12-14 Owen：「還是要以好記，有想法跟文法並行，這樣比較不會錯」→ 一個想法一個開頭：想法（大）→ 開頭（金）→ 一條文法 → 只換後面（藍）。
+   開頭、文法、例句都在 assets/tcf/lucas/t2frames.txt，例句只有共用句和 Lucas 原句（⛔ 不再放 Claude 照模板組的）。
+   第一張攤開，其他先收著但看得到想法和開頭；沒有共用句的標「備用」 */
+const frFr = (m, whole) => { const e = x => esc(x).replace(/ \?$/, '&nbsp;?'); if (whole) return e(m);
+  const i = m.indexOf('['); return (i > 0 ? `<span class="tp-op">${esc(m.slice(0, i))}</span>` : '') + m.slice(i).split(/(\[.*?\]|<.*?>)/).map(x => x[0] === '[' ? `<span class="tp-th">${esc(x.slice(1, -1))}</span>` : x[0] === '<' ? `<span class="tp-op">${esc(x.slice(1, -1))}</span>` : e(x)).join(''); };
+const frRows = F => { const q = idSort(F.q), r = xs => rows(xs.map(x => ({ fr: frFr(x.m, F.whole), say: x.m.replace(/[[\]<>]/g, ''), zh: esc(x.z) + (x.id ? idStar(x) : '') })));
+  return r(q.slice(0, 5)) + (q.length > 5 ? `<details class="id-all"><summary>同一個開頭，還有 ${q.length - 5} 句</summary>${r(q.slice(5))}</details>` : ''); };
+function frSec(F, k, all) {
+  if (F.whole) return `<section class="tp-sec op whole"><h4>整句直接用</h4><p class="how">${esc(F.rule)}</p>${frRows(F)}</section>`;
+  const one = all.filter(x => !x.whole).length === 1, H = `<h4>${esc(F.want)}${F.q.some(x => x.id) ? '' : '<small>備用</small>'}</h4><div class="opn fr">${esc(F.open)}</div>`, B = `<p class="how"><b>文法</b>${esc(F.rule)}</p>${frRows(F)}`;
+  return one ? `<section class="tp-sec op">${H}${B}</section>` : `<details class="tp-sec op fold"${all.findIndex(x => !x.whole) === k ? ' open' : ''}><summary><div>${H}</div><i></i></summary>${B}</details>`;
 }
 /* 收尾：① 確認兩種都一樣 ② 差別只在道謝道別 ③ 各一段完整對話（Claude 寫的） */
 function endHtml() {
@@ -234,13 +229,8 @@ function typeHtml() {
   const top = T.q.filter(q => q.id[0] === 'C'), end = C.filter(q => /^C[01]$/.test(q.id));
   return head(T.n, '看到這類題，照這個順序問。') + `<div class="tm-flow">` + (top.length ? sec('看法和推薦', '', idRows(top)) : '') + G.map(g => sec(esc(D.core[g.k].n), '', idRows(g.q))).join('') + sec('最後請教對方', '', idRows(end)) + `</div>` + go(T);
 }
-/* 一句共用句屬於哪一種問法 */
-const askOf = fr => { const f = fr.replace(/[‹›]/g, '').replace(/’/g, "'"); return /combien|^À quelle distance|^À quel prix/i.test(f) ? 'combien' : /^Comment est|^Quel est l'état/.test(f) ? 'eval' : /^Comment/.test(f) ? 'comment' : /^Où/.test(f) ? 'ou' : /^Quand|^À quelle heure/.test(f) ? 'quand' : /^Qui/.test(f) ? 'qui' :
-  /^Y a-t-il|^Il y a|^Est-ce qu'il y a/.test(f) ? 'ya' : /^(Peut-on|Pouvez-vous|Peux-tu)/.test(f) ? 'peut' : /^Quel/.test(f) ? 'quoi' : 'oui'; };
-function askHtml(t) {
-  const q = idLib().filter(x => askOf(x.fr) === t).sort((a, b) => b.c - a.c); if (!q.length) return '';
-  return sec('這樣問的共用句', '很多題都用得到', idRows(q.slice(0, 4)) + (q.length > 4 ? `<details class="id-all"><summary>還有 ${q.length - 4} 句</summary>${idRows(q.slice(4))}</details>` : ''));
-}
+/* 圖上的接話例子，你問的那句也要用圖上教的開頭 */
+const mapFol = (mv, n) => { const a = D.follow.filter(x => x.mv === mv), b = a.filter(x => !/^(Qu'est-ce qu'il y a comme|Comment faire pour|Combien (coûte|de temps dure)|Il y a combien|Est-ce qu'(il y a|on peut)|Où est-ce|À quelle heure est-ce|Comment est l'état)/.test(x.q)); return b[n] || b[0] || a[0]; };
 function contentHtml() {
   if (MS.hub === 'ty') return typeHtml();
   const h = MS.hub, oc = (w, ks) => { const O = OPENCLOSE[w], a = [O.open, O.ctx, O.close]; return rows(ks.map(k => txRow(a[k], O.zh[k]))); };
@@ -250,16 +240,16 @@ function contentHtml() {
     if (h === 'oc') return H + two([0, 1]);
     if (h === 'end') return H + endHtml();
     if (h === 'rx') return H + sec('挑一個說', '', rows(REACT.map(([fr, zh]) => txRow(fr, zh))));
-    const f = D.follow.filter(x => x.mv === 'A')[1];
+    const f = mapFol('A', 1);
     return H + sec('聽到一個字，就拿來問', '灰色的沒聽懂也沒關係', folChat(f, 1)) +
       sec('🛟 真的沒聽懂', '用救援句，不扣分', rows(RESCUE('vous').map(([fr, zh]) => txRow(fr, zh)).concat([txRow(RESCUE('tu')[0][0], '可以再說一次嗎？（對朋友）')])));
   }
   if (MS.l1.startsWith('m:')) {
-    const m = MOVES.find(x => 'm:' + x.id === MS.l1), f = D.follow.find(x => x.mv === m.id), [a, b] = m.when.split(' → ');
+    const m = MOVES.find(x => 'm:' + x.id === MS.l1), f = mapFol(m.id, 0), [a, b] = m.when.split(' → ');
     return head(m.name, a) + `<section class="tp-sec op"><h4>${esc(b || m.name)}</h4><div class="opn fr">${esc(m.pat)}</div>${f ? folChat(f) : ''}</section>`;
   }
   const t = TYPES.find(x => 'c:' + x.id === MS.l1);
-  return head(t.name, t.cue) + askHtml(t.id) + t.ops.map(opSec).join('');
+  return head(t.name, t.cue) + D.frames[t.id].map(frSec).join('');
 }
 /* 一路往下讀：同站下一個 → 下一站 */
 function after() {
@@ -269,7 +259,7 @@ function after() {
 }
 function readHtml() {
   const n = after();
-  return contentHtml() + `<div class="tm-foot"><small class="tp-cue">${MS.hub === 'ty' ? '都是 Lucas 的句子，<span class="tp-th">藍色</span>換成那一題的名詞' : '共用句是 Lucas 的；✏️ 其他例句、外框是 Claude 組的'}</small>${n ? `<button onclick="T2PATH.mNext()">${esc(n.lab)} →</button>` : ''}</div>`;
+  return contentHtml() + `<div class="tm-foot"><small class="tp-cue">${MS.hub === 'ty' ? '都是 Lucas 的句子，<span class="tp-th">藍色</span>換成那一題的名詞' : MS.l1 && MS.l1[0] === 'c' ? '都是 Lucas 的句子，<span class="tp-op">金色</span>是開頭，<span class="tp-th">藍色</span>可以換' : '✏️ 這一站的例子是 Claude 組的'}</small>${n ? `<button onclick="T2PATH.mNext()">${esc(n.lab)} →</button>` : ''}</div>`;
 }
 function mapHtml() {
   const C = (HUBS.find(h => h[0] === MS.hub) || [0, 0, '#4a5670'])[2], rail = railHtml();
@@ -282,7 +272,7 @@ function mapPaint() {
 }
 const first = h => (kids(h)[0] || { id: null }).id;
 function mHub(h) { MS = { hub: h, l1: h === 'ty' ? null : first(h) }; mapPaint(); }
-function mL1(k) { MS.l1 = k; MS.op = null; mapPaint(); }
+function mL1(k) { MS.l1 = k; mapPaint(); }
 function mNext() { const n = after(); if (!n) return; MS = { hub: n.hub, l1: n.l1 || first(n.hub) }; mapPaint(); const e = app().querySelector('.tm-map'); if (e.getBoundingClientRect().top < 0) e.scrollIntoView({ block: 'start' }); }
 
 /* 考題（12-12 Owen：「還是要以考題為主，演練要把最一開始的題目丟上去」）：法文原題＋一句白話，整段中文收起來；同一個考題連問幾句再換（STK） */

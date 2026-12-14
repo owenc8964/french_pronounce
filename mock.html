@@ -243,6 +243,8 @@ div.t2c-opt { cursor: default; }
 .tp-sec h4 { font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1.4; margin: 0 0 14px; } .tp-sec h4 small { font-size: .9rem; font-weight: 400; color: var(--cue); margin-left: 12px; } .tp-sec.op h4 { margin: 0; }
 .tp-sec .opn { font-size: 1.4rem; font-weight: 600; color: #f0c060; line-height: 1.45; margin-top: 2px; } .tp-sec .how { font-size: .9rem; color: var(--cue); margin: 4px 0 0; line-height: 1.6; } .tp-sec.op .tp-ls { margin-top: 16px; padding-top: 18px; border-top: 1px solid #26314d; }
 .tp-var { font-size: .85rem; color: var(--cue); margin: 14px 0 8px; } .tp .tp-hint .tp-ls { gap: 12px; } .tp-alts .tp-ls { gap: 10px; margin: 8px 0; }
+/* 脈絡圖的問法：一條文法一行，前面一個小標 */
+.tp-sec .how b { display: inline-block; margin-right: 8px; padding: 0 7px; border-radius: 6px; background: #26314d; color: #b9c6dc; font-size: .8rem; font-weight: 600; } .tp-sec.op h4 small { margin-left: 10px; padding: 1px 8px; border-radius: 6px; border: 1px dashed #5a6684; font-size: .8rem; } .tp-sec.whole { background: #131a2b; border: 1px dashed #33405f; }
 /* 收合卡：收起來時看得到中文意思和開頭 */
 .fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; margin: -18px -20px; padding: 18px 20px; } .fold summary::-webkit-details-marker { display: none; } .fold summary:hover { background: #1a2340; border-radius: 12px; }
 .fold summary i { flex: none; font-style: normal; font-size: .9rem; color: var(--cue); } .fold summary i::after { content: '看例句 ＋'; } .fold[open] summary i::after { content: '收起 －'; } .fold[open] summary { margin-bottom: 0; padding-bottom: 4px; }

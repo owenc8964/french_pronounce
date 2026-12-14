@@ -4,6 +4,7 @@
         assets/tcf/exam_isle/exam_t2_sits.js（考試口說二題目 137 題，給「湊滿練習」用）
         assets/tcf/lucas/t2follow.txt（「接話」：考官回答＋追問，Claude 寫的）
         assets/tcf/lucas/t2path_scenes.txt（每個情境一句白話）
+        assets/tcf/lucas/t2frames.txt（脈絡圖每一種問法：想法＋開頭＋一條文法＋例句；例句只能是共用句或 Lucas 原句）
    輸出：assets/tcf/exam/lucas/t2path.js（window.LT2PATH，不進 git）
    開頭模板與組句邏輯在公開的 mock_t2path.js，這裡只打包內容
    用法：node tools/lucas_t2path_build.js  */
@@ -86,6 +87,24 @@ const types = fs.readFileSync('assets/tcf/lucas/t2types.txt', 'utf8').split('\n'
 });
 { const a = types.flatMap(t => t.sit), need = S.map(t => 'L' + t.id).concat(idea.map((x, i) => x ? i : null).filter(x => x !== null)); const miss = need.filter(i => !a.includes(i)), dup = a.filter((x, i) => a.indexOf(x) !== i); if (miss.length || dup.length) throw new Error('分類漏了／重複：' + miss + '／' + dup); }
 console.log('題型', types.map(t => t.n + ' ' + t.sit.length).join('、'));
+/* 脈絡圖的問法（assets/tcf/lucas/t2frames.txt）：一個想法一個開頭。m＝法文帶記號（[ ] 可以換的、< > 也算開頭） */
+const frames = {}, home = {};
+{ const all = Object.fromEntries(Object.values(core).flatMap(c => c.q).map(q => [q.id, q])), plain = x => nrm(x.replace(/[‹›[\]<>]/g, ''));
+  const part = x => x.split('?').map(y => nrm(y)).filter(Boolean), src = new Set(S.flatMap(T => T.sides.flatMap(d => d.pts.map(p => p.fr))).concat(Q.flatMap(c => c.rows.map(r => r.fr))).flatMap(part));
+  let T = null, F = null;
+  fs.readFileSync('assets/tcf/lucas/t2frames.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).forEach(l => {
+    if (l[0] === '=') { T = frames[l.slice(1).trim()] = []; return; }
+    if (l[0] === '>') { const [want, open, rule] = l.slice(1).split('|'); if (!rule) throw new Error('問法缺文法：' + l); T.push(F = { want, open, rule, q: [] }); return; }
+    if (l[0] === '*') { T.push(F = { whole: 1, rule: l.slice(1), q: [] }); return; }
+    const [i0, m, z] = l.split('|'), id = i0.replace('+', '');
+    if (!F.whole && !/\[.+\]/.test(m)) throw new Error('沒標可以換的部分：' + l);
+    if (id === '~') { const miss = part(plain(m)).filter(x => !src.has(x)); if (!z || miss.length) throw new Error('不是 Lucas 的原句：' + l); F.q.push({ m, z }); return; }
+    if (!all[id] || plain(all[id].fr) !== plain(m)) throw new Error('跟共用句對不上：' + l + '／' + (all[id] || {}).fr);
+    if (i0[0] !== '+') { if (home[id]) throw new Error('共用句放了兩個家：' + id); home[id] = 1; }
+    F.q.push({ id, m, z: all[id].z, c: all[id].c });
+  });
+  const miss = Object.keys(all).filter(k => !home[k]); if (miss.length) throw new Error('共用句沒放進任何問法：' + miss);
+  console.log('問法', Object.entries(frames).map(([k, f]) => k + ' ' + f.filter(x => !x.whole).length).join('、')); }
 /* 接話：你問 → 考官回答 → 追問（assets/tcf/lucas/t2follow.txt，全部 Claude 寫的） */
 const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => {
   const [t, q, a, az, mv, f, fz, foc, rx] = l.split('|');
@@ -95,6 +114,6 @@ const follow = fs.readFileSync('assets/tcf/lucas/t2follow.txt', 'utf8').split('\
   if (mv === 'E' ? rx : !RX.includes(rx)) throw new Error('反應詞錯（E 留空，其他要是五個之一）：' + l);
   return { t: +t, q, a, az, mv, f, fz, foc: foc || '', rx: rx || '' };
 });
-fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route, types }) + ';\n');
+fs.writeFileSync('assets/tcf/exam/lucas/t2path.js', '/* 自動產生（tools/lucas_t2path_build.js），不進 git */\nwindow.LT2PATH = ' + JSON.stringify({ topics, items, sits, sitCats: X.C, follow, core, idea, luc, route, types, frames }) + ';\n');
 const c = {}; items.forEach(i => c[i.t] = (c[i.t] || 0) + 1);
 console.log('follow', follow.length, 'items', items.length, 'sits', sits.length, JSON.stringify(c));
