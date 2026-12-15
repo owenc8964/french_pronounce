@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<link rel="manifest" href="manifest.webmanifest">
+<title>📱 口袋背誦</title>
+<!-- ═══════════════════════════════════════════════════════════════
+     📱 手機背誦頁（2026-12-15，規格 PRD_pocket.md）
+     Owen：「拿手機的時候背誦練習，排版更適合背誦」「都從 mock 找資料就對了」
+     - 內容：pocket_data.js（node tools/pocket_build.js 產生，跟模考頁同一份來源，⛔ 不含考題原文）
+     - ⭐ 跳過是合法動作（CLAUDE.md 練習頁鐵律）：會了（這張）／⏭ 這組跳過（這輪沒翻的）／今天跳過（整區，不擋別區）
+       跳過不算錯、不進複習；只是隔幾天再出，⛔ 不刪
+     - 進度：clb7_pocket_known＝{卡片id: {n 會了次數, s 跳過次數, a 再一次次數, act 最後動作, d 日期序號, last 時間戳}}
+       物件形狀＋last，配合 sync_supabase.js 的物件合併慣例
+     - ⛔ 不秀分數、不秀「跳過了幾張」，只用灰字說還剩幾張
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: #07080f; }
+body { color: #ddd8cc; font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; min-height: 100dvh;
+  max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
+header { display: flex; align-items: center; gap: 10px; padding-right: 96px; margin-bottom: 12px; min-height: 34px; }
+header h1 { font-size: 1.1rem; color: #f0c060; letter-spacing: 1px; }
+header a { color: #607080; font-size: .78rem; text-decoration: none; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+.tabs button { padding: 10px 2px; border-radius: 12px; border: 1.5px solid #1a2438; background: #10141f; color: #9aa0a8;
+  font: inherit; font-size: .82rem; line-height: 1.25; cursor: pointer; }
+.tabs button b { display: block; font-size: 1.25rem; margin-bottom: 2px; }
+.tabs button.on { border-color: #f0c060; color: #f0c060; background: #1a1800; }
+.tabs button.rest { opacity: .55; }
+.note { background: #0d1020; border: 1px solid #1a2438; border-radius: 12px; padding: 12px 14px; font-size: .86rem; line-height: 1.6; color: #b8b4aa; margin-bottom: 12px; white-space: pre-line; }
+.go { width: 100%; padding: 16px; border-radius: 14px; border: none; background: #f0c060; color: #1a1400; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+.go:disabled { background: #2a2a20; color: #707060; }
+.quiet { display: block; margin: 0 auto 16px; background: none; border: none; color: #607080; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; padding: 6px; }
+.sub-h { font-size: .74rem; color: #607080; letter-spacing: 1px; margin: 16px 2px 6px; }
+.grp { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 6px;
+  border-radius: 12px; border: 1px solid #1a2438; background: #0d1020; color: #ddd8cc; font: inherit; font-size: .95rem; cursor: pointer; }
+.grp small { color: #607080; font-size: .76rem; white-space: nowrap; }
+.grp.done small { color: #4a5a50; }
+.rest-box { text-align: center; padding: 28px 10px; color: #8890a0; line-height: 1.8; }
+
+/* 卡片 */
+.bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: .82rem; color: #607080; }
+.bar button { background: none; border: 1px solid #1a2438; color: #9aa0a8; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+.bar .gn { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9aa0a8; }
+.card { background: #0d1020; border: 1.5px solid #1a2438; border-radius: 18px; padding: 22px 18px; min-height: 46vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; cursor: pointer; }
+.z { font-size: 1.32rem; line-height: 1.6; color: #eee8da; }
+.ghint { font-size: .8rem; color: #607080; line-height: 1.5; }
+.fr { font-size: 1.42rem; line-height: 1.55; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; }
+.fr .sw { color: #7cc0ff; }            /* ‹ ›＝換成這一題的字 */
+.fr .fx { color: #f0a050; }            /* < >＝固定的那一塊 */
+.lem { font-size: .9rem; color: #8890a0; }
+.zh2 { font-size: 1.1rem; color: #ddd8cc; }
+.tip { font-size: .84rem; line-height: 1.6; color: #8fa0b0; border-top: 1px dashed #1f2a40; padding-top: 10px; }
+.say { align-self: flex-start; background: #141a2c; border: 1px solid #243050; color: #f3dc9a; border-radius: 12px; padding: 10px 16px; font-size: 1.05rem; cursor: pointer; }
+.say.big { align-self: center; font-size: 2.4rem; padding: 18px 30px; border-radius: 50%; }
+.tap { text-align: center; font-size: .8rem; color: #455060; }
+.acts { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, #07080f 30%); padding: 24px 14px calc(14px + env(safe-area-inset-bottom)); }
+.acts .in { max-width: 532px; margin: 0 auto; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; padding: 16px 6px; border-radius: 14px; font: inherit; font-size: 1.02rem; cursor: pointer; border: 1.5px solid #243050; background: #141a2c; color: #ddd8cc; }
+.row .ok { border-color: #3a6a50; background: #10251a; color: #9fe0b0; }
+.row .main { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; flex: 1.6; }
+.skipg { display: block; margin: 8px auto 0; background: none; border: none; color: #607080; font: inherit; font-size: .8rem; padding: 6px 10px; cursor: pointer; }
+.end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
+.end b { color: #f0c060; font-size: 1.15rem; }
+</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
+<div id="app"></div>
+
+<script src="pocket_data.js"></script>
+<script>
+(function () {
+'use strict';
+const D = window.POCKET;
+/* 每張卡記得自己在哪一組（混著背的時候，卡片上方用灰字標出狀況／組名） */
+D.secs.forEach(S => S.groups.forEach(g => g.cards.forEach(c => { if (!c.g) { c.g = g.name; c.gh = g.hint || ''; } })));
+const KK = 'clb7_pocket_known', KD = 'tcfpocket_day', KT = 'tcfpocket_tab';
+const ROUND = 10;
+const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = s => esc(s).replace(/‹(.*?)›/g, '<span class="sw">$1</span>').replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
+const plain = s => String(s).replace(/[‹›<>]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
+const app = document.getElementById('app');
+
+/* ── 進度 ── */
+const known = () => { const v = get(KK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+const IV_OK = [1, 3, 7, 14, 30];
+function isDue(id, K) {
+  const r = (K || known())[id]; if (!r) return true;
+  const gap = today() - (r.d || 0);
+  if (r.act === 'k') return gap >= IV_OK[Math.min((r.n || 1) - 1, IV_OK.length - 1)];
+  if (r.act === 's') return gap >= ((r.s || 1) >= 3 ? 7 : (r.s || 1) >= 2 ? 3 : 1);   /* 跳過越多次越少出，⛔ 不刪 */
+  return true;                                                                       /* 再一次：隨時可出 */
+}
+function mark(id, act) {
+  const K = known(), r = K[id] || { n: 0, s: 0, a: 0 };
+  if (act === 'k') r.n = (r.n || 0) + 1; else if (act === 's') r.s = (r.s || 0) + 1; else r.a = (r.a || 0) + 1;
+  r.act = act; r.d = today(); r.last = Date.now(); K[id] = r; put(KK, K);
+}
+const day = () => { let d = get(KD, null); if (!d || d.d !== today()) { d = { d: today(), off: [] }; put(KD, d); } return d; };
+
+/* ── TTS（跟其他頁同一套挑聲音的方法） ── */
+let voice = null;
+function pickVoice() {
+  const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => v.lang.toLowerCase().startsWith('fr'));
+  voice = vs.find(v => /am[eé]lie|thomas/i.test(v.name)) || vs.find(v => /premium|enhanced|amélior/i.test(v.name)) || vs.find(v => v.lang === 'fr-FR') || vs[0] || null;
+}
+if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
+function say(t) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(plain(t)); u.lang = 'fr-FR'; u.rate = .8; if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+/* ── 首頁（每區） ── */
+let TAB = get(KT, 'v'); if (!D.secs.some(s => s.id === TAB)) TAB = D.secs[0].id;
+const sec = () => D.secs.find(s => s.id === TAB);
+const dueCards = (cards, K) => cards.filter(c => isDue(c.id, K));
+function uniq(cards) { const seen = {}; return cards.filter(c => !seen[c.id] && (seen[c.id] = 1)); }
+function order(cards, K) {   /* 按過「再一次」的先出，其他照原本順序 */
+  return cards.map((c, i) => [((K[c.id] || {}).act === 'a' ? 0 : 1) * 1e5 + i, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+
+function home() {
+  window.scrollTo(0, 0);
+  const S = sec(), K = known(), off = day().off.includes(S.id);
+  const tabs = D.secs.map(s => `<button class="${s.id === TAB ? 'on' : ''}${day().off.includes(s.id) ? ' rest' : ''}" data-tab="${s.id}"><b>${s.em}</b>${esc(s.name)}</button>`).join('');
+  const all = uniq(S.groups.flatMap(g => g.cards)), due = dueCards(all, K).length;
+  let body = '';
+  if (off) {
+    body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
+  } else {
+    body = `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
+      `<button class="quiet" data-act="off">今天跳過這區</button>`;
+    let lastSub = null;
+    S.groups.forEach((g, i) => {
+      if (g.sub && g.sub !== lastSub) { body += `<div class="sub-h">${esc(g.sub === '狀況' ? '照狀況' : g.sub === '想知道' ? '照「想知道什麼」' : g.sub)}</div>`; lastSub = g.sub; }
+      else if (!g.sub && lastSub !== '') { if (lastSub !== null) body += `<div class="sub-h">其他</div>`; lastSub = ''; }
+      const n = dueCards(g.cards, K).length;
+      body += `<button class="grp${n ? '' : ' done'}" data-g="${i}"><span>${esc(g.name)}</span><small>${n ? '還有 ' + n + ' 張' : '都背過了'}</small></button>`;
+    });
+  }
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;
+}
+
+/* ── 一輪 ── */
+let R = null;   /* { name, q:[卡], i, flip, from:群組卡片（再背一次用） } */
+function start(cards, name, pool) {
+  const K = known();
+  let q = order(dueCards(uniq(cards), K), K);
+  if (!q.length) q = uniq(cards);           /* 整組都背過了，點進來就是想再看一次 */
+  R = { name, q: q.slice(0, ROUND), i: 0, flip: false, pool: pool || cards };
+  show();
+}
+function show() {
+  window.scrollTo(0, 0);
+  if (!R || R.i >= R.q.length) return end();
+  const c = R.q[R.i], left = R.q.length - R.i;
+  const head = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">${esc(R.name)}</span><span>還剩 ${left}</span></div>`;
+  let face;
+  if (c.listen) {
+    face = R.flip
+      ? `<button class="say" data-say="${esc(c.fr)}">🔊</button><div class="fr">${fmt(c.fr)}</div>${c.lem ? `<div class="lem">原形：${esc(c.lem)}</div>` : ''}<div class="zh2">${esc(c.z || '（沒有中文）')}</div>`
+      : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">聽聽看是什麼字，點卡片看答案</div>`;
+  } else {
+    face = (c.g && c.g !== R.name ? `<div class="ghint">${esc(c.g)}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
+      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 再聽一次</button>` + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
+      : `<div class="tap">先在心裡說說看，再點卡片看法文</div>`);
+  }
+  const acts = R.flip
+    ? `<div class="row"><button data-act="again">再一次</button><button class="ok" data-act="ok">會了</button></div>`
+    : `<div class="row"><button class="ok" data-act="ok">會了</button><button class="main" data-act="flip">看答案</button></div>`;
+  app.innerHTML = head + `<div class="card" data-act="${R.flip ? '' : 'flip'}">${face}</div>` +
+    `<div class="acts"><div class="in">${acts}<button class="skipg" data-act="skipg">⏭ 這組剩下的先跳過</button></div></div>`;
+  if (c.listen && !R.flip) say(c.fr);
+}
+function end() {
+  const more = dueCards(uniq(R.pool), known()).length;
+  app.innerHTML = `<div class="end"><b>這一輪背完了</b><br>${more ? '這裡還有 ' + more + ' 張' : '這裡今天都背過了'}</div>` +
+    `<div class="acts"><div class="in"><div class="row"><button data-act="home">回去</button>${more ? `<button class="main" data-act="more">再 ${Math.min(ROUND, more)} 張</button>` : ''}</div></div></div>`;
+}
+
+/* ── 點擊 ── */
+app.addEventListener('click', ev => {
+  const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
+  const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
+  const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name); }
+  const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
+  const act = a.dataset.act, c = R && R.q[R.i];
+  if (act === 'home') { R = null; return home(); }
+  if (act === 'mix') { const S = sec(); return start(S.groups.flatMap(x => x.cards), S.em + ' ' + S.name); }
+  if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
+  if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
+  if (act === 'more') return start(R.pool, R.name);
+  if (!c) return;
+  if (act === 'flip') { R.flip = true; show(); if (!c.listen) say(c.fr); return; }
+  if (act === 'ok') { mark(c.id, 'k'); R.i++; R.flip = false; return show(); }
+  if (act === 'again') { mark(c.id, 'a'); R.q.push(c); R.i++; R.flip = false; return show(); }
+  if (act === 'skipg') {   /* 已經按過會了／再一次的不動；剩下的（含這張）記成跳過 */
+    const done = new Set(R.q.slice(0, R.i).map(x => x.id));
+    uniq(R.q.slice(R.i)).forEach(x => { if (!done.has(x.id)) mark(x.id, 's'); });
+    R.i = R.q.length; return show();
+  }
+});
+
+home();
+})();
+</script>
+<script src="session_timer.js"></script>
+<script src="sync_supabase.js"></script>
+</body>
+</html>
