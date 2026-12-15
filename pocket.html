@@ -65,15 +65,19 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .row .ok { border-color: #3a6a50; background: #10251a; color: #9fe0b0; }
 .row .main { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; flex: 1.6; }
 .skipg { display: block; margin: 8px auto 0; background: none; border: none; color: #607080; font: inherit; font-size: .8rem; padding: 6px 10px; cursor: pointer; }
-/* 🧭 脈絡整理（口說二）：一站一站往下讀，點開才展開 */
+/* 🧭 怎麼生出一句問句（口說二） */
 .mapbtn { width: 100%; padding: 13px; border-radius: 14px; border: 1.5px solid #3a4a70; background: #101830; color: #a8c4f0; font: inherit; font-size: .98rem; cursor: pointer; margin-bottom: 8px; }
-.st { position: relative; margin: 0 0 8px 14px; padding-left: 18px; border-left: 2px solid #243050; }
-.st > summary { list-style: none; cursor: pointer; padding: 10px 0 8px; }
-.st > summary::-webkit-details-marker { display: none; }
-.st > summary b { font-size: 1.05rem; color: #f0c060; }
-.st > summary b::before { content: attr(data-n); position: absolute; left: -14px; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1a1800; border: 1.5px solid #f0c060; color: #f0c060; font-size: .78rem; display: flex; align-items: center; justify-content: center; }
-.st > summary span { display: block; font-size: .8rem; color: #8090a0; line-height: 1.5; margin-top: 3px; }
-.st[open] > summary b { color: #ffd77a; }
+.stp { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 700; color: #eee8da; margin: 18px 0 10px; padding-top: 4px; }
+.stp i, .cue i { font-style: normal; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #f0c060; color: #1a1400; font-size: .82rem; font-weight: 700; }
+.cue i { margin-right: 10px; }
+.cue { font-size: .88rem; line-height: 1.6; color: #a0a8b4; margin-bottom: 10px; } .cue .sw { color: #7cc0ff; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kinds button { padding: 12px 8px; border-radius: 12px; border: 1.5px solid #243050; background: #10141f; color: #ddd8cc; font: inherit; font-size: .92rem; line-height: 1.35; cursor: pointer; }
+.kinds button.on { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; }
+.fm .op { display: block; font-size: 1.22rem; color: #f0c060; font-family: Georgia, 'Times New Roman', serif; margin-top: 4px; line-height: 1.4; }
+.fm.whole { border-style: dashed; }
+.rule { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 8px 0 2px; } .rule b { background: #26314d; color: #b9c6dc; border-radius: 6px; padding: 1px 7px; margin-right: 8px; font-size: .76rem; }
+.more > summary { font-size: .84rem; color: #8090a0; padding: 12px 0 2px; cursor: pointer; }
 .blk { background: #0d1020; border: 1px solid #1a2438; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
 .blk > summary, .blk h5 { font-size: .9rem; color: #ddd8cc; font-weight: 600; cursor: pointer; }
 .blk small { display: block; font-weight: 400; font-size: .76rem; color: #708090; line-height: 1.5; margin-top: 2px; }
@@ -158,7 +162,7 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 看脈絡整理</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
+    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>`;
     let lastSub = null;
     S.groups.forEach((g, i) => {
@@ -211,28 +215,33 @@ function end() {
     `<div class="acts"><div class="in"><div class="row"><button data-act="home">回去</button>${more ? `<button class="main" data-act="more">再 ${Math.min(ROUND, more)} 張</button>` : ''}</div></div></div>`;
 }
 
-/* ── 🧭 脈絡整理 ── */
+/* ── 🧭 生成問句的方法（模考頁脈絡圖的問法）：① 中文是哪一種 → ② 想知道什麼，就用那個開頭 → ③ 只換藍色 ── */
+let MK = -1;
 function mapView() {
-  window.scrollTo(0, 0);
-  const S = sec(), ln = r => `<div class="ln"><button class="say" data-say="${esc(r.fr)}">🔊</button><div><div class="lz">${esc(r.z)}</div><div class="lf">${fmt(r.fr)}</div></div></div>`;
-  const blk = b => (b.fold || b.rows.length > 4)
-    ? `<details class="blk"><summary>${esc(b.h)}${b.sub ? `<small>${esc(b.sub)}</small>` : ''}</summary>${b.rows.map(ln).join('')}</details>`
-    : `<div class="blk"><h5>${esc(b.h)}${b.sub ? `<small>${esc(b.sub)}</small>` : ''}</h5>${b.rows.map(ln).join('')}</div>`;
-  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🧭 ${esc(S.name)}脈絡整理</span></div>` +
-    `<div class="note">從上往下就是一場對話的順序。開新話題、附和、追問會重複 4–5 次，每次換一塊。點站名展開。</div>` +
-    S.map.map((st, i) => `<details class="st"><summary><b data-n="${i + 1}">${esc(st.n)}</b><span>${esc(st.tip)}</span></summary>${st.blocks.map(blk).join('')}</details>`).join('');
+  const S = sec(), T = S.map[MK];
+  const ln = r => `<div class="ln"><button class="say" aria-label="聽" data-say="${esc(r.fr)}">🔊</button><div><div class="lz">${esc(r.z)}</div><div class="lf">${fmt(r.fr)}</div></div></div>`;
+  const kb = yn => `<div class="kinds">` + S.map.map((t, i) => !!t.yn === yn ? `<button class="${i === MK ? 'on' : ''}" data-k="${i}">${esc(t.n)}</button>` : '').join('') + `</div>`;
+  const rows = q => q.slice(0, 4).map(ln).join('') + (q.length > 4 ? `<details class="more"><summary>同一個開頭，還有 ${q.length - 4} 句</summary>${q.slice(4).map(ln).join('')}</details>` : '');
+  const fm = (f, i) => f.open
+    ? `<details class="blk fm"${i === 0 ? ' open' : ''}><summary>${esc(f.want)}<span class="op">${esc(f.open)}</span></summary><div class="rule"><b>文法</b>${esc(f.rule)}</div>${rows(f.rows)}</details>`
+    : `<details class="blk fm whole"><summary>整句直接用</summary><div class="rule">${esc(f.rule)}</div>${rows(f.rows)}</details>`;
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🧭 怎麼生出一句問句</span></div>` +
+    `<div class="stp"><i>1</i>你想問的，中文是哪一種？</div>${kb(false)}<div class="sub-h">是非題（確認用）</div>${kb(true)}` +
+    (T ? `<div class="stp" id="s2"><i>2</i>想知道什麼，就用那個開頭</div><div class="cue">${esc(T.cue)}${T.warn ? `<br>⚠️ ${esc(T.warn)}` : ''}</div>` +
+      `<div class="cue"><i>3</i>開頭照背，只換<span class="sw">藍色</span>的字</div>` + T.frames.map(fm).join('') : '');
 }
 
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
   const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
+  const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name); }
   const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); return start(S.groups.flatMap(x => x.cards), S.em + ' ' + S.name); }
-  if (act === 'map') return mapView();
+  if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
   if (act === 'more') return start(R.pool, R.name);
