@@ -31,10 +31,11 @@ const secs = [];
   const keep = Object.values(last).filter(e => e.star).sort((a, b) => b.ts - a.ts);
   const card = e => {
     const lem = e.lemma && e.lemma.toLowerCase() !== e.w.toLowerCase() ? e.lemma : '';
-    return { id: 'v:' + (e.lemma || e.w).toLowerCase(), fr: e.w, lem, z: e.zh || '', listen: 1 };
+    /* 12-15 Owen：「聽力單字用聽，閱讀單字用看」→ 聽力查的先聽（listen）、閱讀查的先看字（see） */
+    return Object.assign({ id: 'v:' + (e.lemma || e.w).toLowerCase(), fr: e.w, lem, z: e.zh || '' }, e.skill === 'listening' ? { listen: 1 } : { see: 1 });
   };
   const by = s => keep.filter(e => e.skill === s).map(card);
-  secs.push({ id: 'v', em: '🔤', name: '純認單字', note: '先聽，猜猜看是什麼字，再翻開看拼字和中文。只要認得就好，不用寫出來。',
+  secs.push({ id: 'v', em: '🔤', name: '純認單字', note: '聽力查過的字用聽的：按 🔊 聽，猜是什麼字。閱讀查過的字用看的：看字想意思。都是只要認得就好，不用寫出來。',
     groups: [{ id: 'v-ce', name: '閱讀查過的', cards: by('reading') }, { id: 'v-co', name: '聽力查過的', cards: by('listening') }].filter(g => g.cards.length) });
 }
 
