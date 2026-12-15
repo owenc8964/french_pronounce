@@ -233,7 +233,7 @@ function show() {
       ? `<button class="say" data-say="${esc(c.fr)}">🔊</button><div class="fr">${fmt(c.fr)}</div>${c.lem ? `<div class="lem">原形：${esc(c.lem)}</div>` : ''}<div class="zh2">${esc(c.z || '（沒有中文）')}</div>`
       : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">按 🔊 聽聽看是什麼字，再點卡片看答案</div>`;
   } else {
-    face = (c.g && c.g !== R.name ? `<div class="ghint">${esc(c.g)}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
+    face = (c.use || (c.g && c.g !== R.name) ? `<div class="ghint">${esc([c.g !== R.name ? c.g : '', c.use].filter(Boolean).join('　｜　'))}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
       ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
       : `<div class="tap">先在心裡說說看，再點卡片看法文</div>`);
   }
