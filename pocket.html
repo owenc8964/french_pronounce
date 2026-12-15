@@ -87,6 +87,10 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .ln .lz { font-size: .84rem; color: #a8a49a; line-height: 1.45; }
 .ln .lf { font-size: 1.04rem; color: #f3dc9a; line-height: 1.45; font-family: Georgia, 'Times New Roman', serif; }
 .ln .lf .sw { color: #7cc0ff; } .ln .lf .fx { color: #f0a050; }
+.gls { border-top: 1px dashed #1f2a40; padding-top: 6px; }
+.gl { padding: 9px 0; line-height: 1.6; } .gl + .gl { border-top: 1px solid #141c30; }
+.gl b { display: block; font-size: 1.12rem; font-family: Georgia, 'Times New Roman', serif; } .gl span { font-size: .9rem; color: #c2c6ce; }
+.gl i { font-style: normal; font-size: .78rem; background: #26314d; color: #d5dff0; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
 </style>
@@ -110,7 +114,7 @@ const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = s => esc(s).replace(/‹(.*?)›/g, '<span class="sw">$1</span>').replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
-const plain = s => String(s).replace(/[‹›<>]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
+const plain = s => String(s).replace(/[‹›<>{}]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
 const app = document.getElementById('app');
 
 /* ── 進度 ── */
@@ -156,17 +160,23 @@ function gs(S, K) {
   return subs.flatMap(u => S.groups.filter(g => g.sub === u).sort((a, b) => gLast(a, K) - gLast(b, K)));
 }
 const touch = id => { const K = known(); K['g:' + id] = { last: Date.now() }; put(KK, K); };
-/* 寫作一輪：到期的複習＋最多 4 句新的，從第一篇開始；之後再加的（later）不混進來，自己點進去才有 */
-const NEW = 4;
+/* 寫作（flat）：到期的複習＋最多 5 句新的；不列主題，按一下就開始 */
+const NEW = 5;
 function mixPool(S, K) {
-  const all = uniq(gs(S, K).filter(g => !g.later).flatMap(g => g.cards));
-  if (!S.groups.some(g => g.cards[0] && g.cards[0].step)) return all;
+  const all = uniq(gs(S, K).flatMap(g => g.cards));
+  if (!S.flat) return all;
   const due = dueCards(all, K), old = due.filter(c => K[c.id]);
   return old.concat(due.filter(c => !K[c.id]).slice(0, NEW));
 }
-const stage = c => Math.min((known()[c.id] || {}).n || 0, 2);
-/* 第②步：骨架挖空，‹ › 裡的內容照樣給 */
-const gap = fr => fr.split(/(‹.*?›)/).map(x => x[0] === '‹' ? fmt(x) : x.replace(/[^\s,.;]+/g, '＿＿').replace(/＿＿(\s+＿＿)+/g, '＿＿＿＿')).join('');
+/* 寫作：句子裡的 { } 是文法，翻開才上色；color 照順序輪，跟下面說明同一個顏色 */
+const GC = ['#7cc0ff', '#ffb35c', '#8fdc9a', '#e59ae0'];
+function gram(c, on) {
+  let k = -1, n = -1;
+  const same = c.gr.map(g => (g[0] === '（同一組）' ? n : ++n));
+  const fr = c.fr.split(/(\{.*?\})/).map(x => { if (x[0] !== '{') return esc(x); k++; const t = esc(x.slice(1, -1)); return on ? `<b style="color:${GC[same[k] % 4]}">${t}</b>` : t; }).join('');
+  const w = c.fr.match(/\{.*?\}/g).map(x => x.slice(1, -1));
+  return { fr, list: c.gr.map((g, i) => `<div class="gl"><b style="color:${GC[same[i] % 4]}">${esc(w[i])}</b><span>${g[0] === '（同一組）' ? '' : `<i>${esc(g[0])}</i>`}${esc(g[1])}</span></div>`).join('') };
+}
 function uniq(cards) { const seen = {}; return cards.filter(c => !seen[c.id] && (seen[c.id] = 1)); }
 function order(cards, K) {   /* 按過「再一次」的先出，其他照原本順序 */
   return cards.map((c, i) => [((K[c.id] || {}).act === 'a' ? 0 : 1) * 1e5 + i, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -181,10 +191,10 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
+    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>`;
     let lastSub = null;
-    gs(S, K).forEach(g => {
+    if (!S.flat) gs(S, K).forEach(g => {
       const i = S.groups.indexOf(g);
       if (g.sub && g.sub !== lastSub) { body += `<div class="sub-h">${esc(g.sub === '狀況' ? '照狀況' : g.sub === '想知道' ? '照「想知道什麼」' : g.sub)}</div>`; lastSub = g.sub; }
       else if (!g.sub && lastSub !== '') { if (lastSub !== null) body += `<div class="sub-h">其他</div>`; lastSub = ''; }
@@ -214,11 +224,10 @@ function show() {
     face = `<div class="fr" style="font-size:1.9rem;text-align:center">${fmt(c.fr)}</div>` + (R.flip
       ? `${c.lem ? `<div class="lem" style="text-align:center">原形：${esc(c.lem)}</div>` : ''}<div class="zh2" style="text-align:center">${esc(c.z || '（沒有中文）')}</div><button class="say" style="align-self:center" data-say="${esc(c.fr)}">🔊 聽</button>`
       : `<div class="tap">看字想意思，再點卡片看中文</div>`);
-  } else if (c.step) {   /* 寫作：① 看懂 ② 只補骨架 ③ 整句 */
-    const n = stage(c), top = `<div class="ghint">${['① 看懂就好', '② 只想骨架，藍色的字先給你', '③ 說出整句'][n]}　｜　${esc(c.use)}</div>`;
-    const fr = `<div class="fr">${fmt(c.fr)}</div>`, z = `<div class="z">${esc(c.z)}</div>`, b = `<button class="say" data-say="${esc(c.fr)}">🔊 聽</button>`, t = `<div class="tip">${esc(c.tip)}</div>`;
-    face = top + (n === 0 ? fr + b + (R.flip ? z + t : `<div class="tap">看法文想意思，再點卡片看中文</div>`)
-      : z + (R.flip ? fr + b + t : (n === 1 ? `<div class="fr">${gap(c.fr)}</div>` : '') + `<div class="tap">先在心裡說說看，再點卡片看答案</div>`));
+  } else if (c.gr) {   /* 寫作：一句話 → 這句用了哪些文法 */
+    const G = gram(c, R.flip);
+    face = (c.use ? `<div class="ghint">${esc(c.use)}</div>` : '') + `<div class="fr">${G.fr}</div><div class="lem">${esc(c.z)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` +
+      (R.flip ? `<div class="gls">${G.list}</div>` : `<div class="tap">點卡片，看這句用了哪些文法</div>`);
   } else if (c.listen) {
     face = R.flip
       ? `<button class="say" data-say="${esc(c.fr)}">🔊</button><div class="fr">${fmt(c.fr)}</div>${c.lem ? `<div class="lem">原形：${esc(c.lem)}</div>` : ''}<div class="zh2">${esc(c.z || '（沒有中文）')}</div>`
@@ -230,7 +239,7 @@ function show() {
   }
   const acts = R.flip
     ? `<div class="row"><button data-act="again">再一次</button><button class="ok" data-act="ok">會了</button></div>`
-    : `<div class="row"><button class="ok" data-act="ok">會了</button><button class="main" data-act="flip">看答案</button></div>`;
+    : `<div class="row"><button class="ok" data-act="ok">會了</button><button class="main" data-act="flip">${c.gr ? '看文法' : '看答案'}</button></div>`;
   app.innerHTML = head + `<div class="card" data-act="${R.flip ? '' : 'flip'}">${face}</div>` +
     `<div class="acts"><div class="in">${acts}<button class="skipg" data-act="skipg">⏭ 這組剩下的先跳過</button></div></div>`;
 }

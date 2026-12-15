@@ -95,35 +95,17 @@ const secs = [];
     groups });
 }
 
-/* ── ✍️ 寫作：Lucas 範文的句子，三步漸進（pocket_writing.js）；筆記的關係代名詞、y／en 排在後面，不混進每天那一輪
-   12-15 拿掉 Lucas 句型表那 40 句（Owen：「牽涉到太多單字，範圍太大」），要看還在模考頁 ── */
+/* ── ✍️ 寫作：一句話＋這句出現的文法（pocket_writing.js）。範文兩句配筆記一句，混成一條，不分主題 ── */
 {
-  /* 筆記：從 unit-title 那一行撈到下一個 unit-title，只要完整法文句（大寫開頭、句號結尾，排除中文說明列） */
-  const NOTES = fs.readFileSync(path.join(ROOT, 'french_notes.html'), 'utf8').split('\n');
-  const fromNotes = (title, id, name, hint, filter) => {
-    const s = NOTES.findIndex(l => l.includes('unit-title') && l.includes(title));
-    if (s < 0) { console.warn('⚠️ 筆記找不到：' + title); return null; }
-    let e = NOTES.findIndex((l, i) => i > s && l.includes('unit-title')); if (e < 0) e = NOTES.length;
-    const blk = NOTES.slice(s, e).join('\n'), cards = [];
-    const re = /<li><span class="fr">(.*?)<\/span><span class="zh">(.*?)<\/span>/g; let m;
-    const strip = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').trim();
-    while ((m = re.exec(blk))) {
-      const fr = strip(m[1]), z = strip(m[2]);
-      if (!/^[A-ZÀ-Ý]/.test(fr) || !/[.!?]$/.test(fr) || /[一-鿿]/.test(fr)) continue;
-      if (filter && !filter(fr)) continue;
-      cards.push({ id: 'wn:' + id + ':' + cards.length, z, fr, tip: '' });
-    }
-    return cards.length ? { id: 'wn:' + id, name, hint, cards } : null;
-  };
-  const groups = [
-    fromNotes('Les pronoms relatifs qui / que / où', 'rel1', 'qui／que／où', '後面直接是動詞 → qui；後面先有主詞 → que；在那個地方、那個時候 → où'),
-    fromNotes('Les pronoms relatifs simples qui, que, dont, où', 'rel2', 'qui／que／dont／où（B1）', '動詞或名詞後面要接 de 的 → dont（parler de、la réputation de…）'),
-    fromNotes('Les pronoms y et en', 'yen', 'y／en', 'y 代替地點或「à＋東西」；en 代替「de＋東西」或「從那裡」'),
-  ].filter(Boolean).map(g => Object.assign(g, { sub: '之後再加：代名詞', later: 1 }));
-  /* 範文的句子排前面，一句分三步（step）；骨架＝‹ › 外面 */
-  const model = require('./pocket_writing.js').map(g => ({ id: 'wm:' + g.id, name: g.name, hint: g.hint, sub: 'Lucas 範文的句子',
-    cards: g.s.map(([use, z, fr, tip], i) => ({ id: 'wm:' + g.id + ':' + fr.replace(/[‹›]/g, '').slice(0, 24), use, z, fr, tip, step: 1 })) }));
-  secs.push({ id: 'w', em: '✍️', name: '寫作', note: '句子都從 Lucas 的範文來。一句分三步，隔天再往下一步：\n① 看法文，懂意思就好\n② 藍色的字先給你，只想骨架\n③ 看中文，說出整句', groups: model.concat(groups) });
+  const W = require('./pocket_writing.js'), strip = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').trim();
+  /* 筆記句的中文從 french_notes.html 撈；法文對不上就停（筆記改過要一起改） */
+  const NOTES = {}, re = /<li><span class="fr">(.*?)<\/span><span class="zh">(.*?)<\/span>/g, src = fs.readFileSync(path.join(ROOT, 'french_notes.html'), 'utf8'); let m;
+  while ((m = re.exec(src))) NOTES[strip(m[1])] = strip(m[2]);
+  const card = (use, z, fr, g) => { const t = fr.replace(/[{}]/g, ''); return { id: 'wg:' + t.slice(0, 40), use, z, fr, gr: g }; };
+  const A = W.model.map(([use, z, fr, g]) => card(use, z, fr, g));
+  const B = W.notes.map(([fr, g]) => { const z = NOTES[fr.replace(/[{}]/g, '')]; if (!z) throw new Error('筆記找不到這句：' + fr); return card('', z, fr, g); });
+  const cards = []; while (A.length || B.length) cards.push(...A.splice(0, 2), ...B.splice(0, 1));
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, note: '一次一句。先看句子，再點一下，看這句裡用了哪些文法。', groups: [{ id: 'wg', name: '寫作', cards }] });
 }
 
 /* ── 輸出 ── */
