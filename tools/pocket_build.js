@@ -50,8 +50,26 @@ const secs = [];
   const mcard = (q, f) => ({ id: q.id ? 't2:' + q.id : 't2m:' + q.m, z: q.z, fr: q.m.replace(/\[(.*?)\]/g, '‹$1›'), tip: '' });
   const groups = T2.types.map((t, i) => ({ id: 't2s' + i, name: t.n, sub: '狀況', hint: t.sub, cards: t.q.map(card) }));
   FR.forEach(f => { if (f.q.length) groups.push({ id: 't2w:' + f.want, name: f.want, sub: '想知道', hint: (f.open ? f.open + '｜' : '') + f.rule, cards: f.q.map(q => mcard(q, f)) }); });
+  /* 🧭 脈絡整理：模考頁口說二「脈絡圖」那條對話線，一站一站攤開（Owen 12-15：「脈絡整理也在這邊放一份」）
+     站名、說明照 mock_t2path.js 的 HUBS／HUBTIP；開場、附和、救援、追問五招直接讀 mock_t2path.js；收尾兩句照 endHtml()（改那邊要一起改這裡）
+     ⛔ 接話例子（follow）是照考題情境寫的，不放 */
+  const M = require(path.join(ROOT, 'mock_t2path.js'));
+  const R = (fr, z) => ({ fr, z });
+  const OC = w => { const O = M.OPENCLOSE[w]; return [R(O.open, O.zh[0]), R(O.ctx.replace(/\[(.*?)\]/g, '‹$1›'), O.zh[1])]; };
+  const frameBlk = id => FR.filter((f, k) => T2.frames[id] && T2.frames[id].some(x => x.q === f.q)).map(f => ({ h: f.want, sub: f.open ? f.open + '｜' + f.rule : f.rule, rows: f.q.map(q => R(q.m.replace(/\[(.*?)\]/g, '‹$1›'), q.z)) }));
+  const map = [
+    { n: '認題型', tip: '先看題目是哪一種狀況，照固定的順序一塊一塊問。', blocks: [{ h: '每題都能問', sub: '一塊問完接不下去，就從這裡挑一句', rows: T2.core.C.q.map(q => R(q.fr, q.z)) }]
+      .concat(T2.types.map(t => ({ h: t.n, sub: t.sub, fold: 1, rows: t.q.map(q => R((fr[q.id] || q).fr, q.z)) }))) },
+    { n: '開場', tip: '打招呼、說來意，再說一句自己的狀況就可以開始問。', blocks: [{ h: '用 vous', sub: '店員、仲介、櫃台、同事', rows: OC('vous') }, { h: '用 tu', sub: '朋友、鄰居', rows: OC('tu') }] },
+    { n: '開新話題', tip: '想知道什麼，就用那個開頭。', blocks: M.TYPES.filter(t => t.br === 'open').flatMap(t => frameBlk(t.id)) },
+    { n: '抓關鍵字', tip: '考官回答時不用全懂，抓一個聽得懂的字（時間、價錢、地方）就能追問。', blocks: [{ h: '🛟 真的沒聽懂', sub: '用救援句，不扣分', rows: M.RESCUE('vous').map(([f, z]) => R(f, z)).concat([R(M.RESCUE('tu')[0][0], '可以再說一次嗎？（對朋友）')]) }] },
+    { n: '附和', tip: '他講完，你先應一聲再往下問，馬上像在聊天。哪一個都不會錯。', blocks: [{ h: '挑一個說', rows: M.REACT.map(([f, z]) => R(f, z)) }] },
+    { n: '追問', tip: '問完一塊，換下一塊（大約 4–5 次）。', blocks: [{ h: '接話的五招', rows: M.MOVES.map(m => R(m.pat, m.name + '：' + m.when)) }].concat(M.TYPES.filter(t => t.br === 'yn').flatMap(t => frameBlk(t.id))) },
+    { n: '收尾', tip: '用自己的話確認一次，再道謝。', blocks: [{ h: '① 先確認（vous、tu 都一樣）', rows: [R("Donc, si je comprends bien, …, c'est ça ?", '所以，如果我沒理解錯，是…，對嗎？（「…」放你剛剛聽到的重點）')] },
+      { h: '② 再道謝、道別', rows: [R('Merci beaucoup pour votre aide. Bonne journée !', 'vous：非常感謝您的幫忙，祝您有美好的一天！'), R('Super, merci pour tes conseils ! À bientôt !', 'tu：太好了，謝謝你的建議！下次見！')] }] },
+  ];
   secs.push({ id: 't2', em: '🛎', name: '口說二', note: '看到「什麼狀況、想知道什麼」，說出法文問句。可以照狀況背，也可以照「想知道什麼」背，兩邊是同一批句子。',
-    groups });
+    groups, map });
 }
 
 /* ── 💬 口說三：開頭結尾 → 連接詞 → 分界線 → 論點句型 → 一點講長 → Lucas 論點 ── */

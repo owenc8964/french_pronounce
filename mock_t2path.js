@@ -106,7 +106,7 @@ function build(op, th, gn) { const O = OPS[op]; return { pre: O.pre(gn, th), th,
 const sentence = it => { const b = build(it.op, it.th, it.gn); return b.pre + b.th + b.post; };
 const norm = s => String(s || '').replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/\s*\?\s*$/, '').trim().toLowerCase();
 const gnTag = gn => ({ ms: '陽', fs: '陰', mp: '陽・複', fp: '陰・複' })[gn] || '';
-if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, build, sentence, norm, alts, OPENCLOSE, REACT, RESCUE }; return; }
+if (typeof module !== 'undefined') { module.exports = { OPS, TYPES, MOVES, build, sentence, norm, alts, OPENCLOSE, REACT, RESCUE }; return; }
 
 let D = null, LOAD = 0, VIEW = 'idea';
 const app = () => document.getElementById('t2App');

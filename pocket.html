@@ -14,6 +14,7 @@
        跳過不算錯、不進複習；只是隔幾天再出，⛔ 不刪
      - 進度：clb7_pocket_known＝{卡片id: {n 會了次數, s 跳過次數, a 再一次次數, act 最後動作, d 日期序號, last 時間戳}}
        物件形狀＋last，配合 sync_supabase.js 的物件合併慣例
+     - ⛔ 不自動播放聲音（12-15 Owen：「不要有自動播放聲音的功能，都我按才念」）
      - ⛔ 不秀分數、不秀「跳過了幾張」，只用灰字說還剩幾張
      ═══════════════════════════════════════════════════════════════ -->
 <style>
@@ -64,6 +65,24 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .row .ok { border-color: #3a6a50; background: #10251a; color: #9fe0b0; }
 .row .main { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; flex: 1.6; }
 .skipg { display: block; margin: 8px auto 0; background: none; border: none; color: #607080; font: inherit; font-size: .8rem; padding: 6px 10px; cursor: pointer; }
+/* 🧭 脈絡整理（口說二）：一站一站往下讀，點開才展開 */
+.mapbtn { width: 100%; padding: 13px; border-radius: 14px; border: 1.5px solid #3a4a70; background: #101830; color: #a8c4f0; font: inherit; font-size: .98rem; cursor: pointer; margin-bottom: 8px; }
+.st { position: relative; margin: 0 0 8px 14px; padding-left: 18px; border-left: 2px solid #243050; }
+.st > summary { list-style: none; cursor: pointer; padding: 10px 0 8px; }
+.st > summary::-webkit-details-marker { display: none; }
+.st > summary b { font-size: 1.05rem; color: #f0c060; }
+.st > summary b::before { content: attr(data-n); position: absolute; left: -14px; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #1a1800; border: 1.5px solid #f0c060; color: #f0c060; font-size: .78rem; display: flex; align-items: center; justify-content: center; }
+.st > summary span { display: block; font-size: .8rem; color: #8090a0; line-height: 1.5; margin-top: 3px; }
+.st[open] > summary b { color: #ffd77a; }
+.blk { background: #0d1020; border: 1px solid #1a2438; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.blk > summary, .blk h5 { font-size: .9rem; color: #ddd8cc; font-weight: 600; cursor: pointer; }
+.blk small { display: block; font-weight: 400; font-size: .76rem; color: #708090; line-height: 1.5; margin-top: 2px; }
+.ln { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0 0; }
+.ln + .ln { border-top: 1px dashed #18203a; margin-top: 9px; }
+.ln .say { padding: 6px 10px; font-size: .9rem; flex: none; }
+.ln .lz { font-size: .84rem; color: #a8a49a; line-height: 1.45; }
+.ln .lf { font-size: 1.04rem; color: #f3dc9a; line-height: 1.45; font-family: Georgia, 'Times New Roman', serif; }
+.ln .lf .sw { color: #7cc0ff; } .ln .lf .fx { color: #f0a050; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
 </style>
@@ -139,7 +158,7 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
+    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 看脈絡整理</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>`;
     let lastSub = null;
     S.groups.forEach((g, i) => {
@@ -170,10 +189,10 @@ function show() {
   if (c.listen) {
     face = R.flip
       ? `<button class="say" data-say="${esc(c.fr)}">🔊</button><div class="fr">${fmt(c.fr)}</div>${c.lem ? `<div class="lem">原形：${esc(c.lem)}</div>` : ''}<div class="zh2">${esc(c.z || '（沒有中文）')}</div>`
-      : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">聽聽看是什麼字，點卡片看答案</div>`;
+      : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">按 🔊 聽聽看是什麼字，再點卡片看答案</div>`;
   } else {
     face = (c.g && c.g !== R.name ? `<div class="ghint">${esc(c.g)}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
-      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 再聽一次</button>` + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
+      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
       : `<div class="tap">先在心裡說說看，再點卡片看法文</div>`);
   }
   const acts = R.flip
@@ -181,12 +200,23 @@ function show() {
     : `<div class="row"><button class="ok" data-act="ok">會了</button><button class="main" data-act="flip">看答案</button></div>`;
   app.innerHTML = head + `<div class="card" data-act="${R.flip ? '' : 'flip'}">${face}</div>` +
     `<div class="acts"><div class="in">${acts}<button class="skipg" data-act="skipg">⏭ 這組剩下的先跳過</button></div></div>`;
-  if (c.listen && !R.flip) say(c.fr);
 }
 function end() {
   const more = dueCards(uniq(R.pool), known()).length;
   app.innerHTML = `<div class="end"><b>這一輪背完了</b><br>${more ? '這裡還有 ' + more + ' 張' : '這裡今天都背過了'}</div>` +
     `<div class="acts"><div class="in"><div class="row"><button data-act="home">回去</button>${more ? `<button class="main" data-act="more">再 ${Math.min(ROUND, more)} 張</button>` : ''}</div></div></div>`;
+}
+
+/* ── 🧭 脈絡整理 ── */
+function mapView() {
+  window.scrollTo(0, 0);
+  const S = sec(), ln = r => `<div class="ln"><button class="say" data-say="${esc(r.fr)}">🔊</button><div><div class="lz">${esc(r.z)}</div><div class="lf">${fmt(r.fr)}</div></div></div>`;
+  const blk = b => (b.fold || b.rows.length > 4)
+    ? `<details class="blk"><summary>${esc(b.h)}${b.sub ? `<small>${esc(b.sub)}</small>` : ''}</summary>${b.rows.map(ln).join('')}</details>`
+    : `<div class="blk"><h5>${esc(b.h)}${b.sub ? `<small>${esc(b.sub)}</small>` : ''}</h5>${b.rows.map(ln).join('')}</div>`;
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🧭 ${esc(S.name)}脈絡整理</span></div>` +
+    `<div class="note">從上往下就是一場對話的順序。開新話題、附和、追問會重複 4–5 次，每次換一塊。點站名展開。</div>` +
+    S.map.map((st, i) => `<details class="st"><summary><b data-n="${i + 1}">${esc(st.n)}</b><span>${esc(st.tip)}</span></summary>${st.blocks.map(blk).join('')}</details>`).join('');
 }
 
 /* ── 點擊 ── */
@@ -198,11 +228,12 @@ app.addEventListener('click', ev => {
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); return start(S.groups.flatMap(x => x.cards), S.em + ' ' + S.name); }
+  if (act === 'map') return mapView();
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
   if (act === 'more') return start(R.pool, R.name);
   if (!c) return;
-  if (act === 'flip') { R.flip = true; show(); if (!c.listen) say(c.fr); return; }
+  if (act === 'flip') { R.flip = true; return show(); }
   if (act === 'ok') { mark(c.id, 'k'); R.i++; R.flip = false; return show(); }
   if (act === 'again') { mark(c.id, 'a'); R.q.push(c); R.i++; R.flip = false; return show(); }
   if (act === 'skipg') {   /* 已經按過會了／再一次的不動；剩下的（含這張）記成跳過 */
