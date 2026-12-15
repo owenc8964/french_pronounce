@@ -114,7 +114,9 @@ const secs = [];
   const A = W.model.map(([use, z, fr, g]) => card(use, z, fr, g));
   const B = W.notes.map(([fr, g]) => { const z = NOTES[fr.replace(/[{}]/g, '')]; if (!z) throw new Error('筆記找不到這句：' + fr); return card('', z, fr, g); });
   const cards = []; while (A.length || B.length) cards.push(...A.splice(0, 2), ...B.splice(0, 1));
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, note: '一次一句。先看句子，再點一下，看這句裡用了哪些文法。', groups: [{ id: 'wg', name: '寫作', cards }] });
+  const core = W.core.map(h => { const c = cards.filter(x => x.fr.replace(/[{}]/g, '').startsWith(h)); if (c.length !== 1) throw new Error('核心句對到 ' + c.length + ' 句：' + h); return c[0]; });
+  const rest = cards.filter(c => !core.includes(c));
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }] });
 }
 
 /* ── 輸出 ── */

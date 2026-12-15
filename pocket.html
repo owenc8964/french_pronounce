@@ -163,8 +163,10 @@ const touch = id => { const K = known(); K['g:' + id] = { last: Date.now() }; pu
 /* 寫作（flat）：到期的複習＋最多 5 句新的；不列主題，按一下就開始 */
 const NEW = 5;
 function mixPool(S, K) {
-  const all = uniq(gs(S, K).flatMap(g => g.cards));
-  if (!S.flat) return all;
+  if (!S.flat) return uniq(gs(S, K).flatMap(g => g.cards));
+  const [core, rest] = S.groups.map(g => g.cards);
+  const ready = core.every(c => { const r = K[c.id] || {}; return (r.n || 0) + (r.s || 0) >= 2; });   /* 核心句都熟了才放其他句子；跳過也算，⛔ 不擋後面；自己點開看過的照樣複習 */
+  const all = core.concat(rest.filter(c => ready || K[c.id]));
   const due = dueCards(all, K), old = due.filter(c => K[c.id]);
   return old.concat(due.filter(c => !K[c.id]).slice(0, NEW));
 }
@@ -192,7 +194,8 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
-      `<button class="quiet" data-act="off">今天跳過這區</button>`;
+      `<button class="quiet" data-act="off">今天跳過這區</button>` +
+      (S.flat ? S.groups.map((g, i) => `<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} 句</small></button>`).join('') : '');
     let lastSub = null;
     if (!S.flat) gs(S, K).forEach(g => {
       const i = S.groups.indexOf(g);

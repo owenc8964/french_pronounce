@@ -69,3 +69,10 @@ exports.notes = [
   ["On se souvient de cette année {où} il a réussi ses examens du premier coup !", [['où', '也可以代替時間：在那一年']]],
   ["Tu es sortie de l'aéroport ? — Non, j'{y} suis encore.", [['y', '代替地點：我還在那裡']]],
 ];
+/* ⭐ 核心 15 句（12-15 Owen：「好，挑挑看」）：先只出這些，每句都按過兩次「會了」（隔天以上）才放其他句子。
+   挑法：換題目也能用；T1 寫給朋友、T2 分享經歷、T3 說看法都有；條件式、虛擬式、過去、未來、連接詞都有。寫句子開頭（去掉 { }） */
+exports.core = [
+  'Je t’écris parce que', 'Je te propose qu’on', 'Bien que ton travail',
+  'Il y a quelques mois', 'Comme je n’avais', 'J’ai particulièrement', 'Au fil des semaines', 'Je recommanderais', 'Je vais continuer',
+  'Certains y voient', 'À mon avis, les avantages', 'Il est essentiel', 'Cette expérience les', 'Si trois ou quatre', 'Face à ces enjeux',
+];
