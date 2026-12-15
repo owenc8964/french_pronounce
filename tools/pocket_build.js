@@ -84,6 +84,7 @@ const secs = [];
   T3.items.forEach(it => { const full = (T3P.items.find(x => x.id === it.id) || {}).full || []; it.sides.forEach((s, si) => { const F = full.filter(f => f.s === si); s.pts.forEach((p, pi) => {
     const k = it.id + ':' + si + ':' + pi, f = F[pi]; if (!p.fr || !p.zh) return;
     PT[k] = C('t3l:' + k, TM.zh[k] || (f ? f.z : p.zh), f ? f.fr.replace(/ \/ /g, ' ').replace(/^~/, '') : p.fr);
+    if (TM.fix[k]) { PT[k].fr = TM.fix[k][0]; PT[k].tip = TM.fix[k][1]; }
   }); }); });
   const theme = (k, s) => ((TM.map[k] || {})[s] || []).map(id => { if (!PT[id]) throw new Error('口說三主題對照找不到：' + id); return PT[id]; })
     .concat(TM.more.filter(m => m[0] === k && m[1] === s).map(m => C('t3m:' + m[2].slice(0, 30), m[3], m[2]))).map(c => Object.assign({}, c, { z: (s === '+' ? '👍 ' : '👎 ') + c.z }));
@@ -91,7 +92,7 @@ const secs = [];
     const cards = ['+', '-'].flatMap(s => (T3P.all[s + k] || []).map(q => C('t3:' + q.id, (s === '+' ? '👍 ' : '👎 ') + q.z, q.fr, /…/.test(q.fr) ? '藍色的…換成這一題的主題' : '')).concat(theme(k, s)));
     if (cards.length) groups.push({ id: 't3k' + k, name: '論點：' + n, sub: '論點句型', hint: '', cards });
   });
-  TM.essays.forEach(([n, how, rows]) => groups.push({ id: 't3e:' + n, name: '範文：' + n, sub: 'Lucas 範文，照講的順序', hint: how, cards: rows.map(([use, z, fr]) => Object.assign(C('t3e:' + fr.slice(0, 40), z, fr), { use })) }));
+  TM.essays.forEach(([n, how, rows]) => groups.push({ id: 't3e:' + n, name: '範文：' + n, sub: 'Lucas 範文，照講的順序', hint: how, cards: rows.map(([use, z, fr, , tip]) => Object.assign(C('t3e:' + fr.slice(0, 40), z, fr, tip), { use })) }));
   const cats = {};
   T3.items.forEach(it => it.sides.forEach((s, si) => s.pts.forEach((p, pi) => {
     const k = it.id + ':' + si + ':' + pi; if (!PT[k]) return;

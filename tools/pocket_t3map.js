@@ -20,6 +20,9 @@ exports.more = [
 ];
 /* t3.js 有些中文只是大意（「經濟保障也很重要」），看了想不出整句 → 這裡換成整句的意思 */
 exports.zh = {
+  'l7f8cd1:1:1': '書沒辦法讓人每天直接和當地人交流。', 'l0103dc:0:1': '照顧動物能帶來成就感和滿足感。', 'lb38c3d:0:1': '電影票通常比某些戲劇表演便宜，可以省錢。',
+  'lddb1df:0:1': '在線上社群可以遇到經歷相似的人，比較不會覺得孤單。', 'l685fc2:0:1': '老年人能幫年輕人從不同角度看問題，想法更開闊。',
+  'l5f09c9:0:0': '這能鼓勵市民多搭大眾運輸。', 'l5f09c9:0:1': '這能減少通勤的壓力，改善居民的生活品質。', 'l5f09c9:1:0': '這需要加稅，才能補上少掉的收入。', 'l5f09c9:1:1': '這可能讓搭乘的人變多，大眾運輸變得太擠。',
   'lc77ab9:0:0': '讀很久的書，可以學到深入的知識，也能培養專業能力。', 'lc77ab9:0:1': '在某些行業，像是醫學、法律或工程，一定要有大學文憑。',
   'lc77ab9:1:0': '工作經驗能培養實際的能力，也更了解就業市場的要求。', 'lc77ab9:1:1': '讀很久的書，可能會晚進職場，也要花不少錢。',
   'lc231e2:0:0': '一邊讀書一邊工作，可能會非常累。', 'lc231e2:0:1': '有工作的學生，通常比較少時間見朋友、運動和過自己的生活。',
@@ -30,7 +33,7 @@ exports.zh = {
    ⛔ 法文一字不改、不放整篇、不放題目。[這句在做什麼, 中文, 法文] */
 exports.essays = [
   ['寵物', '選一邊，講三點', [
-    ['開頭', '現在越來越多人選擇在家養寵物，特別是貓和狗。', 'Aujourd’hui, de plus en plus de personnes choisissent d’avoir des animaux de compagnie chez eux, notamment des chats et des chiens.'],
+    ['開頭', '現在越來越多人選擇在家養寵物，特別是貓和狗。', 'Aujourd’hui, de plus en plus de personnes choisissent d’avoir des animaux de compagnie chez elles, notamment des chats et des chiens.', 0, 'Lucas 原文寫 chez eux。personnes 是陰性，標準寫法是 chez elles'],
     ['第一點', '首先，養寵物可以減輕壓力，心理也更健康。', 'Tout d’abord, avoir un animal de compagnie permet de réduire le stress et d’améliorer le bien-être psychologique.'],
     ['為什麼', '和動物一起生活的人，常常和牠有很深的感情。', 'Les personnes qui vivent avec un animal développent souvent un lien affectif très fort avec lui.'],
     ['第二點', '接著，照顧動物能培養耐心和責任感。', 'Ensuite, s’occuper d’un animal permet de développer la patience et le sens des responsabilités.'],
@@ -82,10 +85,20 @@ exports.essays = [
     ['結尾', '總之，經濟發展和環境保護不一定互相矛盾。', 'En conclusion, le développement économique et la protection de l’environnement ne sont pas nécessairement contradictoires.'],
   ]],
   ['網路和工作', '看行業，講三點', [
-    ['看情況', '我認為這個問題要看行業和職位來討論。', 'Pour ma part, il faut examiner cette question en fonction des secteurs et des postes concernés.'],
+    ['看情況', '我認為這個問題要看行業和職位來討論。', 'À mon avis, il faut examiner cette question en fonction des secteurs et des postes concernés.', 0, 'Lucas 原文用 Pour ma part 開頭。它後面通常接 je（Pour ma part, je pense que…），接 il faut 時用 À mon avis 比較順'],
     ['第一點', '首先，遠距工作的發展，大大改變了許多行業的工作方式。', 'Tout d’abord, le développement du travail à distance a considérablement modifié l’organisation professionnelle dans de nombreux secteurs.'],
     ['例子', '有些公司讓員工遠距上班，或是一部分時間進公司。', 'Certaines entreprises proposent des postes en télétravail ou en mode hybride à leurs salariés.'],
     ['好處', '這個改變更有彈性，也能減少每天通勤的花費。', 'Cette évolution offre davantage de flexibilité et permet également de réduire les frais liés aux déplacements quotidiens.'],
     ['結尾', '未來隨著人工智慧發展，這些改變應該還會更快。', 'À l’avenir, avec le développement de l’intelligence artificielle, ces transformations devraient encore s’accélérer.'],
   ]],
 ];
+/* 12-15 品質檢查：原文有錯或不是完整句子的，改成標準法文，卡片上標出改了什麼（來源優先序：標準法文 ＞ Lucas） */
+exports.fix = {
+  'l685fc2:0:1': ['Les personnes âgées peuvent aider les jeunes à envisager les problèmes sous différents angles et à élargir leur façon de penser.', '原文開頭是 Ils，單獨看不知道是誰，而且 personnes 是陰性，所以直接寫出主詞'],
+  'lfb3709:0:0': ['Les gens passent de plus en plus de temps devant les écrans au lieu de communiquer directement avec les autres.', '原文寫 Les personnes。泛指「人們」時，法文用 les gens'],
+  'l9bcce7:0:2': ['La dégradation des terres et la disparition des ressources marines peuvent détruire les activités économiques traditionnelles.', '原文兩個主詞中間是逗號，少了 et'],
+  'l5f09c9:0:0': ["Cela permet d'encourager les citoyens à utiliser davantage les transports en commun.", '原文只有片段，Cela permet de 是補的'],
+  'l5f09c9:0:1': ["Cela permet d'améliorer la qualité de vie des habitants en réduisant le stress lié aux déplacements.", '原文只有片段，Cela permet de 是補的'],
+  'l5f09c9:1:0': ['Cela nécessite une augmentation des impôts pour compenser la perte de revenus.', '原文只有片段，Cela nécessite 是補的'],
+  'l5f09c9:1:1': ['Cela peut entraîner une hausse de la fréquentation et provoquer une surcharge des transports.', '原文只有片段，Cela peut 是補的'],
+};
