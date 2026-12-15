@@ -79,15 +79,24 @@ const secs = [];
     cards: [["Tout d'abord", '首先（第一點）'], ['De plus', '而且（第二點）'], ['Cependant', '不過（轉到另一邊）'], ['Par ailleurs', '另外（另一邊第二點）'], ['Ensuite', '接著（選一邊的第二點）'], ['Enfin', '最後（選一邊的第三點）']]
       .map(([f, z]) => C('t3c:' + f, z, f)) });
   groups.push({ id: 't3cut', name: '看情況：分界線', hint: '答「看情況」時，選一條線把兩邊分開', cards: T3P.tpl.cut.map((c, i) => C('t3cut:' + i, c.n + '　' + c.z, c.fr.replace(/…/g, '‹…›'))) });
+  /* Lucas 論點：有「完整一篇」的題（t3path 的 full）用那邊補完整的句子和中文，後面接簡單例子 */
+  const TM = require('./pocket_t3map.js'), PT = {}, EXS = {};
+  T3.items.forEach(it => { const full = (T3P.items.find(x => x.id === it.id) || {}).full || []; it.sides.forEach((s, si) => { const F = full.filter(f => f.s === si); s.pts.forEach((p, pi) => {
+    const k = it.id + ':' + si + ':' + pi, f = F[pi]; if (!p.fr || !p.zh) return;
+    PT[k] = C('t3l:' + k, TM.zh[k] || (f ? f.z : p.zh), f ? f.fr.replace(/ \/ /g, ' ').replace(/^~/, '') : p.fr);
+    if (f && f.ex) EXS[k] = C('t3x:' + k, '例如：' + f.exz, 'Par exemple, ' + f.ex, '簡單例子是 Claude 寫的，想到自己的就換掉');
+  }); }); });
+  const theme = (k, s) => ((TM.map[k] || {})[s] || []).map(id => { if (!PT[id]) throw new Error('口說三主題對照找不到：' + id); return PT[id]; })
+    .concat(TM.more.filter(m => m[0] === k && m[1] === s).map(m => C('t3m:' + m[2].slice(0, 30), m[3], m[2]))).map(c => Object.assign({}, c, { z: (s === '+' ? '👍 ' : '👎 ') + c.z }));
   Object.entries(T3P.core).forEach(([k, n]) => {
-    const cards = ['+', '-'].flatMap(s => (T3P.all[s + k] || []).map(q => C('t3:' + q.id, (s === '+' ? '👍 ' : '👎 ') + q.z, q.fr)));
-    if (cards.length) groups.push({ id: 't3k' + k, name: '論點：' + n, sub: '論點句型', hint: '‹…› 換成這一題的主題', cards });
+    const cards = ['+', '-'].flatMap(s => (T3P.all[s + k] || []).map(q => C('t3:' + q.id, (s === '+' ? '👍 ' : '👎 ') + q.z, q.fr, /…/.test(q.fr) ? '藍色的…換成這一題的主題' : '')).concat(theme(k, s)));
+    if (cards.length) groups.push({ id: 't3k' + k, name: '論點：' + n, sub: '論點句型', hint: '', cards });
   });
   groups.push({ id: 't3how', name: '一點講長（Lucas 範文）', hint: '講完一句就問自己「為什麼？」「例如？」', cards: T3P.tpl.how.map((x, i) => C('t3how:' + i, x.n + '：' + x.z, x.fr)) });
   const cats = {};
   T3.items.forEach(it => it.sides.forEach((s, si) => s.pts.forEach((p, pi) => {
-    if (!p.fr || !p.zh) return;
-    (cats[it.cat] = cats[it.cat] || []).push(C('t3l:' + it.id + ':' + si + ':' + pi, p.zh, p.fr));
+    const k = it.id + ':' + si + ':' + pi; if (!PT[k]) return;
+    (cats[it.cat] = cats[it.cat] || []).push(PT[k]); if (EXS[k]) cats[it.cat].push(EXS[k]);
   })));
   Object.entries(cats).forEach(([c, cards]) => groups.push({ id: 't3l:' + c, name: 'Lucas 論點：' + c, sub: 'Lucas 論點', cards }));
   secs.push({ id: 't3', em: '💬', name: '口說三',
