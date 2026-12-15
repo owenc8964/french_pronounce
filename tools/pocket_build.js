@@ -116,7 +116,9 @@ const secs = [];
   const cards = []; while (A.length || B.length) cards.push(...A.splice(0, 2), ...B.splice(0, 1));
   const core = W.core.map(h => { const c = cards.filter(x => x.fr.replace(/[{}]/g, '').startsWith(h)); if (c.length !== 1) throw new Error('核心句對到 ' + c.length + ' 句：' + h); return c[0]; });
   const rest = cards.filter(c => !core.includes(c));
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }] });
+  const topics = W.topics.map(T => ({ t: T.t, n: T.n, s: T.s.map(([i, d]) => { if (!core[i - 1]) throw new Error('題目對到不存在的核心句：' + T.n); return { c: core[i - 1].id, d }; }) }));
+  core.forEach(c => { c.on = topics.filter(T => T.s.some(x => x.c === c.id)).map(T => T.n.replace(/（.*）/, '')); if (!c.on.length) throw new Error('核心句沒有配到題目：' + c.fr); });
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }] });
 }
 
 /* ── 輸出 ── */

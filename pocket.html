@@ -87,6 +87,11 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .ln .lz { font-size: .84rem; color: #a8a49a; line-height: 1.45; }
 .ln .lf { font-size: 1.04rem; color: #f3dc9a; line-height: 1.45; font-family: Georgia, 'Times New Roman', serif; }
 .ln .lf .sw { color: #7cc0ff; } .ln .lf .fx { color: #f0a050; }
+.tp > summary { font-size: 1rem; padding: 4px 0; }
+.dir { border-top: 1px solid #18203a; margin-top: 10px; padding-top: 10px; }
+.dir > summary { list-style: none; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: .95rem; line-height: 1.55; color: #ddd8cc; } .dir > summary::-webkit-details-marker { display: none; }
+.dir > summary i { flex: none; font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: #26314d; color: #d5dff0; font-size: .78rem; display: flex; align-items: center; justify-content: center; margin-top: 2px; } .dir > summary span { flex: 1; } .dir > summary::after { content: '看句子'; flex: none; font-size: .76rem; color: #607080; margin-top: 3px; } .dir[open] > summary::after { content: '收起'; }
+.dir .lz { margin-top: 5px; }
 .gls { border-top: 1px dashed #1f2a40; padding-top: 6px; }
 .gl { padding: 9px 0; line-height: 1.6; } .gl + .gl { border-top: 1px solid #141c30; }
 .gl b { display: block; font-size: 1.12rem; font-family: Georgia, 'Times New Roman', serif; } .gl span { font-size: .9rem; color: #c2c6ce; }
@@ -193,7 +198,7 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
+    body = (S.topics ? `<button class="mapbtn" data-act="topics">🧭 看題目想句子</button>` : '') + (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       (S.flat ? S.groups.map((g, i) => `<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} 句</small></button>`).join('') : '');
     let lastSub = null;
@@ -229,7 +234,7 @@ function show() {
       : `<div class="tap">看字想意思，再點卡片看中文</div>`);
   } else if (c.gr) {   /* 寫作：一句話 → 這句用了哪些文法 */
     const G = gram(c, R.flip);
-    face = (c.use ? `<div class="ghint">${esc(c.use)}</div>` : '') + `<div class="fr">${G.fr}</div><div class="lem">${esc(c.z)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` +
+    face = (c.use ? `<div class="ghint">${esc(c.use)}${c.on ? `<br>可以用在：${esc(c.on.join('、'))}` : ''}</div>` : '') + `<div class="fr">${G.fr}</div><div class="lem">${esc(c.z)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` +
       (R.flip ? `<div class="gls">${G.list}</div>` : `<div class="tap">點卡片，看這句用了哪些文法</div>`);
   } else if (c.listen) {
     face = R.flip
@@ -269,6 +274,17 @@ function mapView() {
       `<div class="cue"><i>3</i>開頭照背，只換<span class="sw">藍色</span>的字</div>` + T.frames.map(fm).join('') : '');
 }
 
+/* ── 🧭 看題目想句子（寫作）：題目 → 方向（先自己想）→ 點開才看到那句 ── */
+function topicView() {
+  window.scrollTo(0, 0);
+  const S = sec(), all = S.groups.flatMap(g => g.cards); let last = '';
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🧭 看題目想句子</span></div>` +
+    `<div class="note">點一個題目，照順序看方向，先想想可以用哪一句，再點開看。</div>` +
+    S.topics.map(T => { const h = T.t !== last ? `<div class="sub-h">${esc(T.t)}</div>` : ''; last = T.t;
+      return h + `<details class="blk tp"><summary>${esc(T.n)}</summary>` + T.s.map((x, i) => { const c = all.find(y => y.id === x.c), fr = c.fr.replace(/[{}]/g, '');
+        return `<details class="dir"><summary><i>${i + 1}</i><span>${esc(x.d)}</span></summary><div class="ln"><button class="say" aria-label="聽" data-say="${esc(fr)}">🔊</button><div><div class="lf">${gram(c, true).fr}</div><div class="lz">範文的意思：${esc(c.z)}</div></div></div></details>`; }).join('') + `</details>`; }).join('');
+}
+
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
@@ -279,6 +295,7 @@ app.addEventListener('click', ev => {
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); const K = known(), P = mixPool(S, K); return start(P, S.em + ' ' + S.name, P, S); }
+  if (act === 'topics') return topicView();
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
