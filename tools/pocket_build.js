@@ -9,7 +9,7 @@
      - 口說二：只拿通用問句（core／types／frames）。⛔ 不拿 topics、sits、items、follow（考題情境原文）
      - 口說三：只拿開頭結尾、分界線、論點句型、Lucas 論點本身。⛔ 不拿題目（fr、zh）和正反方主張（一看就知道題目）
      - 純認單字：只拿字、原形、中文。⛔ 不拿查字時那句考題原句（sent）
-   唯一不是模考頁來的：寫作的 qui／que／où／dont、y／en 例句——模考頁沒有，改從 french_notes.html 對應課次撈（上課筆記，不是考題）
+   不是模考頁來的：寫作的範文句子（pocket_writing.js，Lucas Excel「写作范文」）、qui／que／où／dont、y／en 例句——模考頁沒有，改從 french_notes.html 對應課次撈（上課筆記，不是考題）
    ═══════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -19,7 +19,6 @@ const load = (f, name) => { const window = {}; new Function('window', fs.readFil
 const T2 = load('lucas/t2path.js', 'LT2PATH');
 const T3P = load('lucas/t3path.js', 'LT3PATH');
 const T3 = load('lucas/t3.js', 'LT3');
-const T3X = load('lucas/t3x.js', 'LT3X');
 const LOG = JSON.parse(fs.readFileSync(path.join(EX, 'vocab/log.json'), 'utf8'));
 
 const secs = [];
@@ -49,7 +48,13 @@ const secs = [];
   FR.forEach(f => f.q.forEach(q => { if (q.id && !tip[q.id]) tip[q.id] = (f.open ? f.open + '｜' : '') + f.rule; }));
   const card = q => ({ id: 't2:' + q.id, z: q.z, fr: (fr[q.id] || q).fr, tip: tip[q.id] || '' });
   const mcard = (q, f) => ({ id: q.id ? 't2:' + q.id : 't2m:' + q.m, z: q.z, fr: q.m.replace(/\[(.*?)\]/g, '‹$1›'), tip: '' });
-  const groups = T2.types.map((t, i) => ({ id: 't2s' + i, name: t.n, sub: '狀況', hint: t.sub, cards: t.q.map(card) }));
+  /* 最近練過的主題排最後（Owen 12-15）：① 上課練過的（LES＝上課日期，上完一堂加一個）② 模考頁練過的（lv_log）→ last；手機頁自己練的由頁面記 */
+  const LES = { 1: '2026-12-02', 2: '2026-12-14' }, last = {};
+  const hit = (sit, ts) => { const t = T2.types.find(x => x.sit.includes(sit)); if (t && ts > (last[t.n] || 0)) last[t.n] = ts; };
+  load('lucas/t2s.js', 'LT2S').items.forEach(t => { const d = LES[(/\d+/.exec(t.les || '') || [])[0]]; if (d) hit('L' + t.id, Date.parse(d + 'T12:00:00')); });
+  const LV = path.join(EX, 'vocab/lv_log.jsonl');
+  if (fs.existsSync(LV)) fs.readFileSync(LV, 'utf8').split('\n').filter(Boolean).forEach(l => { const e = JSON.parse(l), m = /^t2core:(L\w+|\d+)$/.exec(e.k || ''); if (m && (e.r === 'ok' || e.r === 'bad')) hit(m[1][0] === 'L' ? m[1] : +m[1], e.ts); });
+  const groups = T2.types.map((t, i) => ({ id: 't2s' + i, name: t.n, sub: '狀況', hint: t.sub, last: last[t.n] || 0, cards: t.q.map(card) }));
   FR.forEach(f => { if (f.q.length) groups.push({ id: 't2w:' + f.want, name: f.want, sub: '想知道', hint: (f.open ? f.open + '｜' : '') + f.rule, cards: f.q.map(q => mcard(q, f)) }); });
   /* 🧭 生成問句的方法＝模考頁脈絡圖的問法那一塊（Owen 12-15：「脈絡圖不是這個，是 mock 網頁上生成問句的方法」）
      中文是哪一種（TYPES）→ 想知道什麼 → 開頭 → 一條文法 → 只換後面（frames）。⛔ 不要再改回「開場→收尾」的對話順序 */
@@ -90,15 +95,9 @@ const secs = [];
     groups });
 }
 
-/* ── ✍️ 寫作框架：Lucas 句型表（模考頁「模板和工具 → 句型」同一份）＋筆記的關係代名詞、y／en ── */
+/* ── ✍️ 寫作：Lucas 範文的句子，三步漸進（pocket_writing.js）；筆記的關係代名詞、y／en 排在後面，不混進每天那一輪
+   12-15 拿掉 Lucas 句型表那 40 句（Owen：「牽涉到太多單字，範圍太大」），要看還在模考頁 ── */
 {
-  const sx = {}; T3X.sx.forEach(g => { sx[g.h] = g; });
-  const fromSx = (h, name) => {
-    const g = sx[h]; if (!g) { console.warn('⚠️ 找不到句型組：' + h); return null; }
-    const pat = g.rows.filter(r => r.k === 'pat').map(r => r.fr);
-    const cards = g.rows.filter(r => r.k === 'ex' && r.zh).map((r, i) => ({ id: 'w:' + h + ':' + i, z: r.zh, fr: r.fr, tip: '' }));
-    return cards.length ? { id: 'w:' + h, name: name || h, hint: pat.join(' ／ '), cards } : null;
-  };
   /* 筆記：從 unit-title 那一行撈到下一個 unit-title，只要完整法文句（大寫開頭、句號結尾，排除中文說明列） */
   const NOTES = fs.readFileSync(path.join(ROOT, 'french_notes.html'), 'utf8').split('\n');
   const fromNotes = (title, id, name, hint, filter) => {
@@ -117,17 +116,14 @@ const secs = [];
     return cards.length ? { id: 'wn:' + id, name, hint, cards } : null;
   };
   const groups = [
-    fromSx('條件式1', '條件式：我想要'), fromSx('條件式2・需要做某事', '條件式：應該要'), fromSx('條件式3・想做某事（j’aimerais＝我想要，不是「喜歡」）', '條件式：我想做'),
-    fromSx('虛擬式1・很重要', '虛擬式：…很重要'), fromSx('虛擬式2・儘管', '虛擬式：雖然'), fromSx('虛擬式3・為了（for）', '虛擬式：為了讓'),
-    fromSx('副動詞・En + 現在分詞(ant)', '副動詞 en + -ant'),
     fromNotes('Les pronoms relatifs qui / que / où', 'rel1', 'qui／que／où', '後面直接是動詞 → qui；後面先有主詞 → que；在那個地方、那個時候 → où'),
     fromNotes('Les pronoms relatifs simples qui, que, dont, où', 'rel2', 'qui／que／dont／où（B1）', '動詞或名詞後面要接 de 的 → dont（parler de、la réputation de…）'),
     fromNotes('Les pronoms y et en', 'yen', 'y／en', 'y 代替地點或「à＋東西」；en 代替「de＋東西」或「從那裡」'),
-    fromSx('遞進關係(然後)', '連接詞：然後'), fromSx('因果關係', '連接詞：因為、所以'), fromSx('轉折關係', '連接詞：但是'), fromSx('補充說明', '連接詞：還有'),
-  ].filter(Boolean);
-  const used = new Set(groups.map(g => g.id));
-  T3X.sx.forEach(g => { if (!used.has('w:' + g.h)) { const x = fromSx(g.h); if (x) groups.push(x); } });
-  secs.push({ id: 'w', em: '✍️', name: '寫作框架', note: '看中文和用途，說出（或在心裡寫出）法文句子。每篇作文用一兩句就好，不用數。', groups });
+  ].filter(Boolean).map(g => Object.assign(g, { sub: '之後再加：代名詞', later: 1 }));
+  /* 範文的句子排前面，一句分三步（step）；骨架＝‹ › 外面 */
+  const model = require('./pocket_writing.js').map(g => ({ id: 'wm:' + g.id, name: g.name, hint: g.hint, sub: 'Lucas 範文的句子',
+    cards: g.s.map(([use, z, fr, tip], i) => ({ id: 'wm:' + g.id + ':' + fr.replace(/[‹›]/g, '').slice(0, 24), use, z, fr, tip, step: 1 })) }));
+  secs.push({ id: 'w', em: '✍️', name: '寫作', note: '句子都從 Lucas 的範文來。一句分三步，隔天再往下一步：\n① 看法文，懂意思就好\n② 藍色的字先給你，只想骨架\n③ 看中文，說出整句', groups: model.concat(groups) });
 }
 
 /* ── 輸出 ── */
