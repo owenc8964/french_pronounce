@@ -290,7 +290,7 @@ app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
   const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-  const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name); }
+  const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; start(G.cards, G.name); if (G.seq) { R.q = G.cards.slice(); show(); } return; }   /* seq＝照寫的順序整組看，不照複習日期抽掉 */
   const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
