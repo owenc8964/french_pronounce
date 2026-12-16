@@ -118,8 +118,7 @@ const secs = [];
   const rest = cards.filter(c => !core.includes(c));
   const topics = W.topics.map(T => ({ t: T.t, n: T.n, s: T.s.map(([i, d]) => { if (!core[i - 1]) throw new Error('題目對到不存在的核心句：' + T.n); return { c: core[i - 1].id, d }; }) }));
   core.forEach(c => { c.on = topics.filter(T => T.s.some(x => x.c === c.id)).map(T => T.n.replace(/（.*）/, '')); if (!c.on.length) throw new Error('核心句沒有配到題目：' + c.fr); });
-  const seq = W.t3order.flatMap(([part, hs]) => hs.map(h => { const c = cards.filter(x => x.fr.replace(/[{}]/g, '').startsWith(h)); if (c.length !== 1) throw new Error('第三題順序對到 ' + c.length + ' 句：' + h); return Object.assign({}, c[0], { use: part + '｜' + c[0].use }); }));
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }, { id: 'w3', name: '第三題：從開頭到結尾', seq: 1, cards: seq }] });
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tpl: W.t3tpl, check: W.t3check, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }] });
 }
 
 /* ── 輸出 ── */

@@ -53,3 +53,6 @@ assets/didier/
 assets/rfi/
 # podcast 音檔（Easy French、InnerFrench…）：個人收聽用，⛔ 不轉載 → 永不 commit（tools/podcast_download.py）
 assets/podcast/
+
+# 上課逐字稿（repo 公開，只留本機）
+assets/_inbox/
