@@ -83,33 +83,7 @@ exports.core = [
   'Certains y voient', 'À mon avis, les avantages', 'Il est essentiel', 'Cette expérience les', 'Si trois ou quatre', 'Face à ces enjeux',
   'Aujourd’hui, l’intelligence',   /* 12-16 加在最後面，⛔ 不要插中間：topics 用第幾句對應 */
 ];
-/* 📝 第三題模板（12-16 Owen：「之後一開始就是對照著模板填寫進去」「把老師推薦的好句型整理進去」）：一頁看完，對照著寫，⛔ 不是考他的挖空題
-   f＝模板（‹ ›＝換成這一題的內容）；ex＝填好長什麼樣子（Lucas 原句）；no＝選反對時；alt＝同一步換著用（Lucas 範文／句型表）。✏️＝Claude 組的
-   ⛔ 例子不要用城市騎車（那題是作業，也是考題） */
-exports.t3tpl = [
-  { part: '第一段：整理兩篇文章', words: '約 50 字（40–60）', tip: '只寫文章說了什麼，不放自己的意見。寫完第 2 步就換行。', steps: [
-    { n: '點題', w: 12, when: '每一篇的第一句都用它，不用想。', f: 'Aujourd’hui, ‹主題› suscite de nombreux débats.', z: '現在，…引起許多討論。', tip: '主題是單數用 suscite，複數用 suscitent。',
-      ex: ['Aujourd’hui, l’intelligence artificielle suscite de nombreux débats.', '現在，人工智慧引起許多討論。✏️'],
-      alt: [['De nos jours, de plus en plus d’enfants ont un animal de compagnie.', '現在越來越多…（先說現象）'], ['Dans la société actuelle, ce phénomène a déclenché de vifs débats.', '引發激烈爭論（語氣重，嚴重的題目才用）']] },
-    { n: '兩邊的人', w: 38, when: '讀完兩篇文章，各挑兩個重點放進去。寫完就換行。', f: 'Certains pensent que ‹文章 1 的重點›, tandis que d’autres estiment que ‹文章 2 的重點›.', z: '有些人認為…，有些人則認為…。', tip: 'que 後面放完整句子，碰到 il、elle、on 變 qu’。用自己的話，不要照抄文章。',
-      ex: ['Certains pensent que protéger l’environnement risque de freiner la croissance économique, tandis que d’autres estiment que l’innovation permet de trouver un équilibre entre ces deux objectifs.', '有些人認為保護環境可能會拖慢經濟成長，有些人則認為創新可以兩邊兼顧。'],
-      alt: [['Certains y voient un compagnon précieux, tandis que d’autres soulignent les responsabilités et les dépenses que cela entraîne.', '有些人看到…，有些人強調…（後面放名詞）']] } ] },
-  { part: '第二段：我的看法', words: '約 120 字（80–120）', tip: '兩個理由就夠。每個理由寫兩句：好處，加上為什麼或例子。', steps: [
-    { n: '立場', w: 9, when: '第二段第一句。先問自己：哪一邊我想得到兩個理由？就選那邊。', f: 'À mon avis, les avantages l’emportent sur les inconvénients.', z: '我認為好處大於壞處。', tip: '整句照用。', no: 'À mon avis, les inconvénients l’emportent sur les avantages.',
-      alt: [['Les bénéfices de l’intelligence artificielle sont supérieurs aux inconvénients.', '…的好處大於壞處']] },
-    { n: '理由 1', w: 33, when: '第一個理由。問自己：這件事讓人可以做什麼？再答一次「為什麼」。', f: 'Tout d’abord, ‹主題› permet de ‹原形動詞›. En effet, ‹為什麼›.', z: '首先，…讓人可以…。確實，…。', tip: 'permet de 後面接原形動詞。', no: 'Tout d’abord, ‹主題› peut nuire à ‹名詞›. En effet, ‹為什麼›.',
-      ex: ['Tout d’abord, avoir un animal de compagnie permet de réduire le stress et d’améliorer le bien-être psychologique.', '首先，養寵物可以減輕壓力，也讓心理更健康。'],
-      alt: [['Le télétravail permet aux employés de mieux organiser leur temps.', '讓某人可以做…：permettre à 人 de＋原形'], ['Les embouteillages empêchent de nombreux employés d’arriver à l’heure au travail.', '讓某人不能做…：empêcher 人 de＋原形'], ['Le manque de sommeil peut nuire à la santé.', '傷害…：nuire à＋名詞（說壞處）']] },
-    { n: '理由 2', w: 35, when: '第二個理由。問自己：它有助於什麼？再答「我身邊誰是這樣」。', f: 'Ensuite, ‹主題› contribue à ‹原形動詞›. Par exemple, ‹例子›.', z: '接著，…有助於…。例如，…。', tip: '例子用自己的經驗最好寫。', no: 'Ensuite, ‹主題› risque de ‹原形動詞›. Par exemple, ‹例子›.',
-      ex: ['Les transports publics contribuent à diminuer la pollution atmosphérique.', '大眾運輸有助於減少空氣污染。'],
-      alt: [['En faisant du sport régulièrement, on reste en bonne santé.', '靠著做…，就可以…：en＋-ant（老師說寫結尾也好用）'], ['Les méthodes d’enseignement ont une influence directe sur la motivation des élèves.', '對…有影響：avoir une influence sur'], ['Ensuite, s’occuper d’un animal apprend aux enfants le sens des responsabilités.', '教人學會…：apprendre 東西 à 人']] },
-    { n: '壞處和建議', w: 23, when: '兩個理由都寫完以後。問自己：誰應該被保護？應該做什麼？', star: '虛擬式＋條件式都在這一步', f: 'Cependant, il est indispensable que ‹les＋人或東西› soient ‹過去分詞›. Il faudrait donc ‹原形動詞›.', z: '不過，一定要讓…被…。所以應該…。', tip: '虛擬式只要記 soit（單數）和 soient（複數）。過去分詞跟著主詞變：les enfants → protégés。',
-      ex: ['Il est indispensable que les enfants soient protégés contre les dangers.', '一定要保護孩子不受危險。'],
-      alt: [['Face à ces enjeux, il faudrait réduire l’usage des plastiques à usage unique et favoriser les produits biodégradables.', '面對這些問題，應該減少…、多用…'], ['Il serait donc préférable de respecter leurs choix.', '最好…（語氣比較輕）'], ['Bien que les nouvelles technologies soient avantageuses, elles peuvent également favoriser l’isolement social.', '雖然有好處，也可能…：bien que＋虛擬式']] },
-    { n: '結論', w: 18, when: '最後一句。先輕輕帶過壞處，停在你選的那一邊。', f: 'En conclusion, malgré ‹壞處，放名詞›, ‹主題› apporte de nombreux bienfaits à ‹誰›.', z: '總之，雖然有…，…還是帶給…很多好處。', tip: 'malgré 後面放名詞。à＋le＝au，à＋les＝aux。', no: 'En conclusion, malgré ses avantages, ‹主題› présente trop de risques.',
-      ex: ['En conclusion, malgré ses contraintes, un animal apporte de nombreux bienfaits affectifs et éducatifs aux enfants.', '總之，雖然有麻煩的地方，寵物還是帶給孩子很多情感和教育上的好處。'],
-      alt: [['À l’avenir, ces mesures contribueront à concilier progrès économique et protection de l’environnement.', '未來，這些做法會幫助…（多一個未來式）']] } ] },
-];
+/* 📝 第三題模板的資料在 pocket_t3w.js（12-17 版） */
 /* 🔑 單字和片語（12-17 Owen：「你分析出來的重點單字、精準片語，都幫我放進口袋那個寫作」）：從他寫的第一篇第三題整理，卡住或寫得不準的地方。
    [第幾步, 中文, 法文, 說明, 出處]；出處 L＝Lucas 詞庫／句型表／範文，✏️＝Claude 補的。⛔ 控制在 15 個左右，之後每寫一篇只換掉熟的，不要一直加 */
 exports.t3words = [
@@ -128,7 +102,7 @@ exports.t3words = [
   ['建議', '採取措施減少污染', 'prendre des mesures pour réduire la pollution', '想不到具體建議時很好用：Il faudrait prendre des mesures pour…', 'L'],
   ['結論', '保護環境', 'protéger l’environnement', '可以接在別的動作後面：de réduire la pollution et de protéger l’environnement。', 'L'],
 ];
-exports.t3check = ['兩段有分開嗎？全篇約 170 字，最多 180。', '沒有離題，也沒有整句照抄文章？', 'à＋le＝au、à＋les＝aux、de＋le＝du、de＋les＝des 都縮合了嗎？', '名詞的陰陽性確定嗎？形容詞、過去分詞有跟上嗎？', '有一句虛擬式（soit／soient）和一句條件式（il faudrait）嗎？'];
+exports.t3check = ['兩段有分開嗎？全篇 120–180 字，老師建議約 170。', '沒有離題，也沒有整句照抄文章？', 'à＋le＝au、à＋les＝aux、de＋le＝du、de＋les＝des 都縮合了嗎？', '名詞的陰陽性確定嗎？形容詞、過去分詞有跟上嗎？', '有一句虛擬式（soit／soient）和一句條件式（il faudrait）嗎？'];
 /* 🧭 看題目想句子（12-15 Owen：「寫這些句子可以運用的題目跟方向，這樣我才更好喚出這些答案」）
    題目只寫一般的方向，⛔ 不放考題原文；方向只給中文，⛔ 不替他編法文。步驟＝[core 第幾句（從 1 算）, 這題可以往哪裡說] */
 exports.topics = [
