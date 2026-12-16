@@ -129,4 +129,9 @@ const leak = JSON.stringify(secs);
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs })};\n`;
 fs.writeFileSync(path.join(ROOT, 'pocket_data.js'), out);
+/* 資料變了就換網址，手機才不會一直拿存著的舊資料（12-16 Owen：「沒看到模板」） */
+const PH = path.join(ROOT, 'pocket.html'), v = require('crypto').createHash('md5').update(out).digest('hex').slice(0, 8);
+const html = fs.readFileSync(PH, 'utf8'), html2 = html.replace(/pocket_data\.js\?v=\w+/, 'pocket_data.js?v=' + v);
+if (!html2.includes('pocket_data.js?v=' + v)) throw new Error('pocket.html 找不到 pocket_data.js?v=');
+fs.writeFileSync(PH, html2);
 console.log('pocket_data.js 寫好了：' + n + '，' + Math.round(out.length / 1024) + ' KB');

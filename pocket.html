@@ -109,7 +109,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js"></script>
+<script src="pocket_data.js?v=d2fa9b37"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -202,7 +202,7 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.tpl ? `<button class="mapbtn" data-act="tpl">📝 第三題模板，照著寫</button>` : '') + (S.topics ? `<button class="mapbtn" data-act="topics">🧭 看題目想句子</button>` : '') + (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
+    body = (S.topics ? `<button class="mapbtn" data-act="topics">🧭 看題目想句子</button>` : '') + (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       (S.flat ? S.groups.map((g, i) => `<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} 句</small></button>`).join('') : '');
     let lastSub = null;
@@ -214,7 +214,7 @@ function home() {
       body += `<button class="grp${n ? '' : ' done'}" data-g="${i}"><span>${esc(g.name)}</span><small>${g.sub === '狀況' && gLast(g, K) ? '最近練過　' : ''}${n ? '還有 ' + n + ' 張' : '都背過了'}</small></button>`;
     });
   }
-  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tpl ? `<button class="mapbtn" data-act="tpl">📝 第三題模板，照著寫</button>` : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
 }
 
 /* ── 一輪 ── */
@@ -330,7 +330,7 @@ app.addEventListener('click', ev => {
   }
 });
 
-home();
+if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   /* pocket.html?tpl＝直接打開第三題模板 */
 })();
 </script>
 <script src="session_timer.js"></script>
