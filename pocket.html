@@ -426,9 +426,9 @@ ${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m))}（${pi
 
 【好處的方向：論點／為什麼／例子的結果】
 ${D3(T.angles)}
-${m === 'v' ? '' : `
+
 【壞處的方向：論點／為什麼／例子的結果】
-${D3(T.bad)}`}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】\n${P}` : ''}${again}${ready}`);
+${D3(T.bad)}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】\n${P}` : ''}${again}${ready}`);
   }
   if (S.id === 'v') {
     const q = uniq(hard.concat(order(dueCards(all, K), K))).slice(0, 25);
