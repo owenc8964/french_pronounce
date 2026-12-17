@@ -153,11 +153,13 @@ const secs = [];
   { const O = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl_o3.js').o3)), S3 = secs.find(s => s.id === 't3');
     Object.values(O.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); })); pen(O);
     const cards = O.steps.filter(x => !x.same).map(x => ({ id: 'to:' + x.n, lv: 0, use: '口說三　' + x.n, z: x.z, fr: x.f, tip: x.tip || '' }));
+    /* 換問法時才用的句子（選一邊／說法題），也各做一張卡 */
+    O.steps.forEach(x => [['v', '選一邊'], ['c', '說法題']].forEach(([m, l]) => { if (x['f_' + m]) cards.push({ id: 'to:' + x.n + ':' + m, lv: 0, use: '口說三　' + x.n + '（' + l + '）', z: x['z_' + m], fr: x['f_' + m], tip: x['tip_' + m] || '' }); }));
     const have = new Set(tasks.find(t => t.id === 't3').angles.map(a => a[0]));
     const dir = (a, s) => ({ id: 'to:' + s + a[0], lv: 1, use: '口說三　' + (s === '+' ? '好處：' : '壞處：') + a[0], z: a.slice(1).map((q, i) => ['論點', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: (s === '+' ? 'Cela permet de ①, car ②. Par exemple, … peut ③.' : 'Cela peut ①, car ②. Par exemple, … peut ③.') + (a.slice(1).some(q => q[2]) ? '\n✏️ 補的：' + a.slice(1).filter(q => q[2]).map(q => q[0]).join('、') : '') });
     S3.flat = 1; S3.tasks = [O]; S3.groups.forEach(g => { g.look = 1; });
     S3.groups.unshift({ id: 'to', name: '口說三模板', unit: '張', cards }, { id: 'tod', name: '好處和壞處的方向', unit: '張', cards: O.angles.filter(a => !have.has(a[0])).map(a => dir(a, '+')).concat(O.bad.map(a => dir(a, '-'))) });
-    S3.note = '先聽題目怎麼問：「你覺得呢」就兩邊各講兩點，「為什麼」「喜歡哪個」就選一邊講三點，最後補一點另一面。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
+    S3.note = '先聽題目怎麼問：「你覺得呢」就兩邊各講兩點，「為什麼」「喜歡哪個」就選一邊講三點，最後補一點另一面；題目是一句話、問它對不對（「…會讓人…」「…可以…嗎」），開頭結尾說「一半對」，中間一樣。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
   secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板換個題目寫寫看。要背的就是下面三組，順序已經排好。',
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }

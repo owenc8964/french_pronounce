@@ -311,15 +311,15 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   if (/^encourager/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
   return pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
 }
-const stepsOf = (T, m) => T.steps.filter(x => !x.only || x.only === m);
+const stepsOf = (T, m) => T.steps.filter(x => !x.only || x.only.includes(m));
 const curT = st => { const a = sec().tasks; return a.find(x => x.id === st.t) || a[0]; };   /* 口說三只有一篇，不動寫作選到哪一題 */
 const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
 /* 填好的字包成 ‹法文\u0001名字›；題目是複數（les、des 開頭）時，動詞跟著變 */
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
-  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent');
-  return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z)));
+  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent');
+  return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z))).replace(/ si> ‹(ils?) /, ' s’>‹$1 ');   /* si il → s’il */
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '')).replace(/[<>⟦⟧]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
@@ -421,7 +421,7 @@ ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
 - 最後讓我從頭到尾講一次，目標 4 分半，中間不要打斷。太短就提醒我多講一個例子。
 - 講完以後，挑兩三個最重要的錯，請我重說那幾句。再問我一個問題，練習用一句話回答。
 `) + `
-【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」'}】
+【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'c' ? '這個說法一半對，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
 ${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
 
 【好處的方向：論點／為什麼／例子的結果】
