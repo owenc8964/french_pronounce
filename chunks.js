@@ -31899,5 +31899,726 @@ const CHUNKS = [
   "fr": "idem",
   "zh": "也一樣、同上",
   "note": "adv.｜"
+ },
+ {
+  "id": "L59_Ils_ont_commencé_à_se_re",
+  "lesson": 59,
+  "fr": "Ils ont commencé à se renseigner.",
+  "zh": "他們開始打聽了。",
+  "note": "⭐ p.108 圖表（12 %）；commencer à＋原形"
+ },
+ {
+  "id": "L59_Les_Français_espèrent_en",
+  "lesson": 59,
+  "fr": "Les Français espèrent en priorité gagner en liberté.",
+  "zh": "法國人最希望的是更自由。",
+  "note": "⭐ p.108 第 12–14 行（截短）；en priorité＝優先、首先"
+ },
+ {
+  "id": "L59_En_travaillant_tous_les",
+  "lesson": 59,
+  "fr": "En travaillant tous les jours, on y arrive.",
+  "zh": "每天努力就做得到。",
+  "note": "⭐ p.111 暖身 d；條件；y arriver＝辦到"
+ },
+ {
+  "id": "L59_Il_a_appris_une_langue_e",
+  "lesson": 59,
+  "fr": "Il a appris une langue en prenant des cours en ligne.",
+  "zh": "他靠上線上課學會了一種語言。",
+  "note": "⭐ p.111 練習 5a；方式"
+ },
+ {
+  "id": "L59_Je_conduis_en_discutant",
+  "lesson": 59,
+  "fr": "Je conduis en discutant avec ChatGPT.",
+  "zh": "我一邊開車一邊跟 ChatGPT 聊天。",
+  "note": "⭐ 你自己的句子；同時"
+ },
+ {
+  "id": "L59_Savoir_s_adapter_aux_cha",
+  "lesson": 59,
+  "fr": "Savoir s'adapter aux changements est indispensable.",
+  "zh": "懂得適應變化是不可少的。",
+  "note": "⭐ p.112 圖 4；原形可以直接當主詞"
+ },
+ {
+  "id": "L59_Reconnaître_les_émotions",
+  "lesson": 59,
+  "fr": "Reconnaître les émotions permet de mieux les maîtriser.",
+  "zh": "認得出情緒，就更能控制情緒。",
+  "note": "⭐ p.112 圖 5；permettre de＋原形"
+ },
+ {
+  "id": "L59_Je_veux_changer_de_secte",
+  "lesson": 59,
+  "fr": "Je veux changer de secteur d'activité.",
+  "zh": "我想換產業。",
+  "note": "⭐ p.112 練習 3a 前半"
+ },
+ {
+  "id": "L59_Je_veux_me_reconvertir_p",
+  "lesson": 59,
+  "fr": "Je veux me reconvertir pour devenir humoriste.",
+  "zh": "我想轉行當諧星。",
+  "note": "⭐ p.112 練習 3 的選項 4；職業前面不放 un"
+ },
+ {
+  "id": "L59_Elle_a_décidé_de_reprend",
+  "lesson": 59,
+  "fr": "Elle a décidé de reprendre des études.",
+  "zh": "她決定回去念書。",
+  "note": "⭐ p.112 練習 6a（截短，答案我補的）"
+ },
+ {
+  "id": "L59_Il_est_expert_dans_son_d",
+  "lesson": 59,
+  "fr": "Il est expert dans son domaine.",
+  "zh": "他是自己領域的專家。",
+  "note": "⭐ p.112 練習 6d（答案我補的）"
+ },
+ {
+  "id": "L59_Je_changerai_de_métier_l",
+  "lesson": 59,
+  "fr": "Je changerai de métier le jour où je m'ennuierai.",
+  "zh": "哪天我覺得無聊了，就會換工作。",
+  "note": "⭐ p.113 1e；où＝時間；s'ennuyer 的 futur 是 ennui-"
+ },
+ {
+  "id": "L59_Heureusement_qu_il_y_a_d",
+  "lesson": 59,
+  "fr": "Heureusement qu'il y a des écoles qui sont gratuites !",
+  "zh": "幸好有免費的學校！",
+  "note": "⭐ p.113 1f（截短）；Heureusement que＝幸好"
+ },
+ {
+  "id": "L59_Le_prix_a_doublé",
+  "lesson": 59,
+  "fr": "Le prix a doublé.",
+  "zh": "價錢翻倍了。",
+  "note": "⭐ 🎙 講物價很好用"
+ },
+ {
+  "id": "L59_Le_matcha_est_deux_fois",
+  "lesson": 59,
+  "fr": "Le matcha est deux fois plus cher que l'an dernier.",
+  "zh": "抹茶比去年貴一倍。",
+  "note": "⭐ 🎙 deux fois plus … que"
+ },
+ {
+  "id": "L59_Il_boit_du_matcha_comme",
+  "lesson": 59,
+  "fr": "Il boit du matcha comme si c'était du café.",
+  "zh": "他把抹茶當咖啡在喝。",
+  "note": "⭐ 🎙 comme si＋imparfait"
+ },
+ {
+  "id": "L59_Elle_ne_m_a_rien_demandé",
+  "lesson": 59,
+  "fr": "Elle ne m'a rien demandé, donc je n'ai rien acheté.",
+  "zh": "她什麼都沒跟我要，所以我什麼都沒買。",
+  "note": "⭐ 🎙 rien 放在 avoir 和過去分詞中間"
+ },
+ {
+  "id": "L59_J_en_mange_de_moins_en_m",
+  "lesson": 59,
+  "fr": "J'en mange de moins en moins.",
+  "zh": "我越吃越少了。",
+  "note": "⭐ 🎙 en＝這種餅乾"
+ },
+ {
+  "id": "L59_Si_tu_le_mets_dans_le_la",
+  "lesson": 59,
+  "fr": "Si tu le mets dans le lait, c'est délicieux.",
+  "zh": "泡在牛奶裡就很好吃。",
+  "note": "🎙 si＋現在式"
+ },
+ {
+  "id": "L59_Ça_ressemble_aux_Oreo",
+  "lesson": 59,
+  "fr": "Ça ressemble aux Oreo.",
+  "zh": "跟 Oreo 很像。",
+  "note": "🎙 ressembler à"
+ },
+ {
+  "id": "L59_Tu_as_toujours_été_denti",
+  "lesson": 59,
+  "fr": "Tu as toujours été dentiste ?",
+  "zh": "你一直都是牙醫嗎？",
+  "note": "⭐ 🎙 toujours 放中間"
+ },
+ {
+  "id": "L59_Tu_m_as_dit_que_tu_n_as",
+  "lesson": 59,
+  "fr": "Tu m'as dit que tu n'as jamais voulu changer de travail.",
+  "zh": "你跟我說過你從來沒想換工作。",
+  "note": "🎙 changer de travail"
+ },
+ {
+  "id": "L59_Pourquoi_tu_ne_l_as_pas",
+  "lesson": 59,
+  "fr": "Pourquoi tu ne l'as pas fait ?",
+  "zh": "你為什麼沒去做？",
+  "note": "⭐ 🎙 l'＝那件事"
+ },
+ {
+  "id": "L59_Je_m_ennuie_très_vite_au",
+  "lesson": 59,
+  "fr": "Je m'ennuie très vite au travail.",
+  "zh": "我上班很快就覺得無聊。",
+  "note": "⭐ 🎙 s'ennuyer＝人覺得無聊；ennuyeux＝事情很無聊"
+ },
+ {
+  "id": "L59_Les_cours_de_français_ça",
+  "lesson": 59,
+  "fr": "Les cours de français, ça ne m'ennuie pas.",
+  "zh": "法文課不會讓我覺得無聊。",
+  "note": "⭐ 🎙 ennuyer qqn＝讓某人無聊"
+ },
+ {
+  "id": "L59_Je_n_y_suis_jamais_allé",
+  "lesson": 59,
+  "fr": "Je n'y suis jamais allé.",
+  "zh": "我從來沒去過。",
+  "note": "⭐ 🎙 公司早上七點的瑜伽課；y＝那裡"
+ },
+ {
+  "id": "L59_Elle_s_est_fait_virer",
+  "lesson": 59,
+  "fr": "Elle s'est fait virer.",
+  "zh": "她被開除了。",
+  "note": "⭐ 🎙 se faire virer（口語）；fait 不加 e"
+ },
+ {
+  "id": "L59_Elle_est_devenue_humoris",
+  "lesson": 59,
+  "fr": "Elle est devenue humoriste.",
+  "zh": "她後來當了諧星。",
+  "note": "⭐ 🎙 devenir＋職業，不加 une"
+ },
+ {
+  "id": "L59_Tu_peux_discuter_de_tout",
+  "lesson": 59,
+  "fr": "Tu peux discuter de tout, comme si tu parlais à un ami.",
+  "zh": "什麼都可以聊，好像在跟朋友說話一樣。",
+  "note": "⭐ 🎙 講 ChatGPT 的語音功能；comme si＋imparfait"
+ },
+ {
+  "id": "L59_Moi_je_n_y_crois_pas",
+  "lesson": 59,
+  "fr": "Moi, je n'y crois pas.",
+  "zh": "我是不信啦。",
+  "note": "⭐ 🎙 講邊睡邊學；croire à／en → y"
+ },
+ {
+  "id": "L59_Si_tu_y_crois_ça_peut_ma",
+  "lesson": 59,
+  "fr": "Si tu y crois, ça peut marcher.",
+  "zh": "你相信的話，可能就有效。",
+  "note": "⭐ 🎙 marcher＝行得通"
+ },
+ {
+  "id": "L59_Tu_préfères_les_formats",
+  "lesson": 59,
+  "fr": "Tu préfères les formats courts ou les formats longs ?",
+  "zh": "你喜歡短影音還是長影片？",
+  "note": "🎙"
+ },
+ {
+  "id": "L59_Est_ce_que_tu_arrives_à",
+  "lesson": 59,
+  "fr": "Est-ce que tu arrives à te concentrer ?",
+  "zh": "你有辦法專心嗎？",
+  "note": "⭐ 🎙 arriver à＋原形＝做得到；跟 on y arrive 同一個字"
+ },
+ {
+  "id": "L59_Moi_non_plus",
+  "lesson": 59,
+  "fr": "Moi non plus.",
+  "zh": "我也沒辦法。／我也不。",
+  "note": "⭐ 🎙 對方說否定句時的「我也是」；⛔ 不用 moi aussi"
+ },
+ {
+  "id": "L59_Tu_me_diras_quel_jour_tu",
+  "lesson": 59,
+  "fr": "Tu me diras quel jour tu es disponible.",
+  "zh": "你再跟我說你哪天有空。",
+  "note": "⭐ 🎙 約時間"
+ },
+ {
+  "id": "L59_Je_suis_en_France_pendan",
+  "lesson": 59,
+  "fr": "Je suis en France pendant quinze jours.",
+  "zh": "我會在法國待兩週。",
+  "note": "🎙 quinze jours＝兩週"
+ },
+ {
+  "id": "L59_Tu_peux_réussir_l_examen",
+  "lesson": 59,
+  "fr": "Tu peux réussir l'examen en révisant tous les jours.",
+  "zh": "你每天複習就能考過。",
+  "note": "⭐ ❌ 你說 passer l'examen en apprenant tous les jours → 老師把 apprenant 改成 révisant（複習）；我再把 passer 改成 réussir：passer 只是「去考」（第58課）"
+ },
+ {
+  "id": "L59_Maintenant_c_est_beaucou",
+  "lesson": 59,
+  "fr": "Maintenant, c'est beaucoup mieux.",
+  "zh": "現在好多了。",
+  "note": "⭐ ❌ plus mieux → mieux 本身就是「更好」，要加強用 beaucoup mieux（老師沒改，我補的）"
+ },
+ {
+  "id": "L59_Il_y_a_trois_mois_ce_n_é",
+  "lesson": 59,
+  "fr": "Il y a trois mois, ce n'était pas bon.",
+  "zh": "三個月前還不好用。",
+  "note": "⭐ ❌ ce n'est pas bon → 講以前的狀況用 imparfait（老師沒改，我補的）"
+ },
+ {
+  "id": "L59_Il_en_boit_très_peu",
+  "lesson": 59,
+  "fr": "Il en boit très peu.",
+  "zh": "他喝得很少。",
+  "note": "⭐ ❌ beaucoup peu → très peu；beaucoup 不能加在 peu 前面（例句我補的）"
+ },
+ {
+  "id": "L59_Tu_leur_as_demandé",
+  "lesson": 59,
+  "fr": "Tu leur as demandé ?",
+  "zh": "你有問她們嗎？",
+  "note": "⭐ ❌ demandé à elles → demander à＋人 → lui／leur 放動詞前面（這句我補的，老師當堂沒改）"
+ },
+ {
+  "id": "L59_J_ai_emmené_ma_famille_a",
+  "lesson": 59,
+  "fr": "J'ai emmené ma famille au cours de yoga.",
+  "zh": "我帶家人去上瑜伽課。",
+  "note": "⭐ ❌ amener ma famille pour le yoga cours → le cours de yoga：主要的字放前面（動詞的部分我照上下文補的）"
+ },
+ {
+  "id": "L59_On_apprend_en_étant_allo",
+  "lesson": 59,
+  "fr": "On apprend en étant allongé.",
+  "zh": "躺著就能學。",
+  "note": "⭐ ❓ 你問為什麼不說 on est allongé → 重點是「學」，躺著只是附帶的狀態，所以降級成 en étant"
+ },
+ {
+  "id": "L59_C_est_l_école_que_je_rêv",
+  "lesson": 59,
+  "fr": "C'est l'école que je rêve d'intégrer.",
+  "zh": "這是我夢想要進的學校。",
+  "note": "⭐ ❓ 練習 1 卡在 a 和 g → 缺的是 intégrer 的受詞 → que，不是 dont"
+ },
+ {
+  "id": "L59_une_tasse",
+  "lesson": 59,
+  "fr": "une tasse",
+  "zh": "杯子（有把手）",
+  "note": "n.f.｜une tasse pour boire le thé"
+ },
+ {
+  "id": "L59_un_vase",
+  "lesson": 59,
+  "fr": "un vase",
+  "zh": "花瓶",
+  "note": "n.m.｜pour les fleurs"
+ },
+ {
+  "id": "L59_doubler",
+  "lesson": 59,
+  "fr": "doubler",
+  "zh": "變兩倍",
+  "note": "v.｜le prix a doublé"
+ },
+ {
+  "id": "L59_deux_fois_plus_cher",
+  "lesson": 59,
+  "fr": "deux fois plus cher",
+  "zh": "貴一倍、兩倍價",
+  "note": "loc.｜que l'an dernier"
+ },
+ {
+  "id": "L59_un_produit_de_beauté",
+  "lesson": 59,
+  "fr": "un produit de beauté",
+  "zh": "保養品、美妝品",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L59_une_marque",
+  "lesson": 59,
+  "fr": "une marque",
+  "zh": "品牌",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L59_un_paquet",
+  "lesson": 59,
+  "fr": "un paquet",
+  "zh": "一包",
+  "note": "n.m.｜un paquet de gâteaux"
+ },
+ {
+  "id": "L59_les_glucides",
+  "lesson": 59,
+  "fr": "les glucides",
+  "zh": "碳水化合物",
+  "note": "n.m.pl.｜英文 carbs"
+ },
+ {
+  "id": "L59_de_moins_en_moins",
+  "lesson": 59,
+  "fr": "de moins en moins",
+  "zh": "越來越少",
+  "note": "loc.adv.｜↔ de plus en plus"
+ },
+ {
+  "id": "L59_beaucoup_trop",
+  "lesson": 59,
+  "fr": "beaucoup trop",
+  "zh": "多太多了",
+  "note": "loc.adv.｜"
+ },
+ {
+  "id": "L59_très_peu",
+  "lesson": 59,
+  "fr": "très peu",
+  "zh": "非常少",
+  "note": "loc.adv.｜⛔ beaucoup peu"
+ },
+ {
+  "id": "L59_la_reconversion_professi",
+  "lesson": 59,
+  "fr": "la reconversion professionnelle",
+  "zh": "轉職、轉行",
+  "note": "n.f.｜se reconvertir"
+ },
+ {
+  "id": "L59_envisager_une_reconversi",
+  "lesson": 59,
+  "fr": "envisager une reconversion",
+  "zh": "考慮轉行",
+  "note": "loc.v.｜只是在想"
+ },
+ {
+  "id": "L59_être_en_cours",
+  "lesson": 59,
+  "fr": "être en cours",
+  "zh": "正在進行",
+  "note": "loc.｜人當主詞＝在上課"
+ },
+ {
+  "id": "L59_un_actif",
+  "lesson": 59,
+  "fr": "un actif",
+  "zh": "工作人口的一員",
+  "note": "n.m.｜含正在找工作的人"
+ },
+ {
+  "id": "L59_un_demandeur_d_emploi",
+  "lesson": 59,
+  "fr": "un demandeur d'emploi",
+  "zh": "求職者",
+  "note": "n.m.｜une demandeuse d'emploi"
+ },
+ {
+  "id": "L59_un_chômeur",
+  "lesson": 59,
+  "fr": "un chômeur",
+  "zh": "失業者",
+  "note": "n.m.｜une chômeuse"
+ },
+ {
+  "id": "L59_être_au_chômage",
+  "lesson": 59,
+  "fr": "être au chômage",
+  "zh": "失業中",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L59_être_à_la_retraite",
+  "lesson": 59,
+  "fr": "être à la retraite",
+  "zh": "退休了",
+  "note": "loc.｜"
+ },
+ {
+  "id": "L59_près_de_la_moitié",
+  "lesson": 59,
+  "fr": "près de la moitié",
+  "zh": "將近一半",
+  "note": "loc.｜près de＋數量"
+ },
+ {
+  "id": "L59_un_actif_sur_deux",
+  "lesson": 59,
+  "fr": "un actif sur deux",
+  "zh": "每兩個工作人口就有一個",
+  "note": "loc.｜A sur B"
+ },
+ {
+  "id": "L59_pour_cent",
+  "lesson": 59,
+  "fr": "pour cent",
+  "zh": "百分之…",
+  "note": "loc.｜⛔ pourcent；le pourcentage"
+ },
+ {
+  "id": "L59_un_secteur_d_activité",
+  "lesson": 59,
+  "fr": "un secteur d'activité",
+  "zh": "產業、行業",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L59_devenir_indépendant",
+  "lesson": 59,
+  "fr": "devenir indépendant",
+  "zh": "自己接案、當老闆",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_au_delà_de",
+  "lesson": 59,
+  "fr": "au-delà de",
+  "zh": "除了…之外",
+  "note": "loc.prép.｜更進一步"
+ },
+ {
+  "id": "L59_gagner_en_liberté",
+  "lesson": 59,
+  "fr": "gagner en liberté",
+  "zh": "變得更自由",
+  "note": "loc.v.｜gagner en＋名詞"
+ },
+ {
+  "id": "L59_la_rémunération",
+  "lesson": 59,
+  "fr": "la rémunération",
+  "zh": "薪酬、報酬",
+  "note": "n.f.｜比 salaire 正式"
+ },
+ {
+  "id": "L59_se_sentir_utile",
+  "lesson": 59,
+  "fr": "se sentir utile",
+  "zh": "覺得自己有用",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_redonner_du_sens_à_son_t",
+  "lesson": 59,
+  "fr": "redonner du sens à son travail",
+  "zh": "讓工作重新有意義",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_J_ai_appris_l_italien_en",
+  "lesson": 59,
+  "fr": "J'ai appris l'italien en étudiant seul.",
+  "zh": "我靠自學學會了義大利文。",
+  "note": "方式｜Comment ? 怎麼學會的"
+ },
+ {
+  "id": "L59_Il_étudie_toujours_en_éc",
+  "lesson": 59,
+  "fr": "Il étudie toujours en écoutant de la musique.",
+  "zh": "他總是一邊聽音樂一邊念書。",
+  "note": "同時｜兩件事一起做"
+ },
+ {
+  "id": "L59_l_auto_formation",
+  "lesson": 59,
+  "fr": "l'auto-formation",
+  "zh": "自學",
+  "note": "n.f.｜也寫 autoformation"
+ },
+ {
+  "id": "L59_un_cours_en_groupe",
+  "lesson": 59,
+  "fr": "un cours en groupe",
+  "zh": "團體課",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L59_un_cours_particulier",
+  "lesson": 59,
+  "fr": "un cours particulier",
+  "zh": "一對一的課",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L59_passer_par_une_école",
+  "lesson": 59,
+  "fr": "passer par une école",
+  "zh": "透過學校（來學）",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_intégrer_une_école",
+  "lesson": 59,
+  "fr": "intégrer une école",
+  "zh": "進一所學校",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_le_format_court",
+  "lesson": 59,
+  "fr": "le format court",
+  "zh": "短影音、短篇",
+  "note": "n.m.｜≠ le format long"
+ },
+ {
+  "id": "L59_le_dispositif_d_accompag",
+  "lesson": 59,
+  "fr": "le dispositif d'accompagnement",
+  "zh": "輔導機制",
+  "note": "n.m.｜"
+ },
+ {
+  "id": "L59_changer_de_secteur_d_act",
+  "lesson": 59,
+  "fr": "changer de secteur d'activité",
+  "zh": "換產業",
+  "note": "loc.v.｜changer de＋名詞"
+ },
+ {
+  "id": "L59_tester_un_nouveau_métier",
+  "lesson": 59,
+  "fr": "tester un nouveau métier",
+  "zh": "試做新工作",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_s_intéresser_à",
+  "lesson": 59,
+  "fr": "s'intéresser à",
+  "zh": "對…感興趣",
+  "note": "v.｜à un nouveau métier"
+ },
+ {
+  "id": "L59_un_humoriste",
+  "lesson": 59,
+  "fr": "un humoriste",
+  "zh": "諧星、搞笑藝人",
+  "note": "n.m.｜une humoriste"
+ },
+ {
+  "id": "L59_avoir_confiance_en_soi",
+  "lesson": 59,
+  "fr": "avoir confiance en soi",
+  "zh": "有自信",
+  "note": "loc.v.｜我：en moi"
+ },
+ {
+  "id": "L59_se_concentrer_sur",
+  "lesson": 59,
+  "fr": "se concentrer sur",
+  "zh": "專心在…",
+  "note": "v.｜"
+ },
+ {
+  "id": "L59_être_motivé",
+  "lesson": 59,
+  "fr": "être motivé",
+  "zh": "有動力、有熱忱",
+  "note": "loc.｜motivée"
+ },
+ {
+  "id": "L59_mémoriser",
+  "lesson": 59,
+  "fr": "mémoriser",
+  "zh": "記住、背下來",
+  "note": "v.｜"
+ },
+ {
+  "id": "L59_avoir_honte_de",
+  "lesson": 59,
+  "fr": "avoir honte de",
+  "zh": "對…感到丟臉",
+  "note": "loc.v.｜honte＝shame"
+ },
+ {
+  "id": "L59_savoir_synthétiser",
+  "lesson": 59,
+  "fr": "savoir synthétiser",
+  "zh": "會抓重點",
+  "note": "loc.v.｜résumer 摘要"
+ },
+ {
+  "id": "L59_le_savoir_être",
+  "lesson": 59,
+  "fr": "le savoir-être",
+  "zh": "待人處事的態度",
+  "note": "n.m.｜＝soft skills"
+ },
+ {
+  "id": "L59_la_résolution_de_problèm",
+  "lesson": 59,
+  "fr": "la résolution de problème",
+  "zh": "解決問題的能力",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L59_gérer_un_projet",
+  "lesson": 59,
+  "fr": "gérer un projet",
+  "zh": "管理專案",
+  "note": "loc.v.｜gérer＝處理、管"
+ },
+ {
+  "id": "L59_l_adaptabilité",
+  "lesson": 59,
+  "fr": "l'adaptabilité",
+  "zh": "適應力",
+  "note": "n.f.｜s'adapter à"
+ },
+ {
+  "id": "L59_maîtriser_ses_émotions",
+  "lesson": 59,
+  "fr": "maîtriser ses émotions",
+  "zh": "控制情緒",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_ancrer_les_connaissances",
+  "lesson": 59,
+  "fr": "ancrer les connaissances",
+  "zh": "把知識記牢",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_booster_l_apprentissage",
+  "lesson": 59,
+  "fr": "booster l'apprentissage",
+  "zh": "讓學習更快更好",
+  "note": "loc.v.｜來自英文 boost"
+ },
+ {
+  "id": "L59_être_expert_en",
+  "lesson": 59,
+  "fr": "être expert en",
+  "zh": "是…的專家",
+  "note": "loc.｜experte；dans son domaine"
+ },
+ {
+  "id": "L59_reprendre_des_études",
+  "lesson": 59,
+  "fr": "reprendre des études",
+  "zh": "重新回去念書",
+  "note": "loc.v.｜"
+ },
+ {
+  "id": "L59_l_université_inter_âges",
+  "lesson": 59,
+  "fr": "l'université inter-âges",
+  "zh": "各年齡都能念的大學",
+  "note": "n.f.｜"
+ },
+ {
+  "id": "L59_l_effet_placebo",
+  "lesson": 59,
+  "fr": "l'effet placebo",
+  "zh": "安慰劑效應",
+  "note": "n.m.｜"
  }
 ];

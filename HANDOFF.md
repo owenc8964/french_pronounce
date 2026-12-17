@@ -250,6 +250,7 @@
 > - 🔎 **11-23 晚第二批模考回報 5 筆（第4套第12、13題，歸檔 `reports_done.json`）：① 計時分兩桶：作答（大字）／看解析（下面小字），交卷「用時」只算作答（`cur.ans`／`cur.rev`，單題模式中途離開會一起存）② tire-t-il 被標成專有名詞 → `tools/exam_morph.py fix <listening|reading>`：倒裝沒拆開的拆成動詞＋-t-il（動詞用 il tire 語序重判，-er 動詞原形補 r），Est-ce 的 Est 改回動詞，-ais 結尾被標第三人稱的照前面 je／tu 改；彈窗加「倒裝問句：tire-t-il＝il tire；-t- 只是好念」。全庫拆 32 處 ③ 他問這題是否在別套出現過：第3、16、19套是同一段；全部 1714 段聽力只有約 1128 段不同（約三分之一重複），做過的套數越多分數越偏高 ④ 解析旁 ⏯ 也只播這一題，播到下一題起點就停；位置不在這題就從這題開頭播 ⑤ 選項看解析時可點兩下查字：`fix` 同時標 `opts_tok`，選項改用 div 顯示（disabled 按鈕收不到點擊），彈窗「這個選項」顯示 opts_zh；在這題／片語不借用（位置對的是原文）。選項缺的 833 個字義由背景助手寫進 `_gloss/gloss_G.json`（抽查 15 筆 OK）。驗證：瀏覽器實測兩個計時、彈窗、⏯ 從別題位置跳回第12題並在 413.4 秒停；查字送出已擋。⚠️ iPad 實機沒點過。⏭ 重複題在題目上標「別套也出現過」：11-24 Owen 說先不用，⛔ 別再主動提**
 > - 🔎 **11-23 處理 Owen 模考回報 4 筆（歸檔 `reports_done.json`）：① 播放鍵改到右側中下方一直排（右撇子；詳解右邊留空不蓋字）② 螢幕關掉／切走的時間不算進計時 ③ 點兩下查字照題目給中文（Owen：「中文意思感覺要照題目給耶」）：彈窗依序顯示「在這題／這句／字典」。資料 `assets/tcf/exam/ctx/<套>.js`，用 `tools/exam_ctx.py prep <套>` 出工作檔 → 寫 `_ctx/<套>.partN.json`（{題號:{字的起始位置:中文}}，人工修正放 part9 會蓋過前面）→ `build <套>` 檢查缺漏與簡體。⭐ 先做第4套聽力（1701 字，三個背景助手分段寫、我抽查 90 字並修 13 個）。⏭ 其他 87 套還沒做（全部約 16 萬字），Owen 試用第4套覺得對味再照他練的順序做、其餘排進週額度。驗證：瀏覽器實測 sers 彈窗、按鈕位置、隱藏 4 秒計時不加、沒有 ctx 檔的套照舊；查字紀錄送出已擋下、沒寫進 log.json；⚠️ iPad 實機沒點過。⭐ 同日再加「片語整塊意思」（Owen：「我通常是要一段片語、看不懂的那種，pas vraiment 兩個字看得懂，串在一起就無法翻譯」）：`_ctx/<套>.phr.json` {題號:[[起,迄,法文,中文]]}，build 會檢查位置；點到片語裡任何字 → 彈窗最上面「📎 這裡：pas vraiment＝其實沒有、不太算」、整塊標亮、可 ☆ 存片語卡（ph:'ctx'）。第4套 214 個片語（背景助手列、抽查 40 個）。先前討論過的「自己標一段即時翻譯」要 API 帳號，Owen 改口說要的是片語，所以沒做**
 > - 🎧 **12-04 更正 TCF 聽力考場流程（Lucas 說的）：到那一題時四個選項就出現在畫面上，不用等題目念完；手冊 p.17 說「播完才問」指的是問句。** 之前 R132 與 TCF 總盤寫「考場不能先看選項」已在兩份研究檔加註修正。模考頁本來就一直顯示選項，不用改。
+> - 📚 **12-17 第59課（B1 p.108 H 轉職圖表・⭐ p.111 gérondif 方式／同時／條件・p.112 學習方法與軟實力・p.113 連連看）筆記四件套＋連動全做（卡 103、題 44、句 15、填表 2、地圖地塊 apprentissage-gerondif、文法點 gerondif／relatifs 加 59）（三之一百二十四）**。⭐ 新東西只有「gérondif＝如果」。
 > - 📚 **12-13 第58課（B1 p.95 K 2050 年的假期・p.103 C 動機信・⭐ p.104 qui／que／dont／où・p.106 Les études・⭐ p.109 Exprimer le but＋J 試做工作）筆記四件套＋連動全做（卡 125、題 65、句 15、填表 2、地圖地塊 etudes-dont、文法點 relatifs／expression-but 加 58）（三之一百二十三）**。新單元 Unité 7 開始。⭐ 新東西只有 dont。
 > - 📚 **12-10 第57課（旅行作文批改・B1 p.90 準備旅行與體驗詞彙・p.92 H 微冒險・p.93 J 更環保的旅行・⭐ p.94 地點介系詞和副詞・p.95 提醒一件事・p.96 交通與旅遊詞彙）筆記四件套＋連動全做（卡 134、題 51、句 15、填表 2、地圖地塊 lieu-micro-aventure、文法點 prepositions 加 57）（三之一百二十二）**。check_notes 全綠。⚠️ 作文裡醫生那句老師給 on pourra／on va pouvoir——前面是 elle nous a dit（過去），照標準書面寫 on pourrait 並標出老師的說法；老師的 en Japon → au Japon。
 > - 📚 **12-07 第56課（第6單元 En route ! B1 p.85 封面・p.86 A 百歲奶奶坐露營車・⭐ p.88 plus-que-parfait 和其他過去時態・⭐ p.89 以「那天」為準的時間詞・p.89 D 從第戎走到伊斯坦堡）筆記四件套＋連動全做（卡 92、題 49、句 15、填表 2、地圖地塊 en-route-pqp、文法點 pluperfect 加 56＋新點 indicateurs-temps、新 topic indicateurs-temps-recit）（三之一百二十一）**。check_notes 全綠。⚠️ 老師當堂說練習 4 的 ils ne m'ont pas écoutée 要拿掉 e、說 une Ehpad——照標準法文（écoutée、un Ehpad）寫並標出。回家作業：寫一段旅行小故事（p.89 Production écrite 3），走「他先寫→我只標錯」流程。
@@ -5274,6 +5275,17 @@ Owen 貼進 2026-09-07 課堂逐字稿＋10 張截圖（`~/Desktop/0907/`，Édi
   3. **#73**（preposition-country）opts 有 12 個、互相重複（au Canada／en France…出現好幾次），看起來是組合題被攤平了，選項畫面會很怪。
   4. #301（「我 180 公分 Je fais 1m80」）topic 標成 question-words，應該是 faire 用法；不影響作答，只影響分類。
 - ⏭ 下一步（可選）：純變位 122 題要不要也補一句（例如「主詞 nous → 字尾 -ons」）——小鎮已經會列變位表，優先度低；`node tools/check_weak_anote.js --all -v` 可以看清單。
+
+#### 三之一百二十四、12-17：第59課筆記
+- **老師**：課本家教（英文＋法文、配課本頁），⛔ 不是 Lucas。
+- **材料**：逐字稿 `assets/_inbox/2026-12-17_class_transcript.txt`（從另一個 session 的對話紀錄用腳本原文取出，不進 git）＋`~/Desktop/1217/` 4 張截圖（p.108、111、112、113）。
+- **french_notes.html lesson-59**（8 unit、check_notes 0／0）：🎁 開場閒聊｜📊 p.108 H｜📐 p.111（錨點 `topic-gerondif-b1`，quiz 的 gerondif 筆記連結改指這裡）｜🧠 p.112｜🔗 p.113 練習 1｜🎙 28 句｜🔊 14 條｜📋。
+- **連動**：chunks +103；questions.js +44（gerondif 14、qui-que 7、metier-travail-vocab 10、vocab-etudes 10、intensite 2、condition-si 1，全部選擇題、沒開新 topic）；S_L59_1–15；table_drill `gerondif-l59`（10）、`apprentissage-l59`（8）；map CURRENT_LESSON＝59；gram_rules gerondif 加第三種用法。gen_town_field_extra 重跑仍 1533。
+- **順手修（跟這堂直接衝突才改）**：第58課筆記和 gram_rules 的「dont 後面不再放 son／sa／ses」講太死，p.113 的 <i>dont ses professeurs lui ont parlé</i> 就是反例 → 改成「不再指同一個東西」；map 關係代名詞地塊刪掉「dont 還沒學」。第58課核對報告的其他條目沒動。
+- **標出來的衝突**：截圖 prennant → prenant、voyagant → voyageant、pourcent → pour cent｜練習 5b 老師標 condition → 我判斷是 simultanéité｜Owen 的 <i>passer l'examen en … tous les jours</i> 老師只改成 révisant，passer 沒改 → 想說「考過」要 réussir｜老師建議不要用 en étudiant → 正確，課本範例就用｜actifs＝有工作的人 → 統計上含求職者｜tous les travails → métiers｜emmener du thé → apporter｜退休 60 歲 → 現在 62 歲以上｜課本 les softs skills、MOOC＝SPOC＝SOOC。
+- **我的判斷**：逐字稿沒標誰講話，糾錯是從上下文推的。暖身題 3、練習 2／3／6、p.108 題 3 的答案是我補的（筆記有標）。「方式」那句 Owen 自己的例句逐字稿找不到，留給他補，⛔ 沒代寫。
+- **驗證**：check_notes、check_town_field_extra 全過；7 個頁面 script 語法 OK；瀏覽器實測用**暫存副本**（ROOM＝TEST、另開 port；沒改 repo 裡的 ROOM，因為 Owen 自己的 server 正在用同一個資料夾）：筆記 74 句和全部法文格都有喇叭、點了有送出法文發音、選擇題作答、兩張填表全對、地圖第 59 課，手機寬度不會撐破。⚠️ 沒親耳聽聲音、iPad 沒試。
+- ⏭ **下次課**：p.112 練習 2、3、6（老師說可以自己做）、p.113 練習 2–5、p.109 J 剩下的、p.108 寫作 6。⚠️ 老師 12/18–1/3 回法國，哪天上課要再跟他約。
 
 #### 三之一百二十三、12-13：第58課筆記
 - **老師**：課本家教，⛔ 不是 Lucas（p.103 動機信的作者剛好叫 Lucas Joncheray，別搞混）。

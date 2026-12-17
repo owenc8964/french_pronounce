@@ -758,7 +758,7 @@ const GRAM_POINTS = [
 
   // ═══ B1（已教的部分）══════════════════════════════════════
   { id:'relatifs', name:'Pronoms relatifs (qui · que · dont · où)', icon:'🔗', zone:'B1', cat:'pronoms',
-    lessons:[16,23,58], topics:['qui-que'], unlocked:true,   // 12-13 第58課 Édito B1 p.104 加入 dont
+    lessons:[16,23,58,59], topics:['qui-que'], unlocked:true,   // 12-17 第59課 p.113 練習； 12-13 第58課 Édito B1 p.104 加入 dont
     rule:{
       title:'關係代名詞 qui / que / dont / où — 看子句裡缺的是主詞、受詞、de 後面那個，還是地方',
       why:'法文早就把拉丁文的「格」（主格/受格字尾）丟光了，唯獨在這裡留了一對活化石：qui 是主格（它自己當子句的主詞），que 是受格（子句另有主詞、它當受詞）。所以選 qui 還是 que 從來不是背搭配，是看你挖掉的那個洞原本是主詞還是受詞——qui 後面直接接動詞（洞在主詞位），que 後面先出現新主詞（洞在受詞位）。où 走的是另一條路：它本來就是疑問詞「哪裡」，被借來補「在那個地方」這個洞，所以先行詞看起來像不像地方不是判準，判準是子句裡缺的到底是哪一格。',
@@ -773,7 +773,7 @@ const GRAM_POINTS = [
         'qui 永不縮寫；que 母音前變 qu\'：le livre qu\'il lit、un foyer qu\'il aime',
         '⭐ 第58課 dont＝de＋名詞：名詞＋de（les enseignants de l\'école → une école dont les enseignants…）或動詞＋de（parler de → une entreprise dont ils m\'ont parlé）',
         '帶 de 的動詞整塊記：avoir besoin de、avoir envie de、avoir peur de、parler de、rêver de、s\'occuper de、être responsable de、entendre parler de → 都用 dont',
-        '⚠️ dont 後面不再放 son／sa／ses（⛔ dont ses enseignants）；陷阱：un master que … rêvent de faire（缺的是 faire 的受詞 → que）',
+        '⚠️ dont 後面不再用 son／sa／ses 指同一個東西（⛔ une école dont ses enseignants）；指別人可以：la formation dont ses professeurs lui ont parlé（第59課，ses＝他的）；陷阱：un master que … rêvent de faire（缺的是 faire 的受詞 → que）',
       ],
       examples:[
         { fr:"L'homme qui parle est mon prof.", zh:'正在說話的那個人是我老師。（qui+動詞）' },
@@ -922,14 +922,18 @@ const GRAM_POINTS = [
       ]}},
 
   { id:'gerondif', name:'Le gérondif', icon:'🌊', zone:'A2', cat:'verbe-mode',
-    lessons:[35], topics:['gerondif'], unlocked:true,   // 09-22（第35課 Édito A2 p.131）從 B2 佔位點就地解鎖；map.html 的 gerondif 地塊靠同一個 id 連著，⛔ 不要改 id
+    lessons:[35,59], topics:['gerondif'], unlocked:true,   // 12-17 第59課 Édito B1 p.111 加「條件」用法；09-22（第35課 Édito A2 p.131）從 B2 佔位點就地解鎖；map.html 的 gerondif 地塊靠同一個 id 連著，⛔ 不要改 id
     rule:{
       title:'副動詞 — en ＋ 動詞-ant，把兩件事黏成一句',
-      why:'中文可以把兩個動作直接串起來（「他一邊工作一邊唱歌」），法文不行——⛔ Il travaille chante 是壞句。要讓第二個動作降級成「附帶說明」，就得換成一個不標人稱的形式，那就是 gérondif。它只回答兩種問題：「同時在做什麼」和「怎麼做到的」。零件一樣是借的：詞幹取 nous 現在式去掉 -ons（跟 imparfait 取詞幹的方式一模一樣），字尾固定 -ant，前面加 en。⭐ 所以第35課兩個文法點是同一個結構——都在借別的時態的零件，不是新系統：conditionnel ＝未來式詞幹＋未完成過去字尾，gérondif ＝ nous 現在式詞幹＋-ant。',
+      why:'中文可以把兩個動作直接串起來（「他一邊工作一邊唱歌」），法文不行——⛔ Il travaille chante 是壞句。要讓第二個動作降級成「附帶說明」，就得換成一個不標人稱的形式，那就是 gérondif。它回答的是「同時在做什麼」「怎麼做到的」，第59課再加一種：「如果……」（條件）。零件一樣是借的：詞幹取 nous 現在式去掉 -ons（跟 imparfait 取詞幹的方式一模一樣），字尾固定 -ant，前面加 en。⭐ 所以第35課兩個文法點是同一個結構——都在借別的時態的零件，不是新系統：conditionnel ＝未來式詞幹＋未完成過去字尾，gérondif ＝ nous 現在式詞幹＋-ant。',
       points:[
         '形成：en ＋（nous 現在式去掉 -ons）＋ -ant：nous regardons → en regardant',
         '用途①：兩個動作同時發生 — Il travaille en chantant.',
         '用途②：做某事的方式，回答「comment ?」 — Elle est venue en courant.',
+        '⭐ 用途③（第59課 B1 p.111）：條件，可以換成 si — En suivant tous les cours, tu pourras passer au niveau supérieur.（＝ Si tu suis tous les cours）',
+        '三種用法會重疊：En discutant avec ma petite-fille, j\'ai découvert… 是「透過聊天」也是「聊天的時候」，不用硬分',
+        'se 動詞的 se 跟著主詞變：elle … en s\'inscrivant／nous … en nous inscrivant',
+        '拼字：prendre → en prenant（一個 n）、voyager → en voyageant（e 留著）、croire → en croyant',
         '不規則只有三個：être → en étant、avoir → en ayant、savoir → en sachant',
         '代名詞夾在 en 和動詞中間：Je fais du jardinage en lui parlant.',
         '⚠️ 取詞幹要先過 nous：boire → nous buvons → en buvant（⛔ 不是 boirant）',
@@ -944,6 +948,8 @@ const GRAM_POINTS = [
         { fr:'Il a vendu son vélo en mettant une annonce sur Leboncoin.', zh:'他靠貼廣告把腳踏車賣掉了。（方式）' },
         { fr:'Je regarde des blogs créatifs en buvant un café.', zh:'我一邊喝咖啡一邊看手作部落格。（boire → nous buvons → buvant）' },
         { fr:'Je fais du jardinage en lui parlant.', zh:'我一邊跟他講話一邊做園藝。（代名詞夾在中間）' },
+        { fr:'En travaillant tous les jours, on y arrive.', zh:'每天努力就做得到。（條件，第59課）' },
+        { fr:"J'ai appris le français en voyageant dans beaucoup de pays francophones.", zh:'我是靠在很多法語國家旅行學會法文的。（方式，第59課）' },
       ]}},
   { id:'pron-avances', name:'Pronoms avancés (y·en·doubles)', icon:'🔗', zone:'B2', cat:'pronoms', lessons:[], topics:[], unlocked:false },
   { id:'connecteurs',  name:'Connecteurs avancés',      icon:'🧵', zone:'B2', cat:'discours',    lessons:[], topics:[], unlocked:false },
