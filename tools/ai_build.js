@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* 💬 給 ChatGPT（或別的 AI）直接讀的純文字頁，全部放在 ai/，總入口 ai/index.html
-   用法：node tools/ai_build.js（pocket_build.js 和 check_notes.js 全綠時都會自動跑，⛔ 不要手改 ai/ 裡的檔）
+   用法：node tools/ai_build.js（pocket_build.js 會自動跑，⛔ 不要手改 ai/ 裡的檔）
    Owen 2026-12-17：「給他一個明確的入口讓他直接讀內容」「每次更新都讓那個入口資訊更完整」「有的內容 且他看了會有幫助的 都可以讓他直接讀或讓我一鍵生成資訊」
    為什麼要這個：網站的頁面要跑程式才有內容，別的 AI 抓到的是空殼；這裡全部寫在 HTML 裡
-   來源：pocket_data.js（口說二三、寫作、單字）、french_notes.html（一課一頁）、codex.js（一章一頁）
+   來源：pocket_data.js（口說二三、寫作、單字）、lucas_notes.md（TCF 老師課堂重點）、codex.js（一章一頁）
    ⛔ 公開頁：不放名字、考題原文、作文全文、練習紀錄。模考頁（mock）的題目不可以放 */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'ai');
@@ -20,8 +20,8 @@ module.exports = function () {
     if (/undefined|\[object/.test(body)) throw new Error(file + ' 有壞掉的內容');
     const f = path.join(OUT, file), old = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
     made.add(file); stat.push([file, body.length]);
-    if (old.includes(`結束碼：${code}<`) && !js) return;   /* 內容沒變就不重寫，更新日期才準 */
-    fs.writeFileSync(f, `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)}</title>\n<!-- 自動產生：node tools/ai_build.js ⛔ 不要手改 -->\n<style>body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.7 -apple-system,system-ui,sans-serif}li{margin:6px 0}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}button{font:inherit;font-size:14px;padding:8px 12px;margin:4px 0;border:1px solid #888;border-radius:8px;background:#fff;color:#111}</style></head><body><main>\n${body}\n<p>更新日期：${day}。全文到這裡結束。結束碼：${code}</p>\n</main>${js || ''}</body></html>\n`);
+    const html = `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)}</title>\n<!-- 自動產生：node tools/ai_build.js ⛔ 不要手改 -->\n<style>body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.7 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}li{margin:6px 0}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}button{font:inherit;font-size:14px;padding:8px 12px;margin:4px 0;border:1px solid #888;border-radius:8px;background:#fff;color:#111}</style></head><body><main>\n${body}\n<p>更新日期：${day}。全文到這裡結束。結束碼：${code}</p>\n</main>${js || ''}</body></html>\n`, nd = x => x.replace(/更新日期：[\d-]+/, '');
+    if (nd(old) !== nd(html)) fs.writeFileSync(f, html);   /* 內容沒變就不重寫，更新日期才準 */
   };
   const ME = ['我是中文母語的法文學習者，正在準備 TCF Canada。請用繁體中文說明，法文句子保持法文。', '一次只練一步，等我回答再往下。'];
   const H = [];
@@ -51,7 +51,7 @@ module.exports = function () {
   const cardLi = (c, pre) => `${pre && c.use ? e(c.use) + '：' : ''}${e(c.z)} ＝ <span lang="fr">${sk(c.fr)}</span>${c.tip ? `<br>提醒：${e(c.tip)}` : ''}`;
   /* 口說二：先方法（中文哪一種 → 開頭 → 換後面），再照狀況列問句 */
   { const S2 = secs.find(x => x.id === 't2'), P = [];
-    P.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '口說第二題是我向你問問題、拿到資訊。你扮演題目裡的那個人（朋友、店員、房東、同事），我來問。', '先給我一個情境，跟我說你是誰、我想知道什麼。情境你自己出，換不同的生活主題。', '我用法文問一句，你用簡單的法文回答一兩句，再等我問下一句。', '我卡住時，先問我「你想問的，中文是什麼」，再提示那一類問句的開頭。真的想不出來，才給整句。', '問句要短、開放，讓你能回答得完整。優先用這一頁的句子，不要一直教我新句子。', '我問錯時，先讓我把話說完，再指出哪裡錯，請我把整句重說一次。', '一輪大約問 8 到 10 句。最後告訴我哪幾句要再練，都用這一頁的句子。', '如果是用語音練，請你念慢一點。'].map(e)) + '<p>記號：方括號 [ ] 是可以換的字，其他照背。</p>');
+    P.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '口說第二題是我向你問問題、拿到資訊。你扮演題目裡的那個人（朋友、店員、房東、同事），我來問。', '先給我一個情境，跟我說你是誰、我想知道什麼。情境你自己出，換不同的生活主題。', '我用法文問一句，你用簡單的法文回答一兩句，再等我問下一句。', '我卡住時，先問我「你想問的，中文是什麼」，再提示那一類問句的開頭。真的想不出來，才給整句。', '問句要短、開放，讓你能回答得完整。優先用這一頁的句子，不要一直教我新句子。', '我問錯時，先讓我把話說完，再指出哪裡錯，請我把整句重說一次。', '一輪問 10 到 12 句，分區塊問：同一塊連續問幾句，再換下一塊。我東問一句西問一句時提醒我。最後告訴我哪幾句要再練，都用這一頁的句子。', '如果是用語音練，請你念慢一點。'].map(e)) + '<p>記號：方括號 [ ] 是可以換的字，其他照背。</p>');
     P.push('<h2>二、怎麼生出一句問句</h2><p>先想中文是哪一種問題，再選開頭，最後只換後面。</p>');
     S2.map.forEach(t => { P.push(`<h3>${e(t.n)}${t.yn ? '（是非題，確認用）' : ''}</h3><p>${e(t.cue)}${t.warn ? '。注意：' + e(t.warn) : ''}</p>` + li(t.frames.map(f => `<b>${e(f.want || '整句直接用')}</b>${f.open ? '，開頭：' + e(f.open) : ''}${f.rule ? '<br>文法：' + e(f.rule) : ''}<br>` + f.rows.map(q => `${e(q.z)} ＝ <span lang="fr">${sk(q.fr)}</span>`).join('<br>')))); });
     P.push('<h2>三、照狀況練：遇到什麼狀況，可以問什麼</h2>');
@@ -68,19 +68,11 @@ module.exports = function () {
   { const V = secs.find(x => x.id === 'v'), P = ['<h2>一、請你怎麼帶我</h2>' + li([...ME, '這些是我練聽力和閱讀時查過的字，只要看到或聽到能認得，不用會寫、不用造句。', '一次出五個字，我說中文意思。答錯的過幾題再出一次。', '可以把幾個字放進一句簡單的法文，讓我猜意思。'].map(e))];
     V.groups.forEach((g, i) => P.push(`<h2>${'二三'[i]}、${e(g.name)}</h2>` + li(g.cards.map(c => `<span lang="fr">${e(c.fr)}</span>${c.lem ? `（原形 ${e(c.lem)}）` : ''} ＝ ${e(c.z || '還沒有中文')}`))));
     page('vocab.html', 'TCF Canada 單字：看到要認得（給 AI 家教讀）', P); }
-  /* 課堂筆記：一課一頁，直接從 french_notes.html 轉，去掉樣式 */
-  const src = fs.readFileSync(path.join(ROOT, 'french_notes.html'), 'utf8'), parts = src.split(/(?=<details class="lesson-group" id="lesson-\d+")/).slice(1), notes = [];
-  const dec = x => x.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-  parts.forEach((x, i) => {
-    const n = +/id="lesson-(\d+)"/.exec(x)[1]; if (i === parts.length - 1) x = x.slice(0, x.lastIndexOf('</details>', x.indexOf('<script') < 0 ? undefined : x.indexOf('<script')));
-    const ti = dec((/<span class="summary-title">([\s\S]*?)<\/span>\s*(?:<\/summary>|<span)/.exec(x) || /<summary>([\s\S]*?)<\/summary>/.exec(x))[1]).replace(/[【】]/g, '');
-    const t = x.replace(/<summary>[\s\S]*?<\/summary>/, '').replace(/<!--[\s\S]*?-->|<(script|style|button|textarea|svg)[\s\S]*?<\/\1>|<(img|input)[^>]*>/g, '')
-      .replace(/<span class="unit-title">([\s\S]*?)<\/span>(?=\s*<\/div>)/g, '<h2>$1</h2>').replace(/<span class="unit-tag">[\s\S]*?<\/span>/g, '')
-      .replace(/<span class="fr">([\s\S]*?)<\/span>\s*<span class="zh">/g, '$1 ＝ <span>')
-      .replace(/<\/div>/g, '<br>').replace(/<(\/?)(h2|h3|p|ul|li|table|tr|th|td|b|strong|br|s)\b[^>]*>|<[^>]+>/g, (m, a, g) => (g ? `<${a}${g}>` : '')).replace(/[ \t]+/g, ' ').replace(/(\s*<br>\s*){2,}/g, '<br>\n').replace(/\n\s*\n+/g, '\n');
-    page(`notes-${n}.html`, `法文課第 ${n} 課筆記（給 AI 家教讀）`, ['<p>這一課的內容：' + e(ti.replace(/&amp;/g, '&')) + '</p><h2>請你怎麼帶我</h2>' + li([...ME, '先問我這一課想複習哪一塊，再考我那一塊，不要從頭重講。', '我答錯時，先問我規則講不講得出來。講得出來，就直接給我五句同結構的短練習；講不出來，再解釋規則。', '題目和例句優先用這一頁的。', '太簡單的我說「會了」就跳過。'].map(e)) + '<h2>筆記內容</h2>', t]);
-    notes.push([`notes-${n}.html`, `第 ${n} 課`, ti]);
-  });
+  /* 課堂筆記只放 TCF 老師（Lucas）的（12-17 Owen：「課堂筆記不用全部喔 只需要Lucas」），⛔ 不要再把 french_notes.html 的家教課放進來 */
+  { const P = ['<h2>請你怎麼帶我</h2>' + li([...ME, '這是我 TCF 老師上課講的重點。我問考試怎麼準備時，照這裡的說法回答。', '改我的作文或口說時，用這裡的檢查項目。', '可以挑一條考我：先問我記得什麼，再讓我用法文做一句。'].map(e))]; let it = [];
+    const out = () => { if (it.length) P.push(li(it.map(e))); it = []; };
+    fs.readFileSync(path.join(__dirname, 'lucas_notes.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach(l => { if (/^- /.test(l)) return it.push(l.slice(2)); out(); if (/^### /.test(l)) P.push(`<h3>${e(l.slice(4))}</h3>`); else if (/^## /.test(l)) P.push(`<h2>${e(l.slice(3))}</h2>`); }); out();
+    page('lucas.html', 'TCF Canada 老師課堂筆記（給 AI 家教讀）', P); }
   /* 文法資料庫：一章一頁 */
   const CX = new Function(fs.readFileSync(path.join(ROOT, 'codex.js'), 'utf8') + ';return CODEX')(), gram = [];
   const ln = x => (typeof x === 'string' ? e(x) : [x.r ? e(x.r) : '', x.fr ? `<span lang="fr">${e(x.fr)}</span>${x.zh ? ' ＝ ' + e(x.zh) : ''}` : ''].filter(Boolean).join('<br>'));
@@ -91,10 +83,10 @@ module.exports = function () {
     gram.push([`grammar-${c.n}.html`, `第 ${c.n} 章　${c.name}`, c.sections.map(q => q.name).join('、')]);
   });
   /* 總入口：AI 讀得到全部網址；人用的話每項有一顆複製鈕 */
-  const main = [['speaking2.html', '口說第二題', '問問題：怎麼生出一句問句、各種狀況可以問什麼'], ['speaking3.html', '口說第三題', '說看法：結構、連接詞、好處和壞處的句子、範文'], ['writing.html', '寫作', '三題的模板、每一步可以填的字、文法和檢查'], ['vocab.html', '單字', '聽力和閱讀查過的字，認得就好']];
+  const main = [['speaking2.html', '口說第二題', '問問題：怎麼生出一句問句、各種狀況可以問什麼'], ['speaking3.html', '口說第三題', '說看法：結構、連接詞、好處和壞處的句子、範文'], ['writing.html', '寫作', '三題的模板、每一步可以填的字、文法和檢查'], ['lucas.html', '老師課堂筆記', 'TCF 老師講的考試重點、文法、寫作和口說方法'], ['vocab.html', '單字', '聽力和閱讀查過的字，認得就好']];
   const row = ([f, n, d]) => `<a href="${f}">${e(n)}</a>：${e(d)}<br>網址：${BASE}${f}<br><button data-f="${f}" data-n="${e(n)}">複製給 ChatGPT</button>`;
   page('index.html', 'TCF Canada 法文練習總入口（給 AI 家教讀）', ['<p>我是中文母語的法文學習者，正在準備 TCF Canada。請先問我今天要練哪一項，再打開那一頁整頁讀完，照那一頁的「請你怎麼帶我」陪我練。打不開就直接說，不要猜內容。</p>',
-    '<h2>考試練習</h2>' + li(main.map(row)), '<h2>文法資料庫</h2>' + li(gram.map(row)), '<h2>課堂筆記，最新的在最上面</h2>' + li(notes.slice().reverse().map(row))],
+    '<h2>考試練習</h2>' + li(main.map(row)), '<h2>文法資料庫</h2>' + li(gram.map(row))],
     `<script>document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var t='請先完整讀這一頁，照裡面「請你怎麼帶我」的方式陪我練「'+b.dataset.n+'」：\\n${BASE}'+b.dataset.f+'\\n\\n讀完先告訴我頁面最後一行的結束碼，確認你整頁都讀到了；讀不到就直接說，不要猜內容。然後開始。';navigator.clipboard.writeText(t).then(function(){b.textContent='複製好了，到 ChatGPT 貼上'},function(){b.textContent='沒有複製成功，再按一次'})})</script>`);
   fs.readdirSync(OUT).filter(f => !made.has(f)).forEach(f => fs.unlinkSync(path.join(OUT, f)));
   stat.sort((a, b) => b[1] - a[1]); console.log(`ai/ 寫好了：${stat.length} 頁，最長 ${stat[0][0]} ${Math.round(stat[0][1] / 1000)}K 字元`);

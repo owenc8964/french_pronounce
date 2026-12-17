@@ -202,6 +202,4 @@ CHECKS.forEach(([name, fn]) => {
 if (problems.length) { console.log('\n【錯誤】'); problems.forEach(p => console.log('  ✗ ' + p)); }
 if (warns.length)    { console.log('\n【提醒】'); warns.forEach(w => console.log('  ⚠ ' + w)); }
 console.log(`\n錯誤 ${problems.length}／提醒 ${warns.length}`);
-/* 全綠就順便更新 ai/（給 ChatGPT 直接讀的純文字頁），記得一起 commit */
-if (!problems.length) require('./ai_build.js')();
 process.exit(problems.length ? 1 : 0);
