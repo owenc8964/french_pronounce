@@ -118,7 +118,25 @@ const secs = [];
   const rest = cards.filter(c => !core.includes(c));
   const topics = W.topics.map(T => ({ t: T.t, n: T.n, s: T.s.map(([i, d]) => { if (!core[i - 1]) throw new Error('題目對到不存在的核心句：' + T.n); return { c: core[i - 1].id, d }; }) }));
   core.forEach(c => { c.on = topics.filter(T => T.s.some(x => x.c === c.id)).map(T => T.n.replace(/（.*）/, '')); if (!c.on.length) throw new Error('核心句沒有配到題目：' + c.fr); });
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tpl: require('./pocket_t3w.js'), check: W.t3check, note: '先背最常用的 ' + core.length + ' 句，熟了其他句子會自己加進來。先看句子，再點一下，看這句用了哪些文法。', groups: [{ id: 'wc', name: '核心句', cards: core }, { id: 'wg', name: '其他句子', cards: rest }, { id: 'ww', name: '第三題：單字和片語', unit: '個', cards: W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st })) }] });
+  /* 📝 三題模板（pocket_tpl.js）：畫面和背誦卡同一份來源。w 的第三格 1＝✏️（Lucas 單字庫和 Excel 都找不到原字）
+     xlsx_all.txt＝Excel 全部文字，換新版 Excel 時重倒一次（python openpyxl 逐格寫出） */
+  const LW = path.join(ROOT, 'assets/tcf/lucas/web'), nm = x => x.toLowerCase().replace(/['’]/g, '’').replace(/(^|[ ’])(mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leurs?)(?= )/g, '$1#').replace(/\s+/g, ' ');
+  const LU = nm(fs.readFileSync(path.join(LW, 'core.txt'), 'utf8') + ' ' + fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8'));
+  const own = w => !LU.includes(nm(w).replace(/^((des|de|une?|l[ea]|les|tous|très|à|on) |[ld]’)+/, ''));
+  const tasks = JSON.parse(JSON.stringify(require('./pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
+  const tgs = tasks.map(T => {
+    Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
+    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tp:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f, tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
+    const sw = (use, z, fr, tip) => cards.push({ id: 'ts:' + T.id + ':' + fr.replace(/[<>‹›]/g, '').slice(0, 60), lv: 1, use: at(use), z, fr, tip: tip || '' });
+    Object.entries(T.blanks).forEach(([k, b]) => { if (b.c) b.w.forEach(w => sw('換後面：' + k, b.z.replace('…', w[1]), elide(b.t.split('…').map(x => x.trim() ? x.replace(/^(\s*)(.*?)(\s*)$/, '$1<$2>$3') : x).join('‹' + w[0] + '›')), w[2] ? '✏️ 這句是補的，不是 Lucas 的原字。' : '')); });
+    (T.angles || []).forEach(a => { const q = a[1], hi = x => x.replace(/^(permet de |permet d’|contribue à )/, '<$&>').replace(' >', '> ');
+      sw('理由 1：' + a[0], '…可以' + q[0][1] + '。因為' + q[2][1] + '。', '‹…› ' + hi(q[0][0]) + '. <En effet>, ' + q[2][0] + '.'); sw('理由 2：' + a[0], '…有助於' + q[1][1] + '，因為' + (q[4] || q[2])[1] + '。', '‹…› ' + hi(q[1][0]) + ', <car> ' + (q[4] || q[2])[0] + '.'); });
+    if (T.id === 't3') W.t3words.forEach(([st, z, fr, tip, src]) => cards.push({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
+    return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', cards };
+  });
+  { const seen = {}; tgs.forEach(g => g.cards.forEach(c => { if (seen[c.id]) throw new Error('背誦卡重複：' + c.id); seen[c.id] = 1; })); }
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '先打開模板照著寫，再背同一批句子：先背每一步的骨架，再背可以換的片語。橘色照背，藍色是要換的。',
+    groups: [...tgs, { id: 'wc', name: '範文句子和文法', cards: core.concat(rest) }] });
 }
 
 /* ── 輸出 ── */

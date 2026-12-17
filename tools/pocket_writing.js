@@ -83,9 +83,9 @@ exports.core = [
   'Certains y voient', 'À mon avis, les avantages', 'Il est essentiel', 'Cette expérience les', 'Si trois ou quatre', 'Face à ces enjeux',
   'Aujourd’hui, l’intelligence',   /* 12-16 加在最後面，⛔ 不要插中間：topics 用第幾句對應 */
 ];
-/* 📝 第三題模板的資料在 pocket_t3w.js（12-17 版） */
+/* 📝 三題模板的資料在 pocket_tpl.js（12-17 版） */
 /* 🔑 單字和片語（12-17 Owen：「你分析出來的重點單字、精準片語，都幫我放進口袋那個寫作」）：從他寫的第一篇第三題整理，卡住或寫得不準的地方。
-   [第幾步, 中文, 法文, 說明, 出處]；出處 L＝Lucas 詞庫／句型表／範文，✏️＝Claude 補的。⛔ 控制在 15 個左右，之後每寫一篇只換掉熟的，不要一直加 */
+   [第幾步, 中文, 法文, 說明, 出處]；出處 L＝Lucas 詞庫／句型表／範文，✏️＝Claude 補的。⛔ 跟 pocket_tpl.js 重複的不放；控制在 15 個左右，之後每寫一篇只換掉熟的，不要一直加 */
 exports.t3words = [
   ['理由', '有助於減少污染', 'contribuer à réduire la pollution', 'contribuer à＋原形動詞。permettre de 用過一次以後，第二次換這個。', 'L'],
   ['理由', '避開塞車', 'éviter les embouteillages', 'un embouteillage，通常用複數。', 'L'],
@@ -95,14 +95,9 @@ exports.t3words = [
   ['理由', '方便的工具', 'un outil pratique', 'pratique＝方便、實用，陰陽性長得一樣。', 'L'],
   ['例子', '我發現他比較有精神', 'J’ai remarqué qu’il est plus dynamique', '說身邊的人的改變用這個。De mon point de vue 是講看法，不是講看到的事。', '✏️'],
   ['例子', '比較少生病', 'tomber malade moins souvent', 'tomber 要跟著人變：il tombe malade moins souvent。', '✏️'],
-  ['壞處', '有風險', 'comporter des risques', 'Cette technologie comporte des risques.（這項科技有風險）', 'L'],
-  ['壞處', '危害健康', 'nuire à la santé', 'nuire à＋名詞。', 'L'],
-  ['建議', '應該保護騎車的人', 'Il est indispensable que les cyclistes soient protégés', '要保護的是人：un cycliste。un véhicule 是車輛，汽車也算。', '✏️'],
   ['建議', '幫助更多人', 'aider davantage de personnes', 'davantage de＋名詞＝plus de，比較正式。', 'L'],
   ['建議', '採取措施減少污染', 'prendre des mesures pour réduire la pollution', '想不到具體建議時很好用：Il faudrait prendre des mesures pour…', 'L'],
-  ['結論', '保護環境', 'protéger l’environnement', '可以接在別的動作後面：de réduire la pollution et de protéger l’environnement。', 'L'],
 ];
-exports.t3check = ['兩段有分開嗎？全篇 120–180 字，老師建議約 170。', '沒有離題，也沒有整句照抄文章？', 'à＋le＝au、à＋les＝aux、de＋le＝du、de＋les＝des 都縮合了嗎？', '名詞的陰陽性確定嗎？形容詞、過去分詞有跟上嗎？', '有一句虛擬式（soit／soient）和一句條件式（il faudrait）嗎？'];
 /* 🧭 看題目想句子（12-15 Owen：「寫這些句子可以運用的題目跟方向，這樣我才更好喚出這些答案」）
    題目只寫一般的方向，⛔ 不放考題原文；方向只給中文，⛔ 不替他編法文。步驟＝[core 第幾句（從 1 算）, 這題可以往哪裡說] */
 exports.topics = [

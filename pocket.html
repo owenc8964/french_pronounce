@@ -103,7 +103,13 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .modes button, .angs button { border-radius: 12px; border: 1.5px solid #243050; background: #10141f; color: #ddd8cc; font: inherit; cursor: pointer; } .modes button { padding: 10px 4px; font-size: .95rem; } .modes small { display: block; font-size: .72rem; color: #8090a0; margin-bottom: 2px; }
 .angs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; } .angs button { padding: 11px 0; font-size: .78rem; } .modes .on, .angs .on { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; }
 .bk { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #18203a; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; } .bk b { grid-column: 1 / -1; font-size: .8rem; color: #8fdc9a; font-weight: 600; } .bk span { font-size: .78rem; color: #a8a49a; line-height: 1.35; } .bk span i { display: block; font-style: normal; font-size: 1rem; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; } .bk .sw, .whole .sw { color: #7cc0ff; font-size: .88em; }
-.whole p { font-size: 1.08rem; line-height: 1.75; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; -webkit-user-select: text; user-select: text; } .whole p + p { margin-top: 12px; }
+.whole p { white-space: pre-line; font-size: 1.08rem; line-height: 1.75; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; -webkit-user-select: text; user-select: text; } .whole p + p { margin-top: 12px; }
+.fx { color: #f0a050; } .lf .fd, .whole .fd { color: #8fdc9a; cursor: pointer; } .tpl .lf .sw { cursor: pointer; } .tip { white-space: pre-line; } .tpl div.star { font-size: .84rem; line-height: 1.6; margin-top: 10px; } .wy { font-size: .84rem; color: #a8c4f0; margin-top: 12px; }
+.slot { margin-top: 8px; border: 1px solid #243050; border-radius: 10px; overflow: hidden; } .sh { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; background: #10141f; border: none; color: #7cc0ff; font: inherit; font-size: .88rem; text-align: left; cursor: pointer; } .sh span { flex: none; } .sh b { font-weight: 400; color: #a8a49a; text-align: right; }
+.sb { padding: 4px 12px 12px; } .pv { padding: 8px 0; font-size: 1.05rem; color: #f0a050; font-family: Georgia, 'Times New Roman', serif; } .pv span { display: block; font: .82rem -apple-system, system-ui, sans-serif; color: #a8a49a; margin-top: 2px; }
+.pk { display: block; width: 100%; text-align: left; min-height: 44px; padding: 8px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid #1f2a44; background: #0d1020; font: inherit; cursor: pointer; } .pk b { display: block; font-weight: 400; font-size: 1.04rem; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; } .pk span { font-size: .82rem; color: #a8a49a; } .pk.on { border-color: #8fdc9a; }
+.sb input { width: 100%; margin-top: 8px; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #f3dc9a; font: 16px Georgia, serif; }
+.modes + .sub-h { margin-top: 12px; }
 .chk { font-size: .92rem; line-height: 1.6; padding: 7px 0; color: #ddd8cc; } .chk + .chk { border-top: 1px dashed #18203a; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
@@ -114,7 +120,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=a9d7a8bb"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
+<script src="pocket_data.js?v=0fe4f09e"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -128,7 +134,7 @@ const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = s => esc(s).replace(/‹(.*?)›/g, '<span class="sw">$1</span>').replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
-const plain = s => String(s).replace(/[‹›<>{}]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
+const plain = s => String(s).replace(/‹[^›]*[\u4e00-\u9fa5][^›]*›/g, ' … ').replace(/[‹›<>{}]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
 const app = document.getElementById('app');
 
 /* ── 進度 ── */
@@ -178,9 +184,7 @@ const touch = id => { const K = known(); K['g:' + id] = { last: Date.now() }; pu
 const NEW = 5;
 function mixPool(S, K) {
   if (!S.flat) return uniq(gs(S, K).flatMap(g => g.cards));
-  const [core, rest] = S.groups.map(g => g.cards);
-  const ready = core.every(c => { const r = K[c.id] || {}; return (r.n || 0) + (r.s || 0) >= 2; });   /* 核心句都熟了才放其他句子；跳過也算，⛔ 不擋後面；自己點開看過的照樣複習 */
-  const all = core.concat(rest.filter(c => ready || K[c.id]));
+  const lv = c => (c.lv == null ? 2 : c.lv), all = [0, 1, 2].flatMap(n => S.groups.flatMap(g => g.cards.filter(c => lv(c) === n)));   /* 先三題骨架 → 再可換的片語 → 最後範文句子 */
   const due = dueCards(all, K), old = due.filter(c => K[c.id]);
   return old.concat(due.filter(c => !K[c.id]).slice(0, NEW));
 }
@@ -207,7 +211,7 @@ function home() {
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.topics ? `<button class="mapbtn" data-act="topics">🧭 看題目想句子</button>` : '') + (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ ${S.flat ? '看' : '背'} ${Math.min(ROUND, due)} ${S.flat ? '句' : '張'}` : '今天這區都背過了'}</button>` +
+    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       (S.flat ? S.groups.map((g, i) => `<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} ${g.unit || '句'}</small></button>`).join('') : '');
     let lastSub = null;
@@ -219,7 +223,7 @@ function home() {
       body += `<button class="grp${n ? '' : ' done'}" data-g="${i}"><span>${esc(g.name)}</span><small>${g.sub === '狀況' && gLast(g, K) ? '最近練過　' : ''}${n ? '還有 ' + n + ' 張' : '都背過了'}</small></button>`;
     });
   }
-  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tpl ? `<button class="mapbtn" data-act="tpl">📝 第三題模板，照著寫</button>` : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">📝 寫作模板，照著寫</button>` : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
 }
 
 /* ── 一輪 ── */
@@ -283,67 +287,82 @@ function mapView() {
       `<div class="cue"><i>3</i>開頭照背，只換<span class="sw">藍色</span>的字</div>` + T.frames.map(fm).join('') : '');
 }
 
-/* ── 🧭 看題目想句子（寫作）：題目 → 方向（先自己想）→ 點開才看到那句 ── */
-function topicView() {
-  window.scrollTo(0, 0);
-  const S = sec(), all = S.groups.flatMap(g => g.cards); let last = '';
-  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🧭 看題目想句子</span></div>` +
-    `<div class="note">點一個題目，照順序看方向，先想想可以用哪一句，再點開看。</div>` +
-    S.topics.map(T => { const h = T.t !== last ? `<div class="sub-h">${esc(T.t)}</div>` : ''; last = T.t;
-      return h + `<details class="blk tp"><summary>${esc(T.n)}</summary>` + T.s.map((x, i) => { const c = all.find(y => y.id === x.c), fr = c.fr.replace(/[{}]/g, '');
-        return `<details class="dir"><summary><i>${i + 1}</i><span>${esc(x.d)}</span></summary><div class="ln"><button class="say" aria-label="聽" data-say="${esc(fr)}">🔊</button><div><div class="lf">${gram(c, true).fr}</div><div class="lz">範文的意思：${esc(c.z)}</div></div></div></details>`; }).join('') + `</details>`; }).join('');
+/* ── 📝 寫作模板（12-17 版，三題共用，資料 tools/pocket_tpl.js）
+   點藍色的字 → 打開那一格 → 點一個片語或自己打 → 句子和最下面整篇一起填好。不計分、沒有要完成的東西。
+   「看題目想句子」12-17 併進來，放在每一題最下面 ── */
+const KW = 'tcfpocket_tpl';
+const TS = () => Object.assign({ t: 't2', m: {}, a: {}, w: {} }, get(KW, {}));
+let OPEN = '';   /* 現在打開的那一格 */
+const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]);
+function tplLine(T, x, st, m) {
+  const a = x.menu ? T.angles[st.a[x.menu]] : null; let f = pickv(x, 'f', m);
+  if (a) { const q = a[m === 'no' ? 2 : 1], cut = s => s.replace(/^(permet|contribue|peut|risque) ?(de |d’|à )?/, '');
+    f = f.replace(/‹(好處|壞處)›/, cut(q[x.menu === 1 ? 0 : 1][0])).replace('‹為什麼›', (x.menu === 1 ? q[2] : q[4] || q[2])[0]).replace('‹改變›', q[3][0]); }
+  return f;
 }
-
-/* ── 📝 第三題模板（12-17 版）：選題型和立場 → 第 4、5 步點方向就有現成句子 → 最下面接成一篇。不計分、沒有要完成的東西 ── */
-const KW = 'tcfpocket_t3w', TPL = () => Object.assign({ m: 'f', a1: -1, a2: -1 }, get(KW, {}));
-/* 這一步現在要顯示的句子：選了方向就把好處／為什麼／改變填進去 */
-function tplLine(x, st) {
-  const A = sec().tpl.angles, a = x.menu ? A[st['a' + x.menu]] : null;
-  if (!a) return x[st.m] || x.f;
-  const q = a[st.m === 'no' ? 2 : 1], t = st.m === 'two' ? '‹A›' : '‹主題›';
-  return x.menu === 1 ? `Tout d’abord, ${t} ${q[0][0]}. En effet, ${q[2][0]}.`
-    : `Ensuite, ${t} ${q[1][0]}, car ${(q[4] || q[2])[0]}. Par exemple, mon ami ‹做這件事› depuis un an et ${q[3][0]}.`;
+const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
+/* 填好的字包成 ‹=名字|法文›；主題是複數（les、des 開頭）時，後面緊接的動詞跟著變 */
+const PL = { suscite: 'suscitent', permet: 'permettent', contribue: 'contribuent', peut: 'peuvent', risque: 'risquent', apporte: 'apportent', présente: 'présentent' };
+function fillLine(T, line, st, m) {
+  const V = k => st.w[T.id + ':' + m + ':' + k] || '';
+  line = line.replace(/‹(主題|A)›( <)([^\s<>]+)/g, (z, k, b, v) => `‹${k}›${b}${/^(les|des) /i.test(V(k)) ? PL[v] || v : v}`);
+  return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z)));
 }
-function tplZh(x, st) {
-  const a = x.menu ? sec().tpl.angles[st['a' + x.menu]] : null; if (!a) return x.z;
-  const q = a[st.m === 'no' ? 2 : 1];
-  return x.menu === 1 ? `首先，…${q[0][1]}。確實，${q[2][1]}。` : `接著，…${q[1][1]}，因為${(q[4] || q[2])[1]}。例如，我朋友…一年了，他${q[3][1]}。`;
-}
+const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 function tplView(stay) {
-  if (!stay) window.scrollTo(0, 0);
-  const S = sec(), T = S.tpl, st = TPL(); let i = 0;
+  if (!stay) { window.scrollTo(0, 0); OPEN = ''; }
+  const S = sec(), st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || 'f' : 'f'; let i = 0;
+  const open = stay ? [...app.querySelectorAll('details[open]')].map(d => d.dataset.d) : [], seen = {};
   const ln = r => `<div class="ln"><button class="say" aria-label="聽" data-say="${esc(r[0])}">🔊</button><div><div class="lf">${esc(r[0])}</div><div class="lz">${esc(r[1])}</div></div></div>`;
-  const PT = [['第一段：整理兩篇文章', '約 50 字（40–60）', '只寫文章說了什麼，不放自己的意見。'], ['第二段：我的看法', '約 120 字（80–120）', '理由佔最多，壞處只寫一點。']];
-  const open = stay ? [...app.querySelectorAll('details[open]')].map(d => d.dataset.k) : [];
-  const det = (k, t, h) => `<details class="more" data-k="${k}"${open.includes(k) ? ' open' : ''}><summary>${t}</summary>${h}</details>`;
-  const step = x => `<div class="blk tpl"><h5><i>${++i}</i>${esc(x.n)}<em>約 ${x.w} 字</em></h5><div class="when">${esc(x.when)}</div>${x.star ? `<small class="star">⭐ ${esc(x.star)}</small>` : ''}` +
-    (x.menu ? `<div class="angs">${T.angles.map((a, k) => `<button class="${st['a' + x.menu] === k ? 'on' : ''}" data-ang="${x.menu}:${k}">${esc(a[0])}</button>`).join('')}</div>` : '') +
-    `<div class="lf">${fmt(tplLine(x, st))}</div><div class="lz">${esc(tplZh(x, st))}</div><div class="rule">${esc(x.tip)}</div>` +
-    (x.bank ? x.bank.map(b => `<div class="bk"><b>${esc(b[0])}</b>${b[1].map(w => `<span><i>${fmt(w[0])}</i>${esc(w[1])}</span>`).join('')}</div>`).join('') : '') +
-    (x.ex ? det('e' + i, '騎車那篇怎麼寫', ln(x.ex)) : '') + det('a' + i, `換著用（${x.alt.length} 句）`, x.alt.map(ln).join('')) + `</div>`;
-  const all = p => T.steps.filter(x => x.p === p).map(x => fmt(tplLine(x, st))).join(' ');
-  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">📝 第三題模板</span></div>` +
-    `<div class="cue">先選這一題是哪一種，下面的句子會跟著換。藍色的字換成你這一題的內容。</div>` +
-    `<div class="modes">${[['f', '一件事好不好', '我支持'], ['no', '一件事好不好', '我反對'], ['two', '兩個選一個', '我選 A']].map(m => `<button class="${st.m === m[0] ? 'on' : ''}" data-mode="${m[0]}"><small>${m[1]}</small>${m[2]}</button>`).join('')}</div>` +
-    PT.map((P, p) => `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div><div class="cue">${P[2]}</div>` + T.steps.filter(x => x.p === p).map(step).join('')).join('') +
-    `<div class="tph"><b>接成一篇</b></div><div class="cue">上面選好的句子都在這裡，照著抄，把藍色的換掉。寫完大約 130–150 字，再加你自己的想法或例子。</div><div class="blk whole"><p>${all(0)}</p><p>${all(1)}</p></div>` +
-    `<div class="tph"><b>寫完檢查</b></div><div class="blk">${S.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>`;
+  const L = x => fillLine(T, tplLine(T, x, st, m), st, m);
+  const blank = k => {
+    const b = T.blanks[k]; if (!b || seen[k]) return ''; seen[k] = 1;
+    const v = st.w[T.id + ':' + m + ':' + k] || '', inList = (b.w || []).some(w => w[0] === v);
+    return `<div class="slot" data-slot="${esc(k)}"><button class="sh" data-b="${esc(k)}"><span>${esc(k)}</span><b>${esc(v || (b.w ? '挑一個' : '自己打'))}</b></button>` + (OPEN === k
+      ? `<div class="sb">` + (b.t ? `<div class="pv">${esc(b.t)}<span>${esc(b.z)}</span></div>` : '') + (b.w || []).map((w, n) => `<button class="pk${w[0] === v ? ' on' : ''}" data-pk="${n}"><b>${esc(w[0])}</b><span>${esc(w[1])}${w[2] ? ' ✏️' : ''}</span></button>`).join('') +
+        `<input data-in="${esc(k)}" lang="fr" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(b.ph ? '例如 ' + b.ph : '自己打法文')}" value="${esc(inList ? '' : v)}"></div>` : '') + `</div>`;
+  };
+  const step = x => {
+    const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), d = T.id + m + x.n;
+    return `<div class="blk tpl"><h5><i>${++i}</i>${esc(x.n)}</h5>` +
+      (x.menu ? `<div class="angs">${T.angles.map((a, k) => `<button class="${st.a[x.menu] === k ? 'on' : ''}" data-ang="${x.menu}:${k}">${esc(a[0])}</button>`).join('')}</div>` : '') +
+      `<div class="lf">${tfmt(L(x))}</div><div class="lz">${esc(pickv(x, 'z', m))}</div>` + ks.map(blank).join('') +
+      (star ? `<div class="star">⭐ 拿分點：${esc(star)}</div>` : '') + (x.tip ? `<div class="rule">${esc(x.tip)}</div>` : '') +
+      (ex || x.ways ? `<details class="more" data-d="${esc(d)}"${open.includes(d) ? ' open' : ''}><summary>${[ex ? '範例' : '', x.ways ? '換個說法' : ''].filter(Boolean).join('、')}</summary>${ex ? ln(ex) : ''}${(x.ways || []).map(w => `<div class="wy">想講「${esc(w[0])}」</div>` + ln([w[1], w[2]])).join('')}</details>` : '') + `</div>`;
+  };
+  const paras = T.parts.map((P, p) => T.steps.filter(x => x.p === p).map(x => L(x) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n')), txt = paras.join(' ').replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : ''));
+  const n = txt.replace(/[<>]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
+  const all = S.groups.flatMap(g => g.cards), tops = S.topics.filter(x => x.t.startsWith(T.topic));
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">📝 寫作模板</span><button data-act="clear">換新題目</button></div>` +
+    `<div class="modes">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.what)}</small>${esc(x.name)}</button>`).join('')}</div>` +
+    (T.modes ? `<div class="sub-h">這一題是哪一種</div><div class="modes">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[2]}</button>`).join('')}</div>` : '') +
+    `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
+    T.parts.map((P, p) => `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + T.steps.filter(x => x.p === p).map(step).join('')).join('') +
+    `<div class="tph"><b>接成一篇</b><span>現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}</span></div><div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>` +
+    `<div class="tph"><b>寫完檢查</b></div><div class="blk">${T.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>` +
+    (tops.length ? `<div class="tph"><b>題目可以往哪裡寫</b></div>` + tops.map(x => `<details class="blk tp" data-d="${esc(x.n)}"${open.includes(x.n) ? ' open' : ''}><summary>${esc(x.n)}</summary>` + x.s.map((q, k) => { const c = all.find(y => y.id === q.c); return `<details class="dir"><summary><i>${k + 1}</i><span>${esc(q.d)}</span></summary>${ln([c.fr.replace(/[{}]/g, ''), '範文的意思：' + c.z])}</details>`; }).join('') + `</details>`).join('') : '');
 }
+const slotTo = k => { const e = [...app.querySelectorAll('.slot')].find(x => x.dataset.slot === k); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+function setW(k, v) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), m = T.modes ? st.m[T.id] || 'f' : 'f', id = T.id + ':' + m + ':' + k; if (v) st.w[id] = v; else delete st.w[id]; put(KW, st); }
+app.addEventListener('change', ev => { const e = ev.target.closest('[data-in]'); if (!e) return; setW(e.dataset.in, e.value.replace(/[<>‹›]/g, '').replace(/'/g, '’').trim()); tplView(1); });
 
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
   const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-  const md = ev.target.closest('[data-mode]'); if (md) { put(KW, Object.assign(TPL(), { m: md.dataset.mode })); return tplView(1); }
-  const an = ev.target.closest('[data-ang]'); if (an) { const [n, k] = an.dataset.ang.split(':'), st = TPL(); st['a' + n] = st['a' + n] === +k ? -1 : +k; put(KW, st); return tplView(1); }
+  const tk = ev.target.closest('[data-task]'); if (tk) { put(KW, Object.assign(TS(), { t: tk.dataset.task })); OPEN = ''; return tplView(1); }
+  const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[st.t] = md.dataset.mode; put(KW, st); OPEN = ''; return tplView(1); }
+  const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
+  const pk = ev.target.closest('[data-pk]'); if (pk) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), w = T.blanks[OPEN].w[+pk.dataset.pk][0]; setW(OPEN, pk.classList.contains('on') ? '' : w); OPEN = ''; return tplView(1); }
+  const sl = ev.target.closest('[data-b]'); if (sl) { const b = sl.dataset.b, hd = sl.classList.contains('sh'); if (![...app.querySelectorAll('.slot')].some(x => x.dataset.slot === b)) return; OPEN = hd && OPEN === b ? '' : b; tplView(1); if (!hd) slotTo(b); return; }
   const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name); }
   const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); const K = known(), P = mixPool(S, K); return start(P, S.em + ' ' + S.name, P, S); }
   if (act === 'tpl') return tplView();
-  if (act === 'topics') return topicView();
+  if (act === 'clear') { const st = TS(); Object.keys(st.w).forEach(k => { if (k.startsWith(st.t + ':')) delete st.w[k]; }); if (st.t === 't3') st.a = {}; put(KW, st); OPEN = ''; return tplView(); }
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
@@ -359,7 +378,7 @@ app.addEventListener('click', ev => {
   }
 });
 
-if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   /* pocket.html?tpl＝直接打開第三題模板 */
+if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   /* pocket.html?tpl＝直接打開寫作模板 */
 })();
 </script>
 <script src="session_timer.js"></script>
