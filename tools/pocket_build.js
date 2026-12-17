@@ -145,7 +145,7 @@ const secs = [];
   const XL = fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8').replace(/’/g, "'");
   const frames = W.frames.map(([use, z, fr, tip]) => { if (!XL.includes(fr.replace(/’/g, "'"))) throw new Error('句型表找不到這句：' + fr); return { id: 'wf:' + fr.slice(0, 40), lv: 2, use, z, fr, tip: tip || '' }; });
   { const seen = {}; tgs.forEach(g => g.cards.forEach(c => { if (seen[c.id]) throw new Error('背誦卡重複：' + c.id); seen[c.id] = 1; })); }
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：先打開模板，換幾格寫一篇，再背骨架。要背的就是下面三組，其他不用背。',
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板換個題目寫寫看。要背的就是下面三組，順序已經排好。',
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 

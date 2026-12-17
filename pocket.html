@@ -122,7 +122,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=22b9e8be"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
+<script src="pocket_data.js?v=07df55e8"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -182,8 +182,8 @@ function gs(S, K) {
   return subs.flatMap(u => S.groups.filter(g => g.sub === u).sort((a, b) => gLast(a, K) - gLast(b, K)));
 }
 const touch = id => { const K = known(); K['g:' + id] = { last: Date.now() }; put(KK, K); };
-/* 寫作（flat）：到期的複習＋最多 5 句新的；不列主題，按一下就開始 */
-const NEW = 5;
+/* 寫作（flat）：到期的複習＋最多 3 張新的；不列主題，按一下就開始 */
+const NEW = 3;   /* 12-17 一輪 3 張新的：寫作一張是一到兩句長句。有空可以再按一輪，不設每日上限 */
 function mixPool(S, K) {
   if (!S.flat) return uniq(gs(S, K).flatMap(g => g.cards));
   const lv = c => (c.lv == null ? 2 : c.lv), all = [0, 1, 2].flatMap(n => S.groups.filter(g => !g.look).flatMap(g => g.cards.filter(c => lv(c) === n)));   /* 先三題骨架 → 再可換的片語 → 最後範文句子 */
@@ -439,7 +439,7 @@ ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒
   const wk = steps.filter(x => (st.hard || {})[T.id + ':' + m + ':' + x.n]).map(x => pickv(x, 'n', m));
   const how = quiz ? voice + `【今天考我背寫作模板】
 - 目標是看到中文就能整句講出來，骨架一個字都不要改，也不要教我別的說法。方括號 [ ] 是要換的。
-- 第一輪，照順序：你說那一步的中文，我說整句法文。對了就直接下一步；錯了只說錯在哪裡，讓我重說一次。我卡住，只給第一個字。
+- 第一輪，照順序：你說那一步的中文，我說整句法文。對了就換一個主題，讓我用同一句再說一次，再下一步；錯了只說錯在哪裡，讓我重說一次。我卡住，只給第一個字。
 - 第二輪，打散順序，再考一次。第一輪卡住的多考一次。
 - 第三輪，換題目：你出一個新的生活化題目，我用同一套骨架，一步一步講出來。題目自己出，每次換不同主題。
 - 第四輪，我從頭到尾講一次，中間不要打斷。講完只挑兩三個最重要的錯，請我重說那幾句。
