@@ -94,12 +94,13 @@ try { out.gitRecent = cp.execFileSync('git', ['log', `--since=${DAYS}.days`, '--
 /* 6. 雲端（各練習頁同步的 clb7_*）：只讀 */
 async function cloud() {
   const src = rd('sync_supabase.js') || '';
-  const ROOM = (src.match(/var ROOM\s*=\s*'([^']+)'/) || [])[1];
-  if (!ROOM) return { error: '讀不到 sync_supabase.js 的設定' };
+  const URL = (src.match(/var URL\s*=\s*'([^']+)'/) || [])[1], KEY = (src.match(/var KEY\s*=\s*'([^']+)'/) || [])[1], ROOM = (src.match(/var ROOM\s*=\s*'([^']+)'/) || [])[1];
+  if (!URL || !KEY || !ROOM) return { error: '讀不到 sync_supabase.js 的設定' };
   if (/TEST/.test(ROOM)) return { error: 'ROOM 現在是測試值（' + ROOM + '），有人在測試中，先別讀' };
   try {
-    const j = JSON.parse(cp.execFileSync('python3', [path.join(__dirname, 'read_progress.py')], { encoding: 'utf8', maxBuffer: 64e6 }));   /* 進度表已上鎖，用本機金鑰唯讀 */
-    if (!j.length) return { error: '雲端沒有資料' };
+    const r = await fetch(`${URL}/rest/v1/clb7_sync?id=eq.${ROOM}&select=payload,updated_at`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    if (!r.ok) return { error: 'HTTP ' + r.status };
+    const j = await r.json(); if (!j.length) return { error: '雲端沒有資料' };
     const P = j[0].payload || {}, keys = {};
     let lastActive = 0; const activeDays = {};
     /* 在每個值裡找時間戳（ts／t／last／date／at…），估「最近一次動到」和「有練的日子」 */

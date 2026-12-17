@@ -559,7 +559,7 @@ if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   
     document.getElementById('lm').textContent = msg || '';
     document.getElementById('lg').onsubmit = async ev => {
       ev.preventDefault(); const em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value, lm = document.getElementById('lm'); lm.textContent = '登入中…';
-      try { const r = await auth('password', { email: em, password: pw }); if (!r.ok) { lm.textContent = r.status === 400 ? '信箱或密碼不對，再試一次' : '現在登不進去，等一下再試'; return; } keep(await r.json(), em); start(); if (window.ClbSync) ClbSync.pull(); }
+      try { const r = await auth('password', { email: em, password: pw }); if (!r.ok) { lm.textContent = r.status === 400 ? '信箱或密碼不對，再試一次' : '現在登不進去，等一下再試'; return; } keep(await r.json(), em); start(); }
       catch (e) { lm.textContent = '沒有網路，連上再試'; }
     };
   }
