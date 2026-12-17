@@ -3,7 +3,7 @@
    用 pocket.html 真正的填字函式組文章，骨架不能改。題目和填的內容都是 Claude 寫的，⛔ 不是考題，也不是 Lucas 的。
    node tools/tpl_topic_test.js（全文）｜ node tools/tpl_topic_test.js sum（只看表）
    改完一定要逐篇讀切不切題，⛔ 不能只看字數過關 */
-const fs = require('fs'), path = require('path'), { tasks } = require('./pocket_tpl.js');
+const fs = require('fs'), path = require('path'), { tasks } = require('../assets/tcf/pocket/src/pocket_tpl.js');
 const h = fs.readFileSync(path.join(__dirname, '../pocket.html'), 'utf8');
 const { tplParas } = new Function(h.slice(h.indexOf('const pickv ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const wcnt ='), h.indexOf('function tplView(')) + ';return { tplParas };')();
 const R = [], D = { 健: 0, 錢: 1, 友: 2, 活: 3, 學: 4, 環: 5 };

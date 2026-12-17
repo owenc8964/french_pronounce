@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════
    📱 手機背誦頁的資料產生程式（2026-12-15，規格 PRD_pocket.md）
-   用法：node tools/pocket_build.js   → 寫出 pocket_data.js、ai/ 純文字頁（ai_build.js）、pocket.html 的網址版本（⭐ 公開、進 git，要一起 commit）
+   用法：node tools/pocket_build.js && python3 tools/upload_pocket_supabase.py
+   🔒 12-18 起內容不進公開 repo（Owen：「口袋的網頁有點太招搖了」「搬成要登入」）：寫到 assets/tcf/pocket/（不進 git），上傳到 Supabase 私人空間 pocket/，登入（通行證）才讀得到。
+   原始資料在 assets/tcf/pocket/src/（pocket_tpl.js、pocket_writing.js、pocket_t3map.js、lucas_notes.md），⛔ 不要搬回 tools/
 
    ⭐ 資料全部跟模考頁同一份來源（Owen 12-15：「都從 mock 找資料就對了」），
      模考頁資料更新後（lucas_mock_build.py、lucas_t2path_build.js、lucas_t3path_build.js、查字按 ☆）重跑一次就同步。
@@ -12,7 +14,7 @@
    不是模考頁來的：寫作的範文句子（pocket_writing.js，Lucas Excel「写作范文」）、qui／que／où／dont、y／en 例句——模考頁沒有，改從 french_notes.html 對應課次撈（上課筆記，不是考題）
    ═══════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'), PK = path.join(ROOT, 'assets/tcf/pocket'), SRC = PK + '/src/';
 const EX = path.join(ROOT, 'assets/tcf/exam');
 const load = (f, name) => { const window = {}; new Function('window', fs.readFileSync(path.join(EX, f), 'utf8'))(window); if (!window[name]) throw new Error(f + ' 沒有 ' + name); return window[name]; };
 
@@ -89,7 +91,7 @@ const secs = [];
   ].map(([z, fr, tip], i) => C('t3x:' + i, z, fr, tip)) });
   groups.push({ id: 't3cut', name: '看情況：分界線', hint: '答「看情況」時，選一條線把兩邊分開', cards: T3P.tpl.cut.map((c, i) => C('t3cut:' + i, c.n + '　' + c.z, c.fr.replace(/…/g, '‹…›'))) });
   /* Lucas 論點：有「完整一篇」的題（t3path 的 full）用那邊補完整的句子和中文。⛔ 那邊的例子是 Claude 編的，不放；例子用 Lucas 範文（essays） */
-  const TM = require('./pocket_t3map.js'), PT = {};
+  const TM = require(SRC + 'pocket_t3map.js'), PT = {};
   T3.items.forEach(it => { const full = (T3P.items.find(x => x.id === it.id) || {}).full || []; it.sides.forEach((s, si) => { const F = full.filter(f => f.s === si); s.pts.forEach((p, pi) => {
     const k = it.id + ':' + si + ':' + pi, f = F[pi]; if (!p.fr || !p.zh) return;
     PT[k] = C('t3l:' + k, TM.zh[k] || (f ? f.z : p.zh), f ? f.fr.replace(/ \/ /g, ' ').replace(/^~/, '') : p.fr);
@@ -115,7 +117,7 @@ const secs = [];
 
 /* ── ✍️ 寫作：一句話＋這句出現的文法（pocket_writing.js）。範文兩句配筆記一句，混成一條，不分主題 ── */
 {
-  const W = require('./pocket_writing.js'), strip = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').trim();
+  const W = require(SRC + 'pocket_writing.js'), strip = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').trim();
   /* 筆記句的中文從 french_notes.html 撈；法文對不上就停（筆記改過要一起改） */
   const NOTES = {}, re = /<li><span class="fr">(.*?)<\/span><span class="zh">(.*?)<\/span>/g, src = fs.readFileSync(path.join(ROOT, 'french_notes.html'), 'utf8'); let m;
   while ((m = re.exec(src))) NOTES[strip(m[1])] = strip(m[2]);
@@ -132,7 +134,7 @@ const secs = [];
   const LW = path.join(ROOT, 'assets/tcf/lucas/web'), nm = x => x.toLowerCase().replace(/['’]/g, '’').replace(/(^|[ ’])(mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leurs?)(?= )/g, '$1#').replace(/\s+/g, ' ');
   const LU = nm(fs.readFileSync(path.join(LW, 'core.txt'), 'utf8') + ' ' + fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8'));
   const own = w => !LU.includes(nm(w).replace(/^((des|de|une?|l[ea]|les|tous|très|à|on) |[ld]’)+/, ''));
-  const tasks = JSON.parse(JSON.stringify(require('./pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
+  const tasks = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
     const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
@@ -156,12 +158,6 @@ const leak = JSON.stringify(secs);
 });
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs })};\n`;
-fs.writeFileSync(path.join(ROOT, 'pocket_data.js'), out);
-/* 資料變了就換網址，手機才不會一直拿存著的舊資料（12-16 Owen：「沒看到模板」） */
-const PH = path.join(ROOT, 'pocket.html'), v = require('crypto').createHash('md5').update(out).digest('hex').slice(0, 8);
-const html = fs.readFileSync(PH, 'utf8'), html2 = html.replace(/pocket_data\.js\?v=\w+/, 'pocket_data.js?v=' + v);
-if (!html2.includes('pocket_data.js?v=' + v)) throw new Error('pocket.html 找不到 pocket_data.js?v=');
-fs.writeFileSync(PH, html2);
-
-require('./ai_build.js')();   /* 💬 給 ChatGPT 讀的純文字頁 ai/ */
-console.log('pocket_data.js 寫好了：' + n + '，' + Math.round(out.length / 1024) + ' KB');
+fs.writeFileSync(path.join(PK, 'data.js'), out);
+require('./ai_build.js')();   /* 💬 給 ChatGPT 的全文，口袋裡一鍵複製 */
+console.log('assets/tcf/pocket/data.js 寫好了（還沒上傳）：' + n + '，' + Math.round(out.length / 1024) + ' KB');

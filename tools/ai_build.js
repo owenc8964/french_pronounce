@@ -6,11 +6,11 @@
    來源：pocket_data.js（口說二三、寫作、單字）、lucas_notes.md（TCF 老師課堂重點）、codex.js（一章一頁）
    ⛔ 公開頁：不放名字、考題原文、作文全文、練習紀錄。模考頁（mock）的題目不可以放 */
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'ai');
+const ROOT = path.join(__dirname, '..'), PK = path.join(ROOT, 'assets/tcf/pocket'), SRC = PK + '/src/', OUT = path.join(PK, 'ai');   /* 🔒 12-18 起不公開：全文放進 ai.json，登入口袋後一鍵複製。⛔ 不要再寫回 repo 的 ai/ */
 module.exports = function () {
   fs.mkdirSync(OUT, { recursive: true });
-  const window = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'pocket_data.js'), 'utf8'))(window);
-  const secs = window.POCKET.secs, made = new Set(), stat = [];
+  const window = {}; new Function('window', fs.readFileSync(path.join(PK, 'data.js'), 'utf8'))(window);
+  const secs = window.POCKET.secs, made = new Set(), stat = [], TXT = {};
   const W = secs.find(x => x.id === 'w'), e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
@@ -20,6 +20,7 @@ module.exports = function () {
     if (/undefined|\[object/.test(body)) throw new Error(file + ' 有壞掉的內容');
     const f = path.join(OUT, file), old = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
     made.add(file); stat.push([file, body.length]);
+    TXT[file] = body.replace(/<\/(li|p|h1|h2|h3|tr)>|<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\n\s*\n+/g, '\n').trim() + '\n結束碼 ' + code;
     const html = `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)}</title>\n<!-- 自動產生：node tools/ai_build.js ⛔ 不要手改 -->\n<style>body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.7 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}li{margin:6px 0}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}button{font:inherit;font-size:14px;padding:8px 12px;margin:4px 0;border:1px solid #888;border-radius:8px;background:#fff;color:#111}</style></head><body><main>\n${body}\n<p>更新日期：${day}。全文到這裡結束。結束碼：${code}</p>\n</main>${js || ''}</body></html>\n`, nd = x => x.replace(/更新日期：[\d-]+/, '');
     if (nd(old) !== nd(html)) fs.writeFileSync(f, html);   /* 內容沒變就不重寫，更新日期才準 */
   };
@@ -44,9 +45,9 @@ module.exports = function () {
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });
-  H.push('<h2>六、我寫作文時卡住過的單字和片語</h2>' + li(require('./pocket_writing.js').t3words.map(w => pair(w[2], w[1]) + '。' + e(w[3]))));
+  H.push('<h2>六、我寫作文時卡住過的單字和片語</h2>' + li(require(SRC + 'pocket_writing.js').t3words.map(w => pair(w[2], w[1]) + '。' + e(w[3]))));
   H.push('<h2>七、可以參考的句子和裡面的文法</h2>' + li(W.groups.find(g => g.id === 'wc').cards.map(c => `${c.use ? e(c.use) + '：' : ''}${pair(c.fr.replace(/[{}]/g, ''), c.z)}<br>文法：` + e((c.fr.match(/\{.*?\}/g) || []).map((x, i) => x.slice(1, -1) + '（' + (c.gr[i][0] === '（同一組）' ? '' : c.gr[i][0] + '，') + c.gr[i][1] + '）').join('；')))));
-  H.push('<h2>八、老師的句型表：模板裡沒用到的</h2>' + li(require('./pocket_writing.js').frames.map(w => `${e(w[0])}：${pair(w[2], w[1])}。${e(w[3])}`)));
+  H.push('<h2>八、老師的句型表：模板裡沒用到的</h2>' + li(require(SRC + 'pocket_writing.js').frames.map(w => `${e(w[0])}：${pair(w[2], w[1])}。${e(w[3])}`)));
   page('writing.html', 'TCF Canada 寫作：三題模板（給 AI 家教讀）', H);
 
   const cardLi = (c, pre) => `${pre && c.use ? e(c.use) + '：' : ''}${e(c.z)} ＝ <span lang="fr">${sk(c.fr)}</span>${c.tip ? `<br>提醒：${e(c.tip)}` : ''}`;
@@ -72,7 +73,7 @@ module.exports = function () {
   /* 課堂筆記只放 TCF 老師（Lucas）的（12-17 Owen：「課堂筆記不用全部喔 只需要Lucas」），⛔ 不要再把 french_notes.html 的家教課放進來 */
   { const P = ['<h2>請你怎麼帶我</h2>' + li([...ME, '這是我 TCF 老師上課講的重點。我問考試怎麼準備時，照這裡的說法回答。', '改我的作文或口說時，用這裡的檢查項目。', '可以挑一條考我：先問我記得什麼，再讓我用法文做一句。'].map(e))]; let it = [];
     const out = () => { if (it.length) P.push(li(it.map(e))); it = []; };
-    fs.readFileSync(path.join(__dirname, 'lucas_notes.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach(l => { if (/^- /.test(l)) return it.push(l.slice(2)); out(); if (/^### /.test(l)) P.push(`<h3>${e(l.slice(4))}</h3>`); else if (/^## /.test(l)) P.push(`<h2>${e(l.slice(3))}</h2>`); }); out();
+    fs.readFileSync(path.join(SRC, 'lucas_notes.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach(l => { if (/^- /.test(l)) return it.push(l.slice(2)); out(); if (/^### /.test(l)) P.push(`<h3>${e(l.slice(4))}</h3>`); else if (/^## /.test(l)) P.push(`<h2>${e(l.slice(3))}</h2>`); }); out();
     page('lucas.html', 'TCF Canada 老師課堂筆記（給 AI 家教讀）', P); }
   /* 文法資料庫：一章一頁 */
   const CX = new Function(fs.readFileSync(path.join(ROOT, 'codex.js'), 'utf8') + ';return CODEX')(), gram = [];
@@ -90,6 +91,7 @@ module.exports = function () {
     '<h2>考試練習</h2>' + li(main.map(row)), '<h2>文法資料庫</h2>' + li(gram.map(row))],
     /* 複製鈕＝把那一頁全文放進剪貼簿（12-17 Owen：「Chatgpt 口說模式沒辦法直接整理網站內容 最好是一鍵複製要給他的prompt」）；先抓好再等人點，手機才准複製 */
     `<script>var P={};document.querySelectorAll('button').forEach(function(b){fetch(b.dataset.f).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){P[b.dataset.f]=new DOMParser().parseFromString(h.slice(h.indexOf('<main>')).replace(/<\\/(li|p|h1|h2|h3)>|<br>/g,'\\n'),'text/html').body.textContent.replace(/\\n\\s*\\n+/g,'\\n').trim()}).catch(function(){})});document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var x=P[b.dataset.f];if(!x){b.textContent='還沒準備好，等一下再按';return}navigator.clipboard.writeText('請照下面的內容陪我練「'+b.dataset.n+'」。需要的內容都在這裡，不用上網。讀完只要回我「準備好了」，等我說開始。\\n\\n'+x).then(function(){b.textContent='複製好了，到 ChatGPT 貼上'},function(){b.textContent='沒有複製成功，再按一次'})})</script>`);
+  fs.writeFileSync(path.join(PK, 'ai.json'), JSON.stringify([...main.map(x => ['考試練習', ...x]), ...gram.map(x => ['文法資料庫', ...x])].map(([g, f, n, d]) => ({ g, n, d, t: TXT[f] }))));
   fs.readdirSync(OUT).filter(f => !made.has(f)).forEach(f => fs.unlinkSync(path.join(OUT, f)));
   stat.sort((a, b) => b[1] - a[1]); console.log(`ai/ 寫好了：${stat.length} 頁，最長 ${stat[0][0]} ${Math.round(stat[0][1] / 1000)}K 字元`);
 };

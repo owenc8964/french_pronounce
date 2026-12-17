@@ -56,3 +56,7 @@ assets/podcast/
 
 # 上課逐字稿（repo 公開，只留本機）
 assets/_inbox/
+
+# 📱 口袋內容（12-18 起登入才看得到）：只在 assets/tcf/pocket/ 和 Supabase 私人空間，⛔ 不要再產生到公開位置
+pocket_data.js
+ai/

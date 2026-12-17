@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080f">
 <link rel="manifest" href="manifest.webmanifest">
-<title>📱 口袋背誦</title>
+<meta name="robots" content="noindex,nofollow">
+<title>口袋</title>
 <!-- ═══════════════════════════════════════════════════════════════
      📱 手機背誦頁（2026-12-15，規格 PRD_pocket.md）
      Owen：「拿手機的時候背誦練習，排版更適合背誦」「都從 mock 找資料就對了」
-     - 內容：pocket_data.js（node tools/pocket_build.js 產生，跟模考頁同一份來源，⛔ 不含考題原文）
+     - 🔒 內容在 Supabase 私人空間 pocket/data.js、pocket/ai.json（12-18 起），登入才讀得到；帳號跟小鎮、考試之塔同一個（tcfvault_session）。
+       更新：node tools/pocket_build.js && python3 tools/upload_pocket_supabase.py。⛔ 內容不要再寫進公開檔案
      - ⭐ 跳過是合法動作（CLAUDE.md 練習頁鐵律）：會了（這張）／⏭ 這組跳過（這輪沒翻的）／今天跳過（整區，不擋別區）
        跳過不算錯、不進複習；只是隔幾天再出，⛔ 不刪
      - 進度：clb7_pocket_known＝{卡片id: {n 會了次數, s 跳過次數, a 再一次次數, act 最後動作, d 日期序號, last 時間戳}}
@@ -119,12 +121,11 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <script src="pwa.js" defer></script>
 </head>
 <body>
-<header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
+<header><h1>📱 口袋</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=07df55e8"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
-(function () {
+window.pocketBoot = function () {
 'use strict';
 const D = window.POCKET;
 /* 每張卡記得自己在哪一組（混著背的時候，卡片上方用灰字標出狀況／組名） */
@@ -214,7 +215,7 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
-      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.flat ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}<a class="quiet" style="text-align:center" href="ai/">文法、老師筆記也能給 ChatGPT</a>` +
+      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.flat ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} ${g.unit || '句'}</small></button>`).join('') : '');
     let lastSub = null;
@@ -465,6 +466,18 @@ ${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '
 ${now}${quiz ? ready : '\n\n先問我題目是什麼。'}`);
 }
 
+/* ── 💬 整頁資料給 ChatGPT（原本公開的 ai/ 頁，12-18 起登入才有）：先抓好再等人按，手機才准複製 ── */
+let AIP = null;
+async function aiView() {
+  window.scrollTo(0, 0);
+  const bar = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">💬 給 ChatGPT 的資料</span></div>`;
+  app.innerHTML = bar + '<div class="rest-box">載入中…</div>';
+  try { AIP = AIP || JSON.parse(await window.pocketRead('ai.json')); }
+  catch (e) { if (app.querySelector('.rest-box')) app.innerHTML = bar + '<div class="rest-box">現在讀不到，連上網路再試</div>'; return; }
+  if (!app.querySelector('.rest-box')) return;   /* 等的時候已經按回去了 */
+  app.innerHTML = bar + `<div class="cue">按一下就複製整頁內容，再貼給 ChatGPT。</div>` + AIP.map((x, i) => (i && AIP[i - 1].g === x.g ? '' : `<div class="sub-h">${esc(x.g)}</div>`) + `<button class="grp" data-ai="${i}"><span>${esc(x.n)}</span><small>複製</small></button>`).join('') + `<button class="quiet" style="margin-top:20px" data-act="out">登出這台裝置</button>`;
+}
+
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
@@ -478,6 +491,7 @@ app.addEventListener('click', ev => {
   const wk = ev.target.closest('[data-wk]'); if (wk) { const st = TS(), T = sec().tasks.find(x => x.id === st.t) || sec().tasks[0], [v, n] = wk.dataset.wk.split(':'), id = T.id + ':' + (T.modes ? st.m[T.id] || T.modes[0][0] : 'f') + ':' + n; st.hard = st.hard || {}; if (+v) st.hard[id] = 1; else delete st.hard[id]; put(KW, st); if (+v) delete REV[n]; return tplView(1); }
   const pk = ev.target.closest('[data-pk]'); if (pk) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), w = T.blanks[OPEN].w[+pk.dataset.pk][0]; setW(OPEN, pk.classList.contains('on') ? '' : w); OPEN = ''; return tplView(1); }
   const sl = ev.target.closest('[data-b]'); if (sl) { const b = sl.dataset.b, hd = sl.classList.contains('sh'); if (![...app.querySelectorAll('.slot')].some(x => x.dataset.slot === b)) return; OPEN = hd && OPEN === b ? '' : b; tplView(1); if (!hd) slotTo(b); return; }
+  const ai = ev.target.closest('[data-ai]'); if (ai) { const x = AIP[+ai.dataset.ai], s = ai.querySelector('small'); navigator.clipboard.writeText(`請照下面的內容陪我練「${x.n}」。需要的內容都在這裡，不用上網。讀完只要告訴我最後的結束碼，再問我要不要開始。\n\n${x.t}`).then(() => { s.textContent = '✅ 複製好了'; }, () => { s.textContent = '沒複製成功，再按一次'; }); return; }
   const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name); }
   const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
   const act = a.dataset.act, c = R && R.q[R.i];
@@ -491,6 +505,8 @@ app.addEventListener('click', ev => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), old); else old();
     return;
   }
+  if (act === 'aip') return aiView();
+  if (act === 'out') return window.pocketOut();
   if (act === 'clear') { const st = TS(); Object.keys(st.w).forEach(k => { if (k.startsWith(st.t + ':')) delete st.w[k]; }); if (st.t === 't3') st.a = {}; put(KW, st); OPEN = ''; return tplView(); }
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
@@ -508,6 +524,57 @@ app.addEventListener('click', ev => {
 });
 
 if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   /* pocket.html?tpl＝直接打開寫作模板 */
+};
+</script>
+<script>
+/* 🔒 登入後才載入內容。登入方式跟 toolbox.js／town.html 一樣；⛔ 讀到的 token 只放 tcfvault_session，不可以用 clb7_ 開頭（會被同步上傳） */
+(function () {
+  'use strict';
+  const V = { url: 'https://hgkqyrglftljxaieberm.supabase.co', key: 'sb_publishable_lPnh46F2Z2wj6qVs5nn56g_RwRpUO8_', ls: 'tcfvault_session' }, CK = 'tcfpocket_cache';
+  const app = document.getElementById('app'), J = { apikey: V.key, 'Content-Type': 'application/json' };
+  const err = (m, c) => Object.assign(new Error(m), { code: c });
+  const sess = () => { try { return JSON.parse(localStorage.getItem(V.ls)); } catch (e) { return null; } };
+  const keep = (j, em) => { localStorage.setItem(V.ls, JSON.stringify({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || em })); return j.access_token; };
+  const auth = (type, body) => fetch(V.url + '/auth/v1/token?grant_type=' + type, { method: 'POST', headers: J, body: JSON.stringify(body) });
+  async function token() {
+    const s = sess(); if (!s) throw err('', 'login');
+    if (Date.now() < (s.expires_at || 0) - 60000) return s.access_token;
+    const r = await auth('refresh_token', { refresh_token: s.refresh_token });
+    if (r.status >= 500 || r.status === 429) throw err('HTTP ' + r.status);
+    if (!r.ok) { const n = sess(); if (n && n.refresh_token !== s.refresh_token) return n.access_token; throw err('', 'login'); }   /* 別的分頁剛換過，就用新的 */
+    return keep(await r.json(), s.email);
+  }
+  async function read(f) {
+    if (!/github\.io$/.test(location.hostname) && !window.POCKET_VAULT) { const r = await fetch('assets/tcf/pocket/' + f, { cache: 'no-store' }).catch(() => null); if (r && r.ok) return r.text(); }   /* 自己的電腦：直接讀本機檔 */
+    const r = await fetch(V.url + '/storage/v1/object/authenticated/TCF/pocket/' + f, { cache: 'no-store', headers: { apikey: V.key, Authorization: 'Bearer ' + await token() } });
+    if (r.status === 401 || r.status === 403) throw err('', 'login');
+    if (!r.ok) throw err('HTTP ' + r.status);
+    return r.text();
+  }
+  window.pocketRead = read;
+  window.pocketOut = () => { localStorage.removeItem(V.ls); localStorage.removeItem(CK); location.reload(); };
+  const run = t => { new Function('window', t)(window); if (!window.POCKET) throw err('內容格式不對'); window.pocketBoot(); };
+  function form(msg) {
+    app.innerHTML = `<form class="note" id="lg"><div class="sb" style="padding:0"><b>請先登入</b><input id="em" type="email" autocomplete="username" placeholder="信箱" required><input id="pw" type="password" autocomplete="current-password" placeholder="密碼" required></div><div class="cue" id="lm" style="margin:10px 0"></div><button class="go" style="margin:0">登入</button></form>`;
+    document.getElementById('lm').textContent = msg || '';
+    document.getElementById('lg').onsubmit = async ev => {
+      ev.preventDefault(); const em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value, lm = document.getElementById('lm'); lm.textContent = '登入中…';
+      try { const r = await auth('password', { email: em, password: pw }); if (!r.ok) { lm.textContent = r.status === 400 ? '信箱或密碼不對，再試一次' : '現在登不進去，等一下再試'; return; } keep(await r.json(), em); start(); }
+      catch (e) { lm.textContent = '沒有網路，連上再試'; }
+    };
+  }
+  async function start() {
+    app.innerHTML = '<div class="rest-box">載入中…</div>';
+    let t;
+    try { t = await read('data.js'); try { localStorage.setItem(CK, t); } catch (e) {} }
+    catch (e) {
+      if (e.code === 'login') return form();
+      t = sess() && localStorage.getItem(CK);   /* 沒網路：用上次留在這台的 */
+      if (!t) { app.innerHTML = '<div class="rest-box">現在讀不到內容</div><button class="go">再試一次</button>'; app.querySelector('.go').onclick = start; return; }
+    }
+    run(t);
+  }
+  start();
 })();
 </script>
 <script src="session_timer.js"></script>
