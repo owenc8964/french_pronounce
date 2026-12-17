@@ -304,24 +304,26 @@ const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
   const W = k => st.w[T.id + ':' + m + ':' + k], a = x.menu ? (x.bad ? T.bad : T.angles)[st.a[x.menu]] : null, A = {};
   Object.entries(T.blanks).forEach(([k, b]) => { if (b.d) A[k] = b.d; });
-  if (a && x.fill) x.fill.forEach((k, i) => { A[k] = a[i + 1][0]; });
-  else if (a) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
+  if (T.pair) A[T.pair.to] = T.pair.map[W(T.pair.from) || A[T.pair.from]];   /* 分界線選一邊，另一邊自動配 */
+  T.steps.forEach(q => { const b = q.fill && (q.bad ? T.bad : T.angles)[st.a[q.menu]]; if (b) q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
+  if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
   if (/^encourager/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
   return pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
 }
+const stepsOf = (T, m) => T.steps.filter(x => !x.only || x.only === m);
 const curT = st => { const a = sec().tasks; return a.find(x => x.id === st.t) || a[0]; };   /* 口說三只有一篇，不動寫作選到哪一題 */
 const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
 /* 填好的字包成 ‹法文\u0001名字›；題目是複數（les、des 開頭）時，動詞跟著變 */
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
-  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent');
+  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent');
   return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z)));
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '')).replace(/[<>⟦⟧]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
-const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = T.steps.filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
+const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
 function tplView(stay) {
@@ -361,12 +363,12 @@ function tplView(stay) {
   const all = S.groups.flatMap(g => g.cards), tops = (S.topics || []).filter(x => x.t.startsWith(T.topic));
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">${T.oral ? '💬 口說三模板' : '📝 寫作模板'}</span><button data-act="clear">換新題目</button></div>` +
     (T.oral ? '' : `<div class="modes">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.what)}</small>${esc(x.name)}</button>`).join('')}</div>`) +
-    (T.modes ? `<div class="sub-h">寫給誰？句子一樣，只差 tu 和 vous</div><div class="modes">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[2]}</button>`).join('')}</div>` : '') +
+    (T.modes ? `<div class="sub-h">${T.modeQ || '寫給誰？句子一樣，只差 tu 和 vous'}</div><div class="modes">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[2]}</button>`).join('')}</div>` : '') +
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
-    T.parts.map((P, p) => `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + T.steps.filter(x => x.p === p).map(step).join('')).join('') +
-    (HIDE ? '' : `<div class="tph"><b>${T.oral ? '從頭講一次' : '接成一篇'}</b><span>${T.oral ? `${n} 字，慢慢講約 ${(Math.round(n / 80 * 2) / 2)} 分鐘` : `現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}`}</span></div>${T.id === 't3' ? `<div class="cue">${paras.map((x, i) => `第${'一二'[i]}段 ${cnt(x)} 字（${['40–60', '80–120'][i]}）`).join('　')}</div>` : ''}<div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>`) +
-    (T.oral ? `<div class="cue">目標 4 分半，時間是照一分鐘 80 字估的。不夠長，就在第一圈多講一個例子。</div><button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，用語音陪我練</button>` : `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，帶我寫這一篇</button>`) + `<button class="mapbtn" data-act="gptq">🧠 複製給 ChatGPT，考我背這一套</button>` +
+    T.parts.map((P, p) => `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + stepsOf(T, m).filter(x => x.p === p).map(step).join('')).join('') +
+    (HIDE ? '' : `<div class="tph"><b>${T.oral ? '從頭講一次' : '接成一篇'}</b><span>${T.oral ? `${n} 字，慢慢講約 ${(Math.round(n / 85 * 2) / 2)} 分鐘` : `現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}`}</span></div>${T.id === 't3' ? `<div class="cue">${paras.map((x, i) => `第${'一二'[i]}段 ${cnt(x)} 字（${['40–60', '80–120'][i]}）`).join('　')}</div>` : ''}<div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>`) +
+    (T.oral ? `<div class="cue">目標 4 分半，時間是照一分鐘 85 字估的。不夠長，就多講一個自己的例子。</div><button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，用語音陪我練</button>` : `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，帶我寫這一篇</button>`) + `<button class="mapbtn" data-act="gptq">🧠 複製給 ChatGPT，考我背這一套</button>` +
     `<div class="tph"><b>${T.oral ? '講完檢查' : '寫完檢查'}</b></div><div class="blk">${T.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>` +
     (tops.length ? `<div class="tph"><b>題目可以往哪裡寫</b></div>` + tops.map(x => `<details class="blk tp" data-d="${esc(x.n)}"${open.includes(x.n) ? ' open' : ''}><summary>${esc(x.n)}</summary>` + x.s.map((q, k) => { const c = all.find(y => y.id === q.c); return `<details class="dir"><summary><i>${k + 1}</i><span>${esc(q.d)}</span></summary>${ln([c.fr.replace(/[{}]/g, ''), '範文的意思：' + c.z])}</details>`; }).join('') + `</details>`).join('') : '');
 }
@@ -404,7 +406,7 @@ function gptText(S, quiz) {
 ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
   }
   if (S.id === 't3') {
-    const T = S.tasks[0], st = TS(), P = tplParas(T, st, 'f').map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
+    const T = S.tasks[0], st = TS(), m = st.m.o3 || 'f', P = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
     const D3 = a => a.map(x => `- ${x[0]}：${x.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n');
     return cl(voice + (quiz ? `【今天考我背口說第三題的模板】
 - 第一輪，照順序：你說那一步的中文，我說整句法文。骨架一個字都不要改。錯了只說錯在哪裡，讓我重說；我卡住，只給第一個字。
@@ -415,18 +417,18 @@ ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
 - 你扮演考官。先問我有沒有題目；沒有的話，你出一個生活化的新題目，用法文慢慢唸，我要用聽的。
 - 照下面的模板一步一步帶我：先問我中文想講什麼，再讓我放進那一步的句子。骨架和順序不要改，方括號 [ ] 才是要換的。
 - 我沒想法時，從「方向」裡給我兩三個挑，不要替我講完。例子要講這個題目的事。
-- 「我的經驗」由我自己說，不要替我編。我沒有經驗，就跳過這一步。
-- 最後讓我從頭到尾講一次，目標 4 分半，中間不要打斷。太短就提醒我在第一圈多講一個例子。
+- 「我的經驗」由我自己說，不要替我編。我只講一句時，追問我時間、地點、跟誰，讓我多講兩三句。我沒有經驗，就跳過這一步。
+- 最後讓我從頭到尾講一次，目標 4 分半，中間不要打斷。太短就提醒我多講一個例子。
 - 講完以後，挑兩三個最重要的錯，請我重說那幾句。再問我一個問題，練習用一句話回答。
 `) + `
-【模板】
-${T.steps.map((x, i) => `${i + 1}. ${x.n}：${fr(x.f)}（${x.z}）`).join('\n')}
+【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」'}】
+${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
 
 【好處的方向：論點／為什麼／例子的結果】
 ${D3(T.angles)}
-
+${m === 'v' ? '' : `
 【壞處的方向：論點／為什麼／例子的結果】
-${D3(T.bad)}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】\n${P}` : ''}${again}${ready}`);
+${D3(T.bad)}`}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】\n${P}` : ''}${again}${ready}`);
   }
   if (S.id === 'v') {
     const q = uniq(hard.concat(order(dueCards(all, K), K))).slice(0, 25);
@@ -486,7 +488,7 @@ app.addEventListener('click', ev => {
   const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const tk = ev.target.closest('[data-task]'); if (tk) { put(KW, Object.assign(TS(), { t: tk.dataset.task })); OPEN = ''; REV = {}; return tplView(1); }
-  const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[st.t] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
+  const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
   const hd = ev.target.closest('[data-hide]'); if (hd) { HIDE = +hd.dataset.hide; REV = {}; OPEN = ''; return tplView(1); }
   const rv = ev.target.closest('[data-rev]'); if (rv) { REV[rv.dataset.rev] = 1; return tplView(1); }

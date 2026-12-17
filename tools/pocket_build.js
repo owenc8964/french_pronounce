@@ -157,7 +157,7 @@ const secs = [];
     const dir = (a, s) => ({ id: 'to:' + s + a[0], lv: 1, use: '口說三　' + (s === '+' ? '好處：' : '壞處：') + a[0], z: a.slice(1).map((q, i) => ['論點', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: (s === '+' ? 'Cela permet de ①, car ②. Par exemple, … peut ③.' : 'Cela peut ①, car ②. Par exemple, … peut ③.') + (a.slice(1).some(q => q[2]) ? '\n✏️ 補的：' + a.slice(1).filter(q => q[2]).map(q => q[0]).join('、') : '') });
     S3.flat = 1; S3.tasks = [O]; S3.groups.forEach(g => { g.look = 1; });
     S3.groups.unshift({ id: 'to', name: '口說三模板', unit: '張', cards }, { id: 'tod', name: '好處和壞處的方向', unit: '張', cards: O.angles.filter(a => !have.has(a[0])).map(a => dir(a, '+')).concat(O.bad.map(a => dir(a, '-'))) });
-    S3.note = '開頭 → 好處兩圈 → 壞處兩圈 → 結尾。一圈就是：論點 → 為什麼 → 例子。第一圈講最久，其他講短一點。\n開頭、解決辦法和六個好處的方向，跟寫作第三題是同一套，背過的不用再背。'; }
+    S3.note = '先聽題目怎麼問：「你覺得呢」就兩邊各講兩點，「為什麼」「喜歡哪個」就選一邊講三點，最後補一點另一面。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
   secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板換個題目寫寫看。要背的就是下面三組，順序已經排好。',
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
