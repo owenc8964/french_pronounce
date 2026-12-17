@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════
    📱 手機背誦頁的資料產生程式（2026-12-15，規格 PRD_pocket.md）
-   用法：node tools/pocket_build.js   → 寫出 pocket_data.js（⭐ 公開、進 git）
+   用法：node tools/pocket_build.js   → 寫出 pocket_data.js、ai/ 純文字頁（ai_build.js）、pocket.html 的網址版本（⭐ 公開、進 git，要一起 commit）
 
    ⭐ 資料全部跟模考頁同一份來源（Owen 12-15：「都從 mock 找資料就對了」），
      模考頁資料更新後（lucas_mock_build.py、lucas_t2path_build.js、lucas_t3path_build.js、查字按 ☆）重跑一次就同步。
@@ -152,4 +152,6 @@ const PH = path.join(ROOT, 'pocket.html'), v = require('crypto').createHash('md5
 const html = fs.readFileSync(PH, 'utf8'), html2 = html.replace(/pocket_data\.js\?v=\w+/, 'pocket_data.js?v=' + v);
 if (!html2.includes('pocket_data.js?v=' + v)) throw new Error('pocket.html 找不到 pocket_data.js?v=');
 fs.writeFileSync(PH, html2);
+
+require('./ai_build.js')();   /* 💬 給 ChatGPT 讀的純文字頁 ai/ */
 console.log('pocket_data.js 寫好了：' + n + '，' + Math.round(out.length / 1024) + ' KB');
