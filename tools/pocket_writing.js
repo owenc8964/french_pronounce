@@ -112,3 +112,19 @@ exports.topics = [
   { t: '第三題：說看法', n: '工作和科技（遠距工作、網路）', s: [[16, '點題：這件事引起許多討論'], [10, '兩邊：有人看到自由，有人強調孤單、分心'], [11, '你的立場：好處大於壞處'], [14, '假設：如果每週在家工作兩天，就可以省下什麼'], [12, '條件：公司或員工要懂得什麼']] },
   { t: '第三題：說看法', n: '環保（塑膠、垃圾、節約）', s: [[16, '點題：這件事引起許多討論'], [10, '兩邊：有人看到方便，有人強調汙染'], [14, '假設：如果大家一起做，就可以改變什麼'], [12, '很重要的是：大家要懂得什麼'], [15, '應該減少什麼、多用什麼']] },
 ];
+/* 📋 Lucas Excel「T3 句型结构参考」裡，三篇模板沒用到的句型（12-17 Owen：「這些你要放進去喔」）。想看再看，不用背。法文一字不改。[用途, 中文, 法文, 說明] */
+exports.frames = [
+  ['因為（放句子開頭）', '因為工作條件變差，很多員工離開了公司。', "Comme les conditions de travail se sont détériorées, de nombreux employés ont quitté l'entreprise.", 'comme 後面直接接句子。'],
+  ['所以', '空氣污染對大眾健康的影響很嚴重，所以採取更嚴格的環保政策非常重要。', "La pollution de l'air a des effets dévastateurs sur la santé publique, ainsi il est crucial d'adopter des politiques environnementales plus strictes.", 'ainsi＝所以，也可以換成 donc。'],
+  ['為了讓（虛擬式）', '我們應該投資教育和職業培訓，讓年輕一代更有準備面對未來的經濟和科技挑戰。', "Nous devons investir dans l'éducation et la formation professionnelle afin que les jeunes générations soient mieux préparées à faire face aux défis économiques et technologiques de demain.", 'afin que 後面用虛擬式 soient。主詞一樣時用 afin de＋原形。'],
+  ['靠著做…', '規律運動，就能保持健康。', 'En faisant du sport régulièrement, on reste en bonne santé.', '模板結論的 en faisant ce choix 是同一個句型。'],
+  ['強調：就是…', '就是科技創新會改變我們生活和工作的方式。', 'C’est l’innovation technologique qui transformerait la manière dont nous vivons et travaillons.', 'C’est… qui，後面直接是動詞。'],
+  ['太…，不能…', '這個問題太嚴重，不能忽視。', 'Le problème serait trop grave pour être ignoré.', 'trop＋形容詞＋pour＋原形。'],
+  ['在…很重要', '科技在教育裡扮演重要角色。', 'La technologie joue un rôle important dans l’éducation.', '整塊記：jouer un rôle important dans。'],
+  ['最好的之一', '環保教育會是讓年輕人有意識的最好方法之一。', 'L’éducation écologique serait l’une des meilleures façons de sensibiliser les jeunes.', 'l’une des meilleures＋複數名詞。陽性用 l’un des meilleurs。'],
+  ['一方面，另一方面', '一方面，住在城市機會比較多；另一方面，那裡的生活常常壓力很大。', 'D’un côté, vivre en ville offre plus d’opportunités ; de l’autre côté, la vie y est souvent stressante.', 'y 代替 en ville。'],
+  ['好處大於壞處（另一種說法）', '人工智慧的好處大於壞處。', "Les bénéfices de l'intelligence artificielle sont supérieurs aux inconvénients", '跟模板的 les avantages l’emportent sur les inconvénients 意思一樣，會一種就好。'],
+  ['對…有影響', '觀光對當地經濟有正面影響。', "Le tourisme a un impact positif sur l'économie locale.", 'avoir un impact sur。'],
+  ['讓人沒辦法…', '塞車讓很多員工沒辦法準時上班。', "Les embouteillages empêchent de nombreux employés d'arriver à l'heure au travail.", 'empêcher 人 de＋原形。'],
+  ['提供…給…', '公司應該提供員工更多培訓機會。', 'Les entreprises devraient offrir davantage de possibilités de formation à leurs employés.', 'offrir 東西 à 人。devraient 是條件式。'],
+];

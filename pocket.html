@@ -122,7 +122,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=7834b674"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
+<script src="pocket_data.js?v=22b9e8be"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -303,7 +303,7 @@ const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
   const W = k => st.w[T.id + ':' + m + ':' + k], a = x.menu ? T.angles[st.a[x.menu]] : null, A = {};
   Object.entries(T.blanks).forEach(([k, b]) => { if (b.d) A[k] = b.d; });
-  if (a) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0], '這樣能夠': a[4][0] });
+  if (a) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
   if (/^encourager/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
   return pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
@@ -313,7 +313,7 @@ const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[a
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
-  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <suscite', '‹題目› <suscitent');
+  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité');
   return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z)));
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
@@ -459,7 +459,7 @@ ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒
 ${steps.map((x, i) => `${i + 1}. ${pickv(x, 'n', m)}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
 
 【每一格可以填的字】
-${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0].replace('§', '[題目]')}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：好處／為什麼／例子的結果／Cela lui permet de 後面】\n` + T.angles.map(a => `〔${a[0]}〕${a.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
+${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0].replace('§', '[題目]')}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：好處／為什麼／例子的結果】\n` + T.angles.map(a => `〔${a[0]}〕${a.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
 
 【${quiz ? '第一輪和第二輪用這篇考我' : '我現在填到這裡'}】
 ${now}${quiz ? ready : '\n\n先問我題目是什麼。'}`);

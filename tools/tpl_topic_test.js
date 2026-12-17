@@ -41,14 +41,21 @@ C('推薦：餐廳', 'f', 'Victor', 'recommander un restaurant', 'au centre-vill
 C('報近況：搬家', 'f', 'Victor', 'donner de mes nouvelles et te parler de mon nouveau quartier', 'tout près du métro', 'à dix minutes de mon travail', 'des espaces verts', 'beaucoup de magasins', 'une bonne occasion de se voir', 'on ne s’est pas vus depuis longtemps');
 C('給資訊：出租公寓', 'v', 'Bonjour Madame', 'donner des informations sur mon appartement', 'au centre-ville', 'disponible dès maintenant', 'une cuisine équipée', 'une connexion Internet', 'un très bon choix', 'le prix est raisonnable');
 C('請人幫忙：搬家', 'f', 'Victor', 'demander un service pour mon déménagement', 'chez moi', 'samedi à dix heures', 'des meubles à porter', 'des cartons à ranger', 'une grande aide pour moi', 'j’ai beaucoup de choses à faire');
+/* Lucas 的得分文法，每篇都要有（12-14 課、Excel「T3 句型结构参考」） */
+const G = {
+  t3: { 條件式: /serait préférable|il faudrait/i, 虛擬式: /il est indispensable que .* soient/, 雖然虛擬式: /bien que .* puisse/i, 過去: /(a|ont) suscité/, 未來: /nous aiderons/, 'en＋-ant': /en faisant/, 不只也: /non seulement .* mais aussi/, 對比: /tandis que/ },
+  t2: { 條件式: /recommanderais/, 虛擬式: /bien que .* soit/i, 過去: /j’ai décidé/, 未完成過去: /j’hésitais/, 未來: /je vais continuer/i, 'en＋-ant': /en sortant/i, 不只也: /non seulement .* mais aussi/, 代詞en: /en vaut/ },
+  t1: { 條件式: /je voudrais.*j’aimerais/s, 虛擬式: /que (tu me répondes|vous me répondiez)/, 雖然虛擬式: /bien que .* soit/i, 未來: /appellerai/, 代詞en: /pour en parler/ },
+};
 const sum = [], out = [], wc = x => x.split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
 R.forEach((r, n) => {
   const T = tasks.find(x => x.id === r.t), st = { a: {}, w: {} }; [...r.a].forEach((c, i) => { st.a[i + 1] = D[c]; });
   Object.entries(r.w).forEach(([k, v]) => { if (!T.blanks[k]) throw new Error(r.zh + ' 沒有這格：' + k); st.w[r.t + ':' + r.m + ':' + k] = v; });
   const P = tplParas(T, st, r.m).map(x => x.replace(/‹(.*?)›/g, (z, v) => { if (!v.includes('\u0001')) throw new Error(r.zh + ' 沒填：' + v); return v.split('\u0001')[0]; }).replace(/[<>]/g, '')), c = P.map(wc), tot = c.reduce((a, b) => a + b);
+  const miss = Object.entries(G[r.t]).filter(([, re]) => !re.test(P.join(' '))).map(([k]) => k);
   const own = Object.entries(r.w).filter(([k, v]) => k !== '朋友的名字' && !(T.blanks[k].w || []).some(w => w[0] === v)).map(([, v]) => v);
   const ok = tot >= T.goal[0] && tot <= T.goal[1] && (r.t !== 't3' || (c[0] >= 40 && c[0] <= 60 && c[1] >= 80 && c[1] <= 120));
-  sum.push([T.name, r.zh, r.t === 't3' ? c.join('＋') + '＝' + tot : tot, ok ? '✅' : '❌', own.length]);
+  sum.push([T.name, r.zh, r.t === 't3' ? c.join('＋') + '＝' + tot : tot, ok ? '✅' : '❌', miss.length ? '❌ 少 ' + miss.join('、') : '✅', own.length]);
   out.push(`### ${n + 1}. ${T.name}｜${r.zh}\n\n${P.join('\n\n')}\n\n${tot} 字。自己打的：${own.join('｜') || '無'}\n`);
 });
-if (process.argv[2] === 'sum') sum.forEach(x => console.log(x.join(' | '))); else console.log(`| 題 | 主題 | 字數 | 合規定 | 自己打幾格 |\n|---|---|---|---|---|\n${sum.map(x => '| ' + x.join(' | ') + ' |').join('\n')}\n\n${out.join('\n')}`);
+if (process.argv[2] === 'sum') sum.forEach(x => console.log(x.join(' | '))); else console.log(`| 題 | 主題 | 字數 | 字數合規定 | 得分文法齊全 | 自己打幾格 |\n|---|---|---|---|---|---|\n${sum.map(x => '| ' + x.join(' | ') + ' |').join('\n')}\n\n${out.join('\n')}`);

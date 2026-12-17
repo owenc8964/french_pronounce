@@ -40,12 +40,13 @@ module.exports = function () {
       H.push(li(rows));
     });
     H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0].replace('§', '…'), w[1]) + (w[2] ? '（補）' : '')).join('；'))));
-    if (T.angles) H.push(`<h3>${e(T.name)}的理由方向</h3><p>每個方向四個片語，順序是：好處、為什麼、例子的結果（peut 後面）、Cela lui permet de 後面。立場寫成一個動作，後面的 cela 都指這個動作，所以只講好處，不用另外背反對的版本。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b>：${a.slice(1).map(q => pair(q[0], q[1])).join('；')}`)));
+    if (T.angles) H.push(`<h3>${e(T.name)}的理由方向</h3><p>每個方向三個片語，順序是：好處、為什麼、例子的結果（peut 後面）。立場寫成一個動作，後面的 cela 都指這個動作，所以只講好處，不用另外背反對的版本。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b>：${a.slice(1).map(q => pair(q[0], q[1])).join('；')}`)));
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });
   H.push('<h2>六、我寫作文時卡住過的單字和片語</h2>' + li(require('./pocket_writing.js').t3words.map(w => pair(w[2], w[1]) + '。' + e(w[3]))));
   H.push('<h2>七、可以參考的句子和裡面的文法</h2>' + li(W.groups.find(g => g.id === 'wc').cards.map(c => `${c.use ? e(c.use) + '：' : ''}${pair(c.fr.replace(/[{}]/g, ''), c.z)}<br>文法：` + e((c.fr.match(/\{.*?\}/g) || []).map((x, i) => x.slice(1, -1) + '（' + (c.gr[i][0] === '（同一組）' ? '' : c.gr[i][0] + '，') + c.gr[i][1] + '）').join('；')))));
+  H.push('<h2>八、老師的句型表：模板裡沒用到的</h2>' + li(require('./pocket_writing.js').frames.map(w => `${e(w[0])}：${pair(w[2], w[1])}。${e(w[3])}`)));
   page('writing.html', 'TCF Canada 寫作：三題模板（給 AI 家教讀）', H);
 
   const cardLi = (c, pre) => `${pre && c.use ? e(c.use) + '：' : ''}${e(c.z)} ＝ <span lang="fr">${sk(c.fr)}</span>${c.tip ? `<br>提醒：${e(c.tip)}` : ''}`;

@@ -137,13 +137,16 @@ const secs = [];
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
     const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
     /* 一個方向一張：四個片語一起背，理由和例子都用它 */
-    (T.angles || []).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子', '這樣能夠'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③. Cela lui permet de ④.' }));
+    (T.angles || []).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', cards };
   });
   const stuck = W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
+  /* 法文一定要跟 Excel「T3 句型结构参考」原句一樣，對不上就停 */
+  const XL = fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8').replace(/’/g, "'");
+  const frames = W.frames.map(([use, z, fr, tip]) => { if (!XL.includes(fr.replace(/’/g, "'"))) throw new Error('句型表找不到這句：' + fr); return { id: 'wf:' + fr.slice(0, 40), lv: 2, use, z, fr, tip: tip || '' }; });
   { const seen = {}; tgs.forEach(g => g.cards.forEach(c => { if (seen[c.id]) throw new Error('背誦卡重複：' + c.id); seen[c.id] = 1; })); }
   secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：先打開模板，換幾格寫一篇，再背骨架。要背的就是下面三組，其他不用背。',
-    groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
+    groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 
 /* ── 輸出 ── */
