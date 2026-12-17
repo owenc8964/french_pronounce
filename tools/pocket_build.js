@@ -135,7 +135,7 @@ const secs = [];
   const tasks = JSON.parse(JSON.stringify(require('./pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
-    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tp:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f, tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
+    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tp:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
     const sw = (use, z, fr, tip) => cards.push({ id: 'ts:' + T.id + ':' + fr.replace(/[<>‹›]/g, '').slice(0, 60), lv: 1, use: at(use), z, fr, tip: tip || '' });
     Object.entries(T.blanks).forEach(([k, b]) => { if (b.c) b.w.forEach(w => sw('換後面：' + k, b.z.replace('…', w[1]), elide(b.t.split('…').map(x => x.trim() ? x.replace(/^(\s*)(.*?)(\s*)$/, '$1<$2>$3') : x).join('‹' + w[0] + '›')), w[2] ? '✏️ 這句是補的，不是 Lucas 的原字。' : '')); });
     (T.angles || []).forEach(a => { const q = a[1], hi = x => x.replace(/^(permet de |permet d’|contribue à )/, '<$&>').replace(' >', '> ');

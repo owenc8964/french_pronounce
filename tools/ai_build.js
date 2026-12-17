@@ -12,7 +12,7 @@ module.exports = function () {
   const window = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'pocket_data.js'), 'utf8'))(window);
   const secs = window.POCKET.secs, made = new Set(), stat = [];
   const W = secs.find(x => x.id === 'w'), e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const sk = x => e(x.replace(/[<>]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
+  const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
   /* 寫一頁：最後一行的結束碼＝ChatGPT 報得出來才算整頁讀完 */
   const page = (file, title, H, js) => {
@@ -40,7 +40,7 @@ module.exports = function () {
       H.push(li(rows));
     });
     H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0], w[1]) + (w[2] ? '（補）' : '')).join('；'))));
-    if (T.angles) H.push(`<h3>${e(T.name)}的 10 個理由方向</h3><p>每個方向有支持和反對兩邊，順序是：理由 1 的說法、理由 2 的說法、為什麼、例子的結果（une personne qui … peut 後面）。最後一項接在 Cela lui permet de（支持）或 Cela l’empêche de（反對）後面。這些句子都是補的。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b><br>支持：${a[1].concat([a[3][0]]).map(q => pair(q[0], q[1])).join('；')}<br>反對：${a[2].concat([a[3][1]]).map(q => pair(q[0], q[1])).join('；')}`)));
+    if (T.angles) H.push(`<h3>${e(T.name)}的 10 個理由方向</h3><p>每個方向有支持和反對兩邊，順序是：理由 1 的說法、理由 2 的說法、為什麼、例子的結果（une personne qui … peut 後面）。倒數第二項接在 Cela lui permet de（支持）或 Cela l’empêche de（反對）後面。再後面那一項接在 chacun a besoin de 後面。這些句子都是補的。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b><br>支持：${a[1].concat([a[3][0], a[4]]).map(q => pair(q[0], q[1])).join('；')}<br>反對：${a[2].concat([a[3][1], a[4]]).map(q => pair(q[0], q[1])).join('；')}`)));
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });
