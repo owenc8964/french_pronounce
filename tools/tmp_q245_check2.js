@@ -1,0 +1,28 @@
+/* Q245 臨時：① 範文／作文覆蓋率 ② 考題檔 5 連字 ③ 中文 12 連字 ④ 連結／轉義／結束碼／欄位完整性。只讀不寫 */
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), rd = f => fs.readFileSync(R + '/' + f, 'utf8');
+const pages = fs.readdirSync(R + '/ai').filter(f => f.endsWith('.html')), txt = {}; pages.forEach(f => txt[f] = rd('ai/' + f));
+const norm = x => x.toLowerCase().replace(/<[^>]+>/g, ' ').replace(/[’']/g, ' ').replace(/[^a-zàâäçéèêëîïôöùûüœæ]+/g, ' ').trim();
+const all = {}; pages.forEach(f => all[f] = ' ' + norm(txt[f]) + ' '); const ALL = Object.values(all).join(' ');
+console.log('== ① 騎車作文（範文版）逐句');
+const es = rd('assets/tcf/lucas/寫作作業_第2課_T3騎車_原稿.md').split('## 範文版')[1].split('\n').slice(1).join(' ').split(/(?<=[.!?])\s+/).filter(Boolean);
+let tot = 0, cov = 0; es.forEach((s, i) => { const w = norm(s).split(' '), n = 4, c = new Array(w.length).fill(0); for (let k = 0; k + n <= w.length; k++) if (all['writing.html'].includes(' ' + w.slice(k, k + n).join(' ') + ' ')) for (let j = 0; j < n; j++) c[k + j] = 1; const h = c.reduce((a, b) => a + b, 0); tot += w.length; cov += h; console.log(i + 1, h + '/' + w.length); });
+console.log('合計', cov + '/' + tot);
+console.log('== 第 1 課兩篇作業 5 連字');
+{ const w = norm(rd('assets/tcf/lucas/寫作作業_第1課_Lucas批改.md')).split(' '); for (let k = 0; k + 5 <= w.length; k++) { const g = ' ' + w.slice(k, k + 5).join(' ') + ' '; pages.forEach(p => all[p].includes(g) && console.log(p, g)); } }
+console.log('== Lucas 範文覆蓋率（xlsx_all 每個長段 >300 字元）');
+rd('assets/tcf/lucas/web/xlsx_all.txt').split('\n').forEach((l, i) => { const s = norm(l).split(' '); if (s.length < 60) return; const c = new Array(s.length).fill(0); for (let k = 0; k + 5 <= s.length; k++) if (ALL.includes(' ' + s.slice(k, k + 5).join(' ') + ' ')) for (let j = 0; j < 5; j++) c[k + j] = 1; const h = c.reduce((a, b) => a + b, 0); if (h / s.length > .3) console.log('行', i + 1, h + '/' + s.length, Math.round(100 * h / s.length) + '%', l.slice(0, 40)); });
+console.log('== ② 考題檔 6 連字');
+['assets/tcf/exam_isle/exam_t2_sits.js', 'assets/tcf/exam_isle/exam_t3_data.js', 'assets/tcf/exam_isle/t2_questions_raw.json', 'assets/tcf/_analyse/TCF_sujets_ecriture.txt', 'assets/tcf/_analyse/TCF_questions_lecture.txt', 'assets/tcf/_analyse/TCF_transcriptions_ecoute.txt', 'assets/tcf/_analyse/g3_toc_questions.json', 'assets/tcf/exam/reading.json', 'assets/tcf/exam/listening.json', 'assets/tcf/pack3/_analyse/T2_situations.json'].forEach(f => { const w = norm(rd(f).replace(/\\n/g, ' ')).split(' '), hit = {}; for (let k = 0; k + 6 <= w.length; k++) { const g = ' ' + w.slice(k, k + 6).join(' ') + ' '; pages.forEach(p => { if (all[p].includes(g)) hit[p + g] = 1; }); } console.log(f, Object.keys(hit).length, Object.keys(hit).slice(0, 14)); });
+console.log('== ③ 中文 12 連字（練習紀錄／考題／作業檔）');
+const zh = x => x.replace(/<[^>]+>/g, '').replace(/[^一-鿿]+/g, ''), ZA = {}; pages.forEach(p => ZA[p] = zh(txt[p]));
+['assets/tcf/exam/reading.json', 'assets/tcf/exam/listening.json', 'assets/tcf/exam_isle/exam_t2_sits.js', 'assets/tcf/exam_isle/exam_t3_data.js', 'assets/tcf/exam/reports.json', 'assets/tcf/exam/reports_done.json', 'assets/tcf/lucas/寫作作業_第1課_Lucas批改.md', 'assets/_inbox/2026-12-02_lucas_TCF_class_transcript.txt', 'assets/_inbox/2026-12-14_lucas_TCF_class_transcript.txt'].forEach(f => { const s = zh(rd(f)), h = new Set(); for (let k = 0; k + 12 <= s.length; k++) { const g = s.slice(k, k + 12); pages.forEach(p => ZA[p].includes(g) && h.add(p + ' ' + g)); } console.log(f, h.size, [...h].slice(0, 6)); });
+console.log('== ④ 結構');
+pages.forEach(p => { const t = txt[p], b = t.split('<main>\n')[1], body = b.slice(0, b.indexOf('\n<p>更新日期')), md = require('crypto').createHash('md5').update(body).digest('hex').slice(0, 6), code = (t.match(/結束碼：(\w+)/) || [])[1];
+  const o = {}; (body.match(/<\/?[a-z0-9]+/g) || []).forEach(x => { const c = x.replace(/[<\/]/g, ''); if (c === 'br') return; o[c] = (o[c] || 0) + (x[1] === '/' ? -1 : 1); });
+  console.log(p, code === md ? '碼對' : '碼錯 ' + md, '未閉合', JSON.stringify(Object.entries(o).filter(e => e[1])), '**', (body.match(/\*\*/g) || []).length, '‹›', /[‹›]/.test(body), '{}', /[{}]/.test(body), 'amp', /&amp;(amp|lt|gt)/.test(body), '空li', (body.match(/<li>\s*<\/li>/g) || []).length, '<空p>', (body.match(/<p>\s*<\/p>/g) || []).length, '老師多空格', (body.match(/ 老師/g) || []).length, 'email/電話', /[\w.]+@[\w.]+|\b09\d{8}\b/.test(body));
+  (body.match(/href="[^"]+"/g) || []).forEach(h => { const f = h.slice(6, -1); if (!pages.includes(f)) console.log('  壞連結', f); }); });
+console.log('== codex 欄位與漏掉的內容');
+const CX = new Function(rd('codex.js') + ';return CODEX')(), K = {}; CX.forEach(c => { Object.keys(c).forEach(k => K['章.' + k] = 1); c.sections.forEach(s => { Object.keys(s).forEach(k => K['節.' + k] = 1); (s.items || []).forEach(t => { Object.keys(t).forEach(k => K['條.' + k] = (K['條.' + k] || 0) + 1); ['pts', 'usage', 'ex', 'more', 'exc'].forEach(q => (t[q] || []).forEach(x => typeof x === 'object' && Object.keys(x).forEach(k => K[q + '.' + k] = (K[q + '.' + k] || 0) + 1))); }); }); }); console.log(K);
+console.log('條目', CX.map(c => c.sections.reduce((a, s) => a + s.items.length, 0)), '合計', CX.reduce((a, c) => a + c.sections.reduce((a, s) => a + s.items.length, 0), 0));
+const w = {}; new Function('window', rd('pocket_data.js'))(w); w.POCKET.secs.forEach(s => console.log(s.id, s.groups.map(g => g.name + ':' + g.cards.length).join(' | ')));
+w.POCKET.secs.forEach(s => s.groups.forEach(g => g.cards.forEach(c => { if (/✏️|補的/.test((c.tip || '') + (c.use || ''))) console.log('補標', s.id, g.name, c.fr.slice(0, 50), '→', (c.tip || '').slice(0, 40)); })));
