@@ -135,18 +135,15 @@ const secs = [];
   const tasks = JSON.parse(JSON.stringify(require('./pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
-    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tp:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
-    const sw = (use, z, fr, tip) => cards.push({ id: 'ts:' + T.id + ':' + fr.replace(/[<>‹›]/g, '').slice(0, 60), lv: 1, use: at(use), z, fr, tip: tip || '' });
-    Object.entries(T.blanks).forEach(([k, b]) => { if (b.c) b.w.forEach(w => sw('換後面：' + k, b.z.replace('…', w[1]), elide(b.t.split('…').map(x => x.trim() ? x.replace(/^(\s*)(.*?)(\s*)$/, '$1<$2>$3') : x).join('‹' + w[0] + '›')), w[2] ? '✏️ 這句是補的，不是 Lucas 的原字。' : '')); });
-    (T.angles || []).forEach(a => { const q = a[1], hi = x => x.replace(/^(permet de |permet d’|contribue à )/, '<$&>').replace(' >', '> ');
-      sw('理由 1：' + a[0], '…可以' + q[0][1] + '。因為' + q[2][1] + '。', '‹…› ' + hi(q[0][0]) + '. <En effet>, ' + q[2][0] + '.'); sw('理由 2：' + a[0], '…有助於' + q[1][1] + '，因為' + (q[4] || q[2])[1] + '。', '‹…› ' + hi(q[1][0]) + ', <car> ' + (q[4] || q[2])[0] + '.');
-      sw('舉例：' + a[0], '例如，一個…的人可以' + q[3][1] + '。這讓他能夠' + a[3][0][1] + '。', '<Par exemple, une personne qui> ‹…› <peut> ' + q[3][0] + '. <Cela lui permet de> ' + a[3][0][0] + '.'); });
-    if (T.id === 't3') W.t3words.forEach(([st, z, fr, tip, src]) => cards.push({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
+    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
+    /* 一個方向一張：四個片語一起背，理由和例子都用它 */
+    (T.angles || []).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子', '這樣能夠'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③. Cela lui permet de ④.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', cards };
   });
+  const stuck = W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
   { const seen = {}; tgs.forEach(g => g.cards.forEach(c => { if (seen[c.id]) throw new Error('背誦卡重複：' + c.id); seen[c.id] = 1; })); }
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '先打開模板照著寫，再背同一批句子：先背每一步的骨架，再背可以換的片語。橘色照背，藍色是要換的。',
-    groups: [...tgs, { id: 'wc', name: '範文句子和文法', cards: core.concat(rest) }] });
+  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：先打開模板，換幾格寫一篇，再背骨架。要背的就是下面三組，其他不用背。',
+    groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 
 /* ── 輸出 ── */

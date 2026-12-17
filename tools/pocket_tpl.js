@@ -1,281 +1,101 @@
-/* 加一種寫法：rows 對應每一步 [骨架, 中文, 拿分點, 步驟名(可省), 提醒(可省)]，null＝跟第一種一樣。範例和換個說法只屬於第一種，所以清掉 */
-const addMode = (T, m, rows) => { if (rows.length !== T.steps.length) throw new Error(T.name + m + ' 步數不對'); rows.forEach((q, i) => { if (!q) return; const x = T.steps[i]; x['f_' + m] = q[0]; x['z_' + m] = q[1]; x['star_' + m] = q[2] || ''; if (q[3]) x['n_' + m] = q[3]; x['tip_' + m] = q[4] || ''; x['ex_' + m] = null; x['ways_' + m] = null; }); };
-/* 📝 口袋「寫作模板」三題共用（2026-12-17 版，前身 pocket_t3w.js）
-   Owen：「把寫作模板搞好 資料明確 然後可以促進我快速填入並精準高分」「有相關資訊也同步到背誦頁」「範例＋樞紐呈現」「把Lucas的單字字彙 可能可以的用上」
-   ⭐ 這份是唯一來源：模板畫面和背誦卡都從這裡產生（pocket_build.js），⛔ 不要另外寫一份卡片。
-   步驟 steps：p 第幾段｜f 骨架句，< >＝樞紐（固定照背，橘色）、‹ ›＝要換的（藍色，名字對到 blanks）｜z 中文｜ex [例句, 中文]｜star 拿分點｜tip｜ways 換個說法 [想講什麼, 法文, 中文]，最多 3 句
-     不同題型用 f_no、z_two… 這種後綴，沒寫就用 f、z
-   blanks：t 樞紐（… 是換掉的地方）｜z 樞紐的中文｜w [法文, 中文]｜c:1＝做成背誦卡（只挑最常用的，⛔ 不要每個都開）｜ph 沒有清單時的輸入提示
-   ✏️ 由 build 自動標：Lucas 的單字庫／Excel 找得到原字就不標，找不到＝Claude 補的
-   ⟦ ⟧＝字數夠才寫的尾巴：第二段超過 120 字，畫面從最後面開始拿掉（12-17 每主題測試：全寫的話 12 篇有 9 篇超過）
-   ⛔ 步驟順序和骨架句不要一直換（memory：熟模板階段） */
-/* 方向：[名字, 支持, 反對]，每邊＝[第 4 步的說法, 第 5 步的說法, 為什麼, 例子裡的結果]，再加（可省）第 5 步專用的為什麼，各是 [法文, 中文]。片語優先用 Lucas 詞庫和口說三範疇句，句子是 Claude 組的（✏️）
-   最後一格＝例子第二句：[Cela lui permet de …（支持）, Cela l’empêche de …（反對）]
-   ⭐ 舉例公式（12-17 Owen：「連舉例都是很固定的呈現」）：Par exemple, une personne qui … peut …. Cela lui permet de ….  第一句＝Lucas 範文句型，第二句 Claude 配的。都接原形動詞、lui／l’ 不分男女，⛔ 片語裡不要放要配合陰陽性的形容詞 */
-const angles = [
-  ['健康心情', [['permet de réduire le stress', '減輕壓力'], ['contribue à améliorer la santé', '改善健康'], ['quand on est moins stressé, on dort mieux', '壓力比較小，就睡得比較好'], ['être plus dynamique', '更有精神'], ['on se sent mieux au quotidien', '每天都覺得比較舒服']],
-            [['peut nuire à la santé', '傷害健康'], ['risque de provoquer du stress', '造成壓力'], ['beaucoup de gens sont déjà fatigués', '很多人已經很累了'], ['mal dormir', '睡不好'], ['on a besoin de temps pour se détendre', '人需要時間放鬆']], [['rester en bonne santé', '保持健康'], ['se concentrer', '專心']]],
-  ['時間', [['permet de gagner du temps', '省時間'], ['contribue à faciliter la vie quotidienne', '讓日常生活更方便'], ['beaucoup de gens sont très occupés pendant la semaine', '很多人平日都很忙'], ['terminer ses tâches plus vite', '更快把事情做完']],
-          [['peut prendre beaucoup de temps', '花很多時間'], ['risque de compliquer la vie quotidienne', '讓日常生活變麻煩'], ['les gens qui travaillent ont peu de temps libre', '上班的人空閒時間很少'], ['perdre plusieurs heures par semaine', '一週浪費好幾個小時']], [['passer plus de temps avec sa famille', '多花時間陪家人'], ['passer du temps avec sa famille', '花時間陪家人']]],
-  ['錢', [['permet d’économiser de l’argent', '省錢'], ['contribue à réduire les dépenses', '減少開銷'], ['la vie coûte de plus en plus cher', '生活費越來越貴'], ['dépenser moins d’argent', '少花一點錢']],
-        [['peut coûter cher', '很花錢'], ['risque d’augmenter les dépenses', '增加開銷'], ['tout le monde n’a pas les moyens de payer', '不是每個人都付得起'], ['dépenser trop d’argent', '花太多錢']], [['réaliser ses projets', '完成自己的計畫'], ['réaliser ses projets', '完成自己的計畫']]],
-  ['家人朋友', [['permet de mieux communiquer avec les autres', '跟別人溝通得更好'], ['contribue à renforcer les liens avec les autres', '加深跟別人的關係'], ['on parle davantage ensemble', '大家更常聊天'], ['partager de bons moments avec les autres', '跟別人一起度過愉快的時光'], ['on passe plus de temps ensemble', '相處的時間變多']],
-            [['peut créer des conflits', '造成衝突'], ['risque de nous éloigner de nos proches', '讓我們跟身邊的人疏遠'], ['tout le monde n’a pas les mêmes habitudes', '每個人的習慣不一樣'], ['avoir des conflits avec ses proches', '跟身邊的人起衝突'], ['on passe moins de temps ensemble', '相處的時間變少']], [['garder de bonnes relations', '維持好的關係'], ['garder de bonnes relations', '維持好關係']]],
-  ['自由安全', [['permet d’être plus libre', '更自由'], ['contribue à rendre les gens plus autonomes', '讓人更獨立'], ['on peut s’organiser comme on le souhaite', '可以照自己的意思安排'], ['se débrouiller sans aide', '不靠別人也能處理事情'], ['on n’a pas toujours besoin d’aide', '不用每次都靠別人幫忙']],
-            [['peut comporter des risques', '有風險'], ['risque de provoquer des accidents', '造成意外'], ['tout le monde ne respecte pas les règles', '不是每個人都守規則'], ['avoir un accident', '發生意外']], [['prendre ses propres décisions', '自己做決定'], ['vivre en sécurité', '安全地生活']]],
-  ['學新東西', [['permet d’apprendre de nouvelles choses', '學到新東西'], ['contribue à améliorer la concentration', '更專心'], ['on découvre des choses qu’on ne connaissait pas', '會發現以前不知道的事'], ['faire des progrès', '進步'], ['on fait une seule chose à la fois', '一次只做一件事']],
-            [['peut nuire à la concentration', '影響專心'], ['risque de distraire les élèves', '讓學生分心'], ['il est difficile de faire deux choses en même temps', '很難同時做兩件事'], ['avoir du mal à se concentrer', '很難專心']], [['réussir ses projets', '實現自己的計畫'], ['faire des progrès', '進步']]],
-  ['工作能力', [['permet de perfectionner ses compétences', '精進能力'], ['contribue à améliorer la productivité', '提升工作效率'], ['on apprend beaucoup en pratiquant', '做中學可以學到很多'], ['faire moins d’erreurs', '少犯一點錯'], ['une personne motivée travaille mieux', '有動力的人工作得更好']],
-            [['peut compliquer le travail en équipe', '讓團隊合作變難'], ['risque de réduire la productivité', '降低工作效率'], ['tout le monde travaille de façon différente', '每個人做事的方式不一樣'], ['faire plus d’erreurs', '犯更多錯'], ['les employés ont déjà beaucoup de travail', '員工的工作已經很多']], [['travailler plus efficacement', '工作更有效率'], ['finir son travail à temps', '準時做完工作']]],
-  ['生活品質', [['permet de rendre le quotidien plus agréable', '讓每天過得更舒服'], ['contribue à améliorer la qualité de vie', '改善生活品質'], ['un petit changement peut faire une grande différence', '小改變也能有大差別'], ['profiter davantage de son temps libre', '更能享受空閒時間'], ['on profite mieux de la vie', '更能享受生活']],
-            [['peut déranger les autres', '打擾別人'], ['risque de poser des problèmes au quotidien', '造成日常的麻煩'], ['cela ne convient pas à tout le monde', '這不適合每個人'], ['avoir des problèmes avec ses voisins', '跟鄰居有問題']], [['se sentir mieux au quotidien', '每天過得更舒服'], ['se détendre', '放鬆']]],
-  ['環境', [['permet de protéger l’environnement', '保護環境'], ['contribue à diminuer la pollution', '減少污染'], ['la pollution est un problème de plus en plus grave', '污染問題越來越嚴重'], ['avoir un mode de vie plus écologique', '過更環保的生活']],
-          [['peut augmenter la quantité de déchets', '增加垃圾量'], ['risque de polluer la nature', '污染大自然'], ['beaucoup de déchets ne sont pas recyclés', '很多垃圾沒有回收'], ['jeter plus de choses', '丟更多東西']], [['protéger la nature', '保護大自然'], ['réduire ses déchets', '減少垃圾']]],
-  ['公平尊重', [['permet de donner les mêmes chances à tous', '給每個人一樣的機會'], ['contribue à créer une société plus juste', '建立更公平的社會'], ['tout le monde n’a pas les mêmes moyens', '每個人的經濟能力不一樣'], ['profiter des mêmes services que les autres', '跟別人享有一樣的服務']],
-            [['peut être injuste pour certaines personnes', '對某些人不公平'], ['risque de créer des inégalités', '造成不平等'], ['tout le monde n’a pas les mêmes chances', '不是每個人都有一樣的機會'], ['avoir plus de difficultés', '遇到更多困難']], [['trouver sa place dans la société', '在社會上找到自己的位置'], ['profiter des mêmes avantages que les autres', '跟別人享有一樣的好處']]],
-];
+/* 📝 口袋「寫作模板」三題共用（2026-12-17 第三版：每題只有一篇）
+   Owen：「收斂成越少越好 然後用少量的調整 去涵蓋各種題目」「盡量不要有太多變化型的 甚至不要有太多分支」「寫出來的答案又要到位 且能高分」
+   ⭐⭐ 規則：一題一篇。遇到套不進去的題目，先想「換哪一格」，⛔ 不要再加一種寫法（前一版加到 13 種、72 句，他說很吃力）。
+     - 第三題沒有贊成／反對／二選一：立場寫成一個動作（贊成＝encourager、反對＝limiter、二選一＝choisir），之後的 cela 都指這個動作，所以永遠只講好處
+     - 第一題只有 tu／vous 的差別，句子一樣
+     - 能固定的就固定，不要做成一格
+   ⭐ 這份是唯一來源：模板畫面、背誦卡、給 ChatGPT 的指令都從這裡產生（pocket_build.js）。改完跑 tools/tpl_topic_test.js 逐篇讀。
+   steps：p 第幾段｜f 骨架，< >＝照背（橘）、‹ ›＝要換的（藍，名字對到 blanks）｜z 中文｜ex [例句, 中文]｜star 拿分點｜tip｜ways 換個說法 [想講什麼, 法文, 中文]；f_v、z_v＝用 vous 時
+     ⟦ ⟧＝字數夠才寫：第二段超過 120 字，畫面從最後面開始拿掉
+   blanks：t 樞紐｜z 中文｜w [法文, 中文]｜ph 沒有清單時的提示｜d 沒挑時先填這個。w 裡的 § ＝「題目」那格的字
+   ✏️ 由 build 自動標：Lucas 的單字庫／Excel 找得到原字就不標，找不到＝Claude 補的 */
 
-const t2 = { id: 't2', name: '第二題', what: '分享經歷', goal: [120, 150], modes: [['f', '上課、工作', '學到東西'], ['ev', '活動、旅行', '玩得開心'], ['bad', '不愉快', '不推薦']], topic: '第二題',
-  parts: [['開頭：為什麼參加', '約 45 字', '骨架來自 Lucas 的鋼琴課範文。全篇講過去的事。'], ['中間：喜歡什麼、學到什麼', '約 50 字', '這一段最重要，寫具體的人和事。'], ['結尾：推薦和以後', '約 40 字', '']],
+/* 理由方向：[名字, 好處, 為什麼（理由 2 用；理由 1 的為什麼自己寫，才會切題）, 例子的結果, 這樣能夠]，都接原形動詞，⛔ 不要放要配合陰陽性的形容詞。
+   題庫 41 題算過，這 6 個可以讓 39 題左右湊到兩個理由（立場可以自己選） */
+const angles = [
+  ['健康', ['améliorer la santé', '改善健康'], ['on adopte de meilleures habitudes', '會養成更好的習慣'], ['être plus dynamique', '更有精神'], ['rester en bonne santé', '保持健康']],
+  ['錢', ['économiser de l’argent', '省錢'], ['la vie coûte de plus en plus cher', '生活費越來越貴'], ['dépenser moins d’argent', '少花一點錢'], ['réaliser ses projets', '完成自己的計畫']],
+  ['家人朋友', ['renforcer les liens avec les autres', '加深跟別人的關係'], ['on passe plus de temps ensemble', '相處的時間變多'], ['partager de bons moments avec les autres', '跟別人一起度過愉快的時光'], ['garder de bonnes relations', '維持好的關係']],
+  ['生活品質', ['améliorer la qualité de vie', '改善生活品質'], ['la vie quotidienne devient plus agréable', '日常生活變得更舒服'], ['se sentir mieux au quotidien', '每天都覺得比較舒服'], ['profiter davantage de la vie', '更能享受生活']],
+  ['學習和工作', ['obtenir de meilleurs résultats', '表現得更好'], ['on se concentre mieux', '比較專心'], ['faire des progrès', '進步'], ['réussir ses projets', '實現自己的計畫']],
+  ['環境', ['protéger l’environnement', '保護環境'], ['la pollution est un problème de plus en plus grave', '污染問題越來越嚴重'], ['avoir un mode de vie plus écologique', '過更環保的生活'], ['protéger la nature', '保護大自然']],
+];
+/* 這題跟誰有關：[[複數, 中文], 例子裡的那個人] */
+const people = [[['élèves', '學生'], 'un élève'], [['enfants', '孩子'], 'un enfant'], [['jeunes', '年輕人'], 'un jeune'], [['parents', '父母'], 'un parent'], [['employés', '員工'], 'un employé'], [['habitants', '居民'], 'un habitant'], [['consommateurs', '消費者'], 'un consommateur'], [['voyageurs', '旅客'], 'un voyageur'], [['patients', '病人'], 'un patient'], [['nouveaux arrivants', '新移民'], 'un nouvel arrivant'], [['citoyens', '民眾'], 'un citoyen']];
+
+const t3 = { id: 't3', name: '第三題', what: '說看法', goal: [120, 180], topic: '第三題', angles, people,
+  parts: [['第一段：整理兩篇文章', '40–60 字', '只寫文章說了什麼，不放自己的意見。'], ['第二段：我的看法', '80–120 字', '先決定立場，後面的 cela 都是指你的立場，所以只要講好處。']],
+  steps: [
+    { p: 0, n: '點題', pre: '人', f: 'Aujourd’hui, ‹題目› <suscite de nombreux débats, et les avis sont partagés>.', z: '現在，…引起許多討論，大家看法不同。', star: '第一句就說清楚題目。', tip: '題目寫成名詞，前面有 le、la、les。兩個選一個的題目，寫你選的那一個。' },
+    { p: 0, n: '兩邊的人', f: '<Certains pensent que c’est une bonne chose et que cela permet de> ‹文章 1 的重點›, <tandis que d’autres estiment que cela pose des problèmes et peut> ‹文章 2 的重點›.', z: '有些人認為這是好事，可以…；有些人則認為這會帶來問題，可能會…。', star: 'tandis que 把兩邊放在同一句對比。', tip: '文章 1 放說好的那篇，文章 2 放說壞的那篇。寫完就換行。', ex: ['Certains pensent que c’est une pratique saine, tandis que d’autres estiment que c’est trop dangereux.', '有些人認為這很健康，有些人則認為太危險。'] },
+    { p: 1, n: '立場', f: '<À mon avis, il serait préférable de> ‹我的做法›, <car les avantages l’emportent sur les inconvénients>.', z: '我認為最好…，因為好處大於壞處。', star: '條件式 il serait préférable de。立場一句講完，全篇不能變。', tip: '贊成用 encourager（鼓勵），反對用 limiter（限制），兩個選一個用 choisir（選擇）。' },
+    { p: 1, n: '理由 1', menu: 1, f: '<Tout d’abord, cela permet de> ‹好處 1›. <En effet, les> ‹人› ‹他們有什麼不同›.', z: '首先，這可以…。確實，這些人…。', star: '「他們有什麼不同」寫只有這一題才有的事，分數就在這裡。', tip: '短短一句就好，動詞用「他們」的現在式，例如 écoutent mieux en classe（上課更專心）。' },
+    { p: 1, n: '理由 2 和例子', menu: 2, f: '<Ensuite, cela contribue à> ‹好處 2›, <car> ‹為什麼 2›. <Par exemple>, ‹誰› <qui> ‹他做了什麼› <peut> ‹結果›. <Cela lui permet de> ‹這樣能夠›.', z: '接著，這有助於…，因為…。例如，一個…的人可以…。這讓他能夠…。', star: '這裡最能看出切不切題：「他做了什麼」寫這一題的事。', tip: '「他做了什麼」的動詞要配合「他」，例如 travaille、fait、a、n’a pas。' },
+    { p: 1, n: '回應另一邊', f: '<Certes, cela peut> ‹小缺點›, <mais ce problème peut être évité, à condition que les règles soient claires>.', z: '的確，這可能會…，但只要規則清楚，這個問題就可以避免。', star: 'certes… mais… 先讓一步再反駁；à condition que 後面用虛擬式 soient。', tip: '贊成時自動用文章 2 的重點。' },
+    { p: 1, n: '結論', f: '<En conclusion, malgré ces difficultés, cette solution apporte de nombreux bienfaits aux> ‹人›⟦ <et à toute la société>⟧.', z: '總之，雖然有這些困難，這個做法還是帶給…和整個社會很多好處。', star: '壞處輕輕帶過，停在自己的立場。', tip: 'malgré 後面放名詞。', ex: ['En conclusion, malgré ses contraintes, un animal apporte de nombreux bienfaits affectifs et éducatifs aux enfants.', '總之，雖然有麻煩的地方，寵物還是帶給孩子很多好處。'] },
+  ],
+  blanks: {
+    '題目': { ph: 'la semaine de quatre jours' },
+    '人': { t: 'aux … / que les …', z: '這題跟誰最有關？例子裡的那個人會自動填好。', w: people.map(p => p[0]) },
+    '文章 1 的重點': { t: 'Cela permet de …', z: '這可以…', w: angles.map(a => a[1]).concat([['gagner du temps', '省時間'], ['protéger les gens', '保護大家'], ['apprendre de nouvelles choses', '學到新東西'], ['rencontrer de nouvelles personnes', '認識新的人']]) },
+    '文章 2 的重點': { t: 'Cela peut …', z: '這可能會…', w: [['nuire à la santé', '傷害健康'], ['coûter cher', '很花錢'], ['prendre beaucoup de temps', '花很多時間'], ['comporter des risques', '有風險'], ['nuire à la concentration', '影響專心'], ['créer des conflits', '造成衝突'], ['créer des inégalités', '造成不公平'], ['augmenter la pollution', '增加污染']] },
+    '我的做法': { t: 'Il est préférable de …', z: '最好…', ph: 'choisir les achats en ligne', w: [['encourager §', '我贊成：鼓勵它'], ['limiter §', '我反對：限制它']] },
+    '好處 1': { ph: 'améliorer la santé' }, '他們有什麼不同': { t: 'En effet, les employés …', z: '確實，這些人…（先自己寫，想不到再挑）', ph: 'ont trois jours de repos', w: [['sont moins fatigués', '比較不累'], ['dépensent moins chaque mois', '每個月少花錢'], ['passent plus de temps ensemble', '相處的時間變多'], ['ont plus de temps libre', '空閒時間變多'], ['se sentent plus en sécurité', '覺得比較安全'], ['se concentrent mieux', '比較專心'], ['respirent un air plus propre', '呼吸比較乾淨的空氣']] }, '好處 2': { ph: 'économiser de l’argent' }, '為什麼 2': { ph: 'la vie coûte de plus en plus cher' },
+    '誰': { w: [['une personne', '一個人'], ['une famille', '一個家庭'], ['une entreprise', '一家公司']] },
+    '他做了什麼': { ph: 'travaille quatre jours par semaine' },
+    '結果': { t: '… peut …', z: '…可以…', w: angles.map(a => a[3]) },
+    '這樣能夠': { t: 'Cela lui permet de …', z: '這讓他能夠…', w: angles.map(a => a[4]) },
+    '小缺點': { t: 'Certes, cela peut …', z: '的確，這可能會…', d: 'changer certaines habitudes', w: [['changer certaines habitudes', '改變一些習慣'], ['coûter cher', '很花錢'], ['prendre beaucoup de temps', '花很多時間'], ['créer des conflits', '造成衝突']] },
+  },
+  check: ['第一段 40–60 字，第二段 80–120 字。', '「他們有什麼不同」「他做了什麼」寫的是只有這一題才有的事嗎？', '兩個理由不一樣嗎？', '題目是複數（les、des）時，動詞有跟著變嗎？', 'de、à 碰到 le、les 有沒有變成 du、des、au、aux？', '全篇只有一個立場嗎？'],
+};
+
+const t2 = { id: 't2', name: '第二題', what: '分享經歷', goal: [120, 150], modes: null, topic: '第二題',
+  parts: [['開頭：做了什麼', '約 45 字', '骨架來自 Lucas 的鋼琴課範文。上課、活動、旅行都用這一篇。'], ['中間：喜歡什麼、有什麼收穫', '約 50 字', '這一段最重要，寫這一題才有的東西。'], ['結尾：推薦和以後', '約 40 字', '']],
   steps: [
     { p: 0, n: '稱呼', f: '‹稱呼›', z: '先看寫給誰。', nocard: 1, br: 1 },
-    { p: 0, n: '什麼時候、為什麼', f: '<Il y a> ‹多久›, <j’ai participé à> ‹什麼活動› <afin de> ‹為了什麼›.', z: '…前，我參加了…，為了…。', star: '複合過去式，加 afin de 說目的。', tip: 'afin de 後面放原形動詞。',
-      ex: ['Il y a quelques mois, j’ai décidé de m’inscrire dans une école de musique afin d’apprendre le piano.', '幾個月前，我決定報名音樂學校，想學鋼琴。'] },
-    { p: 0, n: '本來擔心，後來好了', f: '<Comme je n’avais aucune> ‹沒有什麼›, <je craignais au départ de ne pas> ‹怕做不到什麼›. <Heureusement, cette inquiétude a rapidement disparu grâce à> ‹多虧什麼›.', z: '因為我沒有…，一開始很怕不能…。還好，多虧…，這個擔心很快就沒了。', star: '未完成過去式講當時的狀態，複合過去式講後來的變化，一次用到兩種過去式。', tip: 'aucune 後面放陰性名詞，陽性用 aucun。',
-      ex: ['Comme je n’avais aucune formation musicale, je craignais au départ de ne pas réussir à suivre le rythme des cours.', '因為我沒學過音樂，一開始很怕跟不上課程。'] },
-    { p: 1, n: '最喜歡什麼', f: '<J’ai particulièrement apprécié> ‹喜歡什麼›. Les ‹哪些人› <étaient> ‹他們怎麼樣› <et> ‹他們常做什麼›.', z: '我特別喜歡…。…都很…，而且常常…。', star: '先講喜歡什麼，再用未完成過去式描述當時的人。', tip: '這裡的形容詞都是陽性複數。',
-      ex: ['J’ai particulièrement apprécié l’ambiance de l’école. Les élèves étaient tous motivés et s’encourageaient régulièrement.', '我特別喜歡學校的氣氛。學生都很有動力，也常常互相鼓勵。'],
-      ways: [['講老師很用心', 'Le professeur prenait le temps de corriger nos erreurs et de répondre à nos questions.', '老師會花時間改我們的錯，也回答問題。']] },
-    { p: 1, n: '學到什麼', f: '<J’ai non seulement acquis> ‹學到的›, <mais aussi amélioré> ‹進步的›. <De plus, cette expérience m’a permis de> ‹還讓我做到什麼›.', z: '我不只學到…，…也進步了。而且，這次經驗讓我…。', star: 'non seulement… mais aussi 是高一級的句型；m’a permis de 就是第三題 permet de 的過去式。', tip: 'acquis 和 amélioré 共用前面的 j’ai。',
-      ex: ['Au fil des semaines, j’ai non seulement acquis de nouvelles connaissances musicales, mais aussi amélioré ma façon de jouer.', '幾個星期下來，我不只學到新的音樂知識，也彈得更好了。'],
-      ways: [['整體很有收穫', 'Participer à ce projet a été une expérience enrichissante.', '參與這個企劃是很有收穫的經驗。']] },
-    { p: 2, n: '推薦', f: '<Cette expérience m’a beaucoup apporté. C’est pourquoi je recommanderais vivement> ‹推薦什麼› <à ceux qui souhaitent> ‹他們想做什麼›.', z: '這次經驗給我很多收穫，所以我很推薦…給想…的人。', star: '條件式：recommanderais，客氣地推薦。', tip: 'souhaitent 後面放原形動詞。',
-      ex: ['Je recommanderais vivement cette école à ceux qui souhaitent apprendre la musique.', '我很推薦這間學校給想學音樂的人。'] },
-    { p: 2, n: '以後', f: '<Je vais continuer à> ‹繼續做什麼› <et j’espère avoir l’occasion de> ‹以後想做什麼› <à l’avenir>.', z: '我會繼續…，也希望以後有機會…。', star: '從過去講到未來，時態就完整了。', tip: '最後一行署名。',
-      ex: ['Je vais continuer à pratiquer le piano et j’espère avoir l’occasion de participer à une représentation à l’avenir.', '我會繼續練鋼琴，也希望以後有機會參加表演。'] },
+    { p: 0, n: '做了什麼、為什麼', f: '<Il y a> ‹多久›, <j’ai décidé de> ‹做了什麼› <afin de> ‹為了什麼›.', z: '…前，我決定…，為了…。', star: '複合過去式，加 afin de 說目的。', tip: 'de 和 afin de 後面都放原形動詞。', ex: ['Il y a quelques mois, j’ai décidé de m’inscrire dans une école de musique afin d’apprendre le piano.', '幾個月前，我決定報名音樂學校，想學鋼琴。'] },
+    { p: 0, n: '本來擔心，後來好了', f: '<Au départ, j’hésitais un peu, car c’était la première fois. Heureusement, cette inquiétude a rapidement disparu grâce à l’ambiance chaleureuse>.', z: '一開始我有點猶豫，因為那是第一次。還好，氣氛很溫馨，這個擔心很快就沒了。', star: '未完成過去式講當時的狀態，複合過去式講後來的變化。' },
+    { p: 1, n: '最喜歡什麼', f: '<J’ai particulièrement apprécié> ‹最喜歡什麼›. <Tout le monde était très accueillant, et nous avons> ‹一起做了什麼›.', z: '我特別喜歡…。大家都很親切，我們一起…。', star: '未完成過去式描述人，複合過去式講發生的事。「一起做了什麼」越具體越好。', tip: 'nous avons 後面放過去分詞，例如 préparé、visité、vu。', ways: [['題目要你也說缺點', 'Le seul point négatif, c’était le prix, qui était un peu élevé.', '唯一的缺點是價錢，有點高。']] },
+    { p: 1, n: '有什麼收穫', f: '<J’ai non seulement découvert> ‹認識了什麼›, <mais aussi rencontré des personnes formidables. De plus, cette expérience m’a permis de> ‹還讓我做到什麼›.', z: '我不只認識了…，也遇到很棒的人。而且，這次經驗讓我…。', star: 'non seulement… mais aussi 是高一級的句型。', tip: 'découvert 和 rencontré 共用前面的 j’ai。', ex: ['Au fil des semaines, j’ai non seulement acquis de nouvelles connaissances musicales, mais aussi amélioré ma façon de jouer.', '幾個星期下來，我不只學到新的音樂知識，也彈得更好了。'] },
+    { p: 2, n: '推薦', f: '<Cette expérience m’a beaucoup apporté. C’est pourquoi je la recommanderais vivement à ceux qui souhaitent essayer quelque chose de nouveau. Si vous en avez l’occasion, n’hésitez pas>.', z: '這次經驗給我很多收穫，所以我很推薦給想嘗試新事物的人。有機會的話，別猶豫。', star: '條件式 recommanderais，客氣地推薦。' },
+    { p: 2, n: '以後', f: '<Je vais continuer à> ‹繼續做什麼› <et j’espère avoir l’occasion de recommencer à l’avenir>.', z: '我會繼續…，也希望以後有機會再來一次。', star: '從過去講到未來，時態就完整了。', tip: '最後一行署名。' },
   ],
   blanks: {
-    '稱呼': { w: [['Chers collègues,', '寫給同事'], ['Salut à tous !', '部落格、朋友'], ['Bonjour à tous,', '公開的訊息']] },
-    '多久': { w: [['quelques mois', '幾個月'], ['quelques jours', '幾天'], ['une semaine', '一個星期'], ['trois mois', '三個月']] },
-    '什麼活動': { t: 'J’ai participé à …', z: '我參加了…', w: [['une formation professionnelle', '職業培訓'], ['un festival de musique', '音樂節'], ['un voyage organisé', '團體旅行'], ['un cours de cuisine', '烹飪課'], ['un cours de français', '法文課']] },
-    '為了什麼': { t: '… afin de …', z: '…為了…', w: [['développer mes compétences', '培養能力'], ['enrichir mes connaissances', '豐富知識'], ['rencontrer de nouvelles personnes', '認識新的人'], ['apprendre quelque chose de nouveau', '學新東西']] },
-    '沒有什麼': { t: 'Comme je n’avais aucune …', z: '因為我沒有…', w: [['expérience dans ce domaine', '這方面的經驗'], ['formation professionnelle', '專業訓練'], ['connaissance de ce sujet', '對這個主題的了解']] },
-    '怕做不到什麼': { t: 'Je craignais de ne pas …', z: '我很怕不能…', c: 1, w: [['réussir à suivre le rythme', '跟上進度'], ['comprendre le contenu', '聽懂內容']] },
-    '多虧什麼': { t: 'grâce à …', z: '多虧…', w: [['un professeur attentif', '細心的老師'], ['des collègues chaleureux', '熱情的同事'], ['des exercices adaptés à mon niveau', '適合我程度的練習']] },
-    '喜歡什麼': { t: 'J’ai particulièrement apprécié …', z: '我特別喜歡…', c: 1, w: [['l’ambiance chaleureuse', '溫馨的氣氛'], ['le travail en équipe', '團隊合作'], ['le contenu utile', '實用的內容']] },
-    '哪些人': { w: [['participants', '參加的人'], ['collègues', '同事'], ['élèves', '學生'], ['spectateurs', '觀眾'], ['bénévoles', '志工'], ['habitants', '當地居民']] },
-    '他們怎麼樣': { t: 'Ils étaient …', z: '他們…', w: [['tous motivés', '都很有動力'], ['très chaleureux', '很熱情'], ['très attentifs', '很細心']] },
-    '他們常做什麼': { t: 'Ils …', z: '他們常常…', w: [['s’encourageaient régulièrement', '互相鼓勵'], ['répondaient à mes questions', '回答我的問題'], ['partageaient leur expérience', '分享經驗'], ['nous accueillaient avec le sourire', '笑著招呼我們'], ['partageaient leur avis', '分享看法']] },
-    '學到的': { t: 'J’ai acquis …', z: '我學到了…', c: 1, w: [['de nouvelles connaissances', '新的知識'], ['de nouvelles compétences', '新的能力']] },
-    '進步的': { t: 'J’ai amélioré …', z: '我改善了…', c: 1, w: [['ma façon de travailler', '工作的方式'], ['ma productivité', '工作效率'], ['ma façon de communiquer', '溝通的方式'], ['ma façon de cuisiner', '做菜的方式']] },
-    '還讓我做到什麼': { t: 'Cette expérience m’a permis de …', z: '這次經驗讓我…', c: 1, w: [['perfectionner mon savoir-faire professionnel', '精進專業技能'], ['apprécier davantage la valeur du travail en équipe', '更懂團隊合作的價值'], ['développer des compétences remarquables', '培養出色的能力'], ['prendre confiance en moi', '更有自信']] },
-    '推薦什麼': { t: 'Je recommanderais vivement …', z: '我很推薦…', w: [['cette formation', '這個培訓'], ['cet événement', '這個活動'], ['ce voyage', '這趟旅行'], ['cet endroit', '這個地方'], ['ce cours', '這個課程']] },
-    '他們想做什麼': { t: '… à ceux qui souhaitent …', z: '…給想…的人', w: [['développer leurs compétences', '培養能力'], ['découvrir de nouvelles choses', '認識新事物'], ['passer un bon moment', '度過愉快的時光'], ['protéger l’environnement', '保護環境']] },
-    '繼續做什麼': { t: 'Je vais continuer à …', z: '我會繼續…', c: 1, w: [['développer mes compétences', '培養能力'], ['appliquer ces connaissances au travail', '把這些知識用在工作上'], ['pratiquer régulièrement', '經常練習']] },
-    '以後想做什麼': { t: 'J’espère avoir l’occasion de …', z: '我希望有機會…', c: 1, w: [['participer à d’autres activités', '參加其他活動'], ['collaborer avec vous', '跟你們合作'], ['y retourner', '再去一次']] },
-    /* 活動、旅行 */
-    '決定做什麼': { t: 'J’ai décidé de …', z: '我決定…', w: [['participer à un festival de musique', '參加音樂節'], ['faire un voyage à la montagne', '去山上旅行'], ['aller à un festival de cinéma', '去電影節'], ['participer à une journée de nettoyage dans un parc', '參加公園清潔日'], ['visiter un marché local', '逛當地市集'], ['dîner dans un nouveau restaurant', '去新餐廳吃晚餐']] },
-    '目的': { t: '… afin de …', z: '…為了…', w: [['me détendre', '放鬆'], ['passer du temps avec mes amis', '跟朋友相處'], ['découvrir la région', '認識這個地區'], ['découvrir de nouveaux artistes', '認識新的藝術家'], ['protéger la nature', '保護大自然']] },
-    '為什麼猶豫': { t: 'J’hésitais un peu, car …', z: '我有點猶豫，因為…', w: [['je ne connaissais personne', '我誰都不認識'], ['c’était loin de chez moi', '離我家很遠'], ['il y avait beaucoup de monde', '人很多'], ['c’était la première fois', '那是第一次']] },
-    '多虧誰': { t: 'grâce à …', z: '多虧…', w: [['une excellente organisation', '很好的安排'], ['un guide attentif', '細心的導遊'], ['des gens chaleureux', '熱情的人']] },
-    '最喜歡的': { t: 'J’ai particulièrement apprécié …', z: '我特別喜歡…', w: [['les paysages magnifiques', '很美的風景'], ['la qualité des spectacles', '表演的品質'], ['la cuisine locale', '當地的菜'], ['l’ambiance chaleureuse', '溫馨的氣氛'], ['le travail en équipe', '團隊合作'], ['la qualité des films', '電影的品質']] },
-    '發現什麼': { t: 'J’ai découvert …', z: '我認識了…', w: [['une belle région', '一個漂亮的地區'], ['de nouveaux artistes', '新的藝術家'], ['des spécialités locales', '當地特產'], ['une autre culture', '另一種文化'], ['des gestes simples pour la planète', '對地球好的簡單做法']] },
-    '度過什麼': { t: 'J’ai passé …', z: '我度過了…', c: 1, w: [['une journée inoubliable', '難忘的一天'], ['un excellent moment avec mes amis', '跟朋友很棒的時光'], ['une soirée agréable', '愉快的晚上']] },
-    '也讓我做到什麼': { t: 'Cette expérience m’a permis de …', z: '這次經驗讓我…', w: [['me faire de nouveaux amis', '交到新朋友'], ['oublier le stress du travail', '忘掉工作的壓力'], ['découvrir d’autres cultures', '認識其他文化'], ['mieux comprendre ce sujet', '更懂這個主題']] },
-    '以後繼續做什麼': { t: 'Je vais continuer à …', z: '我會繼續…', w: [['découvrir de nouveaux endroits', '去新的地方'], ['sortir plus souvent', '更常出門'], ['faire de la randonnée', '健行'], ['trier mes déchets', '做垃圾分類'], ['regarder des films étrangers', '看外國電影']] },
-    /* 不愉快 */
-    '本來為什麼期待': { t: 'Comme …, je pensais passer un bon moment.', z: '因為…，我本來以為會很愉快。', w: [['le programme semblait intéressant', '節目看起來很有趣'], ['les avis étaient très positifs', '評價很好'], ['mes amis me l’avaient conseillé', '朋友推薦過我']] },
-    '最不喜歡什麼': { t: 'Ce qui m’a le plus déplu, c’était …', z: '我最不喜歡的是…', c: 1, w: [['le manque d’organisation', '安排得很亂'], ['la qualité du service', '服務的品質'], ['le bruit', '噪音']] },
-    '哪裡不好': { t: 'Il y avait …', z: '有…', w: [['beaucoup trop de monde', '太多人'], ['une longue file d’attente', '很長的隊伍'], ['très peu de places assises', '很少座位'], ['des déchets partout', '到處都是垃圾']] },
-    '哪些工作人員': { w: [['organisateurs', '主辦的人'], ['employés', '員工'], ['serveurs', '服務生'], ['guides', '導遊']] },
-    '他們哪裡不好': { t: 'Ils étaient …', z: '他們…', w: [['peu aimables', '不太親切'], ['mal préparés', '沒準備好'], ['trop peu nombreux', '人手太少']] },
-    '浪費什麼': { t: 'J’ai perdu …', z: '我浪費了…', w: [['beaucoup de temps', '很多時間'], ['toute une journée', '一整天']] },
-    '花了什麼': { t: 'J’ai dépensé …', z: '我花了…', w: [['trop d’argent', '太多錢'], ['plus de cent dollars', '一百多元']] },
-    '學到的教訓': { t: 'Cette expérience m’a permis de …', z: '這次經驗讓我…', w: [['mieux préparer mes sorties', '出門前準備得更好'], ['mieux choisir mes activités', '更會挑活動']] },
-    '他們該做什麼': { t: 'Il faudrait que les organisateurs …', z: '主辦的人應該…', c: 1, w: [['limitent le nombre de places', '限制人數'], ['soient mieux préparés', '準備得更好'], ['répondent aux questions des participants', '回答參加者的問題']] },
-    '下次怎麼做': { t: 'La prochaine fois, je vais …', z: '下次我會…', w: [['lire les avis avant de réserver', '訂之前先看評價'], ['réserver plus tôt', '早一點訂'], ['arriver plus tôt', '早一點到']] },
+    '稱呼': { w: [['Bonjour à tous,', '公開的訊息'], ['Salut à tous !', '部落格、朋友'], ['Chers collègues,', '寫給同事']] },
+    '多久': { w: [['quelques mois', '幾個月'], ['une semaine', '一個星期'], ['quelques jours', '幾天']] },
+    '做了什麼': { t: 'J’ai décidé de …', z: '我決定…', w: [['suivre un cours de cuisine', '上烹飪課'], ['suivre une formation professionnelle', '上職業培訓'], ['participer à un festival de musique', '參加音樂節'], ['faire un voyage à la montagne', '去山上旅行'], ['participer à une journée de nettoyage dans un parc', '參加公園清潔日'], ['dîner dans un nouveau restaurant', '去新餐廳吃晚餐']] },
+    '為了什麼': { t: '… afin de …', z: '…為了…', w: [['apprendre quelque chose d’utile', '學有用的東西'], ['passer du temps avec mes amis', '跟朋友相處'], ['découvrir la région', '認識這個地區'], ['protéger la nature', '保護大自然'], ['développer mes compétences', '培養能力']] },
+    '最喜歡什麼': { t: 'J’ai particulièrement apprécié …', z: '我特別喜歡…', w: [['le travail en équipe', '團隊合作'], ['les paysages magnifiques', '很美的風景'], ['la qualité des spectacles', '表演的品質'], ['la cuisine locale', '當地的菜'], ['le contenu utile', '實用的內容']] },
+    '一起做了什麼': { t: 'Nous avons …', z: '我們…', w: [['préparé un repas ensemble', '一起做了一餐'], ['travaillé en petits groupes', '分小組練習'], ['visité un petit village', '參觀一個小村莊'], ['vu trois concerts', '看了三場演唱會'], ['ramassé beaucoup de déchets', '撿了很多垃圾'], ['goûté plusieurs plats', '嚐了好幾道菜']] },
+    '認識了什麼': { t: 'J’ai découvert …', z: '我認識了…', w: [['une autre façon de travailler', '另一種工作方式'], ['une belle région', '一個漂亮的地區'], ['de nouveaux artistes', '新的藝術家'], ['de nouvelles recettes', '新的食譜'], ['des gestes simples pour la planète', '對地球好的簡單做法']] },
+    '還讓我做到什麼': { t: 'Cette expérience m’a permis de …', z: '這次經驗讓我…', w: [['prendre confiance en moi', '更有自信'], ['oublier le stress du travail', '忘掉工作的壓力'], ['améliorer ma façon de travailler', '改善工作方式'], ['mieux comprendre ce sujet', '更懂這個主題']] },
+    '繼續做什麼': { t: 'Je vais continuer à …', z: '我會繼續…', w: [['apprendre de nouvelles choses', '學新東西'], ['découvrir de nouveaux endroits', '去新的地方'], ['développer mes compétences', '培養能力'], ['protéger l’environnement', '保護環境']] },
   },
-  check: ['全篇 120–150 字。', '有稱呼和署名嗎？', '發生的事用複合過去式，當時的樣子用未完成過去式？', '學到什麼寫得具體嗎？', '有一句條件式（recommanderais）嗎？'],
+  check: ['全篇 120–150 字。', '有稱呼和署名嗎？', '「最喜歡什麼」和「認識了什麼」寫的是這一題的東西嗎？', '發生的事用複合過去式，當時的樣子用未完成過去式？', '題目要你也說缺點嗎？要的話加一句。'],
 };
 
-/* 人：挑一個，四格一起填好（12-17 Owen：「需要補的格數 越少越好」）。[[複數, 中文], 誰, 怎麼被對待, 該做什麼] */
-const PEOPLE = [
-  [['élèves', '學生'], 'un élève', 'accompagnés', 'fixer des règles claires'],
-  [['enfants', '孩子'], 'un enfant', 'accompagnés', 'fixer des règles claires'],
-  [['jeunes', '年輕人'], 'un jeune', 'accompagnés', 'mettre en place des mesures efficaces'],
-  [['parents', '父母'], 'un parent', 'accompagnés', 'proposer des aides gratuites'],
-  [['employés', '員工'], 'un employé', 'écoutés', 'trouver un équilibre'],
-  [['habitants', '居民'], 'un habitant', 'écoutés', 'proposer d’autres solutions'],
-  [['citoyens', '民眾'], 'un citoyen', 'bien informés', 'mettre en place des mesures efficaces'],
-  [['consommateurs', '消費者'], 'un consommateur', 'protégés', 'fixer des règles claires'],
-  [['voyageurs', '旅客'], 'un voyageur', 'bien informés', 'fixer des règles claires'],
-  [['patients', '病人'], 'un patient', 'protégés', 'proposer d’autres solutions'],
-  [['nouveaux arrivants', '新移民'], 'un nouvel arrivant', 'accompagnés', 'proposer des aides gratuites'],
-];
-const t3 = { id: 't3', name: '第三題', what: '說看法', goal: [120, 180], topic: '第三題', angles, people: PEOPLE,
-  modes: [['f', '一件事好不好', '我支持'], ['no', '一件事好不好', '我反對'], ['two', '兩個選一個', '我選 A']],
-  parts: [['第一段：整理兩篇文章', '約 50 字（40–60）', '只寫文章說了什麼，不放自己的意見。'], ['第二段：我的看法', '約 120 字（80–120）', '理由佔最多，壞處只寫一點。']],
+const t1 = { id: 't1', name: '第一題', what: '寫短訊', goal: [60, 120], topic: '第一題',
+  modes: [['f', '一個朋友', '用 tu'], ['v', '好幾個人、不認識', '用 vous']],
+  parts: [['短信：一件事講清楚', '60–120 字', '邀請、推薦、報近況、給資訊、請人幫忙都用這一篇。題目問的每一點，放在第 3 步。']],
   steps: [
-    { p: 0, n: '點題', pre: '人', f: 'Aujourd’hui, ‹主題› <suscite de nombreux débats>.', f_two: 'Aujourd’hui, <le choix entre> ‹A› <et> ‹B› <suscite de nombreux débats>.', z: '現在，…引起許多討論。', star: '第一句就說清楚題目，用字比 beaucoup de 高一級。', tip: '想不出名詞，就用原形動詞開頭，例如 voyager seul（一個人旅行）。',
-      ex: ['Dans la société actuelle, le vélo en ville suscite de nombreux débats.', '現在，城市騎車引起許多討論。'],
-      ways: [['先說現象', 'De nos jours, de plus en plus d’enfants ont un animal de compagnie.', '現在越來越多孩子養寵物。'], ['語氣重，嚴重的題目才用', 'Dans la société actuelle, ce phénomène a déclenché de vifs débats.', '這個現象引發激烈爭論。']] },
-    { p: 0, n: '兩邊的人', f: '<Certains pensent que c’est> ‹好的形容詞› <et> ‹好的形容詞 2›, <et que cela permet de> ‹文章 1 的重點›, <tandis que d’autres estiment que c’est> ‹壞的形容詞› <et> ‹壞的形容詞 2›, <et que cela peut> ‹文章 2 的重點›.',
-      f_two: '<Certains préfèrent> ‹A›, <car c’est> ‹A 的形容詞› <et cela permet de> ‹A 的好處›, <tandis que d’autres préfèrent> ‹B›, <car c’est> ‹B 的形容詞› <et cela permet de> ‹B 的好處›.', z: '有些人認為這很…，可以…；有些人則認為這很…，可能會…。', z_two: '有些人比較喜歡…，因為很…，可以…；有些人則比較喜歡…，因為很…，可以…。', star: 'tandis que 把兩邊放在同一句對比。', tip: '形容詞和重點不要講同一件事：寫了 coûteux，後面就別再寫 coûter cher。寫完就換行。',
-      ex: ['Certains pensent que c’est un moyen de transport rapide, pratique et bon pour la santé, tandis que d’autres estiment qu’il est dangereux à cause de la pollution et des accidents.', '有些人認為它快速、方便又健康，有些人則認為它因為污染和車禍而危險。'] },
-    { p: 1, n: '立場', f: '<À mon avis, les avantages l’emportent sur les inconvénients>.', f_no: '<À mon avis, les inconvénients l’emportent sur les avantages>.', f_two: '<À mon avis>, ‹A› <présente plus d’avantages que> ‹B›.', z: '我認為好處大於壞處。', z_no: '我認為壞處大於好處。', z_two: '我認為…的好處比…多。', star: '立場一句講完，全篇不能變。', tip: '先看下一步的方向，哪一邊挑得出兩個理由，就選那邊。' },
-    { p: 1, n: '理由 1', menu: 1, f: '<Tout d’abord>, ‹主題› <permet de> ‹好處 1›. <En effet>, ‹為什麼 1›.', f_no: '<Tout d’abord>, ‹主題› <peut> ‹壞處 1›. <En effet>, ‹為什麼 1›.', f_two: '<Tout d’abord>, ‹A› <permet de> ‹好處 1›. <En effet>, ‹為什麼 1›.', z: '首先，…可以…。確實，…。', z_no: '首先，…可能…。確實，…。', star: '好處後面一定要接「為什麼」。', tip: '點一個方向就填好了，挑跟第一段文章重點不一樣的方向。想到更貼題的「為什麼」再換。',
-      ex: ['Tout d’abord, le vélo permet de se déplacer facilement. En effet, il occupe moins d’espace, ce qui contribue à réduire les embouteillages.', '首先，騎車可以輕鬆移動。它佔的空間比較少，所以有助於減少塞車。'],
-      ways: [['說清楚是誰', 'Le télétravail permet aux employés de mieux organiser leur temps.', '遠距工作讓員工更能安排時間。'], ['讓某人不能做', 'Les embouteillages empêchent de nombreux employés d’arriver à l’heure au travail.', '塞車讓很多員工沒辦法準時上班。']] },
-    { p: 1, n: '理由 2 和例子', menu: 2, f: '<Ensuite, cela contribue à> ‹好處 2›, <car> ‹為什麼 2›. <Par exemple>, ‹誰› <qui> ‹做這件事› <peut> ‹結果›. <Cela lui permet de> ‹這樣能夠›.', f_no: '<Ensuite, cela risque de> ‹壞處 2›, <car> ‹為什麼 2›. <Par exemple>, ‹誰› <qui> ‹做這件事› <peut> ‹不好的結果›. <Cela l’empêche de> ‹做不到什麼›.', f_two: '<Ensuite, cela contribue à> ‹好處 2›, <car> ‹為什麼 2›. <Par exemple>, ‹誰› <qui> ‹做這件事› <peut> ‹結果›. <Cela lui permet de> ‹這樣能夠›.', z: '接著，這有助於…，因為…。例如，一個…的人可以…。這讓他能夠…。', z_no: '接著，這可能會…，因為…。例如，一個…的人可能…。這讓他沒辦法…。', star: '理由後面一定有例子。peut 和 de 後面都用原形動詞，不用變位。', tip: '用 cela（這）代替題目，不用再寫一次。想不到為什麼：支持寫 on peut ＋原形動詞（可以…），反對寫 les … ne peuvent pas ＋原形動詞（…沒辦法…）。點另一個方向，再挑「誰」和「做這件事」。題目講孩子、公司、國家，就把「誰」換掉。',
-      ex: ['Ensuite, en faisant du vélo régulièrement, on reste en bonne santé. Par exemple, une personne qui va au travail à vélo peut être plus dynamique. Cela lui permet de mieux dormir.', '接著，經常騎車可以保持健康。例如，騎車上班的人可以更有精神。這讓他睡得更好。'],
-      ways: [['真的認識的人', 'Par exemple, mon ami va au travail à vélo depuis un an et a perdu du poids.', '例如，我朋友騎車上班一年，瘦了。'], ['靠著做什麼', 'En faisant du sport régulièrement, on reste en bonne santé.', '經常運動，就能保持健康。'], ['一次說兩個好處', 'Cette mesure permet non seulement d’économiser de l’argent, mais aussi de protéger l’environnement.', '這個做法不只省錢，也保護環境。']] },
-    { p: 1, n: '回應另一邊', f: '<Certes, cela peut> ‹文章 2 的重點›, <mais ce problème peut être évité. Il est indispensable que les> ‹人› <soient> ‹怎麼被對待›.⟦ <Il faudrait aussi> ‹該做什麼›.⟧', f_no: '<Certes, cela permet de> ‹文章 1 的重點›, <mais cela ne suffit pas. Il est indispensable que les> ‹人› <soient> ‹怎麼被對待›.⟦ <Il faudrait aussi> ‹該做什麼›.⟧', f_two: '<Certes>, ‹B› <permet de> ‹B 的好處›, <mais il existe d’autres solutions. Il est indispensable que les> ‹人› <soient> ‹怎麼被對待›.⟦ <Il faudrait aussi> ‹該做什麼›.⟧', z: '的確，這可能會…，但這個問題可以避免。一定要讓…被…。也應該…。', z_no: '的確，這可以…，但這樣還不夠。一定要讓…被…。也應該…。', z_two: '的確，…可以…，但還有別的辦法。一定要讓…被…。也應該…。', star: '虛擬式 soient＋條件式 faudrait，兩個高分文法都在這一步。', tip: '「文章的重點」跟第一段寫同一個，所以一定切題。人都是陽性複數，字尾 -és。第二段超過 120 字，就不寫 Il faudrait aussi…。',
-      ex: ['Cependant, il est indispensable que les cyclistes soient protégés. Il faudrait donc créer davantage de pistes cyclables.', '不過，一定要保護騎車的人。所以應該多蓋自行車道。'],
-      ways: [['面對問題，說兩個做法', 'Face à ces enjeux, il faudrait réduire l’usage des plastiques à usage unique et favoriser les produits biodégradables.', '面對這些問題，應該減少一次性塑膠，多用可分解的產品。']] },
-    { p: 1, n: '結論', f: '<En conclusion, malgré quelques inconvénients>, ‹主題› <apporte de nombreux bienfaits aux> ‹人›⟦ <et à toute la société>⟧.', f_no: '<En conclusion, malgré quelques avantages>, ‹主題› <présente trop de risques pour les> ‹人›⟦ <et pour toute la société>⟧.', f_two: '<En conclusion, malgré quelques inconvénients>, ‹A› <apporte de nombreux bienfaits aux> ‹人›⟦ <et à toute la société>⟧.', z: '總之，雖然有一些缺點，…還是帶給…和整個社會很多好處。', z_no: '總之，雖然有一些優點，…對…和整個社會來說，風險還是太多。', star: '壞處輕輕帶過，停在自己的立場。', tip: 'malgré 後面放名詞；bien que 後面才放句子。第二段超過 120 字，先刪最後的 et à toute la société。',
-      ex: ['En conclusion, malgré ses contraintes, un animal apporte de nombreux bienfaits affectifs et éducatifs aux enfants.', '總之，雖然有麻煩的地方，寵物還是帶給孩子很多好處。'] },
-  ],
-  blanks: {
-    '主題': { ph: 'la sieste au travail' }, 'A': { ph: 'la vie en ville' }, 'B': { ph: 'la vie à la campagne' }, '做這件事': { ph: 'fait la sieste au travail' },
-    /* 這幾格點了方向就有現成的；預設句挑過，跟多數題目都接得上（12-17 Owen：「不太切題 不夠精準」，改的時候用 tpl_topic_test.js 逐篇讀） */
-    '好處 1': { ph: 'rencontrer de nouvelles personnes' }, '壞處 1': { ph: 'nuire à la santé' }, '好處 2': { ph: 'améliorer la santé' }, '壞處 2': { ph: 'réduire la productivité' },
-    '為什麼 1': { ph: 'une machine ne remplace pas un professeur' }, '為什麼 2': { ph: 'on apprend à réfléchir' },
-    '誰': { w: [['une personne', '一個人'], ['un enfant', '孩子'], ['un étudiant', '學生'], ['un employé', '員工'], ['une famille', '家庭'], ['une entreprise', '公司'], ['une ville', '城市'], ['un pays', '國家']] },
-    /* 這四格只有「誰」是公司、城市、國家，或沒點方向時才會出現；點了方向、主角是人，就由方向自動填 */
-    '結果': { t: '… peut …', z: '可以…', w: [['réduire ses dépenses', '減少開銷'], ['améliorer son image', '改善形象'], ['attirer plus de monde', '吸引更多人']] },
-    '這樣能夠': { t: 'Cela lui permet de …', z: '這讓它能夠…', w: [['investir dans l’éducation', '投資教育'], ['améliorer la productivité', '提升效率'], ['mieux protéger les habitants', '更能保護居民']] },
-    '不好的結果': { t: '… peut …', z: '可能…', w: [['dépenser trop d’argent', '花太多錢'], ['perdre du temps', '浪費時間'], ['avoir une mauvaise image', '形象變差']] },
-    '做不到什麼': { t: 'Cela l’empêche de …', z: '這讓它沒辦法…', w: [['investir dans l’éducation', '投資教育'], ['améliorer la productivité', '提升效率'], ['améliorer la qualité de vie des habitants', '改善居民的生活品質']] },
-    '好的形容詞': { t: 'C’est …', z: '這很…', w: [['pratique', '方便'], ['utile', '有用'], ['efficace', '有效'], ['bon pour la santé', '對健康好'], ['agréable', '舒服、愉快'], ['écologique', '環保'], ['juste', '公平']] },
-    '壞的形容詞': { t: 'C’est …', z: '這很…', w: [['dangereux', '危險'], ['coûteux', '花錢'], ['inutile', '沒用'], ['stressant', '有壓力'], ['injuste', '不公平'], ['difficile à organiser', '很難安排'], ['fatigant', '很累']] },
-    '文章 1 的重點': { t: 'Cela permet de …', z: '這可以…', w: [['gagner du temps', '省時間'], ['économiser de l’argent', '省錢'], ['réduire le stress', '減輕壓力'], ['renforcer les liens', '加深關係'], ['améliorer la productivité', '提升效率'], ['protéger l’environnement', '保護環境']] },
-    '文章 2 的重點': { t: 'Cela peut …', z: '這可能…', c: 1, w: [['nuire à la santé', '傷害健康'], ['coûter cher', '很花錢'], ['prendre beaucoup de temps', '花很多時間'], ['comporter des risques', '有風險', 0], ['nuire à la concentration', '影響專心'], ['créer des conflits', '造成衝突']] },
-    '人': { t: 'aux … / que les …', z: '這題跟誰最有關？挑了之後，「誰、怎麼被對待、該做什麼」會自動填好。', w: PEOPLE.map(p => p[0]) },
-    '怎麼被對待': { t: 'Il est indispensable qu’ils soient …', z: '一定要讓他們…', c: 1, w: [['écoutés', '有人聽他們的意見'], ['protégés', '被保護'], ['respectés', '被尊重'], ['bien informés', '清楚知道資訊'], ['accompagnés', '有人帶著']] },
-    '該做什麼': { t: 'Il faudrait …', z: '應該…', c: 1, w: [['fixer des règles claires', '訂清楚的規則'], ['mettre en place des mesures efficaces', '採取有效的措施'], ['trouver un équilibre', '找到平衡'], ['sensibiliser les citoyens', '讓大家更重視'], ['proposer d’autres solutions', '提供別的辦法'], ['proposer des aides gratuites', '提供免費的協助']] },
-  },
-  check: ['兩段有分開嗎？第一段 40–60 字，第二段 80–120 字，全篇最好接近 170。', '第二段至少兩句提到這一題才有的東西？', '沒有離題，也沒有整句照抄文章？', 'à＋le＝au、à＋les＝aux、de＋le＝du、de＋les＝des 都縮合了嗎？', '名詞的陰陽性確定嗎？形容詞、過去分詞有跟上嗎？', '有一句虛擬式（soient）和一句條件式（il faudrait）嗎？'],
-};
-t3.blanks['好的形容詞 2'] = { t: t3.blanks['好的形容詞'].t, z: '這很…', w: t3.blanks['好的形容詞'].w }; t3.blanks['壞的形容詞 2'] = { t: t3.blanks['壞的形容詞'].t, z: '這很…', w: t3.blanks['壞的形容詞'].w };
-/* 文章的重點、理由，用同一批片語：背一次用三個地方 */
-const ADD = (b, xs) => xs.forEach(x => { if (!b.w.some(y => y[0] === x[0])) b.w.push(x); }), CUT = x => [x[0].replace(/^(permet|contribue|peut|risque) ?(de |d’|à )?/, ''), x[1]];
-ADD(t3.blanks['文章 1 的重點'], angles.map(a => CUT(a[1][0])).concat([['améliorer la concentration', '更專心'], ['rencontrer de nouvelles personnes', '認識新的人'], ['diminuer la pollution', '減少污染']])); ADD(t3.blanks['文章 2 的重點'], angles.map(a => CUT(a[2][0])));
-for (const s of ['A', 'B']) { t3.blanks[s + ' 的形容詞'] = t3.blanks['好的形容詞']; t3.blanks[s + ' 的好處'] = t3.blanks['文章 1 的重點']; }
-
-const t1 = { id: 't1', name: '第一題', what: '寫給朋友', goal: [60, 120], topic: '第一題',
-  modes: [['inv', '約一個朋友', '邀請'], ['invs', '寫給好幾個人', '邀請大家'], ['rec', '介紹給他', '推薦地方'], ['news', '說說自己', '報近況'], ['info', '租售、課程', '給資訊'], ['help', '拜託他', '請人幫忙'], ['f', '希望他改變', '勸朋友']],
-  parts: [['短信：一個朋友，一件事', '60–120 字', '「勸朋友」的骨架來自 Lucas 範文；其他的是照同一個架構補的。']],
-  steps: [
-    { p: 0, n: '打招呼', f: 'Salut ‹朋友的名字›, <j’espère que tu vas bien et que tout se passe bien au travail>.', z: '嗨…，希望你一切都好，工作也順利。', nocard: 1, br: 1 },
-    { p: 0, n: '說來意', f: '<Je t’écris parce que je voudrais que tu> ‹希望他做什麼›.', f_inv: '<Je t’écris parce que je voudrais t’inviter à> ‹邀他做什麼›.', f_rec: '<Je t’écris pour te recommander> ‹什麼地方›, <qui se trouve> ‹在哪裡›.', z: '我寫信給你，是希望你…。', z_inv: '我寫信給你，是想邀你…。', z_rec: '我寫信是要推薦你…，在…。', star: '條件式 je voudrais，後面接 que 就用虛擬式。', star_inv: '條件式 je voudrais，客氣地邀請。', star_rec: '用 qui 把地點接在同一句。',
-      ex: ['Je t’écris parce que je voudrais que tu consacres davantage de temps aux activités sportives.', '我寫信給你，是希望你多花點時間運動。'], ex_inv: null, ex_rec: null },
-    { p: 0, n: '說明情況', f: '<Depuis quelque temps, j’ai remarqué que tu> ‹他最近的樣子›. <Bien que> ‹什麼事› <soit important, il faudrait que tu> ‹他應該做什麼›.', f_inv: '<On pourrait> ‹活動 1› <et> ‹活動 2›. <Je sais que tu travailles beaucoup, mais cela te permettrait de> ‹他可以得到什麼›.', f_rec: '<C’est ouvert> ‹開放時間› <et on y trouve> ‹東西 1› <et> ‹東西 2›. <J’apprécie particulièrement> ‹我喜歡什麼›.',
-      z: '這陣子我發現你…。雖然…很重要，你還是應該…。', z_inv: '我們可以…，也可以…。我知道你工作很多，但這可以讓你…。', z_rec: '它…開，那裡有…和…。我特別喜歡…。', star: '先體諒再勸。bien que 和 il faudrait que 後面都是虛擬式。', star_inv: '兩個條件式：on pourrait、permettrait。', star_rec: '用 y 代替那個地方。',
-      ex: ['Bien que ton travail soit important, il faudrait que tu prennes soin de ta santé.', '雖然你的工作很重要，你還是應該照顧身體。'], ex_inv: null, ex_rec: null },
-    { p: 0, n: '好處', f: '<Je pense vraiment que cela pourrait> ‹對他的好處›.', f_inv: '<Si tu arrivais> ‹什麼時候到›, <on pourrait profiter de> ‹多出來的時間›.', f_rec: '<Je pense vraiment que cet endroit pourrait te plaire, car> ‹為什麼適合他›.', z: '我真的覺得這可以…。', z_inv: '如果你…到，我們就可以好好享受…。', z_rec: '我真的覺得你會喜歡這個地方，因為…。', star: '條件式 pourrait：可能可以。', star_inv: '假設句：si＋未完成過去式，另一半用條件式。',
-      ex: ['Je pense vraiment que cela pourrait améliorer ton bien-être au quotidien.', '我真的覺得這可以讓你平常過得更舒服。'], ex_inv: null, ex_rec: null },
-    { p: 0, n: '提議', f: '<Je te propose qu’on> ‹一起做什麼› <ensemble dès> ‹從什麼時候›.', f_inv: '<Je te propose qu’on se retrouve> ‹在哪裡見› ‹幾點見›.', z: '我提議我們從…就一起…。', z_inv: '我提議我們…，在…見面。', star: '虛擬式：proposer que 後面用虛擬式。',
-      ex: ['Je te propose qu’on fasse du sport ensemble dès le week-end prochain.', '我提議我們從下週末就一起運動。'], ex_inv: null },
-    { p: 0, n: '結尾', f: '<On va commencer progressivement, et tu verras rapidement les bienfaits de cette nouvelle habitude. N’hésite pas à m’appeler si tu as besoin de parler. À bientôt !>', f_inv: '<Dis-moi si tu es disponible et n’hésite pas à m’appeler si tu as des questions. J’ai hâte de te voir. À bientôt !>', f_rec: '<J’espère que tu auras l’occasion d’y aller. N’hésite pas à m’appeler si tu as des questions. À bientôt !>', z: '我們慢慢開始，你很快就會看到這個新習慣的好處。想聊聊就打給我。再見！', z_inv: '跟我說你有沒有空，有問題就打給我。很期待見到你。再見！', z_rec: '希望你有機會去看看。有問題就打給我。再見！', star: '未來式收尾。', star_inv: '問他有沒有空，像真的在寫信。', tip: '最後一行署名。' },
+    { p: 0, n: '打招呼', f: 'Salut ‹朋友的名字›, <j’espère que tu vas bien et que tout se passe bien au travail>.', f_v: '‹稱呼›, <j’espère que vous allez bien>.', z_v: '…，希望你們（您）一切都好。', z: '嗨…，希望你一切都好，工作也順利。', nocard: 1, br: 1 },
+    { p: 0, n: '說來意', f: '<Je t’écris parce que je voudrais te> ‹寫信的目的›.', f_v: '<Je vous écris parce que je voudrais vous> ‹寫信的目的›.', z: '我寫信給你，是因為我想…。', star: '條件式 je voudrais，客氣又清楚。' },
+    { p: 0, n: '說清楚細節', f: '<C’est> ‹在哪裡›, ‹什麼時候›. <Il y a> ‹東西 1› <et> ‹東西 2›.', z: '在…，…。有…和…。', star: '題目問的地點、時間、內容都在這裡回答。', tip: '約的是以後的事，il y a 換成 il y aura。題目多問一點，就多寫一句短的。', ways: [['題目問價錢', 'Cela coûte cent dollars.', '價錢是一百元。'], ['題目問要帶什麼', 'Il faut apporter un plat.', '要帶一道菜。']] },
+    { p: 0, n: '為什麼值得', f: '<Je pense vraiment que ce serait> ‹有什麼好›, <car> ‹為什麼›. <Je sais que tu travailles beaucoup, mais cela me ferait plaisir que tu me répondes avant la fin de la semaine>.', f_v: '<Je pense vraiment que ce serait> ‹有什麼好›, <car> ‹為什麼›. <Je sais que vous travaillez beaucoup, mais cela me ferait plaisir que vous me répondiez avant la fin de la semaine>.', z: '我真的覺得這會是…，因為…。我知道你工作很多，但如果你能在週末前回我，我會很高興。', star: '條件式 ce serait＋虛擬式 que tu me répondes。' },
+    { p: 0, n: '結尾', f: '<Dis-moi ce que tu en penses et n’hésite pas à m’écrire si tu as des questions. J’ai hâte d’avoir de tes nouvelles. À bientôt !>', f_v: '<Dites-moi ce que vous en pensez et n’hésitez pas à m’écrire si vous avez des questions. J’ai hâte d’avoir de vos nouvelles. À bientôt !>', z: '告訴我你的想法，有問題就寫信給我。很期待你的消息。再見！', star: '用 en 代替前面說的事。', tip: '最後一行署名。' },
   ],
   blanks: {
     '朋友的名字': { ph: 'Victor' },
-    '希望他做什麼': { t: 'Je voudrais que tu …', z: '我希望你…', c: 1, w: [['consacres davantage de temps aux activités sportives', '多花點時間運動'], ['te reposes davantage', '多休息'], ['sortes plus souvent', '多出門']] },
-    '邀他做什麼': { t: 'Je voudrais t’inviter à …', z: '我想邀你…', c: 1, w: [['passer le week-end chez moi', '來我家過週末'], ['fêter mon anniversaire', '慶祝我的生日'], ['participer à un festival de musique', '參加音樂節'], ['faire un pique-nique', '野餐']] },
-    '什麼地方': { t: 'Je te recommande …', z: '我推薦你…', w: [['un marché très agréable', '一個很舒服的市場'], ['un petit restaurant', '一間小餐廳'], ['un parc très calme', '一個很安靜的公園'], ['une salle de sport', '健身房']] },
-    '在哪裡': { t: '… qui se trouve …', z: '…位在…', w: [['près de chez moi', '我家附近'], ['au centre-ville', '市中心'], ['à dix minutes à pied', '走路十分鐘的地方']] },
-    '他最近的樣子': { t: 'J’ai remarqué que tu …', z: '我發現你…', w: [['travaillais beaucoup', '工作很多'], ['restais souvent devant ton ordinateur', '常常坐在電腦前'], ['dormais mal', '睡不好']] },
-    '什麼事': { w: [['ton travail', '你的工作'], ['ton examen', '你的考試']] },
-    '他應該做什麼': { t: 'Il faudrait que tu …', z: '你應該…', c: 1, w: [['prennes soin de ta santé', '照顧身體'], ['pratiques une activité physique régulièrement', '經常運動'], ['te reposes davantage', '多休息']] },
-    '活動 1': { t: 'On pourrait …', z: '我們可以…', w: [['faire une randonnée', '去健行'], ['jouer au tennis', '打網球'], ['aller à la piscine', '去游泳池'], ['cuisiner ensemble', '一起做菜'], ['écouter de la musique', '聽音樂']] },
-    '活動 2': { w: [['dîner au restaurant', '去餐廳吃晚餐'], ['regarder un film', '看電影'], ['cuisiner ensemble', '一起做菜'], ['jouer aux cartes', '玩牌']] },
-    '他可以得到什麼': { t: 'Cela te permettrait de …', z: '這可以讓你…', w: [['te détendre un peu', '放鬆一下'], ['oublier le travail', '忘掉工作'], ['rencontrer mes amis', '認識我的朋友']] },
-    '開放時間': { w: [['tous les jours', '每天'], ['le samedi matin', '星期六早上'], ['de 9 h à 18 h', '九點到六點']] },
-    '東西 1': { t: 'On y trouve …', z: '那裡有…', w: [['des produits frais', '新鮮的產品'], ['des plats délicieux', '好吃的菜'], ['des espaces verts', '綠地'], ['des cours variés', '各種課程'], ['des collègues chaleureux', '熱情的同事']] },
-    '東西 2': { w: [['des spécialités locales', '當地特產'], ['des prix raisonnables', '合理的價錢'], ['des magasins', '商店'], ['un bon restaurant', '一間好餐廳']] },
-    '我喜歡什麼': { t: 'J’apprécie particulièrement …', z: '我特別喜歡…', w: [['l’ambiance chaleureuse', '溫馨的氣氛'], ['la qualité des produits', '產品的品質'], ['le calme', '安靜'], ['le travail en équipe', '團隊合作']] },
-    '對他的好處': { t: 'Cela pourrait …', z: '這可以…', c: 1, w: [['améliorer ton bien-être au quotidien', '讓你平常過得更舒服'], ['t’aider à te détendre', '幫你放鬆']] },
-    '什麼時候到': { w: [['vendredi soir', '星期五晚上'], ['samedi matin', '星期六早上']] },
-    '多出來的時間': { w: [['toute la journée', '一整天'], ['tout le week-end', '整個週末']] },
-    '為什麼適合他': { w: [['tu aimes cuisiner', '你喜歡做菜'], ['tu cherches un endroit calme', '你在找安靜的地方'], ['c’est tout près de chez toi', '離你家很近']] },
-    '一起做什麼': { t: 'Je te propose qu’on …', z: '我提議我們…', c: 1, w: [['fasse du sport', '運動'], ['y aille', '去那裡'], ['dîne au restaurant', '去餐廳吃晚餐']] },
-    '從什麼時候': { w: [['le week-end prochain', '下週末'], ['samedi prochain', '下星期六']] },
-    '在哪裡見': { w: [['chez moi', '在我家'], ['à la gare', '在車站'], ['devant le restaurant', '在餐廳門口'], ['au parc', '在公園']] },
-    '幾點見': { w: [['samedi à dix heures', '星期六十點'], ['vendredi soir', '星期五晚上']] },
-    /* 邀請大家 */
-    '稱呼大家': { w: [['Bonjour à tous', '大家好'], ['Chers amis', '各位朋友'], ['Chers collègues', '各位同事']] },
-    '價錢': { z: '…', w: [['l’entrée est gratuite', '免費入場'], ['cela coûte dix dollars par personne', '一個人十元'], ['chacun peut apporter un plat', '每個人可以帶一道菜']] },
-    '大家可以得到什麼': { t: 'Cela vous permettrait de …', z: '這可以讓你們…', w: [['vous détendre un peu', '放鬆一下'], ['rencontrer de nouvelles personnes', '認識新的人'], ['oublier le travail', '忘掉工作']] },
-    '幾點到': { t: 'Si vous arriviez …', z: '如果你們…到', w: [['un peu plus tôt', '早一點'], ['à dix heures', '十點'], ['vers midi', '中午左右']] },
-    '哪天以前': { t: 'Il faudrait que vous me répondiez avant …', z: '請你們在…以前回覆我', w: [['vendredi', '星期五'], ['la fin de la semaine', '週末']] },
-    /* 請人幫忙 */
-    '幫我做什麼': { t: 'J’ai besoin de ton aide pour …', z: '我需要你幫我…', c: 1, w: [['déménager', '搬家'], ['organiser une fête', '辦派對'], ['garder mon chat', '照顧我的貓'], ['préparer un examen', '準備考試']] },
-    '哪一天': { w: [['samedi matin', '星期六早上'], ['dimanche après-midi', '星期日下午'], ['vendredi soir', '星期五晚上']] },
-    '為什麼需要幫忙': { t: 'Comme …', z: '因為…', w: [['j’ai beaucoup de choses à faire', '我有很多事要做'], ['j’ai beaucoup de cartons', '我有很多箱子'], ['je pars en voyage', '我要去旅行']] },
-    '請他做的事 1': { t: 'J’aurais besoin de quelqu’un pour …', z: '我需要有人來…', w: [['porter les meubles', '搬家具'], ['faire les courses', '買東西'], ['donner à manger au chat', '餵貓']] },
-    '請他做的事 2': { w: [['ranger la cuisine', '整理廚房'], ['préparer le repas', '準備餐點'], ['arroser les plantes', '澆花']] },
-    '幫到我什麼': { t: 'Cela me permettrait de …', z: '這可以讓我…', w: [['gagner beaucoup de temps', '省很多時間'], ['terminer plus vite', '更快完成'], ['partir l’esprit tranquille', '安心出門']] },
-    /* 報近況 */
-    '多久以來': { w: [['un mois', '一個月'], ['quelques semaines', '幾個星期'], ['trois mois', '三個月']] },
-    '我的新狀況': { t: 'Depuis un mois, je …', z: '一個月以來，我…', w: [['habite dans un nouveau quartier', '住在新的社區'], ['travaille dans une nouvelle entreprise', '在新公司上班'], ['suis un cours de français', '上法文課']] },
-    '那裡怎麼樣': { t: 'C’est …', z: '那是…', w: [['un quartier très agréable', '很舒服的社區'], ['une entreprise dynamique', '有活力的公司'], ['un endroit calme', '安靜的地方']] },
-    '一開始難在哪': { t: 'C’était un peu difficile, car …', z: '有點難，因為…', w: [['je ne connaissais personne', '我誰都不認識'], ['tout était nouveau pour moi', '一切對我都很新'], ['je me perdais souvent', '我常常迷路']] },
-    /* 給資訊 */
-    '開頭': { w: [['Bonjour, merci beaucoup pour votre message.', '回覆對方'], ['Bonjour à tous,', '登廣告'], ['Bonjour Madame,', '寫給一位女士'], ['Bonjour Monsieur,', '寫給一位先生']] },
-    '什麼東西': { t: 'des informations sur …', z: '…的資訊', w: [['mon appartement à louer', '我要出租的公寓'], ['le vélo que je vends', '我要賣的腳踏車'], ['le cours de français', '法文課']] },
-    '什麼時候可以': { w: [['tous les jours', '每天'], ['à partir du premier janvier', '從一月一日起'], ['dès maintenant', '從現在起']] },
-    '多少錢': { t: 'Cela coûte …', z: '價錢是…', w: [['neuf cents dollars par mois', '一個月九百元'], ['cent dollars', '一百元'], ['vingt dollars par cours', '一堂課二十元']] },
-    '附什麼 1': { t: 'Vous aurez également …', z: '您還會有…', w: [['une cuisine équipée', '設備齊全的廚房'], ['un casque', '一頂安全帽'], ['un professeur attentif', '細心的老師']] },
-    '附什麼 2': { w: [['une connexion Internet', '網路'], ['une place de parking', '停車位'], ['un antivol', '車鎖'], ['des exercices adaptés à votre niveau', '適合您程度的練習']] },
-    '為什麼適合您': { w: [['le quartier est très calme', '那一區很安靜'], ['c’est tout près du métro', '離地鐵很近'], ['le prix est raisonnable', '價錢合理']] },
-    '可以幫您做什麼': { t: 'Je pourrais vous …', z: '我可以…', w: [['faire visiter l’appartement', '帶您看公寓'], ['montrer le vélo', '給您看腳踏車'], ['présenter le professeur', '介紹老師給您認識']] },
+    '稱呼': { w: [['Bonjour à tous', '大家好'], ['Chers collègues', '各位同事'], ['Bonjour Madame', '寫給一位女士'], ['Bonjour Monsieur', '寫給一位先生']] },
+    '寫信的目的': { t: 'Je voudrais te …', z: '我想…', w: [['inviter à mon anniversaire', '邀你來我的生日'], ['recommander un restaurant', '推薦你一間餐廳'], ['donner de mes nouvelles', '跟你說我的近況'], ['donner des informations sur mon appartement', '給你公寓的資訊'], ['demander un service', '請你幫個忙']] },
+    '在哪裡': { t: 'C’est …', z: '在…', w: [['chez moi', '我家'], ['au centre-ville', '市中心'], ['près de chez moi', '我家附近'], ['tout près du métro', '離地鐵很近']] },
+    '什麼時候': { w: [['samedi à dix heures', '星期六十點'], ['ouvert tous les jours', '每天都開'], ['disponible dès maintenant', '現在就可以用'], ['à dix minutes de mon travail', '離我上班的地方十分鐘']] },
+    '東西 1': { t: 'Il y a …', z: '有…', w: [['un bon repas', '一頓好吃的'], ['des jeux', '遊戲'], ['des plats délicieux', '好吃的菜'], ['des espaces verts', '綠地'], ['une cuisine équipée', '設備齊全的廚房'], ['des meubles à porter', '家具要搬']] },
+    '東西 2': { w: [['de la musique', '音樂'], ['une belle terrasse', '漂亮的露天座位'], ['beaucoup de magasins', '很多商店'], ['une connexion Internet', '網路'], ['des cartons à ranger', '箱子要整理']] },
+    '有什麼好': { t: 'Ce serait …', z: '這會是…', w: [['une bonne occasion de se voir', '見面的好機會'], ['un très bon choix', '很好的選擇'], ['une grande aide pour moi', '幫我一個大忙']] },
+    '為什麼': { w: [['on ne s’est pas vus depuis longtemps', '我們很久沒見了'], ['c’est calme et agréable', '又安靜又舒服'], ['le prix est raisonnable', '價錢合理'], ['j’ai beaucoup de choses à faire', '我有很多事要做']] },
   },
-  check: ['全篇 60–120 字，老師建議約 110。', '從頭到尾的「你」都一樣嗎？寫給朋友用 tu，寫給好幾個人或不認識的人用 vous。', '有打招呼、道別和署名嗎？', '題目問的每一點都回答了嗎？', '有一句條件式和一句虛擬式嗎？'],
+  check: ['全篇 60–120 字，老師建議約 110。', '題目問的每一點，都在第 3 步回答了嗎？', '從頭到尾都用 tu，或都用 vous？', '有打招呼、道別和署名嗎？'],
 };
-addMode(t2, 'ev', [null,
-  ['<Il y a> ‹多久›, <j’ai décidé de> ‹決定做什麼› <afin de> ‹目的›.', '…前，我決定…，為了…。', '複合過去式，加 afin de 說目的。', '', 'afin de 後面放原形動詞。'],
-  ['<Au départ, j’hésitais un peu à y aller, car> ‹為什麼猶豫›. <Heureusement, cette inquiétude a rapidement disparu grâce à> ‹多虧誰›.', '一開始我有點猶豫要不要去，因為…。還好，多虧…，這個擔心很快就沒了。', '未完成過去式講當時的狀態，複合過去式講後來的變化。', '本來猶豫，後來好了'],
-  ['<Sur place, j’ai particulièrement apprécié> ‹最喜歡的›. Les ‹哪些人› <étaient> ‹他們怎麼樣› <et> ‹他們常做什麼›.', '到了那裡，我特別喜歡…。…都很…，而且常常…。', '先講喜歡什麼，再用未完成過去式描述當時的人。', '', '題目要你也寫缺點時，從「不推薦」那一種借一句 Ce qui m’a le plus déplu, c’était…。'],
-  ['<J’ai non seulement découvert> ‹發現什麼›, <mais aussi passé> ‹度過什麼›. <De plus, cette expérience m’a permis de> ‹也讓我做到什麼›.', '我不只認識了…，也度過了…。而且，這次經驗讓我…。', 'non seulement… mais aussi 是高一級的句型。', '有什麼收穫', 'découvert 和 passé 共用前面的 j’ai。'],
-  null,
-  ['<Je vais continuer à> ‹以後繼續做什麼› <et j’espère avoir l’occasion de> ‹以後想做什麼› <à l’avenir>.', '我會繼續…，也希望以後有機會…。', '從過去講到未來，時態就完整了。', '', '最後一行署名。'],
-]);
-addMode(t2, 'bad', [null,
-  ['<Il y a> ‹多久›, <j’ai décidé de> ‹決定做什麼› <afin de> ‹目的›.', '…前，我決定…，為了…。', '複合過去式，加 afin de 說目的。', '', 'afin de 後面放原形動詞。'],
-  ['<Comme> ‹本來為什麼期待›, <je pensais passer un bon moment. Malheureusement, la réalité ne correspondait pas du tout à mes attentes>.', '因為…，我本來以為會很愉快。可惜，實際情況跟我期待的完全不一樣。', '未完成過去式講當時的期待。', '本來期待，結果失望'],
-  ['<Ce qui m’a le plus déplu, c’était> ‹最不喜歡什麼›. <Il y avait> ‹哪裡不好›, <et les> ‹哪些工作人員› <étaient> ‹他們哪裡不好›.', '我最不喜歡的是…。有…，而且…很…。', 'ce qui…, c’était… 是強調句。', '最不喜歡什麼', '「最不喜歡什麼」放單數名詞。'],
-  ['<J’ai non seulement perdu> ‹浪費什麼›, <mais aussi dépensé> ‹花了什麼›. <Cependant, cette expérience m’a permis de> ‹學到的教訓›.', '我不只浪費了…，還花了…。不過，這次經驗讓我…。', 'non seulement… mais aussi 是高一級的句型。', '損失和教訓', 'perdu 和 dépensé 共用前面的 j’ai。'],
-  ['<Je ne recommanderais donc pas> ‹推薦什麼› <à ceux qui souhaitent> ‹他們想做什麼›. <À mon avis, il faudrait que les> ‹哪些工作人員› ‹他們該做什麼›.', '所以我不推薦…給想…的人。我覺得…應該…。', '條件式加虛擬式：il faudrait que 後面用虛擬式。', '不推薦和建議', '「哪些工作人員」跟前面寫同一種人。'],
-  ['<La prochaine fois, je vais> ‹下次怎麼做› <et j’espère avoir l’occasion de> ‹以後想做什麼› <à l’avenir>.', '下次我會…，也希望以後有機會…。', '從過去講到未來，時態就完整了。', '', '最後一行署名。'],
-]);
-addMode(t1, 'invs', [
-  ['‹稱呼大家›, <j’espère que vous allez bien et que tout se passe bien au travail>.', '大家好，希望你們一切都好，工作也順利。', '寫給好幾個人，全篇用 vous。'],
-  ['<Je vous écris parce que je voudrais vous inviter à> ‹邀他做什麼›.', '我寫信給你們，是想邀你們…。', '條件式 je voudrais，客氣地邀請。'],
-  ['<Ce sera> ‹哪一天› ‹在哪裡見›, <et> ‹價錢›. <On pourrait> ‹活動 1› <et> ‹活動 2›. <Je sais que vous travaillez beaucoup, mais cela vous permettrait de> ‹大家可以得到什麼›.', '時間是…，在…，…。我們可以…，也可以…。我知道你們工作很多，但這可以讓你們…。', '日期、地點、價錢一句講完，再用條件式 on pourrait、permettrait。'],
-  ['<Si vous arriviez> ‹幾點到›, <on pourrait profiter de> ‹多出來的時間›.', '如果你們…到，我們就可以好好享受…。', '假設句：si＋未完成過去式，另一半用條件式。'],
-  ['<Il faudrait que vous me répondiez avant> ‹哪天以前›.', '請你們在…以前回覆我。', '虛擬式：il faudrait que 後面用虛擬式。', '請大家回覆'],
-  ['<Dites-moi si vous êtes disponibles et n’hésitez pas à m’appeler si vous avez des questions. J’ai hâte de vous voir. À bientôt !>', '跟我說你們有沒有空，有問題就打給我。很期待見到你們。再見！', 'disponibles 要加 s，因為是好幾個人。', '', '最後一行署名。'],
-]);
-addMode(t1, 'help', [null,
-  ['<Je t’écris parce que j’ai besoin de ton aide pour> ‹幫我做什麼›.', '我寫信給你，是因為我需要你幫我…。', '第一句就講清楚要什麼。'],
-  ['<Ce sera> ‹哪一天› ‹在哪裡見›. <Comme> ‹為什麼需要幫忙›, <j’aurais besoin de quelqu’un pour> ‹請他做的事 1› <et> ‹請他做的事 2›.', '時間是…，在…。因為…，我需要有人來…，還有…。', '條件式 j’aurais besoin，客氣地請人幫忙。'],
-  ['<Je sais que tu travailles beaucoup, mais cela me permettrait de> ‹幫到我什麼›.', '我知道你工作很多，但這可以讓我…。', '先體諒再請他幫忙，用條件式。', '對我的幫助'],
-  ['<Pour te remercier, je te propose qu’on> ‹一起做什麼› <ensuite, et c’est moi qui t’invite> !', '為了謝謝你，我提議我們之後…，我請客！', '虛擬式：proposer que 後面用虛擬式。', '怎麼謝他'],
-  ['<Dis-moi si tu es disponible. N’hésite pas à m’appeler si tu as des questions. Merci d’avance et à bientôt !>', '跟我說你有沒有空。有問題就打給我。先謝謝你，再見！', '先謝謝他，像真的在寫信。', '', '最後一行署名。'],
-]);
-addMode(t1, 'news', [null,
-  ['<Je t’écris pour te donner de mes nouvelles. Depuis> ‹多久以來›<, je> ‹我的新狀況›.', '我寫信跟你說說我的近況。…以來，我…。', 'depuis 加現在式：從以前到現在還在做。'],
-  ['<C’est> ‹那裡怎麼樣› <et on y trouve> ‹東西 1› <et> ‹東西 2›. <J’apprécie particulièrement> ‹我喜歡什麼›.', '那是…，那裡有…和…。我特別喜歡…。', '用 y 代替那個地方。'],
-  ['<Au début, c’était un peu difficile, car> ‹一開始難在哪›, <mais maintenant, tout va beaucoup mieux>.', '一開始有點難，因為…，但現在好多了。', '未完成過去式講以前，現在式講現在。', '一開始和現在'],
-  ['<J’aimerais beaucoup que tu viennes me voir> ‹從什麼時候›. <On pourrait> ‹活動 1› <et> ‹活動 2›.', '我很希望你…來看我。我們可以…，也可以…。', '虛擬式：j’aimerais que tu viennes。', '約他來'],
-  ['<Et toi, comment vas-tu ? Donne-moi vite de tes nouvelles. À bientôt !>', '你呢，過得怎麼樣？快跟我說說你的近況。再見！', '反問他的近況，像真的在寫信。', '', '最後一行署名。'],
-]);
-addMode(t1, 'info', [
-  ['‹開頭›', '先看是回信還是登廣告。', ''],
-  ['<Je vous écris pour vous donner des informations sur> ‹什麼東西›, <qui se trouve> ‹在哪裡›.', '我寫信跟您說明…的資訊，在…。', '用 qui 把地點接在同一句。全篇用 vous。'],
-  ['<C’est disponible> ‹什麼時候可以› <et cela coûte> ‹多少錢›. <Vous aurez également> ‹附什麼 1› <et> ‹附什麼 2›.', '…可以使用，價錢是…。您還會有…和…。', '未來式 vous aurez。'],
-  ['<Je pense vraiment que cela pourrait vous convenir, car> ‹為什麼適合您›.', '我真的覺得這很適合您，因為…。', '條件式 pourrait：可能可以。', '為什麼適合'],
-  ['<Si vous étiez disponible> ‹哪一天›, <je pourrais vous> ‹可以幫您做什麼›. <Il vaudrait mieux que vous me préveniez un jour à l’avance>.', '如果您…有空，我可以…。最好提前一天通知我。', '假設句加虛擬式：si＋未完成過去式，il vaudrait mieux que 後面用虛擬式。'],
-  ['<N’hésitez pas à me contacter si vous avez des questions. Je vous répondrai rapidement. Bien cordialement,>', '有問題請跟我聯絡，我會很快回覆。', '未來式收尾，結尾用正式的 Bien cordialement。', '', '最後一行署名。寫給認識的朋友，就把 vous 換成 tu。'],
-]);
 exports.tasks = [t2, t3, t1];   /* 順序＝背誦的先後：先第二題（Lucas 作業）→ 第三題 → 第一題 */

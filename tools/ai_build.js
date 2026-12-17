@@ -25,13 +25,13 @@ module.exports = function () {
   };
   const ME = ['我是中文母語的法文學習者，正在準備 TCF Canada。請用繁體中文說明，法文句子保持法文。', '一次只練一步，等我回答再往下。'];
   const H = [];
-  H.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '我可以先用中文講想法，你再帶我放進那一步的骨架句。', '骨架句和步驟順序照這一頁，不要換成另一套模板。我現在要把這一套練熟。', '我缺想法的時候，給我兩三個方向讓我挑，不要直接替我寫完整篇。', '第三題舉例照固定公式：Par exemple, une personne qui … peut …. Cela lui permet de …. 主角可以換成孩子、公司、國家。', '第一題、第二題的經歷要用我自己的，不要替我編。', '單字優先用這一頁的；一定要用別的字時，請標出「這是補充的字」。', '我貼作文給你時，先標出哪裡錯、是哪一類錯，讓我自己改一次，再給正確寫法。', '一篇最多教我兩三個新字。我重複用同一個片語時，提醒我換這一頁的另一個說法。', '最後檢查字數、時態、陰陽性、有沒有回答到題目。'].map(e)));
+  H.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '我可以先用中文講想法，你再帶我放進那一步的骨架句。', '骨架句和步驟順序照這一頁，不要換成另一套模板。我現在要把這一套練熟。', '我缺想法的時候，給我兩三個方向讓我挑，不要直接替我寫完整篇。', '每題只有這一篇。遇到套不進去的題目，幫我想換哪一格，不要給我另一套寫法。', '第三題舉例照固定公式：Par exemple, une personne qui … peut …. Cela lui permet de …. 主角可以換成孩子、公司、國家。', '第一題、第二題的經歷要用我自己的，不要替我編。', '單字優先用這一頁的；一定要用別的字時，請標出「這是補充的字」。', '我貼作文給你時，先標出哪裡錯、是哪一類錯，讓我自己改一次，再給正確寫法。', '一篇最多教我兩三個新字。我重複用同一個片語時，提醒我換這一頁的另一個說法。', '最後檢查字數、時態、陰陽性、有沒有回答到題目。'].map(e)));
   H.push('<p>記號：方括號 [ ] 是要換成這一題內容的地方，其他照背。「補」表示老師的教材裡沒有找到原字，是後來補的。</p>');
   H.push('<h2>二、三題的字數</h2>' + li(W.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(T => e(`${T.name}（${T.what}）：${T.goal[0]}–${T.goal[1]} 字`))));
   W.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((T, ti) => {
     H.push(`<h2>${'三四五'[ti]}、${e(T.name)}模板：${e(T.what)}</h2>`);
     const ms = T.modes || [['f', '', '']], pk = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]);
-    if (T.modes) H.push('<p>這一題有幾種寫法，先判斷是哪一種：' + e(T.modes.map(m => `${m[2]}（${m[1]}）`).join('、')) + '。</p>');
+    if (T.modes) H.push('<p>句子一樣，只差 tu 和 vous：' + e(T.modes.map(m => `${m[2]}（${m[1]}）`).join('、')) + '。</p>');
     T.steps.forEach((x, i) => {
       if (i === 0 || T.steps[i - 1].p !== x.p) H.push(`<p><b>${e(T.parts[x.p][0])}</b>，${e(T.parts[x.p][1])}。${e(T.parts[x.p][2])}</p>`);
       H.push(`<h3>${e(T.name)}第 ${i + 1} 步：${e(x.n)}</h3>`);
@@ -39,9 +39,8 @@ module.exports = function () {
       if (x.tip) rows.push('提醒：' + e(x.tip)); if (x.ex) rows.push('範例：' + pair(x.ex[0], x.ex[1])); (x.ways || []).forEach(w => rows.push(`換個說法（${e(w[0])}）：${pair(w[1], w[2])}`));
       H.push(li(rows));
     });
-    H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0], w[1]) + (w[2] ? '（補）' : '')).join('；'))));
-    if (T.people) H.push(`<h3>${e(T.name)}：題目跟誰有關</h3><p>挑一種人，四格一起填：aux 和 que les 後面、例子裡的誰、soient 後面、Il faudrait aussi 後面。</p>` + li(T.people.map(p => `${pair(p[0][0], p[0][1])}／<span lang="fr">${e(p[1])}</span>／<span lang="fr">${e(p[2])}</span>／<span lang="fr">${e(p[3])}</span>`)));
-    if (T.angles) H.push(`<h3>${e(T.name)}的 10 個理由方向</h3><p>每個方向有支持和反對兩邊，順序是：理由 1 的說法、理由 2 的說法、為什麼、例子的結果（une personne qui … peut 後面）。最後一項接在 Cela lui permet de（支持）或 Cela l’empêche de（反對）後面。這些句子都是補的。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b><br>支持：${a[1].concat([a[3][0]]).map(q => pair(q[0], q[1])).join('；')}<br>反對：${a[2].concat([a[3][1]]).map(q => pair(q[0], q[1])).join('；')}`)));
+    H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0].replace('§', '…'), w[1]) + (w[2] ? '（補）' : '')).join('；'))));
+    if (T.angles) H.push(`<h3>${e(T.name)}的理由方向</h3><p>每個方向四個片語，順序是：好處、為什麼、例子的結果（peut 後面）、Cela lui permet de 後面。立場寫成一個動作，後面的 cela 都指這個動作，所以只講好處，不用另外背反對的版本。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b>：${a.slice(1).map(q => pair(q[0], q[1])).join('；')}`)));
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });
