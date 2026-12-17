@@ -1,0 +1,79 @@
+// ===== 補查
+57-T3 @@ french_notes.html @@ cinq minutes après @@ 260
+57-T3b @@ chunks.js @@ cinq minutes après @@ 60
+57-T3c @@ chunks.js @@ re:après 5|après.{0,10}minutes @@ 160
+58-1c @@ questions.js @@ re:la faute.{0,10}son chef @@ 200
+58-1d @@ questions.js @@ re:la faute @@ 260
+55-46 @@ french_notes.html @@ re:>le car<|le car＝|le tunnel @@ 60
+55-41 @@ french_notes.html @@ aménagement urbain @@ 100
+57-C1 @@ chunks.js @@ re:"fr": "(dessus|dessous|dedans|dehors|au-dessus.*|en dessous.*)" @@ 60
+dro @@ chunks.js @@ 對應副詞
+loin @@ chunks.js @@ re:"note": "loin" @@ 60
+// ===== 11-26 會冤枉他
+o1 @@ questions.js @@ C'est parfait pour _____ une salade @@ 260
+o2 @@ table_drill.html @@ On a volé @@ 100
+o3 @@ table_drill.html @@ endommagé @@ 100
+o4a @@ questions.js @@ de fréquenter @@ 260
+o4b @@ questions.js @@ espaces verts @@ 260
+o4c @@ questions.js @@ à déguster @@ 260
+o4d @@ questions.js @@ tous blessés @@ 260
+o5 @@ toolbox_game.js @@ fx?[] @@ 100
+o5b @@ toolbox_game.js @@ CLOZE_FIX @@ 160
+o7a @@ table_drill.html @@ devra être trouvée @@ 100
+o7b @@ table_drill.html @@ grondé @@ 100
+p1 @@ verbs_full.js @@ withAlt @@ 100
+p1b @@ verbs_full.js @@ alt @@ 100
+p1c @@ verbs_full.js @@ re:payer @@ 160
+p2 @@ verb_forms.html @@ vfCheck @@ 120
+// ===== method / bg
+m1 @@ mock_method.js @@ ['co_10', 13] @@ 60
+m1b @@ mock_method.js @@ co_10 @@ 60
+m2 @@ mock_method.js @@ 猜一半以上 @@ 80
+m2b @@ mock_method.js @@ 盲測 @@ 160
+m3 @@ mock_method.js @@ 三種判斷 @@ 80
+m4 @@ mock_method.js @@ 每個難度 @@ 80
+m5 @@ mock_method.js @@ 押一個 @@ 100
+m6 @@ mock_method.js @@ 居住稅 @@ 80
+m7 @@ mock_method.js @@ 罷工 @@ 100
+m7b @@ mock_bg.js @@ 罷工 @@ 100
+m8 @@ mock_method.js @@ re:一定是要|一定有一個|幾乎都是 @@ 80
+m9 @@ mock_bg.js @@ 幼稚 @@ 60
+m10 @@ mock_bg.js @@ Excusez-moi, vous pouvez @@ 100
+m11 @@ mock_bg.js @@ 一個月房租 @@ 60
+m12 @@ mock_bg.js @@ 優惠週 @@ 60
+m13 @@ mock_method.js @@ 12 月 26 @@ 60
+m14 @@ mock_method.js @@ 60% @@ 80
+m15 @@ mock_method.js @@ 比較少見 @@ 80
+m16 @@ mock_method.js @@ période d'essai @@ 60
+// ===== 倒裝
+i1 @@ mock.html @@ nestcepas @@ 160
+i2 @@ mock.html @@ 才這樣寫 @@ 100
+i3 @@ mock.html @@ 口語常不倒 @@ 100
+i4 @@ mock.html @@ 命令 @@ 140
+i5 @@ tools/exam_morph.py @@ reverb @@ 120
+i6 @@ tools/exam_morph.py @@ Ind. @@ 140
+i7 @@ assets/tcf/exam/private_text.js @@ re:. @@ 400
+// ===== 聽寫
+d1 @@ tools/dex_build.js @@ 聽錯 @@ 160
+d2 @@ tools/dex_build.js @@ uestion @@ 120
+// ===== 同步
+s1 @@ sync_supabase.js @@ setTimeout @@ 120
+s2 @@ sync_supabase.js @@ re:pulled|ready|firstPull @@ 120
+// ===== 口說二
+f1 @@ assets/tcf/lucas/t2follow.txt @@ grand magasin @@ 160
+f2 @@ assets/tcf/lucas/t2path_items.txt @@ 怎麼聯絡他們 @@ 160
+f3 @@ assets/tcf/lucas/t2path_items.txt @@ 22.1. @@ 100
+f4 @@ assets/tcf/lucas/t2path_items.txt @@ le début @@ 160
+f5 @@ assets/tcf/lucas/t2path_items.txt @@ date limite @@ 160
+f6 @@ assets/tcf/lucas/t2path_items.txt @@ frais @@ 160
+f7 @@ assets/tcf/lucas/t2path_items.txt @@ 剛到 @@ 160
+f8 @@ assets/tcf/lucas/t2path_items.txt @@ état général @@ 160
+f9 @@ assets/tcf/lucas/t2path_items.txt @@ meilleure période @@ 160
+f10 @@ assets/tcf/lucas/t2path_items.txt @@ 最難的部分 @@ 160
+f11 @@ assets/tcf/lucas/t2follow.txt @@ deux-pièces @@ 160
+f12 @@ mock_t2path.js @@ 原句一樣 @@ 160
+f13 @@ mock_t2path.js @@ fillWho @@ 160
+f14 @@ mock_t2path.js @@ 都是 Lucas 的 @@ 100
+f15 @@ mock_t2path.js @@ 鄰居 @@ 160
+f16 @@ CLAUDE.md @@ 已核准的例外 @@ 160
+f17 @@ mock_t2path.js @@ 'orig' @@ 100

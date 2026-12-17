@@ -1,0 +1,14 @@
+w1 @@ tools/pocket_writing.js @@ tandis que @@ 160
+w2 @@ tools/pocket_tpl.js @@ tandis que @@ 120
+w3 @@ tools/pocket_writing.js @@ re:,\s*\{?(ensuite|ainsi|cependant|de plus|par ailleurs|en conséquence) @@ 160
+w4 @@ tools/pocket_tpl.js @@ re:, (ensuite|ainsi|cependant|de plus|par ailleurs|en conséquence) @@ 160
+w5 @@ tools/pocket_writing.js @@ re:[Dd]onc @@ 120
+w6 @@ tools/pocket_writing.js @@ re:serait|transformerait @@ 160
+w7 @@ pocket_data.js @@ re:接話的五招 @@ 60
+w8 @@ tools/pocket_t3map.js @@ re:✏️ @@ 80
+r1 @@ mock_method.js @@ 先別急 @@ 60
+r2 @@ mock_method.js @@ 四個發現 @@ 60
+r3 @@ research/2026-12-08_TCF閱讀聽力在考什麼.md @@ 不要先挑 @@ 60
+r4 @@ mock.html @@ {2}s @@ 20
+tj1 @@ mock_t2path.js @@ TRAP @@ 200
+tj2 @@ mock_t2path.js @@ 一個學期 @@ 200

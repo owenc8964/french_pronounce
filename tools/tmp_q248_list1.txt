@@ -1,0 +1,102 @@
+// ===== 55/56 剩下的
+N1 @@ table_drill.html @@ 一些漂亮的古蹟 @@ 200
+N2 @@ questions.js @@ 老師當堂說 une @@ 60
+N3 @@ questions.js @@ une curieuse personne @@ 300
+N5 @@ gram_rules.js @@ 不會變 lente
+N5b @@ questions.js @@ 你猜成 @@ 120
+55-11 @@ french_notes.html @@ Il y a des solutions efficaces. @@ 200
+55-17 @@ french_notes.html @@ Il faut verbaliser davantage @@ 260
+55-18 @@ french_notes.html @@ 60 % se plaignent @@ 260
+55-19 @@ french_notes.html @@ cheminements piétons
+55-20 @@ french_notes.html @@ des actions de promotion de la marche
+55-31 @@ french_notes.html @@ peureux →
+55-31b @@ french_notes.html @@ seul → -itude
+55-40 @@ french_notes.html @@ Il y a beaucoup de voitures et la circulation @@ 200
+55-44 @@ french_notes.html @@ La ville fait construire des appartements
+55-46 @@ french_notes.html @@ re:le car\b.{0,30}bus
+55-46b @@ french_notes.html @@ autoroute urbaine
+55-52 @@ french_notes.html @@ le ressenti des marcheurs @@ 200
+56-10 @@ french_notes.html @@ 最後幾天 @@ 120
+56-37 @@ french_notes.html @@ Ils ont quitté leur boulot @@ 200
+55c1 @@ chunks.js @@ L55_l_activité @@ 260
+55c2 @@ chunks.js @@ 民調指數 @@ 100
+55c3 @@ chunks.js @@ le passage interdit
+55c4 @@ chunks.js @@ 好笑的怪事
+56c1 @@ chunks.js @@ "au jour le jour"
+56s @@ sentences.js @@ re:第(\d+)課 第\1課
+ext @@ tools/extract_chunks.js @@ 60
+ext2 @@ chunks.js @@ un curieux bâtiment @@ 200
+// ===== 57
+57-A1 @@ questions.js @@ il fait trop chaud @@ 260
+57-A2 @@ questions.js @@ de huit jours en Belgique @@ 260
+57-A3 @@ questions.js @@ C'est une expérience que je @@ 220
+57-A4 @@ questions.js @@ Ils sont déjà _____ ici @@ 120
+57-B1 @@ table_drill.html @@ 上面那裡 @@ 120
+57-B2 @@ table_drill.html @@ je reviens @@ 120
+57-B3 @@ table_drill.html @@ Il suffit d'aller @@ 120
+57-B4 @@ table_drill.html @@ voiture couchette @@ 120
+57-B5 @@ table_drill.html @@ carte routière @@ 120
+57-B6 @@ table_drill.html @@ TGV @@ 120
+57-B7 @@ table_drill.html @@ trajet en correspondance @@ 120
+57-B8 @@ table_drill.html @@ chemin de traverse @@ 120
+57-T1 @@ french_notes.html @@ re:réaliser.{0,60}realize @@ 160
+57-T1b @@ chunks.js @@ 不是英文 realize @@ 100
+57-T1c @@ french_notes.html @@ 主要是「完成」
+57-T2 @@ french_notes.html @@ 規則只有一條 @@ 160
+57-T2b @@ gram_rules.js @@ 副詞自己 @@ 160
+57-T2c @@ table_drill.html @@ derrière @@ 200
+57-T3 @@ french_notes.html @@ après cinq minutes @@ 160
+57-T3b @@ chunks.js @@ après cinq minutes @@ 160
+57-T4 @@ french_notes.html @@ 轉乘的地方 @@ 100
+57-T4b @@ questions.js @@ 轉乘的地方 @@ 100
+57-T5 @@ french_notes.html @@ 也看不到 @@ 100
+57-T5b @@ questions.js @@ 也看不到 @@ 100
+57-T6 @@ french_notes.html @@ 鮮為人知 @@ 100
+57-T6b @@ chunks.js @@ 鮮為人知 @@ 100
+57-T6c @@ questions.js @@ 鮮為人知 @@ 100
+57-T7 @@ french_notes.html @@ le vol de 2 h @@ 160
+57-T8 @@ chunks.js @@ 重新訂機票
+57-T8b @@ french_notes.html @@ 重新訂機票
+57-T9 @@ french_notes.html @@ Ailleurs, ce n'est pas meilleur @@ 160
+57-T10 @@ french_notes.html @@ 脫胎換骨 @@ 120
+57-C1 @@ chunks.js @@ re:"fr": ?"(dessus|dessous|dedans|dehors)"
+57-C1b @@ chunks.js @@ re:fr: ?['"](dessus|dessous|dedans|dehors)
+57-C2 @@ chunks.js @@ re:['"]dans['"]
+57-C3 @@ chunks.js @@ re:['"]à travers['"]
+57-C4 @@ chunks.js @@ re:['"]le foyer['"]
+57-C5 @@ chunks.js @@ re:['"]sur l'avant de
+57-S2 @@ questions.js @@ 沒有 dehors de @@ 100
+57-S3 @@ french_notes.html @@ dans le lointain
+// ===== 58
+58-1 @@ french_notes.html @@ 不再放 @@ 120
+58-1b @@ gram_rules.js @@ 不再放 @@ 120
+58-1c @@ questions.js @@ dont son chef @@ 120
+58-2 @@ french_notes.html @@ [dɔ̃] @@ 120
+58-3 @@ french_notes.html @@ 兩種來源 @@ 160
+58-3b @@ gram_rules.js @@ 都用 dont @@ 120
+58-3c @@ table_drill.html @@ 前面有 de → dont @@ 120
+58-4 @@ questions.js @@ 一律 où @@ 120
+58-4b @@ french_notes.html @@ 一律 @@ 120
+58-5 @@ map.html @@ pas encore vu, arrive
+58-6 @@ questions.js @@ L'école a des professeurs @@ 160
+58-7 @@ french_notes.html @@ formation initiale @@ 160
+58-7b @@ questions.js @@ formation initiale @@ 160
+58-7c @@ chunks.js @@ formation initiale @@ 160
+58-8 @@ questions.js @@ 只在這種句子
+58-9 @@ french_notes.html @@ -e -es -e -ions @@ 120
+58-10 @@ questions.js @@ 半工半讀
+58-10b @@ sentences.js @@ 半工半讀
+58-10c @@ french_notes.html @@ 半工半讀
+58-11 @@ questions.js @@ la gorge @@ 120
+58-11b @@ french_notes.html @@ la gorge @@ 120
+58-s1 @@ chunks.js @@ Je vous prie d'agréer
+58-s1b @@ sentences.js @@ Je vous prie d'agréer
+58-s3 @@ french_notes.html @@ Le jour où j'ai commencé le stage @@ 160
+58-s4 @@ french_notes.html @@ 職業證照
+58-s4b @@ chunks.js @@ 職業證照
+58-s5 @@ questions.js @@ 跟上一題的
+58-s6 @@ french_notes.html @@ passer un diplôme
+58-s7 @@ french_notes.html @@ 沒親耳聽過 @@ 120
+58-s8 @@ questions.js @@ ce tuteur s'est occupé @@ 160
+58-s10 @@ questions.js @@ 作品非常出色
+58-g @@ gram_rules.js @@ 唯獨

@@ -1,0 +1,11 @@
+c1 @@ drafts/待決定提案彙整_2026-12-17.md @@ re:^\| ①- @@ 12
+v1 @@ french_notes.html @@ 英文 when @@ 60
+v2 @@ french_notes.html @@ réalisées @@ 60
+v3 @@ french_notes.html @@ dont ses @@ 40
+v4 @@ mock_t2path.js @@ who: @@ 100
+v5 @@ questions.js @@ ne dis pas en dehors @@ 60
+v6 @@ tools/extract_chunks.js @@ join('｜') @@ 100
+v7 @@ tools/extract_chunks.js @@ note @@ 100
+v8 @@ chunks.js @@ sur l'avant de @@ 60
+v9 @@ assets/tcf/lucas/t2types.txt @@ 電影、書 @@ 60
+v10 @@ french_notes.html @@ raccourci @@ 80
