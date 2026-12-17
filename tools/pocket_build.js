@@ -78,6 +78,15 @@ const secs = [];
   groups.push({ id: 't3c', name: '連接詞', hint: '正反兩面：Tout d\'abord → De plus → Cependant → Par ailleurs；選一邊：Tout d\'abord → Ensuite → Enfin',
     cards: [["Tout d'abord", '首先（第一點）'], ['De plus', '而且（第二點）'], ['Cependant', '不過（轉到另一邊）'], ['Par ailleurs', '另外（另一邊第二點）'], ['Ensuite', '接著（選一邊的第二點）'], ['Enfin', '最後（選一邊的第三點）']]
       .map(([f, z]) => C('t3c:' + f, z, f)) });
+  /* 舉例公式：跟寫作第三題模板第 5 步同一句。第一句＝Lucas 範文句型，第二句和例句是 Claude 寫的 ✏️ */
+  groups.push({ id: 't3x', name: '舉例公式', hint: '每個論點後面都用這兩句。題目換了，就換主角：一個人、孩子、公司、國家', cards: [
+    ['例如，一個…的人可以…。這讓他能夠…。（好處）', 'Par exemple, une personne qui ‹做什麼› peut ‹結果›. Cela lui permet de ‹好處›.', 'peut 和 de 後面都接原形動詞。lui 不分男女。'],
+    ['例如，一個…的人可能…。這讓他沒辦法…。（壞處）', 'Par exemple, une personne qui ‹做什麼› peut ‹不好的結果›. Cela l’empêche de ‹做不到什麼›.', 'l’ 不分男女。'],
+    ['例如，騎車上班的人可以每天運動。這讓他保持健康。', 'Par exemple, une personne qui va au travail à vélo peut faire du sport tous les jours. Cela lui permet de rester en bonne santé.', '✏️'],
+    ['例如，在家自學的孩子可能覺得孤單。這讓他交不到朋友。', 'Par exemple, un enfant qui étudie à la maison peut se sentir seul. Cela l’empêche de se faire des amis.', '✏️ 主角換成孩子。seul 跟 un enfant 配合'],
+    ['例如，允許午睡的公司可以減少員工的疲勞。這讓公司提升效率。', 'Par exemple, une entreprise qui autorise la sieste peut réduire la fatigue des employés. Cela lui permet d’améliorer la productivité.', '✏️ 主角換成公司'],
+    ['例如，辦大型比賽的國家可能花太多錢。這讓國家沒辦法投資教育。', 'Par exemple, un pays qui organise une grande compétition peut dépenser trop d’argent. Cela l’empêche d’investir dans l’éducation.', '✏️ 主角換成國家'],
+  ].map(([z, fr, tip], i) => C('t3x:' + i, z, fr, tip)) });
   groups.push({ id: 't3cut', name: '看情況：分界線', hint: '答「看情況」時，選一條線把兩邊分開', cards: T3P.tpl.cut.map((c, i) => C('t3cut:' + i, c.n + '　' + c.z, c.fr.replace(/…/g, '‹…›'))) });
   /* Lucas 論點：有「完整一篇」的題（t3path 的 full）用那邊補完整的句子和中文。⛔ 那邊的例子是 Claude 編的，不放；例子用 Lucas 範文（essays） */
   const TM = require('./pocket_t3map.js'), PT = {};
@@ -130,7 +139,8 @@ const secs = [];
     const sw = (use, z, fr, tip) => cards.push({ id: 'ts:' + T.id + ':' + fr.replace(/[<>‹›]/g, '').slice(0, 60), lv: 1, use: at(use), z, fr, tip: tip || '' });
     Object.entries(T.blanks).forEach(([k, b]) => { if (b.c) b.w.forEach(w => sw('換後面：' + k, b.z.replace('…', w[1]), elide(b.t.split('…').map(x => x.trim() ? x.replace(/^(\s*)(.*?)(\s*)$/, '$1<$2>$3') : x).join('‹' + w[0] + '›')), w[2] ? '✏️ 這句是補的，不是 Lucas 的原字。' : '')); });
     (T.angles || []).forEach(a => { const q = a[1], hi = x => x.replace(/^(permet de |permet d’|contribue à )/, '<$&>').replace(' >', '> ');
-      sw('理由 1：' + a[0], '…可以' + q[0][1] + '。因為' + q[2][1] + '。', '‹…› ' + hi(q[0][0]) + '. <En effet>, ' + q[2][0] + '.'); sw('理由 2：' + a[0], '…有助於' + q[1][1] + '，因為' + (q[4] || q[2])[1] + '。', '‹…› ' + hi(q[1][0]) + ', <car> ' + (q[4] || q[2])[0] + '.'); });
+      sw('理由 1：' + a[0], '…可以' + q[0][1] + '。因為' + q[2][1] + '。', '‹…› ' + hi(q[0][0]) + '. <En effet>, ' + q[2][0] + '.'); sw('理由 2：' + a[0], '…有助於' + q[1][1] + '，因為' + (q[4] || q[2])[1] + '。', '‹…› ' + hi(q[1][0]) + ', <car> ' + (q[4] || q[2])[0] + '.');
+      sw('舉例：' + a[0], '例如，一個…的人可以' + q[3][1] + '。這讓他能夠' + a[3][0][1] + '。', '<Par exemple, une personne qui> ‹…› <peut> ' + q[3][0] + '. <Cela lui permet de> ' + a[3][0][0] + '.'); });
     if (T.id === 't3') W.t3words.forEach(([st, z, fr, tip, src]) => cards.push({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', cards };
   });

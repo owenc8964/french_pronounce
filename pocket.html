@@ -120,7 +120,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=63d75529"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
+<script src="pocket_data.js?v=781984bc"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -212,7 +212,7 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
-      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button><a class="quiet" style="text-align:center" href="ai/">文法、老師筆記也能給 ChatGPT</a>` +
+      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.flat ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}<a class="quiet" style="text-align:center" href="ai/">文法、老師筆記也能給 ChatGPT</a>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       (S.flat ? S.groups.map((g, i) => `<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} ${g.unit || '句'}</small></button>`).join('') : '');
     let lastSub = null;
@@ -291,14 +291,15 @@ function mapView() {
 /* ── 📝 寫作模板（12-17 版，三題共用，資料 tools/pocket_tpl.js）
    點藍色的字 → 打開那一格 → 點一個片語或自己打 → 句子和最下面整篇一起填好。不計分、沒有要完成的東西。
    「看題目想句子」12-17 併進來，放在每一題最下面 ── */
-const KW = 'tcfpocket_tpl', GV = ((document.querySelector('script[src*="pocket_data.js"]') || {}).src || '').split('v=')[1] || '';
+const KW = 'tcfpocket_tpl';
 const TS = () => Object.assign({ t: 't2', m: {}, a: {}, w: {} }, get(KW, {}));
 let OPEN = '';   /* 現在打開的那一格 */
 const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]);
 function tplLine(T, x, st, m) {
   const a = x.menu ? T.angles[st.a[x.menu]] : null; let f = pickv(x, 'f', m);
   if (a) { const q = a[m === 'no' ? 2 : 1], cut = s => s.replace(/^(permet|contribue|peut|risque) ?(de |d’|à )?/, '');
-    f = f.replace(/‹(好處|壞處)›/, cut(q[x.menu === 1 ? 0 : 1][0])).replace('‹為什麼›', (x.menu === 1 ? q[2] : q[4] || q[2])[0]).replace('‹改變›', q[3][0]); }
+    f = f.replace(/‹(好處|壞處)›/, cut(q[x.menu === 1 ? 0 : 1][0])).replace('‹為什麼›', (x.menu === 1 ? q[2] : q[4] || q[2])[0]);
+    if (!/entreprise|ville|pays|école/.test(st.w[T.id + ':' + m + ':誰'] || '')) f = f.replace(/‹(結果|不好的結果)›/, q[3][0]).replace(/‹(這樣能夠|做不到什麼)›/, a[3][m === 'no' ? 1 : 0][0]); }
   return f;
 }
 const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
@@ -310,6 +311,7 @@ function fillLine(T, line, st, m) {
   return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z)));
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
+const tplParas = (T, st, m) => T.parts.map((P, p) => T.steps.filter(x => x.p === p).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n'));
 function tplView(stay) {
   if (!stay) { window.scrollTo(0, 0); OPEN = ''; }
   const S = sec(), st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || 'f' : 'f'; let i = 0;
@@ -331,7 +333,7 @@ function tplView(stay) {
       (star ? `<div class="star">⭐ 拿分點：${esc(star)}</div>` : '') + (x.tip ? `<div class="rule">${esc(x.tip)}</div>` : '') +
       (ex || x.ways ? `<details class="more" data-d="${esc(d)}"${open.includes(d) ? ' open' : ''}><summary>${[ex ? '範例' : '', x.ways ? '換個說法' : ''].filter(Boolean).join('、')}</summary>${ex ? ln(ex) : ''}${(x.ways || []).map(w => `<div class="wy">想講「${esc(w[0])}」</div>` + ln([w[1], w[2]])).join('')}</details>` : '') + `</div>`;
   };
-  const paras = T.parts.map((P, p) => T.steps.filter(x => x.p === p).map(x => L(x) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n')), txt = paras.join(' ').replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : ''));
+  const paras = tplParas(T, st, m), txt = paras.join(' ').replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : ''));
   const n = txt.replace(/[<>]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
   const all = S.groups.flatMap(g => g.cards), tops = S.topics.filter(x => x.t.startsWith(T.topic));
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">📝 寫作模板</span><button data-act="clear">換新題目</button></div>` +
@@ -340,13 +342,100 @@ function tplView(stay) {
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     T.parts.map((P, p) => `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + T.steps.filter(x => x.p === p).map(step).join('')).join('') +
     `<div class="tph"><b>接成一篇</b><span>現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}</span></div><div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>` +
-    `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT（連結＋我選的內容）</button>` +
+    `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，帶我寫這一篇</button>` +
     `<div class="tph"><b>寫完檢查</b></div><div class="blk">${T.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>` +
     (tops.length ? `<div class="tph"><b>題目可以往哪裡寫</b></div>` + tops.map(x => `<details class="blk tp" data-d="${esc(x.n)}"${open.includes(x.n) ? ' open' : ''}><summary>${esc(x.n)}</summary>` + x.s.map((q, k) => { const c = all.find(y => y.id === q.c); return `<details class="dir"><summary><i>${k + 1}</i><span>${esc(q.d)}</span></summary>${ln([c.fr.replace(/[{}]/g, ''), '範文的意思：' + c.z])}</details>`; }).join('') + `</details>`).join('') : '');
 }
 const slotTo = k => { const e = [...app.querySelectorAll('.slot')].find(x => x.dataset.slot === k); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 function setW(k, v) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), m = T.modes ? st.m[T.id] || 'f' : 'f', id = T.id + ':' + m + ':' + k; if (v) st.w[id] = v; else delete st.w[id]; put(KW, st); }
 app.addEventListener('change', ev => { const e = ev.target.closest('[data-in]'); if (!e) return; setW(e.dataset.in, e.value.replace(/[<>‹›]/g, '').replace(/'/g, '’').trim()); tplView(1); });
+
+/* ── 💬 給 ChatGPT 的指令：內容全部放在文字裡，⛔ 不靠網址（12-17 Owen：「口說模式沒辦法直接整理網站內容 最好是一鍵複製要給他的prompt」）
+   ⛔ 不要塞整區的句子：口說模式吃不下，只放這次用得到的 ── */
+function gptText(S) {
+  const K = known(), cl = x => String(x).replace(/Lucas 的/g, '老師的').replace(/Lucas ?/g, '老師').replace(/⛔ ?/g, ''), fr = x => x.replace(/‹(.*?)›/g, '[$1]').replace(/[<>{}]/g, ''), ln = c => `- ${c.z} ＝ ${fr(c.fr)}`, ls = a => a.map(ln).join('\n');
+  const all = uniq(S.groups.flatMap(g => g.cards)), hard = all.filter(c => (K[c.id] || {}).act === 'a').sort((a, b) => (K[b.id].last || 0) - (K[a.id].last || 0)).slice(0, 12);
+  const again = hard.length ? `\n\n【我還不熟的，多讓我用到】\n${ls(hard)}` : '';
+  const voice = `你是我的法文口說家教。我的母語是中文，正在準備 TCF Canada。需要的內容都在這段文字裡，不用上網，也不用開網址。
+
+【說話的規則】
+- 我會用語音跟你練。每次只說一兩句，說完就停，等我回答。
+- 說明用繁體中文，練習用法文。法文說慢一點、用簡單的字。
+- 我停下來是在想，給我時間，不要幫我把句子說完。
+- 不要唸出符號、編號或整張清單。方括號 [ ] 是要換成當下內容的地方。
+- 我說「提示」，只給句子的開頭；說「答案」，才給整句；說「跳過」，就換下一個。
+- 優先用下面的句子，不要一直教我新句子。
+
+`, ready = '\n\n現在先不要摘要，只要回我「準備好了」。等我說「開始」，你再開始。';
+  if (S.id === 't2') {
+    const G = gs(S, K).filter(g => g.sub === '狀況');
+    return cl(voice + `【今天練口說第二題：我問你答】
+- 你扮演題目裡的人（店員、房東、朋友、同事），我來問問題。先用兩句話說你是誰、我想知道什麼，再等我問。
+- 我問一句，你用法文回答一兩句。回答裡放一個具體的細節，讓我可以接著問。
+- 我要問 10 到 12 句，同一塊連續問幾句，再換下一塊。
+- 練的時候不要打斷我改錯。問完以後，挑兩三個最重要的錯，請我把那幾句重說一次。
+- 從「${G[0].name}」開始。我說「換狀況」，就換下一種。
+
+【各種狀況可以問的句子】
+${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
+  }
+  if (S.id === 't3') {
+    const g = id => S.groups.find(x => x.id === id), th = S.groups.filter(x => /^t3k/.test(x.id));
+    return cl(voice + `【今天練口說第三題：說看法】
+- 你扮演考官。出一個生活化的題目，用法文慢慢唸一次，我要用聽的。我沒聽懂，會請你再說一次。
+- 先問我中文想到什麼，再帶我一句一句變成法文，順序照下面的結構。
+- 每個論點後面，都讓我照「舉例公式」說兩句。
+- 我沒想法時，給我兩三個方向挑，不要替我講完。
+- 最後讓我從頭到尾講一次，目標 4 分半，中間不要打斷。講完問我一兩個問題，練習用一句話回答。
+- 講完以後，挑兩三個最重要的錯，請我把那幾句重說一次。
+
+【結構】
+開頭先引題、說看法；中間一正一反，各兩個論點；每個論點是「論點 → 為什麼 → 例子」；最後結尾。
+
+【開頭和結尾】
+${ls(g('t3e').cards)}
+
+【連接詞】
+${ls(g('t3c').cards)}
+
+【舉例公式】
+${ls(g('t3x').cards)}
+
+【可以用的論點，👍 是好處，👎 是壞處】
+${th.map(x => `〔${x.name.replace('論點：', '')}〕\n${ls(x.cards.filter(c => /^t3:/.test(c.id)))}`).join('\n')}${again}${ready}`);
+  }
+  if (S.id === 'v') {
+    const q = uniq(hard.concat(order(dueCards(all, K), K))).slice(0, 25);
+    return cl(voice + `【今天練單字：聽到要認得】
+- 一次唸一個法文字，唸兩遍，等我說中文意思。我不用拼出來，也不用造句。
+- 答對就說「對」，直接下一個。答錯就說意思，再唸一句用到它的簡單句子，過三個字後再考一次。
+
+【今天的字】
+${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒有中文，請你補'}`).join('\n')}${ready}`);
+  }
+  const st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || 'f' : 'f', mo = T.modes && T.modes.find(x => x[0] === m), steps = T.steps.filter(x => pickv(x, 'f', m));
+  const now = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n\n'), used = steps.map(x => pickv(x, 'f', m)).join(' ');
+  return cl(`你是我的法文寫作家教。我的母語是中文，正在準備 TCF Canada。需要的內容都在這段文字裡，不用上網，也不用開網址。
+
+【怎麼帶我】
+- 說明用繁體中文。先問我題目是什麼，再照下面的步驟，一次問一步，等我回答。
+- 我可以用中文講想法，你帶我放進那一步的骨架。骨架和順序不要改，方括號 [ ] 才是要換的。
+- 我沒想法時，給兩三個方向讓我挑，不要直接寫完整篇。
+- 我寫錯時，先說哪裡錯、是哪一類錯，讓我自己改一次，再給正確寫法。
+- 字優先用下面的。一篇最多教我兩三個新字。
+- 最後檢查：${T.check.join(' ')}
+
+【今天寫${T.name}：${T.what}${mo ? '，' + mo[1] + '，' + mo[2] : ''}，${T.goal[0]} 到 ${T.goal[1]} 字】
+${steps.map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
+
+【每一格可以填的字】
+${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0]}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：理由 1／理由 2／為什麼／例子的結果／${m === 'no' ? 'Cela l’empêche de' : 'Cela lui permet de'} 後面】\n` + T.angles.map(a => `〔${a[0]}〕${a[m === 'no' ? 2 : 1].slice(0, 4).concat([a[3][m === 'no' ? 1 : 0]]).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
+
+【我現在填到這裡】
+${now}
+
+先問我題目是什麼。`);
+}
 
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
@@ -364,18 +453,9 @@ app.addEventListener('click', ev => {
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); const K = known(), P = mixPool(S, K); return start(P, S.em + ' ' + S.name, P, S); }
   if (act === 'tpl') return tplView();
-  if (act === 'gpt') {   /* ChatGPT 讀 ai/ 裡的頁面（純文字，build 自動產生）；填到一半的內容、按過「再一次」的句子只在這支手機上，所以一起複製 */
-    const S = sec(), w = app.querySelector('.whole'), K = known(); let now = '';
-    if (w) {
-      const st = TS(), T = S.tasks.find(x => x.id === st.t), mo = T.modes && T.modes.find(x => x[0] === (st.m[T.id] || 'f')), W = w.cloneNode(true);
-      W.querySelectorAll('.sw').forEach(x => { x.textContent = '[' + x.textContent + ']'; });
-      now = `今天練${T.name}（${T.what}${mo ? '，' + mo[2] : ''}）。我現在填到這裡，方括號是還沒填的：\n\n${[...W.querySelectorAll('p')].map(p => p.textContent.trim()).join('\n\n')}\n\n先問我題目是什麼，再從第一個還沒填好的地方開始，一次問一步。`;
-    } else {
-      const hard = uniq(S.groups.flatMap(g => g.cards)).filter(c => (K[c.id] || {}).act === 'a').sort((a, b) => (K[b.id].last || 0) - (K[a.id].last || 0)).slice(0, 12);
-      now = `今天練${S.name}。` + (hard.length ? `這幾句我還不熟，練的時候多用到它們：\n${hard.map(c => `- ${c.z} ＝ ${c.fr.replace(/[‹›<>{}]/g, '')}`).join('\n')}\n` : '') + '現在開始。';
-    }
-    const t = `請先完整讀這一頁，照裡面「請你怎麼帶我」的方式陪我練：\nhttps://owenc8964.github.io/french_pronounce/ai/${{ t2: 'speaking2', t3: 'speaking3', w: 'writing', v: 'vocab' }[S.id]}.html?v=${GV}\n\n讀完先告訴我頁面最後一行的結束碼，確認你整頁都讀到了；讀不到就直接說，不要猜內容。\n\n${now}`;
-    const done = ok => { a.textContent = ok ? '✅ 複製好了，到 ChatGPT 貼上' : '沒有複製成功，再按一次'; };
+  if (act === 'gpt') {
+    const t = gptText(sec());
+    const done = ok => { a.textContent = ok ? '✅ 複製好了，貼到 ChatGPT' : '沒有複製成功，再按一次'; };
     const old = () => { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); done(ok); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), old); else old();
     return;

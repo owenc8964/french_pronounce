@@ -25,7 +25,7 @@ module.exports = function () {
   };
   const ME = ['我是中文母語的法文學習者，正在準備 TCF Canada。請用繁體中文說明，法文句子保持法文。', '一次只練一步，等我回答再往下。'];
   const H = [];
-  H.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '我可以先用中文講想法，你再帶我放進那一步的骨架句。', '骨架句和步驟順序照這一頁，不要換成另一套模板。我現在要把這一套練熟。', '我缺想法的時候，給我兩三個方向讓我挑，不要直接替我寫完整篇。', '例子和經驗要用我自己的，不要替我編。', '單字優先用這一頁的；一定要用別的字時，請標出「這是補充的字」。', '我貼作文給你時，先標出哪裡錯、是哪一類錯，讓我自己改一次，再給正確寫法。', '一篇最多教我兩三個新字。我重複用同一個片語時，提醒我換這一頁的另一個說法。', '最後檢查字數、時態、陰陽性、有沒有回答到題目。'].map(e)));
+  H.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '我可以先用中文講想法，你再帶我放進那一步的骨架句。', '骨架句和步驟順序照這一頁，不要換成另一套模板。我現在要把這一套練熟。', '我缺想法的時候，給我兩三個方向讓我挑，不要直接替我寫完整篇。', '第三題舉例照固定公式：Par exemple, une personne qui … peut …. Cela lui permet de …. 主角可以換成孩子、公司、國家。', '第一題、第二題的經歷要用我自己的，不要替我編。', '單字優先用這一頁的；一定要用別的字時，請標出「這是補充的字」。', '我貼作文給你時，先標出哪裡錯、是哪一類錯，讓我自己改一次，再給正確寫法。', '一篇最多教我兩三個新字。我重複用同一個片語時，提醒我換這一頁的另一個說法。', '最後檢查字數、時態、陰陽性、有沒有回答到題目。'].map(e)));
   H.push('<p>記號：方括號 [ ] 是要換成這一題內容的地方，其他照背。「補」表示老師的教材裡沒有找到原字，是後來補的。</p>');
   H.push('<h2>二、三題的字數</h2>' + li(W.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(T => e(`${T.name}（${T.what}）：${T.goal[0]}–${T.goal[1]} 字`))));
   W.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((T, ti) => {
@@ -40,7 +40,7 @@ module.exports = function () {
       H.push(li(rows));
     });
     H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0], w[1]) + (w[2] ? '（補）' : '')).join('；'))));
-    if (T.angles) H.push(`<h3>${e(T.name)}的 10 個理由方向</h3><p>每個方向有支持和反對兩邊，順序是：理由 1 的說法、理由 2 的說法、為什麼、例子裡的改變。這些句子都是補的。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b><br>支持：${a[1].map(q => pair(q[0], q[1])).join('；')}<br>反對：${a[2].map(q => pair(q[0], q[1])).join('；')}`)));
+    if (T.angles) H.push(`<h3>${e(T.name)}的 10 個理由方向</h3><p>每個方向有支持和反對兩邊，順序是：理由 1 的說法、理由 2 的說法、為什麼、例子的結果（une personne qui … peut 後面）。最後一項接在 Cela lui permet de（支持）或 Cela l’empêche de（反對）後面。這些句子都是補的。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b><br>支持：${a[1].concat([a[3][0]]).map(q => pair(q[0], q[1])).join('；')}<br>反對：${a[2].concat([a[3][1]]).map(q => pair(q[0], q[1])).join('；')}`)));
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });
@@ -59,7 +59,7 @@ module.exports = function () {
     page('speaking2.html', 'TCF Canada 口說第二題：問問題（給 AI 家教讀）', P); }
   /* 口說三 */
   { const S3 = secs.find(x => x.id === 't3'), P = [];
-    P.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '口說第三題是我對一個問題說看法，大約講 4 分半。你扮演考官。', '先給我一個生活化的題目，例如科技、工作、教育、環境。題目你自己出。', '流程：我先用中文說想到什麼，再一句一句變成法文，最後整段講一次。', '例子和經驗要用我自己的，不要替我編。我沒想法時，從這一頁給我兩三個方向挑。', '結構和句子優先用這一頁的。我是背骨架、中間自己講，不是背整篇稿。', '整段講完後，用一兩個問題追問我，練一句話回答再拉回主題。', '先說我哪裡講得清楚，再挑兩三個最重要的錯誤，請我把那幾句重說一次。'].map(e)) + '<p>記號：方括號 [ ] 和「…」是要換成這一題內容的地方。👍 是好處，👎 是壞處。</p>');
+    P.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '口說第三題是我對一個問題說看法，大約講 4 分半。你扮演考官。', '先給我一個生活化的題目，例如科技、工作、教育、環境。題目你自己出。', '流程：我先用中文說想到什麼，再一句一句變成法文，最後整段講一次。', '每個論點後面都照「舉例公式」說兩句。說自己的經驗時，內容由我說，不要替我編。我沒想法時，從這一頁給我兩三個方向挑。', '結構和句子優先用這一頁的。我是背骨架、中間自己講，不是背整篇稿。', '整段講完後，用一兩個問題追問我，練一句話回答再拉回主題。', '先說我哪裡講得清楚，再挑兩三個最重要的錯誤，請我把那幾句重說一次。'].map(e)) + '<p>記號：方括號 [ ] 和「…」是要換成這一題內容的地方。👍 是好處，👎 是壞處。</p>');
     P.push('<h2>二、整體結構</h2><p>' + e(S3.note).replace(/\n/g, '<br>') + '</p><h2>三、可以用的句子</h2>');
     const seen = {};   /* Lucas 論點在「論點：…」和照主題那幾組都有，只列一次 */
     S3.groups.forEach(g => { const cs = g.cards.filter(c => !seen[c.fr] && (seen[c.fr] = 1)); if (cs.length) P.push(`<h3>${e(g.name)}</h3>${g.hint ? `<p>${e(g.hint)}</p>` : ''}` + li(cs.map(c => cardLi(c, 1)))); });
@@ -87,7 +87,8 @@ module.exports = function () {
   const row = ([f, n, d]) => `<a href="${f}">${e(n)}</a>：${e(d)}<br>網址：${BASE}${f}<br><button data-f="${f}" data-n="${e(n)}">複製給 ChatGPT</button>`;
   page('index.html', 'TCF Canada 法文練習總入口（給 AI 家教讀）', ['<p>我是中文母語的法文學習者，正在準備 TCF Canada。請先問我今天要練哪一項，再打開那一頁整頁讀完，照那一頁的「請你怎麼帶我」陪我練。打不開就直接說，不要猜內容。</p>',
     '<h2>考試練習</h2>' + li(main.map(row)), '<h2>文法資料庫</h2>' + li(gram.map(row))],
-    `<script>document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var t='請先完整讀這一頁，照裡面「請你怎麼帶我」的方式陪我練「'+b.dataset.n+'」：\\n${BASE}'+b.dataset.f+'\\n\\n讀完先告訴我頁面最後一行的結束碼，確認你整頁都讀到了；讀不到就直接說，不要猜內容。然後開始。';navigator.clipboard.writeText(t).then(function(){b.textContent='複製好了，到 ChatGPT 貼上'},function(){b.textContent='沒有複製成功，再按一次'})})</script>`);
+    /* 複製鈕＝把那一頁全文放進剪貼簿（12-17 Owen：「Chatgpt 口說模式沒辦法直接整理網站內容 最好是一鍵複製要給他的prompt」）；先抓好再等人點，手機才准複製 */
+    `<script>var P={};document.querySelectorAll('button').forEach(function(b){fetch(b.dataset.f).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){P[b.dataset.f]=new DOMParser().parseFromString(h.slice(h.indexOf('<main>')).replace(/<\\/(li|p|h1|h2|h3)>|<br>/g,'\\n'),'text/html').body.textContent.replace(/\\n\\s*\\n+/g,'\\n').trim()}).catch(function(){})});document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var x=P[b.dataset.f];if(!x){b.textContent='還沒準備好，等一下再按';return}navigator.clipboard.writeText('請照下面的內容陪我練「'+b.dataset.n+'」。需要的內容都在這裡，不用上網。讀完只要回我「準備好了」，等我說開始。\\n\\n'+x).then(function(){b.textContent='複製好了，到 ChatGPT 貼上'},function(){b.textContent='沒有複製成功，再按一次'})})</script>`);
   fs.readdirSync(OUT).filter(f => !made.has(f)).forEach(f => fs.unlinkSync(path.join(OUT, f)));
   stat.sort((a, b) => b[1] - a[1]); console.log(`ai/ 寫好了：${stat.length} 頁，最長 ${stat[0][0]} ${Math.round(stat[0][1] / 1000)}K 字元`);
 };
