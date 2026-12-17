@@ -35,7 +35,7 @@ module.exports = function () {
     T.steps.forEach((x, i) => {
       if (i === 0 || T.steps[i - 1].p !== x.p) H.push(`<p><b>${e(T.parts[x.p][0])}</b>，${e(T.parts[x.p][1])}。${e(T.parts[x.p][2])}</p>`);
       H.push(`<h3>${e(T.name)}第 ${i + 1} 步：${e(x.n)}</h3>`);
-      const rows = []; ms.forEach(m => { if (m[0] !== 'f' && x['f_' + m[0]] === undefined) return; rows.push(`骨架${m[2] ? '（' + e(m[2]) + '）' : ''}：<span lang="fr">${sk(pk(x, 'f', m[0]))}</span><br>意思：${e(pk(x, 'z', m[0]))}${pk(x, 'star', m[0]) ? `<br>拿分點：${e(pk(x, 'star', m[0]))}` : ''}`); });
+      const rows = []; ms.forEach(m => { if (m[0] !== 'f' && x['f_' + m[0]] === undefined) return; const nm = m[0] === 'f' ? ms.filter(q => q[0] === 'f' || x['f_' + q[0]] === undefined).map(q => q[2]).join('、') : m[2]; rows.push(`骨架${nm ? '（' + e(nm) + (x['n_' + m[0]] ? '：' + e(x['n_' + m[0]]) : '') + '）' : ''}：<span lang="fr">${sk(pk(x, 'f', m[0]))}</span><br>意思：${e(pk(x, 'z', m[0]))}${pk(x, 'star', m[0]) ? `<br>拿分點：${e(pk(x, 'star', m[0]))}` : ''}`); });
       if (x.tip) rows.push('提醒：' + e(x.tip)); if (x.ex) rows.push('範例：' + pair(x.ex[0], x.ex[1])); (x.ways || []).forEach(w => rows.push(`換個說法（${e(w[0])}）：${pair(w[1], w[2])}`));
       H.push(li(rows));
     });

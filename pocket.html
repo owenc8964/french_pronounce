@@ -120,7 +120,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 <header><h1>📱 口袋背誦</h1><a href="dashboard.html">首頁</a></header>
 <div id="app"></div>
 
-<script src="pocket_data.js?v=1804258b"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
+<script src="pocket_data.js?v=59052dec"></script><!-- v＝資料指紋，pocket_build.js 自動改，⛔ 不要手改（手機才不會拿到舊資料） -->
 <script>
 (function () {
 'use strict';
@@ -319,7 +319,7 @@ const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = T.steps.filter(x 
   return x.replace(/[⟦⟧]/g, ''); });
 function tplView(stay) {
   if (!stay) { window.scrollTo(0, 0); OPEN = ''; }
-  const S = sec(), st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || 'f' : 'f'; let i = 0;
+  const S = sec(), st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f'; let i = 0;
   const open = stay ? [...app.querySelectorAll('details[open]')].map(d => d.dataset.d) : [], seen = {};
   const ln = r => `<div class="ln"><button class="say" aria-label="聽" data-say="${esc(r[0])}">🔊</button><div><div class="lf">${esc(r[0])}</div><div class="lz">${esc(r[1])}</div></div></div>`;
   const L = x => fillLine(T, tplLine(T, x, st, m), st, m).replace(/[⟦⟧]/g, '');
@@ -331,13 +331,13 @@ function tplView(stay) {
         `<input data-in="${esc(k)}" lang="fr" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(b.ph ? '例如 ' + b.ph : '自己打法文')}" value="${esc(inList ? '' : v)}"></div>` : '') + `</div>`;
   };
   const step = x => {
-    const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), d = T.id + m + x.n;
+    const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), tip = pickv(x, 'tip', m), ways = pickv(x, 'ways', m), d = T.id + m + x.n;
     ks.forEach((k, q) => { const [v, n] = k.split('\u0001'); if (n) { AUTO[n] = v; ks[q] = n; } });
-    return `<div class="blk tpl"><h5><i>${++i}</i>${esc(x.n)}</h5>` +
+    return `<div class="blk tpl"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}</h5>` +
       (x.menu ? `<div class="angs">${T.angles.map((a, k) => `<button class="${st.a[x.menu] === k ? 'on' : ''}" data-ang="${x.menu}:${k}">${esc(a[0])}</button>`).join('')}</div>` : '') +
       `<div class="lf">${tfmt(L(x))}</div><div class="lz">${esc(pickv(x, 'z', m))}</div>` + ks.map(k => blank(k, AUTO[k])).join('') +
-      (star ? `<div class="star">⭐ 拿分點：${esc(star)}</div>` : '') + (x.tip ? `<div class="rule">${esc(x.tip)}</div>` : '') +
-      (ex || x.ways ? `<details class="more" data-d="${esc(d)}"${open.includes(d) ? ' open' : ''}><summary>${[ex ? '範例' : '', x.ways ? '換個說法' : ''].filter(Boolean).join('、')}</summary>${ex ? ln(ex) : ''}${(x.ways || []).map(w => `<div class="wy">想講「${esc(w[0])}」</div>` + ln([w[1], w[2]])).join('')}</details>` : '') + `</div>`;
+      (star ? `<div class="star">⭐ 拿分點：${esc(star)}</div>` : '') + (tip ? `<div class="rule">${esc(tip)}</div>` : '') +
+      (ex || ways ? `<details class="more" data-d="${esc(d)}"${open.includes(d) ? ' open' : ''}><summary>${[ex ? '範例' : '', ways ? '換個說法' : ''].filter(Boolean).join('、')}</summary>${ex ? ln(ex) : ''}${(ways || []).map(w => `<div class="wy">想講「${esc(w[0])}」</div>` + ln([w[1], w[2]])).join('')}</details>` : '') + `</div>`;
   };
   const paras = tplParas(T, st, m);
   const cnt = wcnt, n = cnt(paras.join(' '));
@@ -353,7 +353,7 @@ function tplView(stay) {
     (tops.length ? `<div class="tph"><b>題目可以往哪裡寫</b></div>` + tops.map(x => `<details class="blk tp" data-d="${esc(x.n)}"${open.includes(x.n) ? ' open' : ''}><summary>${esc(x.n)}</summary>` + x.s.map((q, k) => { const c = all.find(y => y.id === q.c); return `<details class="dir"><summary><i>${k + 1}</i><span>${esc(q.d)}</span></summary>${ln([c.fr.replace(/[{}]/g, ''), '範文的意思：' + c.z])}</details>`; }).join('') + `</details>`).join('') : '');
 }
 const slotTo = k => { const e = [...app.querySelectorAll('.slot')].find(x => x.dataset.slot === k); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-function setW(k, v) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), m = T.modes ? st.m[T.id] || 'f' : 'f', id = T.id + ':' + m + ':' + k; if (v) st.w[id] = v; else delete st.w[id]; put(KW, st); }
+function setW(k, v) { const st = TS(), T = sec().tasks.find(x => x.id === st.t), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', id = T.id + ':' + m + ':' + k; if (v) st.w[id] = v; else delete st.w[id]; put(KW, st); }
 app.addEventListener('change', ev => { const e = ev.target.closest('[data-in]'); if (!e) return; setW(e.dataset.in, e.value.replace(/[<>‹›]/g, '').replace(/'/g, '’').trim()); tplView(1); });
 
 /* ── 💬 給 ChatGPT 的指令：內容全部放在文字裡，⛔ 不靠網址（12-17 Owen：「口說模式沒辦法直接整理網站內容 最好是一鍵複製要給他的prompt」）
@@ -419,7 +419,7 @@ ${th.map(x => `〔${x.name.replace('論點：', '')}〕\n${ls(x.cards.filter(c =
 【今天的字】
 ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒有中文，請你補'}`).join('\n')}${ready}`);
   }
-  const st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || 'f' : 'f', mo = T.modes && T.modes.find(x => x[0] === m), steps = T.steps.filter(x => pickv(x, 'f', m));
+  const st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', mo = T.modes && T.modes.find(x => x[0] === m), steps = T.steps.filter(x => pickv(x, 'f', m));
   const now = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n\n'), used = steps.map(x => pickv(x, 'f', m)).join(' ');
   return cl(`你是我的法文寫作家教。我的母語是中文，正在準備 TCF Canada。需要的內容都在這段文字裡，不用上網，也不用開網址。
 
@@ -432,7 +432,7 @@ ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒
 - 最後檢查：${T.check.join(' ')}
 
 【今天寫${T.name}：${T.what}${mo ? '，' + mo[1] + '，' + mo[2] : ''}，${T.goal[0]} 到 ${T.goal[1]} 字】
-${steps.map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
+${steps.map((x, i) => `${i + 1}. ${pickv(x, 'n', m)}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
 
 【每一格可以填的字】
 ${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0]}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：理由 1／理由 2／為什麼／例子的結果／${m === 'no' ? 'Cela l’empêche de' : 'Cela lui permet de'} 後面／chacun a besoin de 後面】\n` + T.angles.map(a => `〔${a[0]}〕${a[m === 'no' ? 2 : 1].slice(0, 4).concat([a[3][m === 'no' ? 1 : 0], a[4]]).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
