@@ -135,6 +135,8 @@ const secs = [];
   const LU = nm(fs.readFileSync(path.join(LW, 'core.txt'), 'utf8') + ' ' + fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8'));
   const own = w => !LU.includes(nm(w).replace(/^((des|de|une?|l[ea]|les|tous|très|à|on) |[ld]’)+/, ''));
   const tasks = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
+  const pen = T => [...(T.angles || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(q => { if (q.length < 3 && own(q[0])) q.push(1); }));   /* 方向裡補的片語也標 ✏️ */
+  tasks.forEach(pen);
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
     const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
@@ -147,6 +149,15 @@ const secs = [];
   const XL = fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8').replace(/’/g, "'");
   const frames = W.frames.map(([use, z, fr, tip]) => { if (!XL.includes(fr.replace(/’/g, "'"))) throw new Error('句型表找不到這句：' + fr); return { id: 'wf:' + fr.slice(0, 40), lv: 2, use, z, fr, tip: tip || '' }; });
   { const seen = {}; tgs.forEach(g => g.cards.forEach(c => { if (seen[c.id]) throw new Error('背誦卡重複：' + c.id); seen[c.id] = 1; })); }
+  /* 💬 口說三模板（pocket_tpl_o3.js）：跟寫作一樣的句子不再出卡；其他組變成「不用背」的參考 */
+  { const O = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl_o3.js').o3)), S3 = secs.find(s => s.id === 't3');
+    Object.values(O.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); })); pen(O);
+    const cards = O.steps.filter(x => !x.same).map(x => ({ id: 'to:' + x.n, lv: 0, use: '口說三　' + x.n, z: x.z, fr: x.f, tip: x.tip || '' }));
+    const have = new Set(tasks.find(t => t.id === 't3').angles.map(a => a[0]));
+    const dir = (a, s) => ({ id: 'to:' + s + a[0], lv: 1, use: '口說三　' + (s === '+' ? '好處：' : '壞處：') + a[0], z: a.slice(1).map((q, i) => ['論點', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: (s === '+' ? 'Cela permet de ①, car ②. Par exemple, … peut ③.' : 'Cela peut ①, car ②. Par exemple, … peut ③.') + (a.slice(1).some(q => q[2]) ? '\n✏️ 補的：' + a.slice(1).filter(q => q[2]).map(q => q[0]).join('、') : '') });
+    S3.flat = 1; S3.tasks = [O]; S3.groups.forEach(g => { g.look = 1; });
+    S3.groups.unshift({ id: 'to', name: '口說三模板', unit: '張', cards }, { id: 'tod', name: '好處和壞處的方向', unit: '張', cards: O.angles.filter(a => !have.has(a[0])).map(a => dir(a, '+')).concat(O.bad.map(a => dir(a, '-'))) });
+    S3.note = '開頭 → 好處兩圈 → 壞處兩圈 → 結尾。一圈就是：論點 → 為什麼 → 例子。第一圈講最久，其他講短一點。\n開頭、解決辦法和六個好處的方向，跟寫作第三題是同一套，背過的不用再背。'; }
   secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板換個題目寫寫看。要背的就是下面三組，順序已經排好。',
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
