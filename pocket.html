@@ -304,6 +304,7 @@ const PALIAS = { p: 'c' };   /* 現象題的開頭結尾跟說法題一樣 */
 const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : PALIAS[m] && x[k + '_' + PALIAS[m]] !== undefined ? x[k + '_' + PALIAS[m]] : x[k]);
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
   const W = k => st.w[T.id + ':' + m + ':' + k], a = x.menu ? (x.bad ? T.bad : T.angles)[st.a[x.menu]] : null, A = {};
+  const sto = x.stories && x.stories.find(z => z[0] === W('我的經驗')); if (sto) return '<' + sto[2] + '>';   /* 12-18 口說島的經驗：挑了就整段照背 */
   Object.entries(T.blanks).forEach(([k, b]) => { if (b.d) A[k] = b.d; });
   if (T.pair) A[T.pair.to] = T.pair.map[W(T.pair.from) || A[T.pair.from]];   /* 分界線選一邊，另一邊自動配 */
   T.steps.forEach(q => { const b = q.fill && (q.bad ? T.bad : T.angles)[st.a[q.menu]]; if (b) q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
@@ -326,7 +327,7 @@ function fillLine(T, line, st, m) {
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '')).replace(/[<>⟦⟧]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
-const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
+const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && st.w[T.id + ':' + m + ':我的經驗']))).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
 function tplView(stay) {
@@ -340,7 +341,7 @@ function tplView(stay) {
     const v = st.w[T.id + ':' + m + ':' + k] || '', inList = (b.w || []).some(w => w[0] === v);
     return `<div class="slot" data-slot="${esc(k)}"><button class="sh" data-b="${esc(k)}"><span>${esc(k)}</span><b>${esc(tv(T, st, m, v) || auto || (b.w ? '挑一個' : '自己打'))}</b></button>` + (OPEN === k
       ? `<div class="sb">` + (b.t ? `<div class="pv">${esc(b.t)}<span>${esc(b.z)}</span></div>` : '') + (b.w || []).map((w, n) => `<button class="pk${w[0] === v ? ' on' : ''}" data-pk="${n}"><b>${esc(tv(T, st, m, w[0]))}</b><span>${esc(w[1])}${w[2] ? ' ✏️' : ''}</span></button>`).join('') +
-        `<input data-in="${esc(k)}" lang="fr" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(b.ph ? '例如 ' + b.ph : '自己打法文')}" value="${esc(inList ? '' : v)}"></div>` : '') + `</div>`;
+        (b.noin ? '' : `<input data-in="${esc(k)}" lang="fr" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(b.ph ? '例如 ' + b.ph : '自己打法文')}" value="${esc(inList ? '' : v)}">`) + `</div>` : '') + `</div>`;
   };
   const ZH = HIDE ? zhOf(T) : {}, weak = st.hard || {}, hid = x => T.id + ':' + m + ':' + x.n;
   const memo = x => {
@@ -355,6 +356,7 @@ function tplView(stay) {
     const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), tip = pickv(x, 'tip', m), ways = pickv(x, 'ways', m), d = T.id + m + x.n;
     ks.forEach((k, q) => { const [v, n] = k.split('\u0001'); if (n) { AUTO[n] = v; ks[q] = n; } });
     if (x.pre) ks.push(x.pre);
+    if (x.stories) ks.unshift('我的經驗');
     return `<div class="blk tpl"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}</h5>` +
       (x.menu && !x.quiet && !(x.nomenu || '').includes(m) ? `<div class="angs">${(x.bad ? T.bad : T.angles).map((a, k) => `<button class="${st.a[x.menu] === k ? 'on' : ''}" data-ang="${x.menu}:${k}">${esc(a[0])}</button>`).join('')}</div>` : '') +
       `<div class="lf">${tfmt(L(x))}</div><div class="lz">${esc(pickv(x, 'z', m))}</div>` + (T.oral ? ks.filter(k => !(x.fill || []).includes(k) || st.w[T.id + ':' + m + ':' + k] || OPEN === k) : ks).map(k => blank(k, AUTO[k])).join('') + ((a => (a && a.slice(1).some(q => q[2]) ? `<div class="rule">✏️ 補的：${esc(a.slice(1).filter(q => q[2]).map(q => q[0]).join('、'))}</div>` : ''))(x.menu && !x.quiet ? (x.bad ? T.bad : T.angles)[st.a[x.menu]] : null)) +
