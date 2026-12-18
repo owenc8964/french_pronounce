@@ -183,6 +183,22 @@ const HOW = {
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 
+/* ── 🗓 下堂 Lucas 課（pocket_class.js）：口說二 4 個狀況的問句、口說三的論點卡（用模板真正的填字函式組，跟整篇同一句） ── */
+{
+  const CL = require(SRC + 'pocket_class.js'), until = Math.floor(Date.parse(CL.day + 'T00:00:00Z') / 864e5), S2 = secs.find(s => s.id === 't2'), S3 = secs.find(s => s.id === 't3'), T = S3.tasks[0];
+  S2.groups.unshift(...CL.t2.map(([n, q], i) => ({ id: 'lc2' + CL.day + i, name: n, sub: CL.name, until, cards: q.map(([z, fr, tip]) => ({ id: 'lc:' + fr.slice(0, 50), z, fr, tip: tip || '' })) })));
+  const h = fs.readFileSync(path.join(ROOT, 'pocket.html'), 'utf8');
+  const { tplLine, stepsOf, fillLine, stepZh } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh }')(() => ({ tasks: [T] }), {});
+  T.lineZh = Object.assign({}, T.lineZh, CL.zh);
+  CL.t3.forEach(t => Object.entries(t.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('口說三沒有這格：' + k); T.lineZh[f] = z; }));
+  T.ready = { name: CL.name, until, w: CL.t3.map(t => [t.n, t.m, Object.fromEntries(Object.entries(t.w).map(([k, v]) => [k, v[0]]))]) };
+  const gr = CL.t3.filter(t => !t.same).map((t, i) => { const st = { a: {}, w: {} }; Object.entries(t.w).forEach(([k, v]) => { st.w['o3:' + t.m + ':' + k] = v[0]; });
+    const P = [['好處一', '第一點：論點和為什麼', '第一點：例子'], ['好處二', '第二點'], ['壞處一', '另一面第一點'], ['壞處二', '另一面第二點']];
+    return { id: 'lc3' + CL.day + i, name: CL.name + '：' + (t.g || t.n), unit: '張', until, cards: P.map(([n, ...ns]) => { const xs = ns.map(q => stepsOf(T, t.m, st).find(x => x.n === q));
+      return { id: 'lc:' + (t.g || t.n) + ':' + n, lv: 0, use: (t.g || t.n) + '　' + n, z: xs.map(x => stepZh(T, x, st, t.m)).join(''), fr: xs.map(x => fillLine(T, tplLine(T, x, st, t.m), st, t.m).replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›')).join(' '), tip: '' }; }) }; });
+  S3.groups.unshift(...gr);
+}
+
 /* ── 輸出 ── */
 const leak = JSON.stringify(secs);
 [...T2.sits.map(s => s[1]), ...Object.values(T2.topics).map(t => t.fr), ...T3.items.map(t => t.fr)].forEach(q => {

@@ -164,13 +164,15 @@ function mark(id, act) {
   else { r.a = (r.a || 0) + 1; r.n = 0; }   /* 忘了就從隔天重新排，⛔ 不要一忘記還隔 14 天才出 */
   r.act = act; r.d = today(); r.last = Date.now(); K[id] = r; put(KK, K);
 }
+/* 🗓 下堂課的組別：上完那天就排到最後、不再算進今天的份量（記錄都留著） */
+D.secs.forEach(S => { const old = S.groups.filter(g => g.until && today() > g.until); if (old.length) { old.forEach(g => { g.look = 1; }); S.groups = S.groups.filter(g => !old.includes(g)).concat(old); } });
 /* 📒 背誦紀錄：12-18 Owen「口袋可以設計一下 如何記錄背誦的狀況跟結果」。點＝每張卡的狀況；run:…＝整篇講一遍的結果（h＝[日期, 1 順／0 有卡]）
    ⛔ 不顯示分母、沒做的日子不列 */
 const dot = r => (!r || !(r.n || r.a) ? 0 : (r.n || 0) >= 3 ? 2 : 1);   /* 0 還沒背、1 在記、2 熟了（不同天連續記得三次，最快第 5 天） */
 const dots = (cards, K) => cards.length > 40 ? (n => (n[1] || n[2] ? `<em>${[n[1] ? '在記 ' + n[1] : '', n[2] ? '熟了 ' + n[2] : ''].filter(Boolean).join('　')}</em>` : ''))([0, 1, 2].map(k => cards.filter(c => dot(K[c.id]) === k).length)) : `<span class="dots">${cards.map(c => `<i class="d${dot(K[c.id])}"></i>`).join('')}</span>`;
 const dname = d => { const n = today() - d; if (n < 3) return ['今天', '昨天', '前天'][n]; const x = new Date(d * 86400000); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
 const RUN = { t1: '第一題', t2: '第二題', t3: '第三題', 'o3:f': '兩邊都講', 'o3:c': '說法題', 'o3:v': '選一邊', 'o3:o': '開放題', 'o3:p': '現象題' };
-const runIds = g => g.run || (g.sub === '狀況' ? ['t2:' + g.name] : []), runName = id => RUN[id] || id.slice(3);   /* 口說二：一種狀況從頭問一遍 */
+const runIds = g => g.run || (g.sub === '狀況' || (g.until && g.sub) ? ['t2:' + g.name] : []), runName = id => RUN[id] || id.slice(3);   /* 口說二：一種狀況從頭問一遍 */
 const runs = (ids, K) => ids.flatMap(id => ((K['run:' + id] || {}).h || []).map(h => ({ id, d: h[0], ok: h[1] }))).sort((a, b) => b.d - a.d);
 function markRun(id, ok) { const K = known(), r = K['run:' + id] || { h: [] }; r.h = r.h.filter(h => h[0] !== today()).concat([[today(), ok]]).slice(-20); r.last = Date.now(); K['run:' + id] = r; put(KK, K); }   /* 一天只留最後一次 */
 const flatCards = () => D.secs.filter(s => s.flat).flatMap(s => s.groups.filter(g => !g.look).flatMap(g => g.cards));
@@ -295,7 +297,7 @@ function show() {
       : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">按 🔊 聽聽看是什麼字，再點卡片看答案</div>`;
   } else {
     face = (c.use || (c.g && c.g !== R.name) ? `<div class="ghint">${esc([c.g !== R.name ? c.g : '', c.use].filter(Boolean).join('　｜　'))}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
-      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (/^(tq|tos?):/.test(c.id) ? glossHtml(c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
+      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (/^(tq|tos?|lc):/.test(c.id) ? glossHtml(c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
       : `<div class="tap">先說出聲，再點卡片看法文</div>`);
   }
   const acts = R.flip
@@ -441,6 +443,7 @@ function tplView(stay) {
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">${T.oral ? '💬 口說三模板' : '📝 寫作模板'}</span><button data-act="clear">換新題目</button></div>` +
     (T.oral ? '' : `<div class="modes ask">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.name)}：${esc(x.what)}</small>${x.askZ ? `<b>${esc(x.askZ)}</b>` : ''}<span class="qf" lang="fr">${(x.ask || []).map(q => `<i>${esc(q)}</i>`).join('')}</span></button>`).join('')}</div>`) +
     (T.modes ? `<div class="sub-h">${T.modeQ || '寫給誰？句子一樣，只差 tu 和 vous'}</div><div class="modes${T.modes[0][3] ? ' ask' : ''}">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[3] ? `<b>→ ${x[2]}</b><span class="qf" lang="fr">${x[3].map(q => `<i>${esc(q)}</i>`).join('')}</span>` : x[2]}</button>`).join('')}</div>` : '') +
+    (T.ready && today() <= T.ready.until ? `<div class="sub-h">${esc(T.ready.name)}的題目，點一下整篇填好</div><div class="angs">${T.ready.w.map((r, k) => `<button class="${m === r[1] && Object.entries(r[2]).every(([b, v]) => st.w[T.id + ':' + m + ':' + b] === v) ? 'on' : ''}" data-ready="${k}">${esc(r[0])}</button>`).join('')}</div>` : '') +
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
     T.parts.map((P, p) => !stepsOf(T, m, st).some(x => x.p === p) ? '' : `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + stepsOf(T, m, st).filter(x => x.p === p).map(step).join('')).join('') +
@@ -567,6 +570,7 @@ app.addEventListener('click', ev => {
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const tk = ev.target.closest('[data-task]'); if (tk) { put(KW, Object.assign(TS(), { t: tk.dataset.task })); OPEN = ''; REV = {}; return tplView(1); }
   const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
+  const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
   const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
   const hd = ev.target.closest('[data-hide]'); if (hd) { HIDE = +hd.dataset.hide; REV = {}; OPEN = ''; return tplView(1); }
   const rv = ev.target.closest('[data-rev]'); if (rv) { REV[rv.dataset.rev] = 1; return tplView(1); }
