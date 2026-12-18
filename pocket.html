@@ -81,7 +81,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .rule { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 8px 0 2px; } .rule b { background: #26314d; color: #b9c6dc; border-radius: 6px; padding: 1px 7px; margin-right: 8px; font-size: .76rem; }
 .more > summary { font-size: .84rem; color: #8090a0; padding: 12px 0 2px; cursor: pointer; }
 .blk { background: #0d1020; border: 1px solid #1a2438; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-.how { margin-bottom: 12px; } .hw { padding: 9px 0; border-top: 1px solid #1c2436; font-size: .92rem; line-height: 1.55; color: #b8bec8; } .how > summary + .hw { margin-top: 8px; } .hw b { display: block; color: #f0c060; font-size: .95rem; } .hw.st { display: flex; gap: 12px; padding: 5px 0; border: none; } .hw.st b { flex: none; width: 4.2em; color: #a8c4f0; }
+.how { margin-bottom: 12px; } .hw { padding: 9px 0; border-top: 1px solid #1c2436; font-size: .92rem; line-height: 1.55; color: #b8bec8; } .how > summary + .hw { margin-top: 8px; } .hw b { display: block; color: #f0c060; font-size: .95rem; } .why { font-size: .84rem; line-height: 1.6; color: #8494a8; margin-top: 4px; } .hw.st { display: flex; gap: 12px; padding: 5px 0; border: none; } .hw.st b { flex: none; width: 4.2em; color: #a8c4f0; }
 .blk > summary, .blk h5 { font-size: .9rem; color: #ddd8cc; font-weight: 600; cursor: pointer; }
 .blk small { display: block; font-weight: 400; font-size: .76rem; color: #708090; line-height: 1.5; margin-top: 2px; }
 .ln { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0 0; }
@@ -207,8 +207,8 @@ function order(cards, K) {   /* 按過「再一次」的先出，其他照原本
 }
 
 /* 🧠 背誦法：收著，想看再點開 */
-const howBox = h => `<details class="blk how"><summary>🧠 ${esc(h.t)}</summary>` + h.s.map(x => `<div class="hw"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') +
-  `<div class="sub-h">${esc(h.r[0])}</div>` + h.r[1].map((x, i) => `<div class="hw st"><b>${i + 1} ${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') + `</details>`;
+const howBox = h => `<details class="blk how"><summary>🧠 ${esc(h.t)}</summary>` + h.s.map(x => `<div class="hw"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2] ? `<div class="why">為什麼：${esc(x[2])}</div>` : ''}</div>`).join('') +
+  `<div class="sub-h">${esc(h.r[0])}</div>` + h.r[1].map((x, i) => `<div class="hw st"><b>${i + 1} ${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') + (h.r[2] ? `<div class="why">為什麼：${esc(h.r[2])}</div>` : '') + `</details>`;
 function home() {
   window.scrollTo(0, 0);
   const S = sec(), K = known(), off = day().off.includes(S.id);
