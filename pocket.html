@@ -295,7 +295,7 @@ function show() {
       : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">按 🔊 聽聽看是什麼字，再點卡片看答案</div>`;
   } else {
     face = (c.use || (c.g && c.g !== R.name) ? `<div class="ghint">${esc([c.g !== R.name ? c.g : '', c.use].filter(Boolean).join('　｜　'))}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
-      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (/^(tq|to):/.test(c.id) ? glossHtml(c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
+      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (/^(tq|tos?):/.test(c.id) ? glossHtml(c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
       : `<div class="tap">先說出聲，再點卡片看法文</div>`);
   }
   const acts = R.flip
