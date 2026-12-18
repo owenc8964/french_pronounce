@@ -81,6 +81,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .rule { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 8px 0 2px; } .rule b { background: #26314d; color: #b9c6dc; border-radius: 6px; padding: 1px 7px; margin-right: 8px; font-size: .76rem; }
 .more > summary { font-size: .84rem; color: #8090a0; padding: 12px 0 2px; cursor: pointer; }
 .blk { background: #0d1020; border: 1px solid #1a2438; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.how { margin-bottom: 12px; } .hw { padding: 9px 0; border-top: 1px solid #1c2436; font-size: .92rem; line-height: 1.55; color: #b8bec8; } .how > summary + .hw { margin-top: 8px; } .hw b { display: block; color: #f0c060; font-size: .95rem; } .hw.st { display: flex; gap: 12px; padding: 5px 0; border: none; } .hw.st b { flex: none; width: 4.2em; color: #a8c4f0; }
 .blk > summary, .blk h5 { font-size: .9rem; color: #ddd8cc; font-weight: 600; cursor: pointer; }
 .blk small { display: block; font-weight: 400; font-size: .76rem; color: #708090; line-height: 1.5; margin-top: 2px; }
 .ln { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0 0; }
@@ -205,6 +206,9 @@ function order(cards, K) {   /* 按過「再一次」的先出，其他照原本
   return cards.map((c, i) => [((K[c.id] || {}).act === 'a' ? 0 : 1) * 1e5 + i, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 
+/* 🧠 背誦法：收著，想看再點開 */
+const howBox = h => `<details class="blk how"><summary>🧠 ${esc(h.t)}</summary>` + h.s.map(x => `<div class="hw"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') +
+  `<div class="sub-h">${esc(h.r[0])}</div>` + h.r[1].map((x, i) => `<div class="hw st"><b>${i + 1} ${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') + `</details>`;
 function home() {
   window.scrollTo(0, 0);
   const S = sec(), K = known(), off = day().off.includes(S.id);
@@ -227,7 +231,7 @@ function home() {
       body += `<button class="grp${n ? '' : ' done'}" data-g="${i}"><span>${esc(g.name)}</span><small>${g.sub === '狀況' && gLast(g, K) ? '最近練過　' : ''}${n ? '還有 ' + n + ' 張' : '都背過了'}</small></button>`;
     });
   }
-  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.how ? howBox(S.how) : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
 }
 
 /* ── 一輪 ── */
@@ -260,7 +264,7 @@ function show() {
   } else {
     face = (c.use || (c.g && c.g !== R.name) ? `<div class="ghint">${esc([c.g !== R.name ? c.g : '', c.use].filter(Boolean).join('　｜　'))}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
       ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
-      : `<div class="tap">先在心裡說說看，再點卡片看法文</div>`);
+      : `<div class="tap">先說出聲，再點卡片看法文</div>`);
   }
   const acts = R.flip
     ? `<div class="row"><button data-act="again">再一次</button><button class="ok" data-act="ok">會了</button></div>`

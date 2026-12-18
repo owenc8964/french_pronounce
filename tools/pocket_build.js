@@ -25,6 +25,19 @@ const LOG = JSON.parse(fs.readFileSync(path.join(EX, 'vocab/log.json'), 'utf8'))
 
 const secs = [];
 
+/* 🧠 背誦法（12-18 Owen：「把背誦法簡明扼要的整理在口袋上」）：寫作、口說三共用一份，依據 research/2026-12-18_背整篇演講稿的方法_對照背誦計畫.md。⛔ 別加長 */
+const HOW = {
+  t: '怎麼背：晚上背，早上回想',
+  s: [
+    ['晚上 12 分鐘', '背一輪，看中文先說出聲再翻。最後從頭講一遍。'],
+    ['早上 8 分鐘', '先不看，回想昨晚那 3 張。再從中間或結尾挑一段講。'],
+    ['講給一個人聽', '心裡想著「我要說服他」，不要死背字。'],
+    ['同一題先講順', '不看也順了，再換題目。'],
+    ['怎樣算熟', '一邊做家事一邊講，不會斷。'],
+  ],
+  r: ['忘了順序，就走一遍你家（寫作第三題、口說三）', [['門口', '大家在吵什麼'], ['玄關', '兩種看法'], ['沙發', '我的立場'], ['廚房', '第一點'], ['餐桌', '第二點'], ['浴室', '另一面、怎麼解決'], ['陽台', '結論']]],
+};
+
 /* ── 🔤 純認單字：查字按「☆ 要背」，每個字取最後一次 star 狀態（跟 secretary_status.js 同一個算法） ── */
 {
   const last = {};
@@ -110,7 +123,7 @@ const secs = [];
     (cats[it.cat] = cats[it.cat] || []).push(PT[k]);
   })));
   Object.entries(cats).forEach(([c, cards]) => groups.push({ id: 't3l:' + c, name: 'Lucas 論點：' + c, sub: 'Lucas 論點', cards }));
-  secs.push({ id: 't3', em: '💬', name: '口說三',
+  secs.push({ id: 't3', how: HOW, em: '💬', name: '口說三',
     note: '考場結構（Lucas 12-02 課）：開頭先引題 → 一正一反、各兩個論點 → 結尾，講滿 4 分半；時間不夠就加例子。考官追問時，一句話回答再拉回來。\n第 2 課：先看題目決定結構；四點不用平均講，主力那一點講長，其他三點講短。',
     groups });
 }
@@ -162,7 +175,7 @@ const secs = [];
     const sto = (O.steps.find(x => x.stories) || {}).stories || [];   /* 12-18 口說島的經驗升到 B2：整段照背 */
     S3.groups.unshift({ id: 'to', name: '口說三模板', unit: '張', cards }, { id: 'tos', name: '我的經驗（口說島 B2 版）', unit: '段', cards: sto.map(q => ({ id: 'tos:' + q[0], lv: 2, use: '口說三　我的經驗：' + q[1], z: q[3], fr: q[2], tip: '出自' + q[4] + '，內容是你自己講的，只升了文法' })) }, { id: 'tod', name: '好處和壞處的方向', unit: '張', cards: O.angles.filter(a => !have.has(a[0])).map(a => dir(a, '+')).concat(O.bad.map(a => dir(a, '-'))) });
     S3.note = '先聽題目怎麼問：「你覺得呢」就兩邊各講兩點，「為什麼」「喜歡哪個」就選一邊講三點，最後補一點另一面；題目是一句話、問它對不對（「…會讓人…」「…可以…嗎」），開頭結尾說「一半對」，中間一樣；開放題（最重要的是什麼、怎麼做）就講三個答案；在說一群人或一個現象，就自己講同意和不同意的理由。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
-  secs.push({ id: 'w', em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板換個題目寫寫看。要背的就是下面三組，順序已經排好。',
+  secs.push({ id: 'w', how: HOW, em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：有空就背一輪（3 張新的，加上該複習的），背完打開模板寫寫看，同一題順了再換題目。要背的就是下面三組，順序已經排好。',
     groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 
