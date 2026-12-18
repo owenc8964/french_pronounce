@@ -14,7 +14,7 @@ module.exports = function () {
   const W = secs.find(x => x.id === 'w'), e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   /* 小格直接放這種問法最常用的字 */
   const full = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${b['d_' + m] || b.d}›` : z; });
-  const fullZ = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k], d = b && b.mini && (b['d_' + m] || b.d); return d ? b.w.find(w => w[0] === d)[1].replace(/（.*?）/g, '') : z; });
+  const fullZ = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k], d = b && b.mini && (b['d_' + m] || b.d); return d ? b.w.find(w => w[0] === d)[1].replace(/（.*?）/g, '') : '[' + k + ']'; });
   const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
   /* 寫一頁：最後一行的結束碼＝ChatGPT 報得出來才算整頁讀完 */

@@ -109,6 +109,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .angs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; } .angs button { padding: 11px 0; font-size: .78rem; } .modes .on, .angs .on { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; }
 .bk { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #18203a; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; } .bk b { grid-column: 1 / -1; font-size: .8rem; color: #8fdc9a; font-weight: 600; } .bk span { font-size: .78rem; color: #a8a49a; line-height: 1.35; } .bk span i { display: block; font-style: normal; font-size: 1rem; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; } .bk .sw, .whole .sw { color: #7cc0ff; font-size: .88em; }
 .whole p { white-space: pre-line; font-size: 1.08rem; line-height: 1.75; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; -webkit-user-select: text; user-select: text; } .whole p + p { margin-top: 12px; }
+.zhall p { font-size: 1rem; line-height: 1.8; color: #cfcabd; } .zhall p + p { margin-top: 10px; }
 .fx { color: #f0a050; } .lf .fd, .whole .fd { color: #8fdc9a; cursor: pointer; } .tpl .lf .sw { cursor: pointer; } .tip { white-space: pre-line; } .tpl div.star { font-size: .84rem; line-height: 1.6; margin-top: 10px; } .wy { font-size: .84rem; color: #a8c4f0; margin-top: 12px; }
 .slot { margin-top: 8px; border: 1px solid #243050; border-radius: 10px; overflow: hidden; } .sh { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; background: #10141f; border: none; color: #7cc0ff; font: inherit; font-size: .88rem; text-align: left; cursor: pointer; } .sh span { flex: none; } .sh b { font-weight: 400; color: #a8a49a; text-align: right; }
 .sb { padding: 4px 12px 12px; } .pv { padding: 8px 0; font-size: 1.05rem; color: #f0a050; font-family: Georgia, 'Times New Roman', serif; } .pv span { display: block; font: .82rem -apple-system, system-ui, sans-serif; color: #a8a49a; margin-top: 2px; }
@@ -352,7 +353,6 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   gone.forEach(q => { const b = angs(T, q, m)[st.a[q.menu]]; if (!b) return; q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); if (!q.bad && st.a[q.menu] >= T.angles.length) Object.keys(NEG).forEach(k => { if (k.endsWith(q.menu.slice(1))) A[k] = NEG[k]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
   if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
-  if (/^(encourager|développer)/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
   return pickv(x, 'f', m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
     .replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
 }
@@ -379,8 +379,11 @@ const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.
 const bare = z => String(z).replace(/（.*?）/g, '');
 const stepZh = (T, x, st, m) => { const q = (x.stories || []).find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']); if (q) return q[3];   /* 挑了故事，中文也換成那段故事的 */
   const V = {}, Z = zhOf(T); [...fillLine(T, tplLine(T, x, st, m), st, m).matchAll(/‹([^›\u0001]*)\u0001(.*?)›/g)].forEach(a => { V[a[2]] = a[1]; });
-  return pickv(x, 'z', m).replace(/‹(.*?)›/g, (z, k) => (V[k] && Z[V[k]] ? bare(Z[V[k]]) : '…')); };   /* 換了字，中文跟著換 */
-const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && x.stories.some(z => z[0] === st.w[T.id + ':' + m + ':我的經驗'])))).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
+  return pickv(x, 'z', m).replace(/‹(.*?)›/g, (z, q) => { const k = q.replace(' 短', ''), o = st.w[T.id + ':' + m + ':' + k] || ''; return V[k] ? (Z[V[k]] || (o.includes('§') && Z[o]) ? bare(Z[V[k]] || Z[o]) : ' ' + V[k] + ' ') : `〔${k}〕`; }).replace(/ +(?=[，。；、：」])|([，。；、：「]) +/g, '$1').trim().replace(/你們?/g, T.id === 't1' && m === 'v' ? '您' : '$&'); };
+/* 12-18 Owen：「中文很斷，語意很難清楚」→ 整篇接起來的中文；自己打的字照放法文 */
+const tplZh = (T, st, m) => T.parts.map((P, p) => stepsOf(T, m, st).filter(x => x.p === p && !x.sign && !(x.nocard && x.br && !/‹/.test(pickv(x, 'z', m))) && !skipOpt(T, x, st, m)).map(x => stepZh(T, x, st, m)).join(''));   /* 換了字，中文跟著換 */
+const skipOpt = (T, x, st, m) => x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && x.stories.some(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']));
+const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !skipOpt(T, x, st, m)).map(x => (x.sign ? '\n' : '') + fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/ ?\n ?/g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
 const runId = (T, m) => (T.oral ? T.id + ':' + m : T.id);
@@ -406,7 +409,7 @@ function tplView(stay) {
       (on ? `<div class="mb"><button data-say="${esc(f.replace(/‹(.*?)›/g, (z, v) => v.split('\u0001')[0]).replace(/[<>]/g, ''))}">🔊 聽</button><button data-wk="0:${esc(x.n)}">會了</button><button data-wk="1:${esc(x.n)}">還不熟</button></div>` : `<div class="mb"><button data-rev="${esc(x.n)}">看答案</button></div>`) + `</div>`;
   };
   const step = x => {
-    if (HIDE) return memo(x);
+    if (HIDE) return x.sign ? '' : memo(x);
     const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), tip = pickv(x, 'tip', m), ways = pickv(x, 'ways', m), d = T.id + m + x.n;
     ks.forEach((k, q) => { const [v, n] = k.split('\u0001'); if (n) { AUTO[n] = v; ks[q] = n; } });
     if (x.pre) ks.push(x.pre);
@@ -427,7 +430,7 @@ function tplView(stay) {
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
     T.parts.map((P, p) => !stepsOf(T, m, st).some(x => x.p === p) ? '' : `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + stepsOf(T, m, st).filter(x => x.p === p).map(step).join('')).join('') +
     (HIDE === 2 ? (r => `<div class="tph"><b>整篇講一遍，順嗎？</b>${r ? `<span>${dname(r.d)}：${r.ok ? '順' : '有卡'}</span>` : ''}</div><div class="mb"><button data-run="1">順</button><button data-run="0">有卡住</button></div><div class="cue" style="margin-top:8px">${r && r.d === today() ? '記下來了。' : '記不記都可以。'}卡住的那一步按「還不熟」，那張卡會再出來。</div>`)(runs([runId(T, m)], known())[0]) : '') +
-    (HIDE ? '' : `<div class="tph"><b>${T.oral ? '從頭講一次' : '接成一篇'}</b><span>${T.oral ? `${n} 字，慢慢講約 ${(Math.round(n / 85 * 2) / 2)} 分鐘` : `現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}`}</span></div>${T.id === 't3' ? `<div class="cue">${paras.map((x, i) => `第${'一二'[i]}段 ${cnt(x)} 字（${['40–60', '80–120'][i]}）`).join('　')}</div>` : ''}<div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>`) +
+    (HIDE ? '' : `<div class="tph"><b>${T.oral ? '從頭講一次' : '接成一篇'}</b><span>${T.oral ? `${n} 字，慢慢講約 ${(Math.round(n / 85 * 2) / 2)} 分鐘` : `現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}`}</span></div>${T.id === 't3' ? `<div class="cue">${paras.map((x, i) => `第${'一二'[i]}段 ${cnt(x)} 字（${['40–60', '80–120'][i]}）`).join('　')}</div>` : ''}<div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div><div class="tph"><b>整篇的中文</b></div><div class="blk zhall">${tplZh(T, st, m).map(x => `<p>${esc(x)}</p>`).join('')}</div>`) +
     (T.oral ? `<div class="cue">目標 4 分半，時間是照一分鐘 85 字估的。不夠長，就多講一個自己的例子。</div><button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，用語音陪我練</button>` : `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，帶我寫這一篇</button>`) + `<button class="mapbtn" data-act="gptq">🧠 複製給 ChatGPT，考我背這一套</button>` +
     `<div class="tph"><b>${T.oral ? '講完檢查' : '寫完檢查'}</b></div><div class="blk">${T.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>` +
     (tops.length ? `<div class="tph"><b>題目可以往哪裡寫</b></div>` + tops.map(x => `<details class="blk tp" data-d="${esc(x.n)}"${open.includes(x.n) ? ' open' : ''}><summary>${esc(x.n)}</summary>` + x.s.map((q, k) => { const c = all.find(y => y.id === q.c); return `<details class="dir"><summary><i>${k + 1}</i><span>${esc(q.d)}</span></summary>${ln([c.fr.replace(/[{}]/g, ''), '範文的意思：' + c.z])}</details>`; }).join('') + `</details>`).join('') : '');
@@ -575,7 +578,7 @@ app.addEventListener('click', ev => {
   }
   if (act === 'aip') return aiView();
   if (act === 'out') return window.pocketOut();
-  if (act === 'clear') { const st = TS(), T = curT(st); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
+  if (act === 'clear') { const st = TS(), T = curT(st); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':') && !(T.blanks[k.split(':')[2]] || {}).keep) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
