@@ -152,11 +152,11 @@ const HOW = {
   tasks.forEach(pen);
   /* 小格在卡片上直接放最常用的那個字（藍色），下面列出可以換成什麼：一張卡就涵蓋各種題目 */
   const mini = T => { const f = t => t.replace(/‹(.*?)›/g, (z, k) => ((T.blanks[k] || {}).mini ? `‹${T.blanks[k].d}›` : z));
-    f.z = t => t.replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? b.w.find(w => w[0] === b.d)[1].replace(/（.*?）/g, '') : / 短$/.test(k) ? (k[0] === '分' ? '（這一邊）' : '（另一邊）') : '…'; });
+    f.z = t => t.replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? b.w.find(w => w[0] === b.d)[1].replace(/（.*?）/g, '') : / 短$/.test(k) ? (k[0] === '分' ? '〔這一邊〕' : '〔另一邊〕') : `〔${k}〕`; });
     f.alt = t => [...t.matchAll(/‹(.*?)›/g)].map(q => T.blanks[q[1]]).filter(b => b && b.mini).map(b => `換字：${b.d} → ${b.w.filter(w => w[0] !== b.d).map(w => `${w[0]}（${w[1].replace(/（.*/, '')}）`).join('、')}\n`).join(''); return f; };
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
-    const at = n => T.name + '　' + n, show = mini(T), cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: show.z(x.z), fr: show(x.f).replace(/[⟦⟧]/g, ''), tip: show.alt(x.f) + (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
+    const at = n => T.name + '　' + n, show = mini(T), cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: show.z(x.z), fr: show(x.f).replace(/[⟦⟧]/g, ''), tip: show.alt(x.f) + (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] + '\n' + x.ex[1] : '') }));
     /* 一個方向一張：四個片語一起背，理由和例子都用它 */
     (T.angles || []).filter(a => !(T.more || []).some(q => q[0] === a[0])).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, comme ②, c’est l’une des meilleures façons de ①. Par exemple, … peut ③.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', run: [T.id], cards };
@@ -189,7 +189,7 @@ const leak = JSON.stringify(secs);
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
-const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs })};\n`;
+const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js') })};\n`;
 fs.writeFileSync(path.join(PK, 'data.js'), out);
 require('./ai_build.js')();   /* 💬 給 ChatGPT 的全文，口袋裡一鍵複製 */
 console.log('assets/tcf/pocket/data.js 寫好了（還沒上傳）：' + n + '，' + Math.round(out.length / 1024) + ' KB');
