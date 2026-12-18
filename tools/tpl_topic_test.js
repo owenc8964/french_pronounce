@@ -5,7 +5,7 @@
    改完一定要逐篇讀切不切題，⛔ 不能只看字數過關 */
 const fs = require('fs'), path = require('path'), { tasks } = require('../assets/tcf/pocket/src/pocket_tpl.js');
 const h = fs.readFileSync(path.join(__dirname, '../pocket.html'), 'utf8');
-const { tplParas } = new Function(h.slice(h.indexOf('const pickv ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const wcnt ='), h.indexOf('function tplView(')) + ';return { tplParas };')();
+const { tplParas } = new Function(h.slice(h.indexOf('const PALIAS ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const wcnt ='), h.indexOf('function tplView(')) + ';return { tplParas };')();
 const R = [], D = { 健: 0, 錢: 1, 友: 2, 活: 3, 學: 4, 環: 5 };
 /* 第三題：題目、立場（+ 贊成、- 反對，或自己寫的做法）、兩個方向、文章重點 1／2、人、他做了什麼、其他改的格 */
 const A = (zh, topic, st, a, p1, p2, who, why, act, o) => R.push({ t: 't3', zh, m: 'f', a, w: Object.assign({ '題目': topic, '我的做法': st === '+' ? 'encourager §' : st === '-' ? 'limiter §' : st, '文章 1 的重點': p1, '文章 2 的重點': p2, '人': who, '他們有什麼不同': why, '他做了什麼': act }, o) });
