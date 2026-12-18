@@ -382,7 +382,7 @@ function tplView(stay) {
   const cnt = wcnt, n = cnt(paras.join(' '));
   const all = S.groups.flatMap(g => g.cards), tops = (S.topics || []).filter(x => x.t.startsWith(T.topic));
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">${T.oral ? '💬 口說三模板' : '📝 寫作模板'}</span><button data-act="clear">換新題目</button></div>` +
-    (T.oral ? '' : `<div class="modes">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.what)}</small>${esc(x.name)}</button>`).join('')}</div>`) +
+    (T.oral ? '' : `<div class="modes ask">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.name)}：${esc(x.what)}</small>${x.askZ ? `<b>${esc(x.askZ)}</b>` : ''}<span class="qf" lang="fr">${(x.ask || []).map(q => `<i>${esc(q)}</i>`).join('')}</span></button>`).join('')}</div>`) +
     (T.modes ? `<div class="sub-h">${T.modeQ || '寫給誰？句子一樣，只差 tu 和 vous'}</div><div class="modes${T.modes[0][3] ? ' ask' : ''}">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[3] ? `<b>→ ${x[2]}</b><span class="qf" lang="fr">${x[3].map(q => `<i>${esc(q)}</i>`).join('')}</span>` : x[2]}</button>`).join('')}</div>` : '') +
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
