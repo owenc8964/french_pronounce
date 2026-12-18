@@ -68,6 +68,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .row .main { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; flex: 1.6; }
 .skipg { display: block; margin: 8px auto 0; background: none; border: none; color: #607080; font: inherit; font-size: .8rem; padding: 6px 10px; cursor: pointer; }
 /* 🧭 怎麼生出一句問句（口說二） */
+.dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; } .dots i, .cue.lgd i { width: 10px; height: 10px; border-radius: 50%; background: #2a3448; display: inline-block; margin: 0; } .cue.lgd i { margin-right: 5px; } .dots .d1, .cue.lgd .d1 { background: #f0c060; } .dots .d2, .cue.lgd .d2 { background: #6fca86; } .lgd { font-size: .78rem; margin: 10px 0 6px; } .grp em { display: block; font-style: normal; font-size: .8rem; color: #a0a8b4; margin-top: 6px; } .hw.lg { display: flex; gap: 12px; } .hw.lg b { flex: none; width: 3.2em; }
 .mapbtn { width: 100%; padding: 13px; border-radius: 14px; border: 1.5px solid #3a4a70; background: #101830; color: #a8c4f0; font: inherit; font-size: .98rem; cursor: pointer; margin-bottom: 8px; }
 .stp { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 700; color: #eee8da; margin: 18px 0 10px; padding-top: 4px; }
 .stp i, .cue i { font-style: normal; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #f0c060; color: #1a1400; font-size: .82rem; font-weight: 700; }
@@ -154,8 +155,29 @@ function isDue(id, K) {
 }
 function mark(id, act) {
   const K = known(), r = K[id] || { n: 0, s: 0, a: 0 };
-  if (act === 'k') r.n = (r.n || 0) + 1; else if (act === 's') r.s = (r.s || 0) + 1; else r.a = (r.a || 0) + 1;
+  if (!K[id]) r.f = today();   /* f＝哪一天開始背的，用來算今天背了幾張新的 */
+  if (act === 'k') { if (!(r.act === 'k' && r.d === today())) r.n = (r.n || 0) + 1; }   /* 同一天按好幾次「會了」只算一次 */
+  else if (act === 's') r.s = (r.s || 0) + 1;
+  else { r.a = (r.a || 0) + 1; r.n = 0; }   /* 忘了就從隔天重新排，⛔ 不要一忘記還隔 14 天才出 */
   r.act = act; r.d = today(); r.last = Date.now(); K[id] = r; put(KK, K);
+}
+/* 📒 背誦紀錄：12-18 Owen「口袋可以設計一下 如何記錄背誦的狀況跟結果」。點＝每張卡的狀況；run:…＝整篇講一遍的結果（h＝[日期, 1 順／0 有卡]）
+   ⛔ 不顯示分母、沒做的日子不列 */
+const dot = r => (!r || !(r.n || r.a) ? 0 : (r.n || 0) >= 3 ? 2 : 1);   /* 0 還沒背、1 在記、2 熟了（不同天連續記得三次，最快第 5 天） */
+const dots = (cards, K) => `<span class="dots">${cards.map(c => `<i class="d${dot(K[c.id])}"></i>`).join('')}</span>`;
+const dname = d => { const n = today() - d; if (n < 3) return ['今天', '昨天', '前天'][n]; const x = new Date(d * 86400000); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
+const RUN = { t1: '第一題', t2: '第二題', t3: '第三題', 'o3:f': '兩邊都講', 'o3:c': '說法題', 'o3:v': '選一邊', 'o3:o': '開放題', 'o3:p': '現象題' };
+const runs = (ids, K) => ids.flatMap(id => ((K['run:' + id] || {}).h || []).map(h => ({ id, d: h[0], ok: h[1] }))).sort((a, b) => b.d - a.d);
+function markRun(id, ok) { const K = known(), r = K['run:' + id] || { h: [] }; r.h = r.h.filter(h => h[0] !== today()).concat([[today(), ok]]).slice(-20); r.last = Date.now(); K['run:' + id] = r; put(KK, K); }   /* 一天只留最後一次 */
+const flatCards = () => D.secs.filter(s => s.flat).flatMap(s => s.groups.filter(g => !g.look).flatMap(g => g.cards));
+const newToday = K => flatCards().filter(c => (K[c.id] || {}).f === today()).length;
+function logBox(S, K) {
+  const cs = S.groups.filter(g => !g.look).flatMap(g => g.cards), rs = runs(S.groups.flatMap(g => g.run || []), K), N = {};
+  cs.forEach(c => { const f = (K[c.id] || {}).f; if (f) (N[f] = N[f] || { n: 0, r: [] }).n++; });
+  rs.forEach(r => (N[r.d] = N[r.d] || { n: 0, r: [] }).r.push(RUN[r.id] + (r.ok ? ' 順' : ' 有卡')));
+  const ds = Object.keys(N).map(Number).sort((a, b) => b - a).slice(0, 10), hard = cs.filter(c => (K[c.id] || {}).a >= 2 && dot(K[c.id]) < 2).sort((a, b) => K[b.id].a - K[a.id].a).slice(0, 5);
+  return !ds.length ? '' : `<details class="blk how"><summary>📒 最近的紀錄</summary>` + ds.map(d => `<div class="hw lg"><b>${dname(d)}</b><span>${esc([N[d].n ? '新背 ' + N[d].n + ' 張' : '', ...N[d].r].filter(Boolean).join('　'))}</span></div>`).join('') +
+    (hard.length ? `<div class="sub-h">這幾句多講幾次</div>` + hard.map(c => `<div class="hw"><span>${esc(c.z)}</span></div>`).join('') : '') + `</details>`;
 }
 const day = () => { let d = get(KD, null); if (!d || d.d !== today()) { d = { d: today(), off: [] }; put(KD, d); } return d; };
 
@@ -187,11 +209,12 @@ function gs(S, K) {
 const touch = id => { const K = known(); K['g:' + id] = { last: Date.now() }; put(KK, K); };
 /* 寫作（flat）：到期的複習＋最多 3 張新的；不列主題，按一下就開始 */
 const NEW = 3;   /* 12-17 一輪 3 張新的：寫作一張是一到兩句長句。有空可以再按一輪，不設每日上限 */
-function mixPool(S, K) {
+function mixPool(S, K, extra) {
   if (!S.flat) return uniq(gs(S, K).flatMap(g => g.cards));
-  const lv = c => (c.lv == null ? 2 : c.lv), all = [0, 1, 2].flatMap(n => S.groups.filter(g => !g.look).flatMap(g => g.cards.filter(c => lv(c) === n)));   /* 先三題骨架 → 再可換的片語 → 最後範文句子 */
+  const lv = c => (c.lv == null ? 2 : c.lv), all = [0, 1, 1.5, 2].flatMap(n => S.groups.filter(g => !g.look).flatMap(g => g.cards.filter(c => lv(c) === n)));   /* 先三題骨架 → 再可換的片語 → 最後範文句子 */
   const due = dueCards(all, K), old = due.filter(c => K[c.id]);
-  return old.concat(due.filter(c => !K[c.id]).slice(0, NEW));
+  const core = flatCards().some(c => c.lv <= 1 && !K[c.id]);   /* 換句要等寫作和口說三的核心都背過 */
+  return old.concat(due.filter(c => !K[c.id] && !(c.late && core)).slice(0, extra ? NEW : Math.max(0, NEW - newToday(K))));
 }
 /* 寫作：句子裡的 { } 是文法，翻開才上色；color 照順序輪，跟下面說明同一個顏色 */
 const GC = ['#7cc0ff', '#ffb35c', '#8fdc9a', '#e59ae0'];
@@ -214,15 +237,17 @@ function home() {
   window.scrollTo(0, 0);
   const S = sec(), K = known(), off = day().off.includes(S.id);
   const tabs = D.secs.map(s => `<button class="${s.id === TAB ? 'on' : ''}${day().off.includes(s.id) ? ' rest' : ''}" data-tab="${s.id}"><b>${s.em}</b>${esc(s.name)}</button>`).join('');
-  const due = dueCards(mixPool(S, K), K).length;
+  const P = mixPool(S, K), due = dueCards(P, K).length, nn = S.flat ? P.filter(c => !K[c.id]).length : 0, ex = S.flat && !due ? mixPool(S, K, 1).length : 0;
+  const plan = !S.flat ? '' : `<div class="cue today">${due ? `今天：${[nn ? `新的 ${nn} 張` : '', due - nn ? `複習 ${due - nn} 張` : ''].filter(Boolean).join('、')}，約 ${Math.max(1, Math.round(nn * 2.5 + (due - nn) * .5))} 分鐘。背完再遮住整篇講一遍。` : '今天的份量背完了，這樣就夠。明天早上先不看，回想新的那幾張。'}</div>`;
   let body = '';
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
-    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>` +
+    body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + plan + (ex ? `<button class="mapbtn" data-act="extra">還想背，再 ${ex} 張新的</button>` : `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>`) +
       `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
-      (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}</span><small>${g.cards.length} ${g.unit || '句'}</small></button>`).join('') : '');
+      (S.flat ? `<div class="cue lgd"><i class="d0"></i>還沒背　<i class="d1"></i>在記　<i class="d2"></i>熟了（三天都記得）</div>` : '') +
+      (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}${g.look ? '' : dots(g.cards, K) + (r => (r ? `<em>整篇：${dname(r.d)}${g.run.length > 1 ? ' ' + RUN[r.id] : ''} ${r.ok ? '順' : '有卡'}</em>` : ''))(runs(g.run || [], K)[0])}</span><small>${g.look ? `${g.cards.length} ${g.unit || '句'}` : '▶'}</small></button>`).join('') + logBox(S, K) : '');
     let lastSub = null;
     if (!S.flat) gs(S, K).forEach(g => {
       const i = S.groups.indexOf(g);
@@ -276,7 +301,7 @@ function show() {
 function end() {
   if (R.S) R.pool = mixPool(R.S, known());   /* 混著背：下一輪重新挑 */
   const more = dueCards(uniq(R.pool), known()).length;
-  app.innerHTML = `<div class="end"><b>這一輪背完了</b><br>${more ? '這裡還有 ' + more + ' 張' : '這裡今天都背過了'}</div>` +
+  app.innerHTML = `<div class="end"><b>這一輪背完了</b><br>${more ? '這裡還有 ' + more + ' 張' : R.S && R.S.flat ? '今天的份量背完了。<br>接著打開模板，選「只看中文」，從頭講一遍' : '這裡今天都背過了'}</div>` +
     `<div class="acts"><div class="in"><div class="row"><button data-act="home">回去</button>${more ? `<button class="main" data-act="more">再 ${Math.min(ROUND, more)} 張</button>` : ''}</div></div></div>`;
 }
 
@@ -350,6 +375,7 @@ const stepZh = (T, x, st, m) => ((x.stories || []).find(z => z[0] === st.w[T.id 
 const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && x.stories.some(z => z[0] === st.w[T.id + ':' + m + ':我的經驗'])))).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
+const runId = (T, m) => (T.oral ? T.id + ':' + m : T.id);
 function tplView(stay) {
   if (!stay) { window.scrollTo(0, 0); OPEN = ''; }
   const S = sec(), st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f'; let i = 0;
@@ -392,6 +418,7 @@ function tplView(stay) {
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
     T.parts.map((P, p) => !stepsOf(T, m, st).some(x => x.p === p) ? '' : `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + stepsOf(T, m, st).filter(x => x.p === p).map(step).join('')).join('') +
+    (HIDE === 2 ? (r => `<div class="tph"><b>整篇講一遍，順嗎？</b>${r ? `<span>${dname(r.d)}：${r.ok ? '順' : '有卡'}</span>` : ''}</div><div class="mb"><button data-run="1">順</button><button data-run="0">有卡住</button></div><div class="cue" style="margin-top:8px">${r && r.d === today() ? '記下來了。' : '記不記都可以。'}卡住的那一步按「還不熟」，那張卡會再出來。</div>`)(runs([runId(T, m)], known())[0]) : '') +
     (HIDE ? '' : `<div class="tph"><b>${T.oral ? '從頭講一次' : '接成一篇'}</b><span>${T.oral ? `${n} 字，慢慢講約 ${(Math.round(n / 85 * 2) / 2)} 分鐘` : `現在 ${n} 字，目標 ${T.goal[0]}–${T.goal[1]}`}</span></div>${T.id === 't3' ? `<div class="cue">${paras.map((x, i) => `第${'一二'[i]}段 ${cnt(x)} 字（${['40–60', '80–120'][i]}）`).join('　')}</div>` : ''}<div class="blk whole">${paras.map(x => `<p>${tfmt(x)}</p>`).join('')}</div>`) +
     (T.oral ? `<div class="cue">目標 4 分半，時間是照一分鐘 85 字估的。不夠長，就多講一個自己的例子。</div><button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，用語音陪我練</button>` : `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，帶我寫這一篇</button>`) + `<button class="mapbtn" data-act="gptq">🧠 複製給 ChatGPT，考我背這一套</button>` +
     `<div class="tph"><b>${T.oral ? '講完檢查' : '寫完檢查'}</b></div><div class="blk">${T.check.map(c => `<div class="chk">${esc(c)}</div>`).join('')}</div>` +
@@ -517,7 +544,10 @@ app.addEventListener('click', ev => {
   const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
   const hd = ev.target.closest('[data-hide]'); if (hd) { HIDE = +hd.dataset.hide; REV = {}; OPEN = ''; return tplView(1); }
   const rv = ev.target.closest('[data-rev]'); if (rv) { REV[rv.dataset.rev] = 1; return tplView(1); }
-  const wk = ev.target.closest('[data-wk]'); if (wk) { const st = TS(), T = curT(st), [v, n] = wk.dataset.wk.split(':'), id = T.id + ':' + (T.modes ? st.m[T.id] || T.modes[0][0] : 'f') + ':' + n; st.hard = st.hard || {}; if (+v) st.hard[id] = 1; else delete st.hard[id]; put(KW, st); if (+v) delete REV[n]; return tplView(1); }
+  const wk = ev.target.closest('[data-wk]'); if (wk) { const st = TS(), T = curT(st), [v, n] = wk.dataset.wk.split(':'), id = T.id + ':' + (T.modes ? st.m[T.id] || T.modes[0][0] : 'f') + ':' + n; st.hard = st.hard || {}; if (+v) st.hard[id] = 1; else delete st.hard[id]; put(KW, st); if (+v) { delete REV[n];   /* 那張卡也排回來複習；還沒背過的卡不動 */
+      const m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', K = known(), cid = T.oral ? ['to:' + n + ':' + m, 'to:' + n].find(c => flatCards().some(q => q.id === c)) : 'tq:' + T.id + ':' + n; if (cid && K[cid]) mark(cid, 'a'); }
+    return tplView(1); }
+  const rn = ev.target.closest('[data-run]'); if (rn) { const st = TS(), T = curT(st); markRun(runId(T, T.modes ? st.m[T.id] || T.modes[0][0] : 'f'), +rn.dataset.run); return tplView(1); }
   const pk = ev.target.closest('[data-pk]'); if (pk) { const st = TS(), T = curT(st), w = T.blanks[OPEN].w[+pk.dataset.pk][0]; setW(OPEN, pk.classList.contains('on') ? '' : w); OPEN = ''; return tplView(1); }
   const sl = ev.target.closest('[data-b]'); if (sl) { const b = sl.dataset.b, hd = sl.classList.contains('sh'); if (!(curT(TS()).blanks || {})[b]) return; OPEN = hd && OPEN === b ? '' : b; tplView(1); if (!hd) slotTo(b); return; }
   const ai = ev.target.closest('[data-ai]'); if (ai) { const x = AIP[+ai.dataset.ai], s = ai.querySelector('small'); navigator.clipboard.writeText(`請照下面的內容陪我練「${x.n}」。需要的內容都在這裡，不用上網。讀完只要告訴我最後的結束碼，再問我要不要開始。\n\n${x.t}`).then(() => { s.textContent = '✅ 複製好了'; }, () => { s.textContent = '沒複製成功，再按一次'; }); return; }
@@ -526,6 +556,7 @@ app.addEventListener('click', ev => {
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'home') { R = null; return home(); }
   if (act === 'mix') { const S = sec(); const K = known(), P = mixPool(S, K); return start(P, S.em + ' ' + S.name, P, S); }
+  if (act === 'extra') { const S = sec(), P = mixPool(S, known(), 1); return start(P, S.em + ' ' + S.name, P, S); }
   if (act === 'tpl') return tplView();
   if (act === 'gpt' || act === 'gptq') {
     const t = gptText(sec(), act === 'gptq');
