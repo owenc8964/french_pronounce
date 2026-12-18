@@ -303,7 +303,7 @@ const TS = () => Object.assign({ t: 't2', m: {}, a: {}, w: {} }, get(KW, {}));
 let OPEN = '';   /* 現在打開的那一格 */
 /* 🙈 背模板：同一頁遮住三種程度，⛔ 沒有分數、沒有「完成」，哪一步不想背就不要點（12-17 Owen：「設計如何讓chatgpt或我自己背誦的更熟練的方式」） */
 let HIDE = 0, REV = {};
-const zhOf = T => { const Z = {}, add = x => { Z[x[0]] = x[1]; }; Object.values(T.blanks).forEach(b => (b.w || []).forEach(add)); [...(T.angles || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(add)); (T.people || []).forEach(p => add([p[1], p[0][1]])); return Z; };
+const zhOf = T => { const Z = {}, add = x => { Z[x[0]] = x[1]; }; Object.values(T.blanks).forEach(b => (b.w || []).forEach(add)); [...(T.angles || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(add)); (T.people || []).forEach(p => add([p[1], p[0][1]])); return Object.assign(Z, T.lineZh || {}); };
 const PALIAS = { p: 'c' };   /* 現象題的開頭結尾跟說法題一樣 */
 const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : PALIAS[m] && x[k + '_' + PALIAS[m]] !== undefined ? x[k + '_' + PALIAS[m]] : x[k]);
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
@@ -311,14 +311,15 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   const sto = x.stories && x.stories.find(z => z[0] === W('我的經驗')); if (sto) return '<' + sto[2] + '>';   /* 12-18 口說島的經驗：挑了就整段照背 */
   Object.entries(T.blanks).forEach(([k, b]) => { if (b.d) A[k] = b['d_' + m] || b.d; });
   (T.auto || []).forEach(([k, re, o]) => { if (new RegExp(re).test(W(k) || '')) Object.assign(A, o[m] || o.f); });   /* 12-18 看某一格挑了什麼，先填好別格 */
-  (T.then || []).forEach(([k, g, bad]) => { const n = (bad ? T.bad : T.angles)[st.a[g]], w = n && T.blanks[k].w[T.thenBy[n[0]]]; if (w) A[k] = w[0]; });
+  (T.then || []).forEach(([k, g, bad]) => { const n = (bad ? T.bad : T.angles)[st.a[g]], w = n && n[4]; if (w) A[k] = w[0]; });
   if (A['所以能 3'] && A['所以能 3'] === A['所以能']) A['所以能 3'] = T.blanks['所以能 3'].w.find(w => w[0] !== A['所以能'])[0];   /* 兩次不要講一樣的 */
   if (T.pair) { const q = T.pair.map[W(T.pair.from) || A[T.pair.from]]; if (q) A[T.pair.to] = q; else delete A[T.pair.to]; }   /* 分界線選一邊，另一邊自動配 */
   T.steps.forEach(q => { const b = q.fill && (q.bad ? T.bad : T.angles)[st.a[q.menu]]; if (b) q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
   if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
   if (/^encourager/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
-  return pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
+  return pickv(x, 'f', m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
+    .replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
 }
 /* 有給 st 時，口說島的故事會搬到他選的那一點後面 */
 const stepsOf = (T, m, st) => {
@@ -327,15 +328,15 @@ const stepsOf = (T, m, st) => {
   b.splice(n + 1, 0, { ...q, p: b[n].p }); return b;
 };
 const curT = st => { const a = sec().tasks; return a.find(x => x.id === st.t) || a[0]; };   /* 口說三只有一篇，不動寫作選到哪一題 */
-const vow = s => s.replace(/(^|[ >’])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
+const vow = s => s.replace(/(^|[ <>’])(de|que|puisque|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
 /* 填好的字包成 ‹法文\u0001名字›；題目是複數（les、des 開頭）時，動詞跟著變 */
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
-  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent').replace('<mais peut aussi>', '<mais peuvent aussi>');
+  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent');
   return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z))).replace(/ si> ‹(ils?) /, ' s’>‹$1 ')   /* si il → s’il */
     .replace(/ à> ‹(les?) /, (z, d) => (d === 'le' ? ' au> ‹' : ' aux> ‹'))   /* à le → au、à les → aux */
-    .replace(/‹((?:les|des) [^‹›]*\u0001答案 [23])› <(joue aussi un rôle important|a aussi son importance)/, (z, v, t) => `‹${v}› <${t === 'joue aussi un rôle important' ? 'jouent aussi un rôle important' : 'ont aussi leur importance'}`);   /* 答案是複數，動詞跟著變 */
+    .replace(/‹((?:les|des) [^‹›]*\u0001答案 [23])› <(joue aussi un rôle majeur|mérite aussi notre attention)/, (z, v, t) => `‹${v}› <${t.startsWith('joue') ? 'jouent aussi un rôle majeur' : 'méritent aussi notre attention'}`);   /* 答案是複數，動詞跟著變 */
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '')).replace(/[<>⟦⟧]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
