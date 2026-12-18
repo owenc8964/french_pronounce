@@ -150,20 +150,17 @@ const HOW = {
   const tasks = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
   const pen = T => [...(T.angles || []), ...(T.more || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(q => { if (q.length < 3 && own(q[0])) q.push(1); }));   /* 方向裡補的片語也標 ✏️ */
   tasks.forEach(pen);
+  /* 小格在卡片上直接放最常用的那個字（藍色），下面列出可以換成什麼：一張卡就涵蓋各種題目 */
+  const mini = T => { const f = t => t.replace(/‹(.*?)›/g, (z, k) => ((T.blanks[k] || {}).mini ? `‹${T.blanks[k].d}›` : z));
+    f.z = t => t.replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? b.w.find(w => w[0] === b.d)[1].replace(/（.*?）/g, '') : z; });
+    f.alt = t => [...t.matchAll(/‹(.*?)›/g)].map(q => T.blanks[q[1]]).filter(b => b && b.mini).map(b => `換字：${b.d} → ${b.w.filter(w => w[0] !== b.d).map(w => `${w[0]}（${w[1].replace(/（.*/, '')}）`).join('、')}\n`).join(''); return f; };
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
-    const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
+    const at = n => T.name + '　' + n, show = mini(T), cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: show.z(x.z), fr: show(x.f).replace(/[⟦⟧]/g, ''), tip: show.alt(x.f) + (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
     /* 一個方向一張：四個片語一起背，理由和例子都用它 */
     (T.angles || []).filter(a => !(T.more || []).some(q => q[0] === a[0])).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', run: [T.id], cards };
   });
-  /* 換句卡：考場沒有自動換，值得自己會的只有這幾句。late＝核心（lv 0、1）都開始背了才會出新卡 */
-  const swap = (id, T, n, k, use, tip) => { const x = T.steps.find(q => q.n === n); if (!x || !x['f_' + k]) throw new Error('換句找不到：' + n + k); return { id, lv: 1.5, late: 1, use, z: x['z_' + k], fr: x['f_' + k], tip }; };
-  const TK = id => tasks.find(t => t.id === id), swaps = [
-    swap('sw:w', TK('t2'), '做了什麼、為什麼', 'w', '換句　第二題：公司辦的活動', '不是自己決定的，所以不說 j’ai décidé de。後面放名詞。'),
-    swap('sw:n', TK('t1'), '說清楚細節', 'n', '換句　第一題：報近況、說好消息', '事情已經發生了，所以用複合過去式。'),
-    swap('sw:c', TK('t1'), '說清楚細節', 'c', '換句　第一題：找人、找東西、想要的禮物', 'il me faudrait＝我需要（條件式，比較客氣）。'),
-    swap('sw:g', TK('t1'), '說清楚細節', 'g', '換句　第一題：交代朋友做事', 'il faudrait 後面放原形動詞。')];
   const stuck = W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
   /* 法文一定要跟 Excel「T3 句型结构参考」原句一樣，對不上就停 */
   const XL = fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8').replace(/’/g, "'");
@@ -172,21 +169,18 @@ const HOW = {
   /* 💬 口說三模板（pocket_tpl_o3.js）：跟寫作一樣的句子不再出卡；其他組變成「不用背」的參考 */
   { const O = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl_o3.js').o3)), S3 = secs.find(s => s.id === 't3');
     Object.values(O.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); })); pen(O);
-    const cards = O.steps.filter(x => !x.same).map(x => ({ id: 'to:' + x.n, lv: !x.only || x.only.includes('f') ? 0 : 2, use: '口說三　' + x.n, z: x.z, fr: x.f, tip: x.tip || '' }));
-    /* 換問法時才用的句子（選一邊／說法題），也各做一張卡 */
-    const M = [['c', '說法題', 1], ['v', '選一邊', 2], ['o', '開放題', 2], ['p', '現象題', 2]];   /* 12-18 背誦順序：兩邊都講 → 說法題 → 好處壞處的方向 → 其他三種問法 → 經驗；一種背完再換下一種，⛔ 不要混在一起出 */
-    M.forEach(([m, l, lv]) => O.steps.forEach(x => { if (x['f_' + m]) cards.push({ id: 'to:' + x.n + ':' + m, lv, use: '口說三　' + x.n + '（' + l + '）', z: x['z_' + m], fr: x['f_' + m], tip: x['tip_' + m] || '' }); }));
-    { const A = O.steps.find(x => x.n === '第一點：論點和為什麼'), B = O.steps.find(x => /^<Cependant>/.test(x.f_e || ''));
-      if (!A || !A.f_e || !B) throw new Error('口說三換句找不到');
-      cards.push({ id: 'sw:e', lv: 1.5, late: 1, use: '換句　口說三：題目問容不容易、可不可能', z: A.z_e.split('。')[0] + '。／' + B.z_e.split('，因為')[0] + '。', fr: A.f_e.split(' <En effet>')[0] + ' ' + B.f_e.split(', <puisque>')[0] + '.', tip: '一邊說比想像中容易，另一邊說會變難，直接回答題目。' }); }
+    const show = mini(O);
+    const cards = O.steps.filter(x => !x.same).map(x => ({ id: 'to:' + x.n, lv: !x.only || x.only.includes('f') ? 0 : 2, use: '口說三　' + x.n, z: show.z(x.z), fr: show(x.f), tip: (x.only === 'vo' ? '' : show.alt(x.f)) + (x.tip || '') }));
+    /* 換問法只換幾段字，一種問法一張；核心先背，說法題（約六成）接著，其他之後 */
+    O.swaps.forEach(([m, lv, n, z, fr, tip]) => cards.push({ id: 'to:swap:' + m, lv, use: '口說三　換問法：' + n, z, fr, tip }));
     const have = new Set(tasks.find(t => t.id === 't3').angles.slice(0, 6).map(a => a[0]));   /* 後三個（時間、新事物、自由）的卡放口說三 */
     const dir = (a, s) => ({ id: 'to:' + s + a[0], lv: 1, use: '口說三　' + (s === '+' ? '好處：' : '壞處：') + a[0], z: a.slice(1).map((q, i) => ['論點', '為什麼', '例子', '所以'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: (s === '+' ? 'Cela permet de ①. En effet, ②. Par exemple, … peut ③, ce qui l’aide à ④.' : 'Cela peut ①, puisque ②. … elle risque de ③, ce qui l’empêche de ④.') + (a.slice(1).some(q => q[2]) ? '\n✏️ 補的：' + a.slice(1).filter(q => q[2]).map(q => q[0]).join('、') : '') });
     S3.flat = 1; S3.tasks = [O]; S3.groups.forEach(g => { g.look = 1; });
     const sto = (O.steps.find(x => x.stories) || {}).stories || [];   /* 12-18 口說島的經驗升到 B2：整段照背 */
     S3.groups.unshift({ id: 'to', name: '兩邊都講＋說法題', unit: '張', run: ['o3:f', 'o3:c'], cards: cards.filter(c => c.lv < 2) }, { id: 'to2', name: '其他三種問法（之後再背）', unit: '張', run: ['o3:v', 'o3:o', 'o3:p'], cards: cards.filter(c => c.lv === 2) }, { id: 'tos', name: '我的經驗（B2 版）', unit: '段', cards: sto.map(q => ({ id: 'tos:' + q[0], lv: 2, use: '口說三　我的經驗：' + q[1], z: q[3], fr: q[2], tip: '出自' + q[4] + '，內容是你自己講的，只升了文法' })) }, { id: 'tod', name: '好處和壞處的方向', unit: '張', cards: O.angles.filter(a => !have.has(a[0])).map(a => dir(a, '+')).concat(O.bad.map(a => dir(a, '-'))) });
-    S3.note = '打開模板，照題目的法文選五種問法裡的一種，句子就會換好。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
-  secs.push({ id: 'w', how: HOW, em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇：背完打開模板寫寫看，同一題順了再換題目。要背的順序已經排好。',
-    groups: [...tgs, { id: 'wsw', name: '換句（前面都背過才出現）', unit: '張', cards: swaps }, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
+    S3.note = '五種問法共用同一套句子，只換幾個字。打開模板，照題目的法文選一種，字就會換好。\n每一點都是：論點 → 為什麼 → 例子。第一點講最久，加一個自己的經驗。\n很多句子跟寫作是同一套，背過的不用再背。'; }
+  secs.push({ id: 'w', how: HOW, em: '✍️', name: '寫作', flat: 1, topics, tasks, note: '每題只有一篇，換題目只換藍色的字，句子不變。背完打開模板寫寫看，同一題順了再換題目。要背的順序已經排好。',
+    groups: [...tgs, { id: 'ww', name: '我卡住過的字', look: 1, cards: stuck }, { id: 'wf', name: 'Lucas 句型表：模板裡沒用到的', look: 1, cards: frames }, { id: 'wc', name: '範文句子和文法', look: 1, cards: core.concat(rest) }] });
 }
 
 /* ── 輸出 ── */

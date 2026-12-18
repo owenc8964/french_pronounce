@@ -12,6 +12,9 @@ module.exports = function () {
   const window = {}; new Function('window', fs.readFileSync(path.join(PK, 'data.js'), 'utf8'))(window);
   const secs = window.POCKET.secs, made = new Set(), stat = [], TXT = {};
   const W = secs.find(x => x.id === 'w'), e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* 小格直接放這種問法最常用的字 */
+  const full = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${b['d_' + m] || b.d}›` : z; });
+  const fullZ = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k], d = b && b.mini && (b['d_' + m] || b.d); return d ? b.w.find(w => w[0] === d)[1].replace(/（.*?）/g, '') : z; });
   const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
   /* 寫一頁：最後一行的結束碼＝ChatGPT 報得出來才算整頁讀完 */
@@ -36,7 +39,7 @@ module.exports = function () {
     T.steps.forEach((x, i) => {
       if (i === 0 || T.steps[i - 1].p !== x.p) H.push(`<p><b>${e(T.parts[x.p][0])}</b>，${e(T.parts[x.p][1])}。${e(T.parts[x.p][2])}</p>`);
       H.push(`<h3>${e(T.name)}第 ${i + 1} 步：${e(x.n)}</h3>`);
-      const rows = []; ms.forEach(m => { if (m[0] !== 'f' && x['f_' + m[0]] === undefined) return; const nm = m[0] === 'f' ? ms.filter(q => q[0] === 'f' || x['f_' + q[0]] === undefined).map(q => q[2]).join('、') : m[2]; rows.push(`骨架${nm ? '（' + e(nm) + (x['n_' + m[0]] ? '：' + e(x['n_' + m[0]]) : '') + '）' : ''}：<span lang="fr">${sk(pk(x, 'f', m[0]))}</span><br>意思：${e(pk(x, 'z', m[0]))}${pk(x, 'star', m[0]) ? `<br>拿分點：${e(pk(x, 'star', m[0]))}` : ''}`); });
+      const rows = []; ms.forEach(m => { if (m[0] !== 'f' && x['f_' + m[0]] === undefined) return; const nm = m[0] === 'f' ? ms.filter(q => q[0] === 'f' || x['f_' + q[0]] === undefined).map(q => q[2]).join('、') : m[2]; rows.push(`骨架${nm ? '（' + e(nm) + (x['n_' + m[0]] ? '：' + e(x['n_' + m[0]]) : '') + '）' : ''}：<span lang="fr">${sk(full(T, pk(x, 'f', m[0]), m[0]))}</span><br>意思：${e(fullZ(T, pk(x, 'z', m[0]), m[0]))}${pk(x, 'star', m[0]) ? `<br>拿分點：${e(pk(x, 'star', m[0]))}` : ''}`); });
       if (x.tip) rows.push('提醒：' + e(x.tip)); if (x.ex) rows.push('範例：' + pair(x.ex[0], x.ex[1])); (x.ways || []).forEach(w => rows.push(`換個說法（${e(w[0])}）：${pair(w[1], w[2])}`)); (x.stories || []).forEach(q => rows.push(`我自己的經驗（${e(q[1])}）：${pair(q[2], q[3])}`));
       H.push(li(rows));
     });
@@ -62,7 +65,7 @@ module.exports = function () {
   /* 口說三 */
   { const S3 = secs.find(x => x.id === 't3'), P = [];
     P.push('<h2>一、請你怎麼帶我</h2>' + li([...ME, '口說第三題是我對一個問題說看法，大約講 4 分半。你扮演考官。', '先給我一個生活化的題目，例如科技、工作、教育、環境。題目你自己出。', '流程：我先用中文說想到什麼，再一句一句變成法文，最後整段講一次。', '每個論點後面都照「舉例公式」說兩句。說自己的經驗時，內容由我說，不要替我編。我沒想法時，從這一頁給我兩三個方向挑。', '結構和句子優先用這一頁的。我是背骨架、中間自己講，不是背整篇稿。', '整段講完後，用一兩個問題追問我，練一句話回答再拉回主題。', '先說我哪裡講得清楚，再挑兩三個最重要的錯誤，請我把那幾句重說一次。'].map(e)) + '<p>記號：方括號 [ ] 和「…」是要換成這一題內容的地方。👍 是好處，👎 是壞處。</p>');
-    P.push('<h2>二、整體結構</h2><p>' + e(S3.note).replace(/\n/g, '<br>') + '</p><h2>三、模板：照這個順序講</h2>' + li(S3.tasks[0].steps.map((x, i) => `${i + 1}. ${e(x.n)}：<span lang="fr">${sk(x.f)}</span><br>意思：${e(x.z)}${x.f_v ? `<br>選一邊時：<span lang="fr">${sk(x.f_v)}</span>` : ''}${x.f_c ? `<br>說法題時：<span lang="fr">${sk(x.f_c)}</span>` : ''}${x.f_o ? `<br>開放題時：<span lang="fr">${sk(x.f_o)}</span>` : ''}${x.only ? '<br>用在：' + [...x.only].map(c => ({ f: '看情況', v: '選一邊', c: '說法題', o: '開放題', p: '現象題' })[c]).join('、') : ''}${x.tip ? '<br>提醒：' + e(x.tip) : ''}`)) + '<h2>四、可以用的句子</h2>');
+    P.push('<h2>二、整體結構</h2><p>' + e(S3.note).replace(/\n/g, '<br>') + '</p><h2>三、模板：照這個順序講</h2>' + li(S3.tasks[0].steps.map((x, i) => `${i + 1}. ${e(x.n)}：<span lang="fr">${sk(full(S3.tasks[0], x.f, x.only === 'p' ? 'p' : 'f'))}</span><br>意思：${e(fullZ(S3.tasks[0], x.z, 'f'))}${['v', 'c', 'o', 'p'].filter(m => !x.only || (x.only.includes(m) && x.only[0] !== m)).map(m => { const O = S3.tasks[0], t = full(O, x['f_' + m] || (m === 'p' && x.f_c) || x.f, m); return t === full(O, x.f, 'f') ? '' : `<br>${({ v: '選一邊', c: '說法題', o: '開放題', p: '說一群人' })[m]}時：<span lang="fr">${sk(t)}</span>`; }).join('')}${x.only ? '<br>用在：' + [...x.only].map(c => ({ f: '看情況', v: '選一邊', c: '說法題', o: '開放題', p: '說一群人' })[c]).join('、') : ''}${x.tip ? '<br>提醒：' + e(x.tip) : ''}`)) + '<h2>四、可以用的句子</h2>');
     const seen = {};   /* Lucas 論點在「論點：…」和照主題那幾組都有，只列一次 */
     S3.groups.forEach(g => { const cs = g.cards.filter(c => !seen[c.fr] && (seen[c.fr] = 1)); if (cs.length) P.push(`<h3>${e(g.name)}</h3>${g.hint ? `<p>${e(g.hint)}</p>` : ''}` + li(cs.map(c => cardLi(c, 1)))); });
     page('speaking3.html', 'TCF Canada 口說第三題：說看法（給 AI 家教讀）', P); }

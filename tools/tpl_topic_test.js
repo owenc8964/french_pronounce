@@ -42,7 +42,7 @@ const K2 = ['稱呼', '多久', '做了什麼', '為了什麼', '最喜歡什麼
 const B = (zh, ...v) => R.push({ t: 't2', zh, m: 'f', a: '', w: Object.fromEntries(K2.map((k, i) => [k, v[i]])) });
 B('課程：烹飪課', 'Salut à tous !', 'quelques mois', 'suivre un cours de cuisine', 'apprendre quelque chose d’utile', 'le travail en équipe', 'préparé un repas ensemble', 'de nouvelles recettes', 'prendre confiance en moi', 'apprendre de nouvelles choses');
 B('工作：培訓', 'Chers collègues,', 'quelques jours', 'suivre une formation professionnelle', 'développer mes compétences', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'apprendre de nouvelles choses');
-B('工作：公司一天培訓', 'Chers collègues,', 'quelques jours', 'une journée de formation dans notre entreprise', 'apprendre quelque chose d’utile', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'développer mes compétences');
+B('工作：公司一天培訓', 'Chers collègues,', 'quelques jours', 'participer à une journée de formation dans notre entreprise', 'apprendre quelque chose d’utile', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'développer mes compétences');
 B('工作：自己打 participer à', 'Chers collègues,', 'une semaine', 'participer à une journée de formation au sein de mon entreprise', 'développer mes compétences', 'le travail en équipe', 'travaillé en petits groupes', 'de nouveaux outils', 'mieux comprendre ce sujet', 'apprendre de nouvelles choses');
 B('旅行：登山', 'Bonjour à tous,', 'quelques mois', 'faire un voyage à la montagne', 'découvrir la région', 'les paysages magnifiques', 'visité un petit village', 'une belle région', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 B('活動：音樂節', 'Salut à tous !', 'une semaine', 'participer à un festival de musique', 'passer du temps avec mes amis', 'la qualité des spectacles', 'vu trois concerts', 'de nouveaux artistes', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
@@ -62,28 +62,28 @@ B('長期：學外語', 'Bonjour à tous,', 'quelques mois', 'apprendre le fran�
 B('長期：不用社群網站', 'Salut à tous !', 'quelques mois', 'ne plus utiliser les réseaux sociaux', 'améliorer ma qualité de vie', 'le calme au quotidien', 'passé de bons moments ensemble', 'un nouveau mode de vie', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 BL('要講缺點：參觀城市', { '不喜歡什麼': 'le bruit' }, 'Bonjour à tous,', 'quelques jours', 'visiter une ville que je ne connaissais pas', 'découvrir la région', 'la cuisine locale', 'goûté plusieurs plats', 'une belle région', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 const K1 = ['寫信的目的', '在哪裡', '什麼時候', '東西 1', '東西 2', '有什麼好', '為什麼'];
-const C = (zh, m, who, ...v) => R.push({ t: 't1', zh, m, a: '', w: Object.assign(Object.fromEntries(K1.map((k, i) => [k, v[i]])), m === 'v' ? { '稱呼': who } : { '朋友的名字': who }) });
+const C = (zh, m, who, ...v) => R.push({ t: 't1', zh, m, a: '', w: Object.assign(Object.fromEntries(K1.map((k, i) => [k, v[i]]).filter(x => x[1])), m === 'v' ? { '稱呼': who } : { '朋友的名字': who }) });
 C('邀請：生日', 'f', 'Victor', 'inviter à mon anniversaire', 'chez moi', 'samedi à dix heures', 'un bon repas', 'de la musique', 'une bonne occasion de se voir', 'on ne s’est pas vus depuis longtemps');
 C('邀請大家：野餐', 'v', 'Chers collègues', 'inviter à un pique-nique', 'près de chez moi', 'samedi à dix heures', 'un bon repas', 'de la musique', 'une bonne occasion de se voir', 'on ne s’est pas vus depuis longtemps');
 C('推薦：餐廳', 'f', 'Victor', 'recommander un restaurant', 'au centre-ville', 'ouvert tous les jours', 'des plats délicieux', 'une belle terrasse', 'un très bon choix', 'le prix est raisonnable');
-C('報近況：搬家', 'f', 'Victor', 'donner de mes nouvelles et te parler de mon nouveau quartier', 'tout près du métro', 'il y a un mois', 'des espaces verts', 'beaucoup de magasins', '', 'c’est calme et agréable');
+C('報近況：搬家', 'f', 'Victor', 'donner de mes nouvelles et te parler de mon nouveau quartier', 'tout près du métro', 'et j’y habite depuis un mois', 'des espaces verts', 'beaucoup de magasins');
 C('給資訊：出租公寓', 'v', 'Bonjour Madame', 'donner des informations sur mon appartement', 'au centre-ville', 'disponible dès maintenant', 'une cuisine équipée', 'une connexion Internet', 'un très bon choix', 'le prix est raisonnable');
 C('請人幫忙：搬家', 'f', 'Victor', 'demander un service pour mon déménagement', 'chez moi', 'samedi à dix heures', 'des meubles à porter', 'des cartons à ranger', 'une grande aide pour moi', 'j’ai beaucoup de choses à faire');
-C('報近況：新工作', 'f', 'Camille', 'annoncer une bonne nouvelle : j’ai trouvé un travail', 'au centre-ville', 'il y a un mois', 'une équipe accueillante', 'un métier passionnant', '', 'j’apprends beaucoup chaque jour');
-C('報近況：週末到鄉下', 'f', 'Victor', 'raconter mon week-end', 'à la campagne', 'samedi dernier', 'des espaces verts', 'une ambiance chaleureuse', '', 'c’est calme et agréable');
-C('報近況：比賽贏了', 'v', 'Chers amis', 'annoncer une bonne nouvelle : mon équipe a gagné', 'dans mon club de sport', 'il y a un mois', 'une ambiance chaleureuse', 'un vrai esprit d’équipe', '', 'nous avons beaucoup progressé');
-C('報近況：新學校', 'f', 'Alex', 'donner de mes nouvelles et te parler de mon université', 'dans mon nouveau quartier', 'il y a un mois', 'des professeurs à l’écoute', 'de nombreuses activités', '', 'c’est calme et agréable');
+C('報近況：新工作', 'f', 'Camille', 'annoncer une bonne nouvelle : j’ai trouvé un travail', 'au centre-ville', 'et j’y travaille depuis un mois', 'une équipe accueillante', 'un métier passionnant');
+C('報近況：週末到鄉下', 'f', 'Victor', 'raconter mon week-end', 'à la campagne', 'samedi dernier', 'des espaces verts', 'une ambiance chaleureuse');
+C('報近況：比賽贏了', 'v', 'Chers amis', 'annoncer une bonne nouvelle : mon équipe a gagné', 'dans mon club de sport', 'samedi dernier', 'une ambiance chaleureuse', 'un vrai esprit d’équipe');
+C('報近況：新學校', 'f', 'Alex', 'donner de mes nouvelles et te parler de mon université', 'au centre-ville', 'et j’y étudie depuis un mois', 'des professeurs à l’écoute', 'de nombreuses activités');
 C('找室友', 'v', 'Bonjour à tous', 'proposer une chambre dans mon appartement', 'tout près du métro', 'disponible dès maintenant', 'une cuisine équipée', 'une connexion Internet', 'un très bon choix', 'le prix est raisonnable');
 C('賣腳踏車', 'f', 'Victor', 'proposer mon vélo à vendre', 'chez moi', 'disponible dès maintenant', 'un panier pratique', 'un antivol solide', 'un très bon choix', 'le prix est raisonnable');
-C('寫給房屋仲介', 'v', 'Bonjour Madame', 'demander de l’aide pour trouver un logement', 'tout près du métro', '', 'un appartement de deux pièces', 'un loyer raisonnable', 'une grande aide pour moi', 'je dois déménager le mois prochain');
-C('找語伴', 'v', 'Bonjour à tous', 'demander de l’aide pour trouver un partenaire de conversation', 'en ligne ou dans un café', '', 'une personne patiente', 'une heure de conversation par semaine', 'une grande aide pour moi', 'je veux progresser en français');
-C('想要的禮物', 'v', 'Chers amis', 'donner des idées de cadeau', 'en taille moyenne', '', 'un pull en laine', 'une écharpe pour l’hiver', 'un très beau cadeau', 'il fait très froid ici');
-C('交代看家', 'f', 'Cédric', 'expliquer ce qu’il faut faire chez moi', '', 'tous les deux jours', 'arroser les plantes', 'nourrir le chat', 'une grande aide pour moi', 'je serai absent deux semaines');
-C('投訴', 'v', 'Bonjour Monsieur', 'signaler un problème avec ma commande', '', 'la semaine dernière', 'un téléphone', 'un problème avec l’écran', 'normal de me rembourser', 'j’ai gardé le ticket de caisse');
+C('寫給房屋仲介', 'v', 'Bonjour Madame', 'demander de l’aide pour trouver un logement', 'pour le mois prochain', 'si possible près du métro', 'un appartement de deux pièces', 'un loyer raisonnable', 'une grande aide pour moi', 'je dois déménager le mois prochain');
+C('找語伴', 'v', 'Bonjour à tous', 'demander de l’aide pour trouver un partenaire de conversation', 'en ligne ou dans un café', 'une fois par semaine', 'une personne patiente', 'un peu de temps pour discuter', 'une grande aide pour moi', 'je veux progresser en français');
+C('想要的禮物', 'v', 'Chers amis', 'donner des idées de cadeau', 'pour mon anniversaire', 'samedi à dix heures', 'un pull en taille moyenne', 'une écharpe pour l’hiver', 'un très beau cadeau', 'il fait très froid ici');
+C('交代看家', 'f', 'Cédric', 'expliquer ce qu’il faut faire chez moi', 'chez moi', 'tous les deux jours', 'arroser les plantes', 'nourrir le chat', 'une grande aide pour moi', 'je serai absent deux semaines');
+C('投訴', 'v', 'Bonjour Monsieur', 'signaler un problème avec ma commande', 'pour un téléphone', 'acheté la semaine dernière', 'un problème avec l’écran', 'des rayures sur le côté', 'normal de me rembourser', 'j’ai gardé le ticket de caisse');
 /* Lucas 的得分文法，每篇都要有（12-14 課、Excel「T3 句型结构参考」） */
 const G = {
   t3: { 條件式: /serait préférable|il faudrait/i, 虛擬式: /il est indispensable que .* soient/, 雖然虛擬式: /bien que .* puisse/i, 過去: /(a|ont) suscité/, 未來: /nous aiderons/, 'en＋-ant': /en faisant/, 不只也: /non seulement .* mais aussi/, 對比: /tandis que/ },
-  t2: { 條件式: /recommanderais/, 虛擬式: /bien que .* soit/i, 過去: /j’ai (décidé|participé)/, 未完成過去: /j’(hésitais|étais)/, 未來: /je vais continuer/i, 'en＋-ant': /en (sortant|participant|faisant)/i, 不只也: /non seulement .* mais aussi/, 代詞en: /en vaut/ },
+  t2: { 條件式: /recommanderais/, 虛擬式: /bien que .* soit/i, 過去: /j’ai (décidé|accepté)/, 未完成過去: /j’(hésitais|étais)/, 未來: /je vais continuer/i, 'en＋-ant': /en (sortant|participant|faisant)/i, 不只也: /non seulement .* mais aussi/, 代詞en: /en vaut/ },
   t1: { 條件式: /je voudrais.*j’aimerais/s, 虛擬式: /que (tu (me répondes|viennes)|vous (me répondiez|veniez))/, 雖然虛擬式: /bien que .* soit/i, 未來: /(appellerai|enverrai)/, 代詞en: /en (penses|pensez)/ },
 };
 const sum = [], out = [], wc = x => x.split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
