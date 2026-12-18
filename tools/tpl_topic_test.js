@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), { tasks } = require('../assets/tcf/pocket/src/pocket_tpl.js');
 const h = fs.readFileSync(path.join(__dirname, '../pocket.html'), 'utf8');
 const { tplParas } = new Function(h.slice(h.indexOf('const PALIAS ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const wcnt ='), h.indexOf('function tplView(')) + ';return { tplParas };')();
-const R = [], D = { 健: 0, 錢: 1, 友: 2, 活: 3, 學: 4, 環: 5 };
+const R = [], D = { 健: 0, 錢: 1, 友: 2, 活: 3, 學: 4, 環: 5, 時: 6, 新: 7, 自: 8 };
 /* 第三題：題目、立場（+ 贊成、- 反對，或自己寫的做法）、兩個方向、文章重點 1／2、人、他做了什麼、其他改的格 */
 const A = (zh, topic, st, a, p1, p2, who, why, act, o) => R.push({ t: 't3', zh, m: 'f', a, w: Object.assign({ '題目': topic, '我的做法': st === '+' ? 'encourager §' : st === '-' ? 'limiter §' : st, '文章 1 的重點': p1, '文章 2 的重點': p2, '人': who, '他們有什麼不同': why, '他做了什麼': act }, o) });
 A('科技：手機進教室', 'l’usage du téléphone en classe', '-', '學友', 'apprendre de nouvelles choses', 'nuire à la concentration', 'élèves', 'écoutent mieux en classe', 'laisse son téléphone à la maison');
@@ -25,26 +25,58 @@ A('難題：街頭塗鴉', 'les dessins sur les murs de la ville', '-', '錢活'
 A('難題：履歷放照片', 'la photo sur le CV', '-', '學活', 'gagner du temps', 'créer des inégalités', 'employés', 'sont choisis pour leurs compétences', 'cherche un travail', { '好處 1': 'créer une société plus juste', '人': 'jeunes', '結果': 'obtenir un entretien plus facilement' });
 A('難題：直接給窮人錢', 'l’aide directe aux personnes pauvres', '+', '活健', 'améliorer la qualité de vie', 'créer des inégalités', 'citoyens', 'achètent ce dont ils ont vraiment besoin', 'reçoit de l’aide', { '結果': 'avoir moins de stress', '怎樣': 'mieux accompagnés' });
 A('難題：打獵', 'la chasse', '-', '活環', 'rencontrer de nouvelles personnes', 'comporter des risques', 'habitants', 'se promènent sans danger', 'respecte les animaux', { '怎樣': 'mieux protégés' });
+/* 12-18 題目集裡「自己的生活」那幾組：結尾不能說幫助整個社會 */
+A('生活：合租', 'la vie en colocation', '+', '錢友', 'économiser de l’argent', 'créer des conflits', 'jeunes', 'partagent le loyer', 'habite avec des amis');
+A('生活：電子書', 'le livre numérique', '+', '時新', 'gagner du temps', 'nuire à la santé', 'jeunes', 'ont toujours un livre avec eux', 'lit des romans étrangers sur sa tablette');
+A('生活：一個人旅行', 'le voyage en solo', '+', '自新', 'apprendre de nouvelles choses', 'comporter des risques', 'voyageurs', 'choisissent leur propre rythme', 'part seul');
+A('生活：外食', 'le dîner au restaurant', '-', '錢健', 'renforcer les liens avec les autres', 'coûter cher', 'parents', 'cuisinent à la maison', 'prépare ses repas');
+A('生活：自製清潔用品', 'la fabrication de produits à la maison', '+', '錢環', 'économiser de l’argent', 'comporter des risques', 'consommateurs', 'achètent moins de produits', 'fabrique son savon');
+A('生活：同事做朋友', 'l’amitié entre collègues', '+', '友學', 'renforcer les liens avec les autres', 'créer des conflits', 'employés', 's’entraident plus facilement', 'a des amis au bureau');
+A('生活：帶寵物上班', 'la présence d’un animal au bureau', '+', '健友', 'améliorer la qualité de vie', 'nuire à la concentration', 'employés', 'font des pauses plus agréables', 'vient au bureau avec son chien');
+A('生活：跟爸媽住', 'la vie chez ses parents', '+', '錢友', 'économiser de l’argent', 'créer des conflits', 'jeunes', 'ne paient pas de loyer', 'habite encore chez ses parents');
+A('設施：監視器', 'la vidéosurveillance en ville', 'développer §', '活自', 'protéger les gens', 'coûter cher', 'habitants', 'se sentent plus en sécurité', 'rentre tard le soir', { '結果': 'marcher sans crainte', '建議': 'fixer des règles claires' });
+A('習慣：塑膠', 'l’usage du plastique', 'éviter §', '環健', 'gagner du temps', 'augmenter la pollution', 'consommateurs', 'produisent moins de déchets', 'utilise un sac en tissu');
+A('大型運動賽事', 'les grands événements sportifs', '+', '友活', 'rencontrer de nouvelles personnes', 'coûter cher', 'habitants', 'partagent la même passion', 'assiste à un match');
+A('動物園', 'les zoos', '-', '環新', 'apprendre de nouvelles choses', 'créer des conflits', 'enfants', 'apprennent à respecter les animaux', 'observe les animaux dans la nature');
 const K2 = ['稱呼', '多久', '做了什麼', '為了什麼', '最喜歡什麼', '一起做了什麼', '認識了什麼', '還讓我做到什麼', '繼續做什麼'];
 const B = (zh, ...v) => R.push({ t: 't2', zh, m: 'f', a: '', w: Object.fromEntries(K2.map((k, i) => [k, v[i]])) });
 B('課程：烹飪課', 'Salut à tous !', 'quelques mois', 'suivre un cours de cuisine', 'apprendre quelque chose d’utile', 'le travail en équipe', 'préparé un repas ensemble', 'de nouvelles recettes', 'prendre confiance en moi', 'apprendre de nouvelles choses');
 B('工作：培訓', 'Chers collègues,', 'quelques jours', 'suivre une formation professionnelle', 'développer mes compétences', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'apprendre de nouvelles choses');
+B('工作：公司一天培訓', 'Chers collègues,', 'quelques jours', 'une journée de formation dans notre entreprise', 'apprendre quelque chose d’utile', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'développer mes compétences');
+B('工作：自己打 participer à', 'Chers collègues,', 'une semaine', 'participer à une journée de formation au sein de mon entreprise', 'développer mes compétences', 'le travail en équipe', 'travaillé en petits groupes', 'de nouveaux outils', 'mieux comprendre ce sujet', 'apprendre de nouvelles choses');
 B('旅行：登山', 'Bonjour à tous,', 'quelques mois', 'faire un voyage à la montagne', 'découvrir la région', 'les paysages magnifiques', 'visité un petit village', 'une belle région', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 B('活動：音樂節', 'Salut à tous !', 'une semaine', 'participer à un festival de musique', 'passer du temps avec mes amis', 'la qualité des spectacles', 'vu trois concerts', 'de nouveaux artistes', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 B('環保：清理公園', 'Chers collègues,', 'quelques jours', 'participer à une journée de nettoyage dans un parc', 'protéger la nature', 'le travail en équipe', 'ramassé beaucoup de déchets', 'des gestes simples pour la planète', 'mieux comprendre ce sujet', 'protéger l’environnement');
 B('餐廳評論', 'Bonjour à tous,', 'une semaine', 'dîner dans un nouveau restaurant', 'passer du temps avec mes amis', 'la cuisine locale', 'goûté plusieurs plats', 'de nouvelles saveurs', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
+/* 題目集第二題裡屬於「長期改變」的 13 題（去掉重複的片段），和要講缺點的題目 */
+const BL = (zh, o, ...v) => { B(zh, ...v); Object.assign(R[R.length - 1].w, o); };
+B('長期：搬到鄉下', 'Salut à tous !', 'quelques mois', 'quitter la ville pour vivre à la campagne', 'améliorer ma qualité de vie', 'le calme au quotidien', 'passé de bons moments ensemble', 'un nouveau mode de vie', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
+B('長期：接待外國學生', 'Salut à tous !', 'quelques mois', 'accueillir un étudiant étranger pendant une semaine', 'apprendre quelque chose d’utile', 'les échanges avec les autres', 'préparé un repas ensemble', 'une autre culture', 'prendre confiance en moi', 'apprendre de nouvelles choses');
+B('長期：新工作第一週', 'Salut à tous !', 'une semaine', 'commencer un nouveau travail', 'développer mes compétences', 'le travail en équipe', 'travaillé en petits groupes', 'de nouveaux outils', 'prendre confiance en moi', 'développer mes compétences');
+B('長期：幫助老人的協會', 'Bonjour à tous,', 'quelques mois', 'aider les personnes âgées dans une association', 'apprendre quelque chose d’utile', 'les échanges avec les autres', 'passé de bons moments ensemble', 'de belles histoires de vie', 'prendre confiance en moi', 'apprendre de nouvelles choses');
+B('長期：社區協會', 'Bonjour à tous,', 'quelques mois', 'rejoindre une association de quartier', 'apprendre quelque chose d’utile', 'les échanges avec les autres', 'aidé des enfants à faire leurs devoirs', 'des familles de cultures différentes', 'prendre confiance en moi', 'apprendre de nouvelles choses');
+B('長期：到國外工作', 'Salut à tous !', 'quelques mois', 'travailler à l’étranger', 'développer mes compétences', 'le travail en équipe', 'passé de bons moments ensemble', 'une autre culture', 'prendre confiance en moi', 'découvrir de nouveaux endroits');
+B('長期：到國外念書', 'Bonjour à tous,', 'quelques mois', 'faire des études à l’étranger', 'développer mes compétences', 'les échanges avec les autres', 'visité un petit village', 'une autre culture', 'prendre confiance en moi', 'apprendre de nouvelles choses');
+B('長期：線上課程', 'Bonjour à tous,', 'quelques mois', 'suivre une formation en ligne', 'développer mes compétences', 'le contenu utile', 'travaillé en petits groupes', 'de nouveaux outils', 'améliorer ma façon de travailler', 'apprendre de nouvelles choses');
+B('長期：學外語', 'Bonjour à tous,', 'quelques mois', 'apprendre le français', 'développer mes compétences', 'les échanges avec les autres', 'travaillé en petits groupes', 'une autre culture', 'prendre confiance en moi', 'apprendre de nouvelles choses');
+B('長期：不用社群網站', 'Salut à tous !', 'quelques mois', 'ne plus utiliser les réseaux sociaux', 'améliorer ma qualité de vie', 'le calme au quotidien', 'passé de bons moments ensemble', 'un nouveau mode de vie', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
+BL('要講缺點：參觀城市', { '不喜歡什麼': 'le bruit' }, 'Bonjour à tous,', 'quelques jours', 'visiter une ville que je ne connaissais pas', 'découvrir la région', 'la cuisine locale', 'goûté plusieurs plats', 'une belle région', 'oublier le stress du travail', 'découvrir de nouveaux endroits');
 const K1 = ['寫信的目的', '在哪裡', '什麼時候', '東西 1', '東西 2', '有什麼好', '為什麼'];
 const C = (zh, m, who, ...v) => R.push({ t: 't1', zh, m, a: '', w: Object.assign(Object.fromEntries(K1.map((k, i) => [k, v[i]])), m === 'v' ? { '稱呼': who } : { '朋友的名字': who }) });
 C('邀請：生日', 'f', 'Victor', 'inviter à mon anniversaire', 'chez moi', 'samedi à dix heures', 'un bon repas', 'de la musique', 'une bonne occasion de se voir', 'on ne s’est pas vus depuis longtemps');
 C('邀請大家：野餐', 'v', 'Chers collègues', 'inviter à un pique-nique', 'près de chez moi', 'samedi à dix heures', 'un bon repas', 'de la musique', 'une bonne occasion de se voir', 'on ne s’est pas vus depuis longtemps');
 C('推薦：餐廳', 'f', 'Victor', 'recommander un restaurant', 'au centre-ville', 'ouvert tous les jours', 'des plats délicieux', 'une belle terrasse', 'un très bon choix', 'le prix est raisonnable');
-C('報近況：搬家', 'f', 'Victor', 'donner de mes nouvelles et te parler de mon nouveau quartier', 'tout près du métro', 'à dix minutes de mon travail', 'des espaces verts', 'beaucoup de magasins', 'un plaisir de te revoir', 'on ne s’est pas vus depuis longtemps');
+C('報近況：搬家', 'f', 'Victor', 'donner de mes nouvelles et te parler de mon nouveau quartier', 'tout près du métro', 'il y a un mois', 'des espaces verts', 'beaucoup de magasins', '', 'c’est calme et agréable');
 C('給資訊：出租公寓', 'v', 'Bonjour Madame', 'donner des informations sur mon appartement', 'au centre-ville', 'disponible dès maintenant', 'une cuisine équipée', 'une connexion Internet', 'un très bon choix', 'le prix est raisonnable');
 C('請人幫忙：搬家', 'f', 'Victor', 'demander un service pour mon déménagement', 'chez moi', 'samedi à dix heures', 'des meubles à porter', 'des cartons à ranger', 'une grande aide pour moi', 'j’ai beaucoup de choses à faire');
+C('報近況：新工作', 'f', 'Camille', 'annoncer une bonne nouvelle : j’ai trouvé un travail', 'au centre-ville', 'il y a un mois', 'une équipe accueillante', 'un métier passionnant', '', 'j’apprends beaucoup chaque jour');
+C('報近況：週末到鄉下', 'f', 'Victor', 'raconter mon week-end', 'à la campagne', 'samedi dernier', 'des espaces verts', 'une ambiance chaleureuse', '', 'c’est calme et agréable');
+C('報近況：比賽贏了', 'v', 'Chers amis', 'annoncer une bonne nouvelle : mon équipe a gagné', 'dans mon club de sport', 'il y a un mois', 'une ambiance chaleureuse', 'un vrai esprit d’équipe', '', 'nous avons beaucoup progressé');
+C('報近況：新學校', 'f', 'Alex', 'donner de mes nouvelles et te parler de mon université', 'dans mon nouveau quartier', 'il y a un mois', 'des professeurs à l’écoute', 'de nombreuses activités', '', 'c’est calme et agréable');
 /* Lucas 的得分文法，每篇都要有（12-14 課、Excel「T3 句型结构参考」） */
 const G = {
   t3: { 條件式: /serait préférable|il faudrait/i, 虛擬式: /il est indispensable que .* soient/, 雖然虛擬式: /bien que .* puisse/i, 過去: /(a|ont) suscité/, 未來: /nous aiderons/, 'en＋-ant': /en faisant/, 不只也: /non seulement .* mais aussi/, 對比: /tandis que/ },
-  t2: { 條件式: /recommanderais/, 虛擬式: /bien que .* soit/i, 過去: /j’ai décidé/, 未完成過去: /j’(hésitais|étais)/, 未來: /je vais continuer/i, 'en＋-ant': /en sortant/i, 不只也: /non seulement .* mais aussi/, 代詞en: /en vaut/ },
+  t2: { 條件式: /recommanderais/, 虛擬式: /bien que .* soit/i, 過去: /j’ai (décidé|participé)/, 未完成過去: /j’(hésitais|étais)/, 未來: /je vais continuer/i, 'en＋-ant': /en (sortant|participant|faisant)/i, 不只也: /non seulement .* mais aussi/, 代詞en: /en vaut/ },
   t1: { 條件式: /je voudrais.*j’aimerais/s, 虛擬式: /que (tu (me répondes|viennes)|vous (me répondiez|veniez))/, 雖然虛擬式: /bien que .* soit/i, 未來: /(appellerai|enverrai)/, 代詞en: /en (penses|pensez)/ },
 };
 const sum = [], out = [], wc = x => x.split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;

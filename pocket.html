@@ -307,6 +307,10 @@ let HIDE = 0, REV = {};
 const zhOf = T => { const Z = {}, add = x => { Z[x[0]] = x[1]; }; Object.values(T.blanks).forEach(b => (b.w || []).forEach(add)); [...(T.angles || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(add)); (T.people || []).forEach(p => add([p[1], p[0][1]])); return Object.assign(Z, T.lineZh || {}); };
 const PALIAS = { p: 'c' };   /* 現象題的開頭結尾跟說法題一樣 */
 const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : PALIAS[m] && x[k + '_' + PALIAS[m]] !== undefined ? x[k + '_' + PALIAS[m]] : x[k]);
+/* 某一格寫的是另一種情況（例：公司培訓），句子換成那一種；格子的存檔不變 */
+const altM = (T, st, m) => ((T.alt ? T.alt[1] : []).find(a => new RegExp(a[0], 'i').test(st.w[T.id + ':' + m + ':' + T.alt[0]] || '')) || [0, ''])[1];
+/* 有換句就用換句的（_鍵；用 vous 時是 _鍵v），沒有就照原本的問法 */
+const picka = (T, x, k, st, m) => { const a = (!T.alt || !T.alt[2] || T.alt[2].includes(m)) && altM(T, st, m), q = a && x[k + '_' + a + (T.modes && m === 'v' ? 'v' : '')]; return q || pickv(x, k, m); };
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
   const W = k => st.w[T.id + ':' + m + ':' + k], a = x.menu ? (x.bad ? T.bad : T.angles)[st.a[x.menu]] : null, A = {};
   const sto = x.stories && x.stories.find(z => z[0] === W('我的經驗')); if (sto) return '<' + sto[2] + '>';   /* 12-18 口說島的經驗：挑了就整段照背 */
@@ -318,8 +322,8 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   T.steps.forEach(q => { const b = q.fill && (q.bad ? T.bad : T.angles)[st.a[q.menu]]; if (b) q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
   if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
-  if (/^encourager/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
-  return pickv(x, 'f', m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
+  if (/^(encourager|développer)/.test(W('我的做法') || '') && W('文章 2 的重點')) A['小缺點'] = W('文章 2 的重點');   /* 贊成時，缺點就是另一篇文章說的 */
+  return picka(T, x, 'f', st, m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
     .replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
 }
 /* 有給 st 時，口說島的故事會搬到他選的那一點後面 */
@@ -334,14 +338,14 @@ const vow = s => s.replace(/(^|[ <>’])(de|que|puisque|ne|je|me|te|se)(>?) (<?�
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
-  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent');
-  return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z))).replace(/ si> ‹(ils?) /, ' s’>‹$1 ')   /* si il → s’il */
+  if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent').replace('‹題目› <est parfois plus facile', '‹題目› <sont parfois plus faciles');
+  return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z))).replace(/participé à> ‹(participer à |suivre |assister à )/, 'participé à> ‹').replace(/ si> ‹(ils?) /, ' s’>‹$1 ')   /* si il → s’il */
     .replace(/ à> ‹(les?) /, (z, d) => (d === 'le' ? ' au> ‹' : ' aux> ‹'))   /* à le → au、à les → aux */
     .replace(/‹((?:les|des) [^‹›]*\u0001答案 [23])› <(joue aussi un rôle majeur|mérite aussi notre attention)/, (z, v, t) => `‹${v}› <${t.startsWith('joue') ? 'jouent aussi un rôle majeur' : 'méritent aussi notre attention'}`);   /* 答案是複數，動詞跟著變 */
 }
 const tfmt = s => esc(s).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `<span class="${k ? 'fd' : 'sw'}" data-b="${k || a}">${a}</span>`; }).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '')).replace(/[<>⟦⟧]/g, '').split(/\s+/).filter(w => /[a-zà-ÿœ0-9]/i.test(w)).length;
-const stepZh = (T, x, st, m) => ((x.stories || []).find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']) || [])[3] || pickv(x, 'z', m);   /* 挑了故事，中文也換成那段故事的 */
+const stepZh = (T, x, st, m) => ((x.stories || []).find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']) || [])[3] || picka(T, x, 'z', st, m);   /* 挑了故事，中文也換成那段故事的 */
 const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && x.stories.some(z => z[0] === st.w[T.id + ':' + m + ':我的經驗'])))).map(x => fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/\n /g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
@@ -368,7 +372,7 @@ function tplView(stay) {
   };
   const step = x => {
     if (HIDE) return memo(x);
-    const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = pickv(x, 'star', m), tip = pickv(x, 'tip', m), ways = pickv(x, 'ways', m), d = T.id + m + x.n;
+    const f = pickv(x, 'f', m), ks = (tplLine(T, x, st, m).match(/‹.*?›/g) || []).map(k => k.slice(1, -1)), AUTO = {}, ex = pickv(x, 'ex', m), star = picka(T, x, 'star', st, m), tip = picka(T, x, 'tip', st, m), ways = pickv(x, 'ways', m), d = T.id + m + x.n;
     ks.forEach((k, q) => { const [v, n] = k.split('\u0001'); if (n) { AUTO[n] = v; ks[q] = n; } });
     if (x.pre) ks.push(x.pre);
     if (x.stories) { const s = x.stories.find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']); if (s) { ks.unshift('放在哪裡'); AUTO['放在哪裡'] = T.blanks['放在哪裡'].w[s[6]][0]; } if (x.stories.some(z => z[5].includes(m))) ks.unshift('我的經驗'); }   /* 這種問法沒有合的故事，就不出現 */
@@ -460,7 +464,7 @@ ${D3(T.bad)}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】
 ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒有中文，請你補'}`).join('\n')}${ready}`);
   }
   const st = TS(), T = S.tasks.find(x => x.id === st.t) || S.tasks[0], m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', mo = T.modes && T.modes.find(x => x[0] === m), steps = T.steps.filter(x => pickv(x, 'f', m));
-  const now = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n\n'), used = steps.map(x => pickv(x, 'f', m)).join(' ');
+  const now = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n\n'), used = steps.map(x => picka(T, x, 'f', st, m)).join(' ');
   const wk = steps.filter(x => (st.hard || {})[T.id + ':' + m + ':' + x.n]).map(x => pickv(x, 'n', m));
   const how = quiz ? voice + `【今天考我背寫作模板】
 - 目標是看到中文就能整句講出來，骨架一個字都不要改，也不要教我別的說法。方括號 [ ] 是要換的。
@@ -481,7 +485,7 @@ ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒
 `;
   return cl(how + `
 【${T.name}：${T.what}${mo ? '，' + mo[1] + '，' + mo[2] : ''}，${T.goal[0]} 到 ${T.goal[1]} 字】
-${steps.map((x, i) => `${i + 1}. ${pickv(x, 'n', m)}：${fr(pickv(x, 'f', m))}（${pickv(x, 'z', m)}）`).join('\n')}
+${steps.map((x, i) => `${i + 1}. ${pickv(x, 'n', m)}：${fr(picka(T, x, 'f', st, m))}（${picka(T, x, 'z', st, m)}）`).join('\n')}
 
 【每一格可以填的字】
 ${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0].replace('§', '[題目]')}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：好處／為什麼／例子的結果】\n` + T.angles.map(a => `〔${a[0]}〕${a.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}

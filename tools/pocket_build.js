@@ -148,13 +148,13 @@ const HOW = {
   const LU = nm(fs.readFileSync(path.join(LW, 'core.txt'), 'utf8') + ' ' + fs.readFileSync(path.join(LW, 'xlsx_all.txt'), 'utf8'));
   const own = w => !LU.includes(nm(w).replace(/^((des|de|une?|l[ea]|les|tous|très|à|on) |[ld]’)+/, ''));
   const tasks = JSON.parse(JSON.stringify(require(SRC + 'pocket_tpl.js').tasks)), elide = x => x.replace(/(^|[ >’<])(de|que|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouyhàâéèêîô])/gi, (m, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d);
-  const pen = T => [...(T.angles || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(q => { if (q.length < 3 && own(q[0])) q.push(1); }));   /* 方向裡補的片語也標 ✏️ */
+  const pen = T => [...(T.angles || []), ...(T.more || []), ...(T.bad || [])].forEach(a => a.slice(1).forEach(q => { if (q.length < 3 && own(q[0])) q.push(1); }));   /* 方向裡補的片語也標 ✏️ */
   tasks.forEach(pen);
   const tgs = tasks.map(T => {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
     const at = n => T.name + '　' + n, cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: x.z, fr: x.f.replace(/[⟦⟧]/g, ''), tip: (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] : '') }));
     /* 一個方向一張：四個片語一起背，理由和例子都用它 */
-    (T.angles || []).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③.' }));
+    (T.angles || []).filter(a => !(T.more || []).some(q => q[0] === a[0])).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, cela contribue à ①, car ②. Par exemple, … peut ③.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', cards };
   });
   const stuck = W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
@@ -169,7 +169,7 @@ const HOW = {
     /* 換問法時才用的句子（選一邊／說法題），也各做一張卡 */
     const M = [['c', '說法題', 1], ['v', '選一邊', 2], ['o', '開放題', 2], ['p', '現象題', 2]];   /* 12-18 背誦順序：兩邊都講 → 說法題 → 好處壞處的方向 → 其他三種問法 → 經驗；一種背完再換下一種，⛔ 不要混在一起出 */
     M.forEach(([m, l, lv]) => O.steps.forEach(x => { if (x['f_' + m]) cards.push({ id: 'to:' + x.n + ':' + m, lv, use: '口說三　' + x.n + '（' + l + '）', z: x['z_' + m], fr: x['f_' + m], tip: x['tip_' + m] || '' }); }));
-    const have = new Set(tasks.find(t => t.id === 't3').angles.map(a => a[0]));
+    const have = new Set(tasks.find(t => t.id === 't3').angles.slice(0, 6).map(a => a[0]));   /* 後三個（時間、新事物、自由）的卡放口說三 */
     const dir = (a, s) => ({ id: 'to:' + s + a[0], lv: 1, use: '口說三　' + (s === '+' ? '好處：' : '壞處：') + a[0], z: a.slice(1).map((q, i) => ['論點', '為什麼', '例子', '所以'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: (s === '+' ? 'Cela permet de ①. En effet, ②. Par exemple, … peut ③, ce qui l’aide à ④.' : 'Cela peut ①, puisque ②. … elle risque de ③, ce qui l’empêche de ④.') + (a.slice(1).some(q => q[2]) ? '\n✏️ 補的：' + a.slice(1).filter(q => q[2]).map(q => q[0]).join('、') : '') });
     S3.flat = 1; S3.tasks = [O]; S3.groups.forEach(g => { g.look = 1; });
     const sto = (O.steps.find(x => x.stories) || {}).stories || [];   /* 12-18 口說島的經驗升到 B2：整段照背 */
