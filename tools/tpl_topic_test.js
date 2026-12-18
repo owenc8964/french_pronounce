@@ -35,7 +35,7 @@ A('生活：同事做朋友', 'l’amitié entre collègues', '+', '友學', 're
 A('生活：帶寵物上班', 'la présence d’un animal au bureau', '+', '健友', 'améliorer la qualité de vie', 'nuire à la concentration', 'employés', 'font des pauses plus agréables', 'vient au bureau avec son chien');
 A('生活：跟爸媽住', 'la vie chez ses parents', '+', '錢友', 'économiser de l’argent', 'créer des conflits', 'jeunes', 'ne paient pas de loyer', 'habite encore chez ses parents');
 A('設施：監視器', 'la vidéosurveillance en ville', 'développer §', '活自', 'protéger les gens', 'coûter cher', 'habitants', 'se sentent plus en sécurité', 'rentre tard le soir', { '結果': 'marcher sans crainte', '建議': 'fixer des règles claires' });
-A('習慣：塑膠', 'l’usage du plastique', 'éviter §', '環健', 'gagner du temps', 'augmenter la pollution', 'consommateurs', 'produisent moins de déchets', 'utilise un sac en tissu');
+A('習慣：塑膠', 'l’usage du plastique', 'éviter §', '環錢', 'gagner du temps', 'augmenter la pollution', 'consommateurs', 'produisent moins de déchets', 'utilise un sac en tissu');
 A('大型運動賽事', 'les grands événements sportifs', '+', '友活', 'rencontrer de nouvelles personnes', 'coûter cher', 'habitants', 'partagent la même passion', 'assiste à un match');
 A('動物園', 'les zoos', '-', '環新', 'apprendre de nouvelles choses', 'créer des conflits', 'enfants', 'apprennent à respecter les animaux', 'observe les animaux dans la nature');
 const K2 = ['稱呼', '多久', '做了什麼', '為了什麼', '最喜歡什麼', '一起做了什麼', '認識了什麼', '還讓我做到什麼', '繼續做什麼'];
@@ -73,6 +73,13 @@ C('報近況：新工作', 'f', 'Camille', 'annoncer une bonne nouvelle : j’ai
 C('報近況：週末到鄉下', 'f', 'Victor', 'raconter mon week-end', 'à la campagne', 'samedi dernier', 'des espaces verts', 'une ambiance chaleureuse', '', 'c’est calme et agréable');
 C('報近況：比賽贏了', 'v', 'Chers amis', 'annoncer une bonne nouvelle : mon équipe a gagné', 'dans mon club de sport', 'il y a un mois', 'une ambiance chaleureuse', 'un vrai esprit d’équipe', '', 'nous avons beaucoup progressé');
 C('報近況：新學校', 'f', 'Alex', 'donner de mes nouvelles et te parler de mon université', 'dans mon nouveau quartier', 'il y a un mois', 'des professeurs à l’écoute', 'de nombreuses activités', '', 'c’est calme et agréable');
+C('找室友', 'v', 'Bonjour à tous', 'proposer une chambre dans mon appartement', 'tout près du métro', 'disponible dès maintenant', 'une cuisine équipée', 'une connexion Internet', 'un très bon choix', 'le prix est raisonnable');
+C('賣腳踏車', 'f', 'Victor', 'proposer mon vélo à vendre', 'chez moi', 'disponible dès maintenant', 'un panier pratique', 'un antivol solide', 'un très bon choix', 'le prix est raisonnable');
+C('寫給房屋仲介', 'v', 'Bonjour Madame', 'demander de l’aide pour trouver un logement', 'tout près du métro', '', 'un appartement de deux pièces', 'un loyer raisonnable', 'une grande aide pour moi', 'je dois déménager le mois prochain');
+C('找語伴', 'v', 'Bonjour à tous', 'demander de l’aide pour trouver un partenaire de conversation', 'en ligne ou dans un café', '', 'une personne patiente', 'une heure de conversation par semaine', 'une grande aide pour moi', 'je veux progresser en français');
+C('想要的禮物', 'v', 'Chers amis', 'donner des idées de cadeau', 'en taille moyenne', '', 'un pull en laine', 'une écharpe pour l’hiver', 'un très beau cadeau', 'il fait très froid ici');
+C('交代看家', 'f', 'Cédric', 'expliquer ce qu’il faut faire chez moi', '', 'tous les deux jours', 'arroser les plantes', 'nourrir le chat', 'une grande aide pour moi', 'je serai absent deux semaines');
+C('投訴', 'v', 'Bonjour Monsieur', 'signaler un problème avec ma commande', '', 'la semaine dernière', 'un téléphone', 'un problème avec l’écran', 'normal de me rembourser', 'j’ai gardé le ticket de caisse');
 /* Lucas 的得分文法，每篇都要有（12-14 課、Excel「T3 句型结构参考」） */
 const G = {
   t3: { 條件式: /serait préférable|il faudrait/i, 虛擬式: /il est indispensable que .* soient/, 雖然虛擬式: /bien que .* puisse/i, 過去: /(a|ont) suscité/, 未來: /nous aiderons/, 'en＋-ant': /en faisant/, 不只也: /non seulement .* mais aussi/, 對比: /tandis que/ },

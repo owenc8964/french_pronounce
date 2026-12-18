@@ -338,6 +338,7 @@ const vow = s => s.replace(/(^|[ <>’])(de|que|puisque|ne|je|me|te|se)(>?) (<?�
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
 function fillLine(T, line, st, m) {
   const V = k => tv(T, st, m, st.w[T.id + ':' + m + ':' + k]);
+  if (/^Bonjour M/.test(st.w[T.id + ':' + m + ':稱呼'] || '')) line = line.replace('À bientôt !', 'Cordialement,');   /* 正式信的結尾 */
   if (/^(les|des) /i.test(V('題目'))) line = line.replace('‹題目› <a suscité', '‹題目› <ont suscité').replace('‹題目› <peut', '‹題目› <peuvent').replace('‹題目› <occupe', '‹題目› <occupent').replace('‹題目› <permet', '‹題目› <permettent').replace('‹題目› <est parfois plus facile', '‹題目› <sont parfois plus faciles');
   return vow(line.replace(/‹(.*?)›/g, (z, k) => (V(k) ? `‹${V(k)}\u0001${k}›` : z))).replace(/participé à> ‹(participer à |suivre |assister à )/, 'participé à> ‹').replace(/ si> ‹(ils?) /, ' s’>‹$1 ')   /* si il → s’il */
     .replace(/ à> ‹(les?) /, (z, d) => (d === 'le' ? ' au> ‹' : ' aux> ‹'))   /* à le → au、à les → aux */
