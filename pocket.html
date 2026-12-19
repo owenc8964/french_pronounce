@@ -748,7 +748,26 @@ app.addEventListener('click', ev => {
    存 clb7_pocket_reports（有同步）。那份同步沒有上鎖，所以 ⛔ 只記卡片代號、哪一步、選了第幾個，不放法文內容；
    下個 session 跑 node tools/pocket_reports.js，會用本機資料對回原句 ── */
 const KR = 'clb7_pocket_reports', KU = 'tcfpocket_unsent';   /* KU＝還沒確認送到的那一則，下次打開補送 */
-if (get(KU, 0)) setTimeout(async () => { try { await window.ClbSync.push(); if (await window.ClbSync.has(KR, String(get(KU, 0)))) localStorage.removeItem(KU); } catch (e) {} }, 2500);
+/* 12-20 Owen：「他說沒有網路傳不出去，都留在本機」→ 其實送到了：整包進度約 490 KB，網路慢一點，試 3 次就誤報。
+   改成先看雲端有沒有、沒有才再送，最多等約一分鐘；關掉視窗也繼續；接上網路或切回來會再送 */
+const lim = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+let repBusy = null;
+function repSend(tell) {
+  if (repBusy) return repBusy.then(() => get(KU, 0) ? repSend(tell) : true);
+  return repBusy = (async () => {
+    const t0 = Date.now();
+    for (let i = 0; get(KU, 0) && Date.now() - t0 < 60000; i++) {
+      const ts = get(KU, 0);
+      if (i) { if (tell) tell(); await new Promise(r => setTimeout(r, Math.min(1500 * i, 6000))); }
+      try { if (i && await lim(window.ClbSync.has(KR, String(ts)), 10000)) { if (get(KU, 0) === ts) localStorage.removeItem(KU); continue; } } catch (e) {}
+      try { await lim(window.ClbSync.push(), 20000); if (await lim(window.ClbSync.has(KR, String(ts)), 10000) && get(KU, 0) === ts) localStorage.removeItem(KU); } catch (e) {}
+    }
+    return !get(KU, 0);
+  })().finally(() => { repBusy = null; });
+}
+const repAgain = () => { if (get(KU, 0) && !repBusy) repSend(); };
+setTimeout(repAgain, 2500); window.addEventListener('online', repAgain);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(repAgain, 1500); });
 function whereNow() {
   const at = { s: TAB, p: PG }, S = sec(), c = R && R.q[R.i]; let say = S.name + '　' + PG;
   if (PG === '卡片' && c) { const card = app.querySelector('.card'); Object.assign(at, { id: c.id, g: R.name, flip: R.flip ? 1 : 0, blur: card && card.classList.contains('blur') ? 1 : 0 }); say = `${(c.use || '').startsWith(S.name) ? '' : S.name + '　'}${c.use || R.name}　「${(c.listen || c.see ? c.fr : c.z).slice(0, 24)}${(c.listen || c.see ? c.fr : c.z).length > 24 ? '…' : ''}」`; }
@@ -771,11 +790,11 @@ repBtn.onclick = () => {
     const note = ta.value.trim(); if (!note) { rm.textContent = '先寫幾個字再送。'; return; }
     const ts = Date.now(), old = get(KR, []), list = (Array.isArray(old) ? old : []).concat({ ts, v: D.built, note, at }).slice(-200);
     ta.disabled = true; rm.textContent = '傳送中…'; row.innerHTML = '<button data-x="no">關閉</button>';
-    let kept = false, sent = false; try { localStorage.setItem(KR, JSON.stringify(list)); kept = JSON.parse(localStorage.getItem(KR)).some(r => r.ts === ts); } catch (e) {}
+    let kept = false; try { localStorage.setItem(KR, JSON.stringify(list)); kept = JSON.parse(localStorage.getItem(KR)).some(r => r.ts === ts); } catch (e) {}
     if (!kept) { ta.disabled = false; rm.textContent = '這台裝置存不進去，沒有送出。文字還在，先複製起來。'; return; }
-    for (let i = 0; i < 3 && !sent; i++) { if (i) await new Promise(r => setTimeout(r, 1500)); try { await window.ClbSync.push(); sent = await window.ClbSync.has(KR, String(ts)); } catch (e) {} }
-    if (!sent) put(KU, ts);
-    rm.textContent = sent ? '送到了，連同現在的位置一起記下。' : '還沒送到，先存在這台裝置。有網路時再打開口袋，會自動送。';
+    put(KU, ts);   /* 先記著，確認雲端有了才拿掉 */
+    const sent = await repSend(() => { rm.textContent = navigator.onLine === false ? '現在沒有網路。文字已經存好，可以先關掉，接上網路會自動送。' : '已經存好了，還在送，比較慢。可以先關掉繼續背，它會自己送完。'; });
+    rm.textContent = sent ? '送到了，連同現在的位置一起記下。' : navigator.onLine === false ? '現在沒有網路。文字已經存好，接上網路會自動送。' : '還沒確認送到。文字已經存好，口袋開著或下次打開會自動再送。';
   };
 };
 
