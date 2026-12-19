@@ -160,7 +160,14 @@
     if (String(k).indexOf('clb7_') === 0) { if (everOk) changed[k] = 1; sched(); }   /* 接上雲端之後才算「剛改的」，免得新裝置的預設值蓋掉雲端 */
   };
 
-  window.ClbSync = { pull: pull, push: push };
+  /* 雲端那份真的有這段字嗎（口袋的 🚩 用來確認有沒有送到，2026-12-19） */
+  function has(key, text) {
+    return fetch(URL + '/rest/v1/clb7_sync?id=eq.' + ROOM + '&select=v:payload->>' + key, { headers: H, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (x) { return !!(x[0] && String(x[0].v || '').indexOf(text) >= 0); });
+  }
+
+  window.ClbSync = { pull: pull, push: push, has: has };
 
   // 開頁先把本地已登記刪除的紀錄清掉；有清到就排程上傳，讓雲端也跟著乾淨
   Object.keys(TOMB).forEach(function (k) {

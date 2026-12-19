@@ -199,6 +199,34 @@ const HOW = {
   S3.groups.unshift(...gr);
 }
 
+/* ── 📖 模板卡下面的完整例句（pocket_ex.js）：用 pocket.html 真正的填字函式組，跟整篇同一句 ── */
+{
+  const EX = require(SRC + 'pocket_ex.js'), S3 = secs.find(s => s.id === 't3'), O = S3.tasks[0], W = secs.find(s => s.id === 'w');
+  const h = fs.readFileSync(path.join(ROOT, 'pocket.html'), 'utf8');
+  const { tplLine, stepsOf, fillLine, stepZh, vow } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, vow }')(() => ({ tasks: [O] }), {});
+  const cut = x => x.replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›').replace(/[⟦⟧]/g, '');
+  const make = (T, m, e, names) => {
+    const C = Object.assign({}, T, { lineZh: Object.assign({}, T.lineZh) }), st = { a: {}, w: {} };
+    Object.entries(e.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('例句：沒有這格 ' + T.id + ' ' + k); st.w[T.id + ':' + m + ':' + k] = f; C.lineZh[f] = z; });
+    (e.a || []).forEach((n, i) => { st.a[i + 1] = T.angles.findIndex(a => a[0] === n); });
+    const xs = names.map(n => { const x = stepsOf(C, m, st).find(x => x.n === n); if (!x) throw new Error('例句：沒有這步 ' + T.id + m + ' ' + n); return x; });
+    return { n: e.n, z: xs.map(x => stepZh(C, x, st, m)).join('').replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '$1'), fr: xs.map(x => cut(fillLine(C, tplLine(C, x, st, m), st, m))).join(' ') };
+  };
+  const all = [...W.groups, ...S3.groups].flatMap(g => g.cards), put = (c, x) => { if (/[‹〔][\u4e00-\u9fff]|undefined/.test(x.fr + x.z) || /[a-zà-ÿ]{4}/.test(x.z.replace(/Victor/g, ''))) throw new Error('例句沒填滿：' + c.id + '\n' + x.fr + '\n' + x.z); c.x = x; };
+  const dz = (a, i) => a[i][1];
+  all.forEach(c => { let q;
+    if ((q = c.id.match(/^tq:(t[123]):(.*)$/))) { const T = W.tasks.find(t => t.id === q[1]); put(c, make(T, 'f', EX[q[1]], [q[2]])); c.tip = c.tip.replace(/\n?例：[\s\S]*$/, '').trim(); }
+    else if ((q = c.id.match(/^tq:dir:(.*)$/))) { const a = W.tasks.find(t => t.id === 't3').angles.find(a => a[0] === q[1]), p = EX.dir[q[1]]; put(c, { n: '接成一段', fr: vow(`<Ensuite, comme> ‹${a[2][0]}›, <c’est l’une des meilleures façons de> ‹${a[1][0]}›. <Par exemple>, ‹${p[0]}› <qui> ‹${p[1]}› <peut> ‹${a[3][0]}›.`), z: `接著，因為${dz(a, 2)}，這是${dz(a, 1)}最好的方法之一。例如，${p[2]}，可以${dz(a, 3)}。` }); }
+    else if ((q = c.id.match(/^to:([+-])(.*)$/))) { const pos = q[1] === '+', a = (pos ? O.angles : O.bad).find(a => a[0] === q[2]), p = EX[q[1]][q[2]];
+      put(c, { n: '接成一段', fr: vow(pos ? `<Cela permet de> ‹${a[1][0]}›. <En effet>, ‹${a[2][0]}›. <Par exemple, une personne qui> ‹${p[0]}› <peut> ‹${a[3][0]}›, <ce qui l’aide à> ‹${a[4][0]}›.` : `<Cela peut> ‹${a[1][0]}›, <puisque> ‹${a[2][0]}›. <Prenons l’exemple d’une personne qui> ‹${p[0]}› <: elle risque de> ‹${a[3][0]}›, <ce qui l’empêche de> ‹${a[4][0]}›.`),
+        z: pos ? `這可以${dz(a, 1)}。確實，${dz(a, 2)}。例如，${p[1]}，可以${dz(a, 3)}，這幫她${dz(a, 4)}。` : `這可能${dz(a, 1)}，因為${dz(a, 2)}。拿${p[1]}來說：她可能會${dz(a, 3)}，這讓她沒辦法${dz(a, 4)}。` }); }
+    else if ((q = c.id.match(/^to:swap:(.)$/))) put(c, make(O, q[1], EX.o3[q[1]], EX.swap[q[1]]));
+    else if (c.id === 'to:我的經驗') { const s = all.find(y => y.id === 'tos:' + EX.story); c.x = { n: '你自己的經驗，可以整段換進來', z: s.z, fr: s.fr }; }
+    else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]), m = !x.only || x.only.includes('f') ? 'f' : x.only[0]; put(c, make(O, m, EX.o3[m], [q[1]])); }
+  });
+  const miss = all.filter(c => /^(tq|to):/.test(c.id) && !c.x); if (miss.length) throw new Error('沒有例句：' + miss.map(c => c.id));
+}
+
 /* ── 輸出 ── */
 const leak = JSON.stringify(secs);
 [...T2.sits.map(s => s[1]), ...Object.values(T2.topics).map(t => t.fr), ...T3.items.map(t => t.fr)].forEach(q => {

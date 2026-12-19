@@ -120,6 +120,13 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .mb { display: flex; gap: 8px; margin-top: 12px; } .mb button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #10141f; color: #cfe0f5; font: inherit; font-size: .9rem; cursor: pointer; }
 .want { margin-top: 10px; font-size: .84rem; color: #8090a0; line-height: 2.1; } .want span { display: inline-block; line-height: 1.5; color: #7cc0ff; border: 1px solid #243050; border-radius: 8px; padding: 3px 9px; margin-right: 6px; }
 .chk { font-size: .92rem; line-height: 1.6; padding: 7px 0; color: #ddd8cc; } .chk + .chk { border-top: 1px dashed #18203a; }
+.bzb { align-self: stretch; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #10141f; color: #cfe0f5; font: inherit; font-size: .92rem; cursor: pointer; padding: 8px 12px; } .tpl > .bzb { width: 100%; margin-top: 10px; }
+.blur .bz { cursor: pointer; } .blur .bz:not(.cl), .blur .bz:not(.cl) * { color: transparent !important; text-shadow: 0 0 11px #d8c48a; border-color: transparent !important; -webkit-user-select: none; user-select: none; } .blur .bz:not(.cl) { background: #161c30; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.blur .tip { display: none; } .bzh { display: none; font-size: .8rem; color: #8090a0; } .blur .bzh { display: block; }
+.exs { border-top: 1px dashed #1f2a40; padding-top: 14px; display: flex; flex-direction: column; gap: 14px; } .exs > b { font-size: .84rem; color: #8fdc9a; font-weight: 600; } .exs .z { font-size: 1.12rem; } .exs .fr { font-size: 1.26rem; }
+#rep { position: fixed; right: max(12px, calc(50% - 270px)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid #35608a; background: #10141f; font-size: 1.15rem; cursor: pointer; z-index: 5; } body:has(.acts) #rep { bottom: calc(138px + env(safe-area-inset-bottom)); }
+#repb { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 9; display: flex; align-items: flex-end; justify-content: center; } #repb > div { width: 100%; max-width: 560px; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+#repb b { color: #f0c060; font-size: 1.05rem; } #repb p { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 6px 0 10px; } #repb textarea { width: 100%; height: 110px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #eee8da; font: 16px/1.5 inherit; font-family: inherit; padding: 10px; resize: none; } #repb .row { margin-top: 10px; } #repb .rm { min-height: 1.6em; margin: 8px 0 0; color: #9fe0b0; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
 </style>
@@ -144,6 +151,27 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 const fmt = s => esc(s).replace(/‹(.*?)›/g, '<span class="sw">$1</span>').replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>');
 const plain = s => String(s).replace(/‹[^›]*[\u4e00-\u9fa5][^›]*›/g, ' … ').replace(/[‹›<>{}]/g, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
 const app = document.getElementById('app');
+
+/* 🙈 法文分小段，一段一段遮（12-19 Owen：「講到哪一段就點那段模糊的地方清晰化 錯了就再點一下變模糊」）：標點後面斷；太長的在 que、pour、et 這類字前面斷 */
+const SEGW = /^(que?|qui|qu’|pour|parce|puisqu|afin|et|mais|car|si|dont|où|grâce|avec|dans|sans|alors|tandis|ce|quand|comme|lorsqu|étant|pendant|après|avant)(?![a-zà-ÿ])/i;
+function segHtml(raw) {
+  const ch = []; let fx = 0, m;
+  for (let i = 0; i < raw.length; i++) {
+    if ((m = raw[i] === '‹' && raw.slice(i).match(/^‹(.*?)›/))) { const [a, k] = m[1].split('\u0001'); [...a].forEach(c => ch.push([c, k ? 'fd' : 'sw', k || a])); i += m[0].length - 1; }
+    else if (raw[i] === '<') fx = 1; else if (raw[i] === '>') fx = 0; else if (!/[⟦⟧{}]/.test(raw[i])) ch.push([raw[i], fx ? 'fx' : '', '']);
+  }
+  const W = []; let w = []; ch.forEach(c => { w.push(c); if (/\s/.test(c[0])) { W.push(w); w = []; } }); if (w.length) W.push(w);
+  const tx = a => a.map(c => c[0]).join('').trim(), segs = [[]]; let n = 0;
+  W.forEach((x, i) => { const t = tx(x), prev = i ? tx(W[i - 1]) : '', mark = /^[,.;:?!…]+$/.test(t), rest = W.slice(i).findIndex(y => /[,.;:?!…]$/.test(tx(y)));
+    const next = i + 1 < W.length && /^[?!:;]$/.test(tx(W[i + 1]));
+    if (n && !mark && (/[,.;:?!…]$/.test(prev) || n >= 8 && rest > 1 && !next || n >= 4 && SEGW.test(t.replace(/'/g, '’')) && (rest < 0 ? W.length - i : rest) >= 2)) { segs.push([]); n = 0; }
+    segs[segs.length - 1].push(...x); n++; });
+  return segs.filter(s => s.length).map(s => { let h = '', i = 0; const end = /\s$/.test(s[s.length - 1][0]) ? s.pop() : null;
+    while (i < s.length) { let j = i; while (j < s.length && s[j][1] === s[i][1] && s[j][2] === s[i][2]) j++; const t = esc(s.slice(i, j).map(c => c[0]).join('')); h += s[i][1] ? `<span class="${s[i][1]}"${s[i][2] ? ` data-b="${esc(s[i][2])}"` : ''}>${t}</span>` : t; i = j; }
+    return `<span class="bz">${h}</span>${end ? ' ' : ''}`; }).join('');
+}
+let PG = '';   /* 現在在哪一頁，回報會附上 */
+const blurBtn = (on, n) => `<button class="bzb" data-blur="${esc(n || '')}">${on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'}</button><div class="bzh">講到哪一段就點哪一段，再點一下又模糊。</div>`;
 
 /* ── 進度 ── */
 const known = () => { const v = get(KK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
@@ -240,7 +268,7 @@ function order(cards, K) {   /* 按過「再一次」的先出，其他照原本
 const howBox = h => `<details class="blk how"><summary>🧠 ${esc(h.t)}</summary>` + h.s.map(x => `<div class="hw"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2] ? `<div class="why">為什麼：${esc(x[2])}</div>` : ''}</div>`).join('') +
   `<div class="sub-h">${esc(h.r[0])}</div>` + h.r[1].map((x, i) => `<div class="hw st"><b>${i + 1} ${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('') + (h.r[2] ? `<div class="why">為什麼：${esc(h.r[2])}</div>` : '') + `</details>`;
 function home() {
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); PG = '首頁';
   const S = sec(), K = known(), off = day().off.includes(S.id);
   const tabs = D.secs.map(s => `<button class="${s.id === TAB ? 'on' : ''}${day().off.includes(s.id) ? ' rest' : ''}" data-tab="${s.id}"><b>${s.em}</b>${esc(s.name)}</button>`).join('');
   const P = mixPool(S, K), due = dueCards(P, K).length, nn = S.flat ? P.filter(c => !K[c.id]).length : 0, ex = S.flat && !due ? mixPool(S, K, 1).length : 0;
@@ -278,7 +306,7 @@ function start(cards, name, pool, S, run) {
   show();
 }
 function show() {
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); PG = '卡片';
   if (!R || R.i >= R.q.length) return end();
   const c = R.q[R.i], left = R.q.length - R.i;
   const head = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">${esc(R.name)}</span><span>還剩 ${left}</span></div>`;
@@ -297,7 +325,9 @@ function show() {
       : `<button class="say big" data-say="${esc(c.fr)}">🔊</button><div class="tap">按 🔊 聽聽看是什麼字，再點卡片看答案</div>`;
   } else {
     face = (c.use || (c.g && c.g !== R.name) ? `<div class="ghint">${esc([c.g !== R.name ? c.g : '', c.use].filter(Boolean).join('　｜　'))}</div>` : '') + `<div class="z">${esc(c.z)}</div>` + (R.flip
-      ? `<div class="fr">${fmt(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` + (/^(tq|tos?|lc):/.test(c.id) ? glossHtml(c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
+      ? blurBtn() + `<div class="fr">${segHtml(c.fr)}</div><button class="say" data-say="${esc(c.fr)}">🔊 聽</button>` +
+        (c.x ? `<div class="exs"><b>完整例句：${esc(c.x.n)}</b><div class="z">${esc(c.x.z)}</div>${blurBtn()}<div class="fr">${segHtml(c.x.fr)}</div><button class="say" data-say="${esc(c.x.fr)}">🔊 聽</button></div>` : '') +   /* 框架有空格，背起來是碎的 → 下面一定有一句填滿的 */
+        (/^(tq|tos?|lc):/.test(c.id) ? glossHtml(c.x ? c.x.fr : c.fr) : '') + (c.tip || c.gh ? `<div class="tip">${esc(c.tip || c.gh)}</div>` : '')
       : `<div class="tap">先說出聲，再點卡片看法文</div>`);
   }
   const acts = R.flip
@@ -307,6 +337,7 @@ function show() {
     `<div class="acts"><div class="in">${acts}<button class="skipg" data-act="skipg">⏭ 這組剩下的先跳過</button></div></div>`;
 }
 function end() {
+  PG = '一輪背完';
   if (R.S) R.pool = mixPool(R.S, known());   /* 混著背：下一輪重新挑 */
   const more = dueCards(uniq(R.pool), known()).length;
   app.innerHTML = `<div class="end"><b>這一輪背完了</b><br>${more ? '這裡還有 ' + more + ' 張' : R.S && R.S.flat ? '今天的份量背完了。<br>接著打開模板，選「只看中文」，從頭講一遍' : '這裡今天都背過了'}</div>` + (R.run ? `<div class="tph"><b>不看，從頭問一遍，順嗎？</b></div><div class="mb"><button data-act="runok">順</button><button data-act="runno">有卡住</button></div><div class="cue" style="margin-top:8px">記不記都可以。</div>` : '') +
@@ -316,7 +347,7 @@ function end() {
 /* ── 🧭 生成問句的方法（模考頁脈絡圖的問法）：① 中文是哪一種 → ② 想知道什麼，就用那個開頭 → ③ 只換藍色 ── */
 let MK = -1;
 function mapView() {
-  const S = sec(), T = S.map[MK];
+  PG = '怎麼生出問句'; const S = sec(), T = S.map[MK];
   const ln = r => `<div class="ln"><button class="say" aria-label="聽" data-say="${esc(r.fr)}">🔊</button><div><div class="lz">${esc(r.z)}</div><div class="lf">${fmt(r.fr)}</div></div></div>`;
   const kb = yn => `<div class="kinds">` + S.map.map((t, i) => !!t.yn === yn ? `<button class="${i === MK ? 'on' : ''}" data-k="${i}">${esc(t.n)}</button>` : '').join('') + `</div>`;
   const rows = q => q.slice(0, 4).map(ln).join('') + (q.length > 4 ? `<details class="more"><summary>同一個開頭，還有 ${q.length - 4} 句</summary>${q.slice(4).map(ln).join('')}</details>` : '');
@@ -396,7 +427,7 @@ const glossOf = t => {
   }
   return { out, miss };
 };
-const glossHtml = t => { const o = glossOf(t).out; return o.length ? `<div class="gloss">${o.map(([f, z]) => `<b lang="fr">${esc(f)}</b><span>${esc(z)}</span>`).join('')}</div>` : ''; };
+const glossHtml = t => { const o = glossOf(t).out; return o.length ? `<div class="gloss">${o.map(([f, z]) => `<b lang="fr" class="bz">${esc(f)}</b><span>${esc(z)}</span>`).join('')}</div>` : ''; };
 const tplZh = (T, st, m) => T.parts.map((P, p) => stepsOf(T, m, st).filter(x => x.p === p && !x.sign && !(x.nocard && x.br && !/‹/.test(pickv(x, 'z', m))) && !skipOpt(T, x, st, m)).map(x => stepZh(T, x, st, m)).join(''));   /* 換了字，中文跟著換 */
 const skipOpt = (T, x, st, m) => x.opt && !st.w[T.id + ':' + m + ':' + x.opt] && !(x.stories && x.stories.some(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']));
 const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !skipOpt(T, x, st, m)).map(x => (x.sign ? '\n' : '') + fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/ ?\n ?/g, '\n');
@@ -404,6 +435,7 @@ const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st)
   return x.replace(/[⟦⟧]/g, ''); });
 const runId = (T, m) => (T.oral ? T.id + ':' + m : T.id);
 function tplView(stay) {
+  PG = '模板';
   if (!stay) { window.scrollTo(0, 0); OPEN = ''; }
   const S = sec(), st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f'; let i = 0;
   const open = stay ? [...app.querySelectorAll('details[open]')].map(d => d.dataset.d) : [], seen = {};
@@ -420,7 +452,8 @@ function tplView(stay) {
   const memo = x => {
     const f = L(x), want = (f.match(/‹.*?›/g) || []).map(k => k.slice(1, -1).split('\u0001')).filter(q => !(T.blanks[q[1]] || {}).mini).map(([v, k]) => (k ? ZH[v] || v : k || v)), on = REV[x.n];
     const head = f.replace(/<(.*?)>/g, (z, t) => { const q = t.trim().split(' '); return `<${q[0]}${q.length > 1 ? ' ＿＿' : ''}>`; }).replace(/‹(.*?)›/g, (z, v) => { const [a, k] = v.split('\u0001'); return `‹${k ? ZH[a] || a : a}›`; });
-    return `<div class="blk tpl"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}${weak[hid(x)] ? '<em>還不熟</em>' : ''}</h5>` + (on ? `<div class="lf">${tfmt(f)}</div>` : HIDE === 1 ? `<div class="lf">${tfmt(head)}</div>` : '') + `<div class="lz">${esc(stepZh(T, x, st, m))}</div>` +
+    const zh = `<div class="lz">${esc(stepZh(T, x, st, m))}</div>`;
+    return `<div class="blk tpl${on === 2 ? ' blur' : ''}" data-st="${esc(x.n)}"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}${weak[hid(x)] ? '<em>還不熟</em>' : ''}</h5>` + (on ? zh + blurBtn(on === 2, x.n) + `<div class="lf">${segHtml(f)}</div>` : HIDE === 1 ? `<div class="lf">${tfmt(head)}</div>` : '') + (on ? '' : zh) +
       (HIDE === 2 && !on && want.length ? `<div class="want">放進去：${want.map(v => `<span>${esc(bare(v))}</span>`).join('')}</div>` : '') +
       (on ? glossHtml(f) + `<div class="mb"><button data-say="${esc(f.replace(/‹(.*?)›/g, (z, v) => v.split('\u0001')[0]).replace(/[<>]/g, ''))}">🔊 聽</button><button data-wk="0:${esc(x.n)}">會了</button><button data-wk="1:${esc(x.n)}">還不熟</button></div>` : `<div class="mb"><button data-rev="${esc(x.n)}">看答案</button></div>`) + `</div>`;
   };
@@ -430,7 +463,7 @@ function tplView(stay) {
     ks.forEach((k, q) => { const [v, n] = k.split('\u0001'); if (n) { AUTO[n] = v; ks[q] = n; } });
     if (x.pre) ks.push(x.pre);
     if (x.stories) { const s = x.stories.find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']); if (s) { ks.unshift('放在哪裡'); AUTO['放在哪裡'] = T.blanks['放在哪裡'].w[s[6]][0]; } if (x.stories.some(z => z[5].includes(m))) ks.unshift('我的經驗'); }   /* 這種問法沒有合的故事，就不出現 */
-    return `<div class="blk tpl"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}</h5>` +
+    return `<div class="blk tpl" data-st="${esc(x.n)}"><h5><i>${++i}</i>${esc(pickv(x, 'n', m))}</h5>` +
       (x.menu && !x.quiet && !(x.nomenu || '').includes(m) ? `<div class="angs">${angs(T, x, m).map((a, k) => `<button class="${st.a[x.menu] === k ? 'on' : ''}" data-ang="${x.menu}:${k}">${!x.bad && k >= T.angles.length ? '壞處：' : ''}${esc(a[0])}</button>`).join('')}</div>` : '') +
       `<div class="lf">${tfmt(L(x))}</div><div class="lz">${esc(stepZh(T, x, st, m))}</div>` + ks.filter(k => (!(T.oral && (x.fill || []).includes(k)) && !(T.blanks[k] || {}).mini) || st.w[T.id + ':' + m + ':' + k] || OPEN === k).map(k => blank(k, AUTO[k])).join('') + ((a => (a && a.slice(1).some(q => q[2]) ? `<div class="rule">✏️ 補的：${esc(a.slice(1).filter(q => q[2]).map(q => q[0]).join('、'))}</div>` : ''))(x.menu && !x.quiet ? angs(T, x, m)[st.a[x.menu]] : null)) +
       (x.sign ? '' : (g => g ? `<details class="more" data-d="gl${esc(d)}"${open.includes('gl' + d) ? ' open' : ''}><summary>看不懂的字：逐塊中文</summary>${g}</details>` : '')(glossHtml(L(x)))) +
@@ -460,7 +493,7 @@ app.addEventListener('change', ev => { const e = ev.target.closest('[data-in]');
 /* ── 💬 給 ChatGPT 的指令：內容全部放在文字裡，⛔ 不靠網址（12-17 Owen：「口說模式沒辦法直接整理網站內容 最好是一鍵複製要給他的prompt」）
    ⛔ 不要塞整區的句子：口說模式吃不下，只放這次用得到的 ── */
 function gptText(S, quiz) {
-  const K = known(), cl = x => String(x).replace(/Lucas 的/g, '老師的').replace(/Lucas ?/g, '老師').replace(/⛔ ?/g, ''), fr = x => x.replace(/‹(.*?)›/g, '[$1]').replace(/[<>{}⟦⟧]/g, ''), ln = c => `- ${c.z} ＝ ${fr(c.fr)}`, ls = a => a.map(ln).join('\n');
+  const K = known(), cl = x => String(x).replace(/Lucas 的/g, '老師的').replace(/Lucas ?/g, '老師').replace(/⛔ ?/g, ''), fr = x => x.replace(/‹(.*?)›/g, '[$1]').replace(/[<>{}⟦⟧]/g, ''), ln = c => `- ${c.z} ＝ ${/^lc:/.test(c.id) ? plain(c.fr) : fr(c.fr)}${c.x ? `\n  完整例句：${c.x.z} ＝ ${plain(c.x.fr)}` : ''}`, ls = a => a.map(ln).join('\n');
   const all = uniq(S.groups.flatMap(g => g.cards)), hard = all.filter(c => (K[c.id] || {}).act === 'a').sort((a, b) => (K[b.id].last || 0) - (K[a.id].last || 0)).slice(0, 12);
   const again = hard.length ? `\n\n【我還不熟的，多讓我用到】\n${ls(hard)}` : '';
   const voice = `你是我的法文口說家教。我的母語是中文，正在準備 TCF Canada。需要的內容都在這段文字裡，不用上網，也不用開網址。
@@ -474,6 +507,9 @@ function gptText(S, quiz) {
 - 優先用下面的句子，不要一直教我新句子。
 
 `, ready = '\n\n現在先不要摘要，只要回我「準備好了」。等我說「開始」，你再開始。';
+  /* 🗓 下堂課要用的先練（12-19 Owen：「轉入chatgpt的文檔這幾天也優先練這個」）；上完那天就自動不放 */
+  const cls = S.groups.filter(g => g.until && today() <= g.until), cn = cls.length ? (cls[0].sub || cls[0].name.split('：')[0]) : '';
+  const first = cls.length ? `【這幾天先練這些：${cn}要用】\n${cls.map(g => `〔${g.name.replace(cn + '：', '')}〕\n${ls(g.cards)}`).join('\n')}\n\n` : '';
   if (S.id === 't2') {
     const G = gs(S, K).filter(g => g.sub === '狀況');
     return cl(voice + `【今天練口說第二題：我問你答】
@@ -481,28 +517,29 @@ function gptText(S, quiz) {
 - 我問一句，你用法文回答一兩句。回答裡放一個具體的細節，讓我可以接著問。
 - 我要問 10 到 12 句，同一塊連續問幾句，再換下一塊。
 - 練的時候不要打斷我改錯。問完以後，挑兩三個最重要的錯，請我把那幾句重說一次。
-- 從「${G[0].name}」開始。我說「換狀況」，就換下一種。
+${cls.length ? `- 先練「${cn}要用」的 ${cls.length} 個狀況，從「${cls[0].name}」開始，一個一個來。每個狀況先讓我照那幾句問一遍，再讓我自己多問幾句。${cls.length} 個都順了，才換其他狀況。` : `- 從「${G[0].name}」開始。`}我說「換狀況」，就換下一種。
 
-【各種狀況可以問的句子】
+${first}【${cls.length ? '其他' : '各種'}狀況可以問的句子】
 ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
   }
   if (S.id === 't3') {
-    const T = S.tasks[0], st = TS(), m = st.m.o3 || 'f', P = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
+    const T = S.tasks[0], st = TS(), m = st.m.o3 || (cls.length ? 'c' : 'f'), P = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
     const D3 = a => a.map(x => `- ${x[0]}：${x.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n');
     return cl(voice + (quiz ? `【今天考我背口說第三題的模板】
-- 第一輪，照順序：你說那一步的中文，我說整句法文。骨架一個字都不要改。錯了只說錯在哪裡，讓我重說；我卡住，只給第一個字。
+${cls.length ? `- 先考「${cn}要用」的論點：你說中文，我說整段法文，一次一段。都順了，再考模板。
+` : ''}- 第一輪，照順序：你說那一步的中文，我說整句法文。骨架一個字都不要改。錯了只說錯在哪裡，讓我重說；我卡住，只給第一個字。
 - 第二輪，打散順序再考，第一輪卡住的多考一次。
 - 第三輪，你出一個新的生活化題目，我從頭到尾講一次，中間不要打斷。講完只挑兩三個最重要的錯，請我重說那幾句。
 - 每一輪結束先停下來，問我要繼續還是今天到這裡。
 ` : `【今天練口說第三題：說看法】
-- 你扮演考官。先問我有沒有題目；沒有的話，你出一個生活化的新題目，用法文慢慢唸，我要用聽的。
+${cls.length ? `- 你扮演考官。先練「${cn}要用」的題目：${T.ready.w.map(r => r[0]).join('、')}。一次一題，你用法文慢慢唸，我要用聽的。論點和例子都用下面寫好的，不用另外想。都順了，才出新題目。` : '- 你扮演考官。先問我有沒有題目；沒有的話，你出一個生活化的新題目，用法文慢慢唸，我要用聽的。'}
 - 照下面的模板一步一步帶我：先問我中文想講什麼，再讓我放進那一步的句子。骨架和順序不要改，方括號 [ ] 才是要換的。
 - 我沒想法時，從「方向」裡給我兩三個挑，不要替我講完。例子要講這個題目的事。
 - 「我的經驗」由我自己說，不要替我編。我只講一句時，追問我時間、地點、跟誰，讓我多講兩三句。我沒有經驗，就跳過這一步。
 - 最後讓我從頭到尾講一次，目標 4 分半，中間不要打斷。太短就提醒我多講一個例子。
 - 講完以後，挑兩三個最重要的錯，請我重說那幾句。再問我一個問題，練習用一句話回答。
 `) + `
-【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'p' ? '說一群人或一個現象：開頭結尾說「一半對」，中間自己講同意兩個理由、不同意兩個理由。題目像「年輕人越來越沒禮貌」「大家都想變好看」' : m === 'o' ? '開放題：講三個答案，每個答案說原因，第一個加例子。題目問「最重要的是什麼」「怎麼做」「有哪些原因」' : m === 'c' ? '這個說法一半對，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
+${first}【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'p' ? '說一群人或一個現象：開頭結尾說「一半對」，中間自己講同意兩個理由、不同意兩個理由。題目像「年輕人越來越沒禮貌」「大家都想變好看」' : m === 'o' ? '開放題：講三個答案，每個答案說原因，第一個加例子。題目問「最重要的是什麼」「怎麼做」「有哪些原因」' : m === 'c' ? '這個說法一半對，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
 ${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${(tplLine(T, x, st, m).match(new RegExp('‹([^›\u0001]*)\u0001' + k + '›')) || [])[1] || b.d}›` : z; }))}（${stepZh(T, x, st, m)}）`).join('\n')}
 
 【好處的方向：論點／為什麼／例子的結果】
@@ -554,7 +591,7 @@ ${now}${quiz ? ready : '\n\n先問我有沒有題目，沒有就由你出題。'
 /* ── 💬 整頁資料給 ChatGPT（原本公開的 ai/ 頁，12-18 起登入才有）：先抓好再等人按，手機才准複製 ── */
 let AIP = null;
 async function aiView() {
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); PG = '給 ChatGPT 的資料';
   const bar = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">💬 給 ChatGPT 的資料</span></div>`;
   app.innerHTML = bar + '<div class="rest-box">載入中…</div>';
   try { AIP = AIP || JSON.parse(await window.pocketRead('ai.json')); }
@@ -566,6 +603,9 @@ async function aiView() {
 /* ── 點擊 ── */
 app.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-say]'); if (sb) { ev.stopPropagation(); say(sb.dataset.say); return; }
+  const bb = ev.target.closest('[data-blur]'); if (bb) { ev.stopPropagation(); const box = bb.closest('.card, .tpl'), on = box.classList.toggle('blur'), n = bb.dataset.blur;
+    box.querySelectorAll('.bz.cl').forEach(x => x.classList.remove('cl')); box.querySelectorAll('.bzb').forEach(x => { x.textContent = on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'; }); if (n) REV[n] = on ? 2 : 1; return; }
+  const bz = ev.target.closest('.blur .bz'); if (bz) { ev.stopPropagation(); bz.classList.toggle('cl'); return; }
   const t = ev.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; put(KT, TAB); return home(); }
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const tk = ev.target.closest('[data-task]'); if (tk) { put(KW, Object.assign(TS(), { t: tk.dataset.task })); OPEN = ''; REV = {}; return tplView(1); }
@@ -613,6 +653,40 @@ app.addEventListener('click', ev => {
     R.i = R.q.length; return show();
   }
 });
+
+/* ── 🚩 每一頁都能回報（12-19 Owen：「每一頁也都要給我回報系統，我直接在裡頭回報最快」）
+   存 clb7_pocket_reports（有同步）。那份同步沒有上鎖，所以 ⛔ 只記卡片代號、哪一步、選了第幾個，不放法文內容；
+   下個 session 跑 node tools/pocket_reports.js，會用本機資料對回原句 ── */
+const KR = 'clb7_pocket_reports', KU = 'tcfpocket_unsent';   /* KU＝還沒確認送到的那一則，下次打開補送 */
+if (get(KU, 0)) setTimeout(async () => { try { await window.ClbSync.push(); if (await window.ClbSync.has(KR, String(get(KU, 0)))) localStorage.removeItem(KU); } catch (e) {} }, 2500);
+function whereNow() {
+  const at = { s: TAB, p: PG }, S = sec(), c = R && R.q[R.i]; let say = S.name + '　' + PG;
+  if (PG === '卡片' && c) { const card = app.querySelector('.card'); Object.assign(at, { id: c.id, g: R.name, flip: R.flip ? 1 : 0, blur: card && card.classList.contains('blur') ? 1 : 0 }); say = `${(c.use || '').startsWith(S.name) ? '' : S.name + '　'}${c.use || R.name}　「${(c.listen || c.see ? c.fr : c.z).slice(0, 24)}${(c.listen || c.see ? c.fr : c.z).length > 24 ? '…' : ''}」`; }
+  else if (PG === '模板') {
+    const st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', mid = innerHeight * .4, el = [...app.querySelectorAll('[data-st]')].find(x => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }), w = {};
+    Object.entries(st.w).forEach(([k, v]) => { const [t, mm, b] = k.split(':'); if (t === T.id && mm === m && T.blanks[b]) { const i = (T.blanks[b].w || []).findIndex(q => q[0] === v); w[b] = i < 0 ? '自己打的' : i; } });
+    Object.assign(at, { t: T.id, m, hide: HIDE, step: el ? el.dataset.st : '', w, a: st.a }); say = `${T.oral ? '口說三模板' : T.name + '模板'}${el ? '　' + el.dataset.st : ''}`;
+  } else if (PG === '怎麼生出問句' && MK >= 0) { at.k = S.map[MK].n; say += '　' + at.k; }
+  return { at, say };
+}
+const repBtn = document.createElement('button'); repBtn.id = 'rep'; repBtn.textContent = '🚩'; repBtn.setAttribute('aria-label', '回報問題'); document.body.appendChild(repBtn);
+repBtn.onclick = () => {
+  const { at, say } = whereNow(), box = document.createElement('div'); box.id = 'repb';
+  box.innerHTML = `<div role="dialog" aria-label="回報問題"><b>🚩 哪裡有問題？</b><p>會一起附上：${esc(say)}</p><textarea maxlength="1000" placeholder="直接寫，想要什麼也可以寫"></textarea><p class="rm" role="status"></p><div class="row"><button data-x="no">取消</button><button class="main" data-x="go">送出</button></div></div>`;
+  document.body.appendChild(box); const ta = box.querySelector('textarea'), rm = box.querySelector('.rm'), row = box.querySelector('.row'); ta.focus();
+  box.onclick = async ev => {
+    if (ev.target === box) { if (!ta.value.trim()) box.remove(); return; }   /* 寫到一半點到外面，不要關掉 */
+    const x = ev.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'no') return box.remove();
+    const note = ta.value.trim(); if (!note) { rm.textContent = '先寫幾個字再送。'; return; }
+    const ts = Date.now(), old = get(KR, []), list = (Array.isArray(old) ? old : []).concat({ ts, v: D.built, note, at }).slice(-200);
+    ta.disabled = true; rm.textContent = '傳送中…'; row.innerHTML = '<button data-x="no">關閉</button>';
+    let kept = false, sent = false; try { localStorage.setItem(KR, JSON.stringify(list)); kept = JSON.parse(localStorage.getItem(KR)).some(r => r.ts === ts); } catch (e) {}
+    if (!kept) { ta.disabled = false; rm.textContent = '這台裝置存不進去，沒有送出。文字還在，先複製起來。'; return; }
+    for (let i = 0; i < 3 && !sent; i++) { if (i) await new Promise(r => setTimeout(r, 1500)); try { await window.ClbSync.push(); sent = await window.ClbSync.has(KR, String(ts)); } catch (e) {} }
+    if (!sent) put(KU, ts);
+    rm.textContent = sent ? '送到了，連同現在的位置一起記下。' : '還沒送到，先存在這台裝置。有網路時再打開口袋，會自動送。';
+  };
+};
 
 if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   /* pocket.html?tpl＝直接打開寫作模板 */
 };
