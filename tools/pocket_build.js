@@ -212,6 +212,8 @@ const HOW = {
     const xs = names.map(n => { const x = stepsOf(C, m, st).find(x => x.n === n); if (!x) throw new Error('例句：沒有這步 ' + T.id + m + ' ' + n); return x; });
     return { n: e.n, z: xs.map(x => stepZh(C, x, st, m)).join('').replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '$1'), fr: xs.map(x => cut(fillLine(C, tplLine(C, x, st, m), st, m))).join(' ') };
   };
+  /* 🎬 跟著講：老師的論點＝下堂課那幾題（T.ready），整理好的＝另外三種問法各一篇 */
+  O.samples = ['v', 'o', 'p'].map(m => { const e = EX.o3[m]; O.lineZh = Object.assign({}, O.lineZh); Object.values(e.w).forEach(([f, z]) => { O.lineZh[f] = O.lineZh[f] || z; }); return [e.n, m, Object.fromEntries(Object.entries(e.w).map(([k, v]) => [k, v[0]]))]; });
   const all = [...W.groups, ...S3.groups].flatMap(g => g.cards), put = (c, x) => { if (/[‹〔][\u4e00-\u9fff]|undefined/.test(x.fr + x.z) || /[a-zà-ÿ]{4}/.test(x.z.replace(/Victor/g, ''))) throw new Error('例句沒填滿：' + c.id + '\n' + x.fr + '\n' + x.z); c.x = x; };
   const dz = (a, i) => a[i][1];
   all.forEach(c => { let q;
