@@ -6,7 +6,7 @@
  *
  * 用法：node tools/secretary_status.js          （預設看最近 14 天）
  *       node tools/secretary_status.js 7        （看最近 7 天）
- *       node tools/secretary_status.js 7 --local （只看這台電腦的檔案，不連雲端；排程週報用這個）
+ *       node tools/secretary_status.js 7 --local （只看這台電腦的檔案，不連雲端）
  *       node tools/secretary_status.js --json   （機器讀的格式）
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -140,7 +140,18 @@ async function cloud() {
       secTot += s || 0; if (t >= since) secRecent += s || 0;
     });
     const recentKeys = Object.entries(keys).filter(([, v]) => v.last >= since).sort((a, b) => b[1].last - a[1].last).map(([k, v]) => `${k}（${day(v.last)}）`);
-    return { updated: j[0].updated_at, keyCount: Object.keys(keys).length, lastActive: lastActive ? day(lastActive) : null,
+    /* 口袋背誦（12-20 Owen：「要，讀口袋紀錄」）：只看張數、整篇順不順、跟著講的時間；⛔ 不印法文內容。日期存的是「第幾天」 */
+    let pk = P.clb7_pocket_known; if (typeof pk === 'string') { try { pk = JSON.parse(pk); } catch (e) { pk = null; } }
+    const d0 = Math.floor((since + 8 * 3600000) / 86400000), dn = n => new Date(n * 86400000).toISOString().slice(5, 10), pocket = { days: {}, runs: [], paces: [], shaky: 0 };
+    const SN = { v: '單字', t2: '口說二', t3: '口說三', w: '寫作' }, RN = { t1: '寫作第一題', t2: '寫作第二題', t3: '寫作第三題', 'o3:f': '口說三兩邊都講', 'o3:c': '口說三說法題', 'o3:v': '口說三選一邊', 'o3:o': '口說三開放題', 'o3:p': '口說三現象題' };
+    Object.entries(pk || {}).forEach(([k, v]) => {
+      const h = ((v || {}).h || []).filter(x => x[0] > d0);
+      if (k.startsWith('day:')) h.forEach(x => { const n = SN[k.slice(4)] || k.slice(4), r = pocket.days[n] || (pocket.days[n] = { fresh: 0, again: 0, on: [] }); r.fresh += x[1]; r.again += x[2]; r.on.push(dn(x[0])); });
+      else if (k.startsWith('run:')) h.forEach(x => pocket.runs.push(`${dn(x[0])} ${RN[k.slice(4)] || k.slice(4)} ${x[1] ? '順' : '有卡住'}`));
+      else if (k.startsWith('pace:')) h.forEach(x => pocket.paces.push(`${dn(x[0])} ${k.slice(5)} ${Math.floor(x[1] / 60)}:${String(x[1] % 60).padStart(2, '0')}（${['看全文', '只留論點', '只看中文'][x[2]]}）`));
+      else if (v && v.act === 'a') pocket.shaky++;
+    });
+    return { pocket: pk ? pocket : null, updated: j[0].updated_at, keyCount: Object.keys(keys).length, lastActive: lastActive ? day(lastActive) : null,
       activeDays: Object.keys(activeDays).sort(), recentKeys, trackerHours: { total: +(secTot / 3600).toFixed(1), recent: +(secRecent / 3600).toFixed(1) } };
   } catch (e) { return { error: e.message }; }
 }
@@ -160,7 +171,14 @@ async function cloud() {
   L.push(`\n📈 四科（最近 ${DAYS} 天；規則看 PLAN_TCF_2026-11.md 第六節）`);
   L.push('  🎧 聽力，有查字的題：' + bt(F.bands.listening)); L.push('  📖 閱讀，有查字的題：' + bt(F.bands.reading)); L.push('     ⚠️ 只有查過字的題才有紀錄，比實際偏低，不能當分數');
   L.push('  📝 模考成績（聽力門檻 458、閱讀 453，估算）：' + (F.scores.length ? '' : '還沒有紀錄')); F.scores.forEach(s => L.push(`     ${s.d} ${s.skill} ${s.id} ${s.mode} ${s.score}，估 ${s.est || '—'}${s.min ? `，${s.min} 分鐘` : ''}${s.lv ? `（${s.lv}）` : ''}${s.reserved ? '　⚠️ 第 35–44 套要留到考前' : ''}`));
-  L.push(`  ✍️ 寫作：存檔 ${F.writing.all} 份，最近動過 ${F.writing.recent.length} 份`); L.push(`  🗣 口說：模考頁 口說二 ${F.talk.t2} 筆、口說三 ${F.talk.t3} 筆（口袋、ChatGPT、上課的不在這裡）`);
+  L.push(`  ✍️ 寫作：存檔 ${F.writing.all} 份，最近動過 ${F.writing.recent.length} 份`); L.push(`  🗣 口說：模考頁 口說二 ${F.talk.t2} 筆、口說三 ${F.talk.t3} 筆（ChatGPT、上課的看不到，要問他）`);
+  const pk = out.cloud.pocket;
+  if (!pk) L.push('  🎒 口袋：這次沒讀到');
+  else {
+    L.push('  🎒 口袋背誦：' + (Object.entries(pk.days).map(([n, r]) => `${n} 新的 ${r.fresh} 張、複習 ${r.again} 張（${r.on.join('、')}）`).join('；') || '這段時間沒有紀錄') + `；目前標「還不熟」${pk.shaky} 張`);
+    if (pk.runs.length) L.push('     整篇講一遍：' + pk.runs.join('；'));
+    L.push('     跟著講：' + (pk.paces.join('；') || '還沒有紀錄'));
+  }
   L.push(`\n🖥 模考頁作答（本機，最近 ${DAYS} 天）`);
   const T = Object.entries(out.localLog.byType);
   if (!T.length) L.push('  沒有紀錄');
