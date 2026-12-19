@@ -6,12 +6,13 @@
  *
  * 用法：node tools/secretary_status.js          （預設看最近 14 天）
  *       node tools/secretary_status.js 7        （看最近 7 天）
+ *       node tools/secretary_status.js 7 --local （只看這台電腦的檔案，不連雲端；排程週報用這個）
  *       node tools/secretary_status.js --json   （機器讀的格式）
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const DAYS = +(process.argv.find(a => /^\d+$/.test(a)) || 14);
-const JSON_OUT = process.argv.includes('--json');
+const JSON_OUT = process.argv.includes('--json'), LOCAL = process.argv.includes('--local');
 const now = Date.now(), since = now - DAYS * 86400000;
 const EXAM = new Date('2027-04-18T09:00:00+08:00'), REG_OPEN = new Date('2027-03-02T09:00:00+08:00');
 const out = { days: DAYS, generated: new Date().toISOString() };
@@ -33,6 +34,21 @@ out.exam = { date: '2027-04-18', daysLeft: Math.ceil((EXAM - now) / 86400000), r
     });
   });
   out.localLog = { byType: byQt, byDay };
+}
+
+/* 2a. 四科追蹤（12-19）：模考成績（mock.html 交卷送的 qt=mock）、查過字的題各難度段對錯、寫作篇數、口說紀錄。規則在 PLAN_TCF_2026-11.md 第六節 */
+{
+  const M = {}, talk = { t2: 0, t3: 0 }, Q = {}, bands = { reading: {}, listening: {} };
+  (rd('assets/tcf/exam/vocab/lv_log.jsonl') || '').split('\n').forEach(l => {
+    let x; try { x = JSON.parse(l); } catch (e) { return; }
+    if (x.qt === 'mock') { if (x.r === 'skip') delete M[x.ts]; else M[x.ts] = x; return; }
+    if (x.ts >= since && x.r !== 'star' && x.r !== 'unstar') { if (/^t2/.test(x.qt)) talk.t2++; else if (/^t3/.test(x.qt) || /^t3/.test(x.k)) talk.t3++; }
+  });
+  try { JSON.parse(rd('assets/tcf/exam/vocab/log.json') || '[]').forEach(x => { if (x.ts >= since && bands[x.skill] && (x.res === 'ok' || x.res === 'bad')) Q[x.test + '#' + x.q] = x; }); } catch (e) {}
+  Object.values(Q).forEach(x => { const b = x.q <= 10 ? '1–10' : x.q <= 20 ? '11–20' : x.q <= 29 ? '21–29' : '30–39', r = bands[x.skill][b] || (bands[x.skill][b] = [0, 0]); r[x.res === 'ok' ? 0 : 1]++; });
+  const scores = Object.values(M).sort((a, b) => a.ts - b.ts).map(x => { const [, id, est, sc, mode, lv] = x.k.split('|'); return { d: day(x.ts), id, skill: /^co/.test(id) ? '聽力' : '閱讀', est: +est || null, score: sc, mode: { exam: '模擬考', full: '整套', single: '單題' }[mode] || mode, min: x.ms ? Math.round(x.ms / 60000) : null, lv, reserved: +(id.match(/\d+/) || [0])[0] >= 35 }; });
+  let wr = []; try { wr = fs.readdirSync(path.join(ROOT, 'assets/tcf/lucas')).filter(f => /^寫作作業_/.test(f)).map(f => ({ f, t: fs.statSync(path.join(ROOT, 'assets/tcf/lucas', f)).mtimeMs })); } catch (e) {}
+  out.four = { scores: scores.slice(-12), recentScores: scores.filter(s => Date.parse(s.d) >= since - 864e5).length, bands, writing: { all: wr.length, recent: wr.filter(w => w.t >= since).map(w => w.f) }, talk };
 }
 
 /* 2b. 單字：高頻單字（Lucas 444 字，lv_log 的 new／old）、模考查字（vocab/log.json）、Anki（本機收藏檔，只讀複本） */
@@ -130,9 +146,9 @@ async function cloud() {
 }
 
 (async () => {
-  out.cloud = await cloud();
+  out.cloud = LOCAL ? { error: '這次只看本機（--local）' } : await cloud();
   if (JSON_OUT) return console.log(JSON.stringify(out, null, 2));
-  const L = [];
+  const L = [], F = out.four, bt = o => ['1–10', '11–20', '21–29', '30–39'].filter(b => o[b]).map(b => `${b} 題 對 ${o[b][0]} 錯 ${o[b][1]}`).join('、') || '沒有紀錄';
   L.push(`📅 考試 2027-04-18：還有 ${out.exam.daysLeft} 天（報名 3/2–3/12，還有 ${out.exam.regOpenIn} 天開放）`);
   L.push(`\n☁️ 雲端（各練習頁，最近 ${DAYS} 天）`);
   if (out.cloud.error) L.push('  讀不到：' + out.cloud.error);
@@ -141,6 +157,10 @@ async function cloud() {
     L.push(`  網站內時數：累計 ${out.cloud.trackerHours.total} h，最近 ${out.cloud.trackerHours.recent} h（⚠️ 不含 Anki、Duolingo、模考頁）`);
     L.push(`  最近有寫入的資料：${out.cloud.recentKeys.slice(0, 12).join('、') || '無'}`);
   }
+  L.push(`\n📈 四科（最近 ${DAYS} 天；規則看 PLAN_TCF_2026-11.md 第六節）`);
+  L.push('  🎧 聽力，有查字的題：' + bt(F.bands.listening)); L.push('  📖 閱讀，有查字的題：' + bt(F.bands.reading)); L.push('     ⚠️ 只有查過字的題才有紀錄，比實際偏低，不能當分數');
+  L.push('  📝 模考成績（聽力門檻 458、閱讀 453，估算）：' + (F.scores.length ? '' : '還沒有紀錄')); F.scores.forEach(s => L.push(`     ${s.d} ${s.skill} ${s.id} ${s.mode} ${s.score}，估 ${s.est || '—'}${s.min ? `，${s.min} 分鐘` : ''}${s.lv ? `（${s.lv}）` : ''}${s.reserved ? '　⚠️ 第 35–44 套要留到考前' : ''}`));
+  L.push(`  ✍️ 寫作：存檔 ${F.writing.all} 份，最近動過 ${F.writing.recent.length} 份`); L.push(`  🗣 口說：模考頁 口說二 ${F.talk.t2} 筆、口說三 ${F.talk.t3} 筆（口袋、ChatGPT、上課的不在這裡）`);
   L.push(`\n🖥 模考頁作答（本機，最近 ${DAYS} 天）`);
   const T = Object.entries(out.localLog.byType);
   if (!T.length) L.push('  沒有紀錄');

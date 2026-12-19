@@ -1035,6 +1035,16 @@ function repOpen(btn, o) {
 function getFlags() { return new Set(lsGet(LS_FLAGS, [])); }
 function setFlags(s) { lsSet(LS_FLAGS, [...s]); }
 function getHist() { return lsGet(LS_HIST, []); }
+/* 📈 四科追蹤（12-19 Owen：「定期做追蹤 調整跟安排這四科的計畫」）：成績原本只在這個瀏覽器，週報看不到。
+   交卷就送一筆到本機紀錄（/api/lv-log，qt＝mock）；沒送成的、以前存的，下次開頁補送。undo＝按錯了，同一個 ts 再記一筆 skip */
+function histSend(undo) {
+  const K = 'tcfmock_hist_sent', sent = lsGet(K, []), H = undo ? [undo] : getHist().filter(h => h && h.ts && h.id && !sent.includes(h.ts)).slice(-200);
+  if (!H.length || /github\.io$/.test(location.hostname)) return;   /* 正式站沒有本機紀錄可寫 */
+  const rows = H.map(h => ({ k: ['mock', h.id, h.est || '', h.correct + '/' + h.n, h.single ? 'single' : h.mock ? 'exam' : 'full', h.lv || ''].join('|').slice(0, 119), r: undo ? 'skip' : 'ok', qt: 'mock', ms: (h.secs || 0) * 1000, ts: h.ts }));
+  fetch('api/lv-log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows }) })
+    .then(r => { if (r.ok && !undo) lsSet(K, lsGet(K, []).concat(H.map(h => h.ts)).slice(-400)); }).catch(() => {});
+}
+setTimeout(histSend, 1500);
 
 /* ── settings ────────────────────────────────────────────────── */
 function loadSettings() {
@@ -1582,8 +1592,9 @@ function submitExam() {
 
   const hist = getHist();
   if (!cur.instant || scorable) hist.push({ ts: Date.now(), id: t.id, label: t.label, skill: t.skill,
-              correct, n: scorable, secs, rsecs, mock: cur.mock, est, single: !!cur.instant });
-  lsSet(LS_HIST, hist.slice(-200));
+              correct, n: scorable, secs, rsecs, mock: cur.mock, est, single: !!cur.instant,
+              lv: Object.keys(byLevel).map(k => k + ':' + byLevel[k].ok + '/' + byLevel[k].n).join(',') });
+  lsSet(LS_HIST, hist.slice(-200)); histSend();
   if (cur.instant) clearSingle(t.id);
 
   document.getElementById('resUndo').style.display = cur.instant ? '' : 'none';
@@ -1594,7 +1605,7 @@ function submitExam() {
 function undoSubmit() {
   if (!cur || !cur.instant || !cur.submitted) return;
   const h = getHist(), last = h[h.length - 1];
-  if (last && last.id === cur.test.id && last.single) { h.pop(); lsSet(LS_HIST, h); }
+  if (last && last.id === cur.test.id && last.single) { h.pop(); lsSet(LS_HIST, h); histSend(last); }
   cur.submitted = false; cur.tick = Date.now();
   buildAudio(cur.test);
   if (audioEl && cur.auT) { const t0 = cur.auT; audioEl.addEventListener('loadedmetadata', () => { try { audioEl.currentTime = t0; } catch (e) {} }, { once: true }); }
