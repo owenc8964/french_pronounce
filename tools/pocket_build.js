@@ -235,7 +235,7 @@ const leak = JSON.stringify(secs);
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
-const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js') })};\n`;
+const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js'), dict: fs.existsSync(SRC + 'pocket_dict.js') ? require(SRC + 'pocket_dict.js') : {} })};\n`;
 fs.writeFileSync(path.join(PK, 'data.js'), out);
 require('./ai_build.js')();   /* 💬 給 ChatGPT 的全文，口袋裡一鍵複製 */
 console.log('assets/tcf/pocket/data.js 寫好了（還沒上傳）：' + n + '，' + Math.round(out.length / 1024) + ' KB');

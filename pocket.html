@@ -122,7 +122,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .chk { font-size: .92rem; line-height: 1.6; padding: 7px 0; color: #ddd8cc; } .chk + .chk { border-top: 1px dashed #18203a; }
 .bzb { align-self: stretch; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #10141f; color: #cfe0f5; font: inherit; font-size: .92rem; cursor: pointer; padding: 8px 12px; } .tpl > .bzb { width: 100%; margin-top: 10px; }
 .blur .bz { cursor: pointer; } .blur .bz:not(.cl), .blur .bz:not(.cl) * { color: transparent !important; text-shadow: 0 0 11px #d8c48a; border-color: transparent !important; -webkit-user-select: none; user-select: none; } .blur .bz:not(.cl) { background: #161c30; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.blur .tip { display: none; } .bzh { display: none; font-size: .8rem; color: #8090a0; } .blur .bzh { display: block; }
+.wtip { font-size: .78rem; color: #607080; } .tpl .wtip { margin-top: 6px; } .blur .tip { display: none; } .bzh { display: none; font-size: .8rem; color: #8090a0; } .blur .bzh { display: block; }
 .exs { border-top: 1px dashed #1f2a40; padding-top: 14px; display: flex; flex-direction: column; gap: 14px; } .exs > b { font-size: .84rem; color: #8fdc9a; font-weight: 600; } .exs .z { font-size: 1.12rem; } .exs .fr { font-size: 1.26rem; }
 .mn { color: #f0a050; } .fl2 .bz { cursor: pointer; } .fl2 .bz:not(.cl) .fx, .fl2 .bz:not(.cl) .mn { color: transparent; text-shadow: 0 0 11px #d8a060; background: #161c30; border-radius: 6px; -webkit-user-select: none; user-select: none; }
 .fw .fr { font-size: 1.38rem; line-height: 1.5; } .fw .bz { display: block; padding: 4px 0; } .fw .blur .bz { width: fit-content; margin: 3px 0; } .fw .z { font-size: 1rem; color: #b8b4aa; } .fw .big { font-size: 1.22rem; color: #eee8da; } .fw .card { cursor: default; justify-content: flex-start; margin-bottom: 170px; } .fw .nx { font-size: .9rem; color: #8090a0; border-top: 1px dashed #1f2a40; padding-top: 10px; } .ftm { display: flex; justify-content: space-between; font-size: .9rem; color: #9aa0a8; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
@@ -130,6 +130,12 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 #rep { position: fixed; right: max(12px, calc(50% - 270px)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid #35608a; background: #10141f; font-size: 1.15rem; cursor: pointer; z-index: 5; } body:has(.acts) #rep { bottom: calc(138px + env(safe-area-inset-bottom)); }
 #repb { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 9; display: flex; align-items: flex-end; justify-content: center; } #repb > div { width: 100%; max-width: 560px; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
 #repb b { color: #f0c060; font-size: 1.05rem; } #repb p { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 6px 0 10px; } #repb textarea { width: 100%; height: 110px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #eee8da; font: 16px/1.5 inherit; font-family: inherit; padding: 10px; resize: none; } #repb .row { margin-top: 10px; } #repb .rm { min-height: 1.6em; margin: 8px 0 0; color: #9fe0b0; }
+.w { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; } .whole .w { -webkit-user-select: text; user-select: text; }
+.w.mk { color: #ff9ab0 !important; text-decoration: underline; text-underline-offset: 4px; } .w.mk[data-n]::after { content: '（' attr(data-n) '）'; font: 600 .66em -apple-system, system-ui, sans-serif; color: #ff9ab0; } .w.mk[data-n] { display: inline-block; text-decoration: none; }
+.blur .bz:not(.cl) .w.mk, .fl2 .bz:not(.cl) .fx .w.mk, .fl2 .bz:not(.cl) .mn .w.mk { color: transparent !important; text-decoration-color: transparent; } .blur .bz:not(.cl) .w.mk::after, .fl2 .bz:not(.cl) .fx .w.mk::after, .fl2 .bz:not(.cl) .mn .w.mk::after { display: none; }
+#wd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-width: 560px; max-height: 60vh; overflow: auto; margin: 0 auto; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .6); }
+#wd .wh { display: flex; align-items: center; gap: 12px; } #wd .wh b { font: 400 1.6rem Georgia, 'Times New Roman', serif; color: #f3dc9a; } #wd .wh .x { margin-left: auto; } #wd p { font-size: 1rem; line-height: 1.6; color: #ddd8cc; margin-top: 8px; } #wd p i { font-style: normal; font-size: .78rem; background: #26314d; color: #d5dff0; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+#wd button { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #35608a; background: #141a2c; color: #cfe0f5; font: inherit; font-size: .95rem; padding: 8px 14px; cursor: pointer; } #wd .mr { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } #wd input { flex: 1 1 100%; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #ff9ab0; font: 16px -apple-system, system-ui, sans-serif; padding: 8px 12px; } #wd .mr button { flex: 1; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
 </style>
@@ -157,7 +163,9 @@ const app = document.getElementById('app');
 
 /* 🙈 法文分小段，一段一段遮（12-19 Owen：「講到哪一段就點那段模糊的地方清晰化 錯了就再點一下變模糊」）：標點後面斷；太長的在 que、pour、et 這類字前面斷 */
 const SEGW = /^(que?|qui|qu’|pour|parce|puisqu|afin|et|mais|car|si|dont|où|grâce|avec|dans|sans|alors|tandis|ce|quand|comme|lorsqu|étant|pendant|après|avant)(?![a-zà-ÿ])/i;
-function segHtml(raw) {
+/* 12-20 Owen：「模糊變清楚的那部分，翻開的分段可以多一點，有時還沒背到就都展開了」→ 平常一段 2–4 個字，不在 le、de、ne 這種字後面斷；big＝「跟著講」看全文時用的長段 */
+const LINKW = /^(l[ea]s?|un|une|de|du|des|aux?|à|en|ne|n’|se|me|te|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leurs?|très|trop|si|aussi|plus|moins|que?|qui|où|dont|et|ou|mais|pour|par|sans|avec|dans|sur|chez|je|tu|il|elle|on|nous|vous|ils|elles|y|aucune?|tout|toute|tous|toutes|chaque|plusieurs|nombreux|nombreuses|certaine?s|grande?s?)$/i;
+function segHtml(raw, big) {
   const ch = []; let fx = 0, m;
   for (let i = 0; i < raw.length; i++) {
     if ((m = raw[i] === '‹' && raw.slice(i).match(/^‹(.*?)›/))) { const [a, k] = m[1].split('\u0001'); [...a].forEach(c => ch.push([c, k ? 'fd' : 'sw', k || a])); i += m[0].length - 1; }
@@ -165,16 +173,18 @@ function segHtml(raw) {
   }
   const W = []; let w = []; ch.forEach(c => { w.push(c); if (/\s/.test(c[0])) { W.push(w); w = []; } }); if (w.length) W.push(w);
   const tx = a => a.map(c => c[0]).join('').trim(), segs = [[]]; let n = 0;
-  W.forEach((x, i) => { const t = tx(x), prev = i ? tx(W[i - 1]) : '', mark = /^[,.;:?!…]+$/.test(t), rest = W.slice(i).findIndex(y => /[,.;:?!…]$/.test(tx(y)));
-    const next = i + 1 < W.length && /^[?!:;]$/.test(tx(W[i + 1]));
-    if (n && !mark && (/[,.;:?!…]$/.test(prev) || n >= 8 && rest > 1 && !next || n >= 4 && SEGW.test(t.replace(/'/g, '’')) && (rest < 0 ? W.length - i : rest) >= 2)) { segs.push([]); n = 0; }
+  W.forEach((x, i) => { const t = tx(x), prev = i ? tx(W[i - 1]) : '', mark = /^([,.;:?!…]+|(pas|jamais|rien)[,.]?)$/.test(t), r0 = W.slice(i).findIndex(y => /[,.;:?!…]$/.test(tx(y))), rest = (r0 < 0 ? W.length - i - 1 : r0) + 1;
+    const next = i + 1 < W.length && /^[?!:;]$/.test(tx(W[i + 1])), link = LINKW.test(prev.replace(/'/g, '’')), key = t.replace(/'/g, '’');
+    const turn = i && (x[0][1] !== W[i - 1][0][1] || x[0][2] !== W[i - 1][0][2]);   /* 固定句型和可換的字交接的地方 */
+    if (n && !mark && (/[,.;:?!…]$/.test(prev) || (big ? n >= 8 && rest > 2 && !next || n >= 4 && SEGW.test(key) && rest >= 2
+      : rest >= 2 && !next && !link && (n >= 4 || n >= 2 && (SEGW.test(key) || turn && rest >= 3) || n === 3 && /^(à|au|aux|en|de|du|des|sur|chez|vers)$|^d’/i.test(key) && rest >= 3)))) { segs.push([]); n = 0; }
     segs[segs.length - 1].push(...x); n++; });
   return segs.filter(s => s.length).map(s => { let h = '', i = 0; const end = /\s$/.test(s[s.length - 1][0]) ? s.pop() : null;
     while (i < s.length) { let j = i; while (j < s.length && s[j][1] === s[i][1] && s[j][2] === s[i][2]) j++; const t = esc(s.slice(i, j).map(c => c[0]).join('')); h += s[i][1] ? `<span class="${s[i][1]}"${s[i][2] ? ` data-b="${esc(s[i][2])}"` : ''}>${t}</span>` : t; i = j; }
     return `<span class="bz">${h}</span>${end ? ' ' : ''}`; }).join('');
 }
 let PG = '';   /* 現在在哪一頁，回報會附上 */
-const blurBtn = (on, n) => `<button class="bzb" data-blur="${esc(n || '')}">${on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'}</button><div class="bzh">講到哪一段就點哪一段，再點一下又模糊。</div>`;
+const blurBtn = (on, n) => `<button class="bzb" data-blur="${esc(n || '')}">${on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'}</button><div class="bzh">講到哪一段就點哪一段，再點一下又模糊。</div><div class="wtip">點兩下查字，點三下標記發音</div>`;
 
 /* ── 進度 ── */
 const known = () => { const v = get(KK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
@@ -524,7 +534,7 @@ function fTick() { const e = document.getElementById('ftm'); if (!FW || !e) retu
 function followView() {
   PG = '跟著講'; window.scrollTo(0, 0);
   const { x, xs, i, lv } = FW, s = xs[i], nx = xs[i + 1], last = !nx;
-  const fr = segHtml(s.f).replace(/<span class="(\w+)" data-b="(.*?)">/g, (z, c, k) => `<span class="${(x.T.blanks[k] || {}).mini ? 'mn' : c}">`);
+  const fr = segHtml(s.f, lv < 2).replace(/<span class="(\w+)" data-b="(.*?)">/g, (z, c, k) => `<span class="${(x.T.blanks[k] || {}).mini ? 'mn' : c}">`);
   app.innerHTML = `<div class="fw"><div class="bar"><button data-act="follow">← 換一篇</button><span class="gn">${esc(x.n)}</span><button data-act="fpause">${FW.pause ? '▶ 繼續' : '⏸ 停一下'}</button></div><div class="ftm"><span id="ftm"></span><span>照平常速度約 ${mmss(s.w / 85 * 60)}</span></div>` +
     `<div class="card${lv === 2 ? ' blur' : lv === 1 ? ' fl2' : ''}" data-act=""><div class="ghint">第 ${i + 1} 段　${esc(s.n)}</div>${lv === 2 ? `<div class="z big">${esc(s.z)}</div>` : ''}<div class="fr">${fr}</div>${lv === 2 ? '' : `<div class="z">${esc(s.z)}</div>`}<button class="say" data-say="${esc(fPlain(s.f))}">🔊 聽</button>` +
     (last ? '' : `<div class="nx">下一段：${lv ? esc(nx.n) : esc(fPlain(nx.f).split(' ').slice(0, 5).join(' ')) + ' …'}</div>`) + `</div></div>` +
@@ -744,6 +754,52 @@ app.addEventListener('click', ev => {
   }
 });
 
+/* ── 🔎 點兩下查字、點三下標發音（12-20 Owen：「點兩下可以查字加發音的這個功能可以用；發音不準確的我要自己可以標記，
+   可能點三下，加上我自己做的提醒，讓我一看就知道這字怎麼念」）
+   字典＝D.dict（tools/pocket_dict.py 從模考頁字義表挑出來的）；⛔ 不自動念，按 🔊 才念
+   標記存 clb7_pocket_say＝{字: {on, n 提醒, last}}，同一個字在每張卡都會顯示；取消只改 on，⛔ 不刪（合併才不會跑回來） ── */
+const KS = 'clb7_pocket_say', FRW = /[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*['’]?/g;
+const wkey = w => w.toLowerCase().replace(/’/g, "'"), marks = () => { const v = get(KS, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+const paint = (e, M) => { const m = M[wkey(e.textContent)], on = !!(m && m.on); e.classList.toggle('mk', on); if (on && m.n) e.dataset.n = m.n; else delete e.dataset.n; };
+function wrapWords() {
+  const M = marks();
+  app.querySelectorAll('.fr, .lf, .gloss b, .whole p').forEach(box => {
+    if (box.dataset.wd) return; box.dataset.wd = 1;
+    const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), L = []; while (tw.nextNode()) L.push(tw.currentNode);
+    L.forEach(nd => { const s = nd.nodeValue, f = document.createDocumentFragment(); let p = 0, m; FRW.lastIndex = 0;
+      while ((m = FRW.exec(s))) { f.append(s.slice(p, m.index)); const e = document.createElement('span'); e.className = 'w'; e.textContent = m[0]; paint(e, M); f.append(e); p = m.index + m[0].length; }
+      if (p) { f.append(s.slice(p)); nd.replaceWith(f); } });
+  });
+}
+new MutationObserver(wrapWords).observe(app, { childList: true, subtree: true }); wrapWords();
+let TP = null, WT = 0;
+const wdClose = () => { const e = document.getElementById('wd'); if (e) e.remove(); };
+function wdOpen(el, edit) {
+  wdClose(); const w = el.textContent, k = wkey(w), d = (D.dict || {})[k], m = marks()[k] || {}, box = el.closest('.fr, .lf, b, p'), has = f => (wkey(f).match(FRW) || []).includes(k);
+  const here = box ? glossOf(box.textContent).out.filter(([f]) => has(f)).slice(0, 2) : [], pop = document.createElement('div'); pop.id = 'wd'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '查字');
+  pop.innerHTML = `<div class="wh"><b lang="fr">${esc(w)}</b><button data-w="say" aria-label="聽發音">🔊</button><button class="x" data-w="x" aria-label="關閉">✕</button></div>` +
+    here.map(([f, z]) => `<p><i>這句裡</i>${esc(f)}＝${esc(z)}</p>`).join('') + (d ? `<p><i>字典</i>${d[0] ? `原形 ${esc(d[0])}　` : ''}${esc(d[1])}</p>` : here.length ? '' : '<p>字典裡沒有這個字。</p>') +
+    (m.on || edit ? `<div class="mr"><input maxlength="30" value="${esc(m.n || '')}" placeholder="怎麼念？寫給自己看，會顯示在字旁邊" aria-label="發音提醒"><button data-w="save">存起來</button><button data-w="off">取消標記</button></div>` : `<div class="mr"><button data-w="mark">🖍 標記發音（點三下也可以）</button></div>`);
+  document.body.appendChild(pop);
+  const set = o => { const M = marks(); M[k] = Object.assign({ n: '' }, M[k], o, { last: Date.now() }); put(KS, M); app.querySelectorAll('.w').forEach(e => paint(e, M)); }, inp = pop.querySelector('input');
+  if (edit && !m.on) set({ on: 1 });
+  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { set({ on: 1, n: inp.value.trim() }); wdClose(); } }; if (edit) inp.focus(); }
+  pop.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w;
+    if (a === 'say') return say(w); if (a === 'mark') return wdOpen(el, 1);
+    if (a === 'save') set({ on: 1, n: inp.value.trim() }); if (a === 'off') set({ on: 0 }); wdClose(); };
+}
+document.addEventListener('click', ev => { if (!ev.target.closest('#wd, .w')) wdClose(); }, true);
+app.addEventListener('click', ev => {   /* capture：比卡片、模糊、換字都先收到 */
+  if (ev.redo) return; const el = ev.target.closest('.w'); if (!el) { TP = null; return; }
+  const w = el.textContent, now = Date.now(); TP = TP && TP.n < 3 && TP.w === w && now - TP.t < 420 ? { w, t: now, n: TP.n + 1 } : { w, t: now, n: 1 }; clearTimeout(WT);
+  if (TP.n === 1) {
+    wdClose(); if (!el.closest('[data-b]')) return;   /* 可以換字的地方：等一下看是不是點兩下，不然畫面先換掉就點不到了 */
+    ev.stopPropagation(); WT = setTimeout(() => { const e = new MouseEvent('click', { bubbles: true }); e.redo = 1; el.dispatchEvent(e); }, 430); return;
+  }
+  ev.stopPropagation(); ev.preventDefault(); const bz = el.closest('.bz'); if (bz) bz.classList.add('cl');   /* 查這個字，這段就打開 */
+  if (TP.n === 2) WT = setTimeout(() => wdOpen(el), 430); else if (TP.n === 3) wdOpen(el, 1);
+}, true);
+
 /* ── 🚩 每一頁都能回報（12-19 Owen：「每一頁也都要給我回報系統，我直接在裡頭回報最快」）
    存 clb7_pocket_reports（有同步）。那份同步沒有上鎖，所以 ⛔ 只記卡片代號、哪一步、選了第幾個，不放法文內容；
    下個 session 跑 node tools/pocket_reports.js，會用本機資料對回原句 ── */
@@ -853,6 +909,7 @@ if (/[?&]tpl\b/.test(location.search)) { TAB = 'w'; tplView(); } else home();   
 })();
 </script>
 <script src="session_timer.js"></script>
+<script>window.CLB_SYNC_WAIT = 15000;   /* 背卡片很密：停 15 秒或切走才上傳一次，不要每張都整包傳 */</script>
 <script src="sync_supabase.js"></script>
 </body>
 </html>

@@ -120,6 +120,18 @@
   /* ⭐ 還沒成功讀過雲端（ok=false）就 ⛔ 不准送（2026-12-18）：送出是整包覆蓋，拿舊資料去送會蓋掉別台的進度。
      12-18 試過「登入才同步」，Owen：「會不會太嚴重了 我只是沒想被看到」→ 改回不用登入；只有口袋要登入。 */
   var ok = false, dirty = false, everOk = false, changed = {}, pulling = null;
+  /* ⭐ 12-20 Owen：「一次送490會不會太多？」→ 送出只能整包（約 430 KB），所以改成「真的有變才送」：
+     以前每次切走 App、每寫一次計時器都整包重傳。need＝這台有雲端還沒有的東西 */
+  var need = false;
+  function canon(v) {   /* 比內容不比順序：兩台裝置的陣列順序可能不同，內容一樣就不用送 */
+    if (Array.isArray(v)) return '[' + v.map(canon).sort().join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return k + ':' + canon(v[k]); }).join(',') + '}';
+    return JSON.stringify(v);
+  }
+  function ahead(rm) {
+    var d = collect();
+    return Object.keys(d).some(function (k) { return !(k in rm) || (d[k] !== rm[k] && canon(sp(d[k])) !== canon(sp(rm[k]))); });
+  }
   function pull() {
     if (pulling) return pulling;
     ok = false;
@@ -129,14 +141,15 @@
         if (!x[0] && ROOM.indexOf('TEST') < 0) throw new Error('empty');   /* 正式那筆一定存在；空的＝出問題，⛔ 不可以當成新的去覆蓋 */
         if (x[0] && x[0].payload) apply(x[0].payload);
         ok = everOk = true;
+        if (!need && ahead((x[0] && x[0].payload) || {})) { need = true; sched(); }   /* 上次關掉前沒送完的，補送 */
       })
       .catch(function () {})
-      .then(function () { pulling = null; if (ok && dirty) return send(); });
+      .then(function () { pulling = null; if (ok && dirty) return send(); });   /* dirty＝有人按了送、當時還沒讀到雲端 */
     return pulling;
   }
   function send() {
-    var sent = changed; changed = {}; dirty = false;
-    function back() { dirty = true; changed = Object.assign(sent, changed); }
+    var sent = changed; changed = {}; dirty = need = false;
+    function back() { dirty = need = true; changed = Object.assign(sent, changed); }
     return fetch(URL + '/rest/v1/clb7_sync', {
       method: 'POST',
       headers: Object.assign({}, H, { Prefer: 'resolution=merge-duplicates' }),
@@ -149,15 +162,17 @@
     return pull();
   }
 
+  function auto() { if (need || dirty) return push(); }   /* 沒有變動就不送；頁面自己叫 ClbSync.push() 的照送 */
   var t = null;
   // 縮短到 700ms：完成一步立刻就有機會推上雲端，減少「還沒推完就被切走/背景」丟失的機率
-  function sched() { clearTimeout(t); t = setTimeout(push, 700); }
+  function sched() { clearTimeout(t); t = setTimeout(auto, window.CLB_SYNC_WAIT || 700); }   /* 口袋背卡片很密，設長一點，停下來或切走才送 */
 
   // hook setItem：本地 clb7_* 一變就排程上傳（apply 用原生 _si，避免遞迴）
   var _si = localStorage.setItem;
   localStorage.setItem = function (k, v) {
+    var was = localStorage.getItem(k);
     _si.apply(localStorage, arguments);
-    if (String(k).indexOf('clb7_') === 0) { if (everOk) changed[k] = 1; sched(); }   /* 接上雲端之後才算「剛改的」，免得新裝置的預設值蓋掉雲端 */
+    if (String(k).indexOf('clb7_') === 0 && k !== 'clb7_session' && was !== String(v)) { need = true; if (everOk) changed[k] = 1; sched(); }   /* 接上雲端之後才算「剛改的」，免得新裝置的預設值蓋掉雲端 */
   };
 
   /* 雲端那份真的有這段字嗎（口袋的 🚩 用來確認有沒有送到，2026-12-19） */
@@ -174,13 +189,13 @@
     var raw = localStorage.getItem(k); if (raw == null) return;
     var o = sp(raw); if (!Array.isArray(o)) return;
     var c = scrub(k, o);
-    if (c.length !== o.length) { _si.call(localStorage, k, JSON.stringify(c)); sched(); }
+    if (c.length !== o.length) { _si.call(localStorage, k, JSON.stringify(c)); need = true; sched(); }
   });
 
   pull();                                                   // 開頁先拉遠端合併
-  window.addEventListener('pagehide', push);
+  window.addEventListener('pagehide', auto);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) push();
+    if (document.hidden) auto();
     else pull();  // 切回這個分頁／裝置時，重新拉一次，抓另一台裝置剛做的進度
   });
 })();
