@@ -135,7 +135,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .blur .bz:not(.cl) .w.mk::after, .fl2 .bz:not(.cl) .fx .w.mk::after, .fl2 .bz:not(.cl) .mn .w.mk::after { display: none; }
 #wd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-width: 560px; max-height: 60vh; overflow: auto; margin: 0 auto; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .6); }
 #wd .wh { display: flex; align-items: center; gap: 12px; } #wd .wh b { font: 400 1.6rem Georgia, 'Times New Roman', serif; color: #f3dc9a; } #wd .wh .x { margin-left: auto; } #wd p { font-size: 1rem; line-height: 1.6; color: #ddd8cc; margin-top: 8px; } #wd p i { font-style: normal; font-size: .78rem; background: #26314d; color: #d5dff0; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
-#wd button { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #35608a; background: #141a2c; color: #cfe0f5; font: inherit; font-size: .95rem; padding: 8px 14px; cursor: pointer; } #wd .mr { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } #wd input { flex: 1 1 100%; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #ff9ab0; font: 16px -apple-system, system-ui, sans-serif; padding: 8px 12px; } #wd .mr button { flex: 1; }
+#wd button { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #35608a; background: #141a2c; color: #cfe0f5; font: inherit; font-size: .95rem; padding: 8px 14px; cursor: pointer; } #wd .mr { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } #wd input { flex: 1 1 100%; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #ff9ab0; font: 16px -apple-system, system-ui, sans-serif; padding: 8px 12px; } #wd .mr button { flex: 1; } #wd .nt { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid #6a5a20; border-radius: 12px; background: #1a1800; } #wd .nt span { font-size: 1.25rem; line-height: 1.4; color: #ffd84a; overflow-wrap: anywhere; } #wd .nt button { flex: none; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
 </style>
@@ -774,18 +774,18 @@ function wrapWords() {
 new MutationObserver(wrapWords).observe(app, { childList: true, subtree: true }); wrapWords();
 let TP = null, WT = 0;
 const wdClose = () => { const e = document.getElementById('wd'); if (e) e.remove(); };
-function wdOpen(el, edit) {
+function wdOpen(el, edit, fix) {   /* edit＝點三下：設過提醒就直接看、旁邊可改；沒設過就直接輸入（12-20 Owen） */
   wdClose(); const w = el.textContent, k = wkey(w), d = (D.dict || {})[k], m = marks()[k] || {}, box = el.closest('.fr, .lf, b, p'), has = f => (wkey(f).match(FRW) || []).includes(k);
   const here = box ? glossOf(box.textContent).out.filter(([f]) => has(f)).slice(0, 2) : [], pop = document.createElement('div'); pop.id = 'wd'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '查字');
   pop.innerHTML = `<div class="wh"><b lang="fr">${esc(w)}</b><button data-w="say" aria-label="聽發音">🔊</button><button class="x" data-w="x" aria-label="關閉">✕</button></div>` +
     here.map(([f, z]) => `<p><i>這句裡</i>${esc(f)}＝${esc(z)}</p>`).join('') + (d ? `<p><i>字典</i>${d[0] ? `原形 ${esc(d[0])}　` : ''}${esc(d[1])}</p>` : here.length ? '' : '<p>字典裡沒有這個字。</p>') +
-    (edit ? `<div class="mr"><input maxlength="30" value="${esc(m.n || '')}" placeholder="怎麼念？寫給自己看，點三下才會出現" aria-label="發音提醒"><button data-w="save">存起來</button><button data-w="off">取消標記</button></div>` : `<div class="mr"><button data-w="mark">${m.on ? '🟡 看我的發音提醒' : '🖍 標記發音'}（點三下也可以）</button></div>`);
+    (edit && m.on && m.n && !fix ? `<div class="nt"><span>${esc(m.n)}</span><button data-w="fix">修改</button></div>` : edit ? `<div class="mr"><input maxlength="30" value="${esc(m.n || '')}" placeholder="怎麼念？寫給自己看，點三下才會出現" aria-label="發音提醒"><button data-w="save">存起來</button><button data-w="off">取消標記</button></div>` : `<div class="mr"><button data-w="mark">${m.on ? '🟡 看我的發音提醒' : '🖍 標記發音'}（點三下也可以）</button></div>`);
   document.body.appendChild(pop);
   const set = o => { const M = marks(); M[k] = Object.assign({ n: '' }, M[k], o, { last: Date.now() }); put(KS, M); app.querySelectorAll('.w').forEach(e => paint(e, M)); }, inp = pop.querySelector('input');
   if (edit && !m.on) set({ on: 1 });
-  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { set({ on: 1, n: inp.value.trim() }); wdClose(); } }; if (!m.n) inp.focus(); }
+  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { set({ on: 1, n: inp.value.trim() }); wdClose(); } }; inp.focus(); }
   pop.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w;
-    if (a === 'say') return say(w); if (a === 'mark') return wdOpen(el, 1);
+    if (a === 'say') return say(w); if (a === 'mark') return wdOpen(el, 1); if (a === 'fix') return wdOpen(el, 1, 1);
     if (a === 'save') set({ on: 1, n: inp.value.trim() }); if (a === 'off') set({ on: 0 }); wdClose(); };
 }
 document.addEventListener('click', ev => { if (!ev.target.closest('#wd, .w')) wdClose(); }, true);
