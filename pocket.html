@@ -131,7 +131,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 #repb { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 9; display: flex; align-items: flex-end; justify-content: center; } #repb > div { width: 100%; max-width: 560px; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
 #repb b { color: #f0c060; font-size: 1.05rem; } #repb p { font-size: .84rem; line-height: 1.6; color: #a0a8b4; margin: 6px 0 10px; } #repb textarea { width: 100%; height: 110px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #eee8da; font: 16px/1.5 inherit; font-family: inherit; padding: 10px; resize: none; } #repb .row { margin-top: 10px; } #repb .rm { min-height: 1.6em; margin: 8px 0 0; color: #9fe0b0; }
 .w { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; } .whole .w { -webkit-user-select: text; user-select: text; }
-.w.mk { position: relative; } .w.mk::after { content: ''; position: absolute; top: -.12em; right: -.36em; width: 7px; height: 7px; border: 2px solid #ffd84a; border-radius: 50%; }   /* 12-20 Owen：提醒直接露出來會依賴 → 只留黃色小圈圈，點三下才看得到 */
+.w.mk { position: relative; } .w.mk::after { content: ''; position: absolute; top: -.06em; right: -.26em; box-sizing: border-box; width: 5px; height: 5px; border: 1.5px solid #ffd84a; border-radius: 50%; }   /* 12-20 Owen：提醒直接露出來會依賴 → 只留黃色小圈圈，點兩下才看得到 */
 .blur .bz:not(.cl) .w.mk::after, .fl2 .bz:not(.cl) .fx .w.mk::after, .fl2 .bz:not(.cl) .mn .w.mk::after { display: none; }
 #wd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-width: 560px; max-height: 60vh; overflow: auto; margin: 0 auto; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .6); }
 #wd .wh { display: flex; align-items: center; gap: 12px; } #wd .wh b { font: 400 1.6rem Georgia, 'Times New Roman', serif; color: #f3dc9a; } #wd .wh .x { margin-left: auto; } #wd p { font-size: 1rem; line-height: 1.6; color: #ddd8cc; margin-top: 8px; } #wd p i { font-style: normal; font-size: .78rem; background: #26314d; color: #d5dff0; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
@@ -184,7 +184,7 @@ function segHtml(raw, big) {
     return `<span class="bz">${h}</span>${end ? ' ' : ''}`; }).join('');
 }
 let PG = '';   /* 現在在哪一頁，回報會附上 */
-const blurBtn = (on, n) => `<button class="bzb" data-blur="${esc(n || '')}">${on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'}</button><div class="bzh">講到哪一段就點哪一段，再點一下又模糊。</div><div class="wtip">點兩下查字，點三下標記發音；有黃圈圈的字，點三下看自己的提醒</div>`;
+const blurBtn = (on, n) => `<button class="bzb" data-blur="${esc(n || '')}">${on ? '👀 法文全部看清楚' : '🙈 把法文弄模糊'}</button><div class="bzh">講到哪一段就點哪一段，再點一下又模糊。</div><div class="wtip">點兩下查字，也能寫自己的發音提醒；有黃圈圈的字，就是寫過提醒的</div>`;
 
 /* ── 進度 ── */
 const known = () => { const v = get(KK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
@@ -754,13 +754,13 @@ app.addEventListener('click', ev => {
   }
 });
 
-/* ── 🔎 點兩下查字、點三下標發音（12-20 Owen：「點兩下可以查字加發音的這個功能可以用；發音不準確的我要自己可以標記，
-   可能點三下，加上我自己做的提醒，讓我一看就知道這字怎麼念」）
+/* ── 🔎 點兩下：查字、聽發音、自己的發音提醒都在同一個畫面
+   （12-20 Owen：「全部都兩下，不要有三下，因為三下超難按，然後所有的通通綁在同一個介面」）
    字典＝D.dict（tools/pocket_dict.py 從模考頁字義表挑出來的）；⛔ 不自動念，按 🔊 才念
-   標記存 clb7_pocket_say＝{字: {on, n 提醒, last}}，同一個字在每張卡都有黃圈圈，內容點三下才看得到；取消只改 on，⛔ 不刪（合併才不會跑回來） ── */
+   標記存 clb7_pocket_say＝{字: {on, n 提醒, last}}，有寫內容的才畫黃圈圈，同一個字每張卡都有；取消只改 on，⛔ 不刪（合併才不會跑回來） ── */
 const KS = 'clb7_pocket_say', FRW = /[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*['’]?/g;
 const wkey = w => w.toLowerCase().replace(/’/g, "'"), marks = () => { const v = get(KS, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
-const paint = (e, M) => { const m = M[wkey(e.textContent)]; e.classList.toggle('mk', !!(m && m.on)); };
+const paint = (e, M) => { const m = M[wkey(e.textContent)]; e.classList.toggle('mk', !!(m && m.on && m.n)); };
 function wrapWords() {
   const M = marks();
   app.querySelectorAll('.fr, .lf, .gloss b, .whole p').forEach(box => {
@@ -774,30 +774,30 @@ function wrapWords() {
 new MutationObserver(wrapWords).observe(app, { childList: true, subtree: true }); wrapWords();
 let TP = null, WT = 0;
 const wdClose = () => { const e = document.getElementById('wd'); if (e) e.remove(); };
-function wdOpen(el, edit, fix) {   /* edit＝點三下：設過提醒就直接看、旁邊可改；沒設過就直接輸入（12-20 Owen） */
-  wdClose(); const w = el.textContent, k = wkey(w), d = (D.dict || {})[k], m = marks()[k] || {}, box = el.closest('.fr, .lf, b, p'), has = f => (wkey(f).match(FRW) || []).includes(k);
+function wdOpen(el, fix) {   /* 寫過提醒：直接看、旁邊可改；沒寫過：下面就是輸入格（⛔ 不自動聚焦，只想查字時鍵盤不要跳出來） */
+  wdClose(); const w = el.textContent, k = wkey(w), d = (D.dict || {})[k], m = marks()[k] || {}, has1 = !!(m.on && m.n), t0 = Date.now(), box = el.closest('.fr, .lf, b, p'), has = f => (wkey(f).match(FRW) || []).includes(k);
   const here = box ? glossOf(box.textContent).out.filter(([f]) => has(f)).slice(0, 2) : [], pop = document.createElement('div'); pop.id = 'wd'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '查字');
   pop.innerHTML = `<div class="wh"><b lang="fr">${esc(w)}</b><button data-w="say" aria-label="聽發音">🔊</button><button class="x" data-w="x" aria-label="關閉">✕</button></div>` +
     here.map(([f, z]) => `<p><i>這句裡</i>${esc(f)}＝${esc(z)}</p>`).join('') + (d ? `<p><i>字典</i>${d[0] ? `原形 ${esc(d[0])}　` : ''}${esc(d[1])}</p>` : here.length ? '' : '<p>字典裡沒有這個字。</p>') +
-    (edit && m.on && m.n && !fix ? `<div class="nt"><span>${esc(m.n)}</span><button data-w="fix">修改</button></div>` : edit ? `<div class="mr"><input maxlength="30" value="${esc(m.n || '')}" placeholder="怎麼念？寫給自己看，點三下才會出現" aria-label="發音提醒"><button data-w="save">存起來</button><button data-w="off">取消標記</button></div>` : `<div class="mr"><button data-w="mark">${m.on ? '🟡 看我的發音提醒' : '🖍 標記發音'}（點三下也可以）</button></div>`);
+    (has1 && !fix ? `<div class="nt"><span>${esc(m.n)}</span><button data-w="fix">修改</button></div>` : `<div class="mr"><input maxlength="30" value="${esc(m.n || '')}" placeholder="發音提醒：怎麼念？寫給自己看" aria-label="發音提醒"><button data-w="save">存起來</button>${has1 ? '<button data-w="off">取消標記</button>' : ''}</div>`);
   document.body.appendChild(pop);
   const set = o => { const M = marks(); M[k] = Object.assign({ n: '' }, M[k], o, { last: Date.now() }); put(KS, M); app.querySelectorAll('.w').forEach(e => paint(e, M)); }, inp = pop.querySelector('input');
-  if (edit && !m.on) set({ on: 1 });
-  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { set({ on: 1, n: inp.value.trim() }); wdClose(); } }; inp.focus(); }
-  pop.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w;
-    if (a === 'say') return say(w); if (a === 'mark') return wdOpen(el, 1); if (a === 'fix') return wdOpen(el, 1, 1);
-    if (a === 'save') set({ on: 1, n: inp.value.trim() }); if (a === 'off') set({ on: 0 }); wdClose(); };
+  const save = () => { const n = inp.value.trim(); if (n) set({ on: 1, n }); else if (m.n) set({ on: 0, n: '' }); wdClose(); };
+  if (inp) { inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) save(); }; if (fix) inp.focus(); }
+  pop.onclick = e => { const b = e.target.closest('[data-w]'); if (!b || Date.now() - t0 < 350) return; const a = b.dataset.w;   /* 手快多點一下，不要誤按到剛跳出來的按鈕 */
+    if (a === 'say') return say(w); if (a === 'fix') return wdOpen(el, 1);
+    if (a === 'save') return save(); if (a === 'off') set({ on: 0 }); wdClose(); };
 }
 document.addEventListener('click', ev => { if (!ev.target.closest('#wd, .w')) wdClose(); }, true);
 app.addEventListener('click', ev => {   /* capture：比卡片、模糊、換字都先收到 */
   if (ev.redo) return; const el = ev.target.closest('.w'); if (!el) { TP = null; return; }
-  const w = el.textContent, now = Date.now(); TP = TP && TP.n < 3 && TP.w === w && now - TP.t < 420 ? { w, t: now, n: TP.n + 1 } : { w, t: now, n: 1 }; clearTimeout(WT);
+  const w = el.textContent, now = Date.now(); TP = TP && TP.w === w && now - TP.t < 420 ? { w, t: now, n: TP.n + 1 } : { w, t: now, n: 1 }; clearTimeout(WT);
   if (TP.n === 1) {
     wdClose(); if (!el.closest('[data-b]')) return;   /* 可以換字的地方：等一下看是不是點兩下，不然畫面先換掉就點不到了 */
     ev.stopPropagation(); WT = setTimeout(() => { const e = new MouseEvent('click', { bubbles: true }); e.redo = 1; el.dispatchEvent(e); }, 430); return;
   }
   ev.stopPropagation(); ev.preventDefault(); const bz = el.closest('.bz'); if (bz) bz.classList.add('cl');   /* 查這個字，這段就打開 */
-  if (TP.n === 2) WT = setTimeout(() => wdOpen(el), 430); else if (TP.n === 3) wdOpen(el, 1);
+  if (TP.n === 2) wdOpen(el);
 }, true);
 
 /* ── 🚩 每一頁都能回報（12-19 Owen：「每一頁也都要給我回報系統，我直接在裡頭回報最快」）
