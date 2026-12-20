@@ -35,7 +35,7 @@ module.exports = function () {
   W.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((T, ti) => {
     H.push(`<h2>${'三四五'[ti]}、${e(T.name)}模板：${e(T.what)}</h2>`);
     const ms = T.modes || [['f', '', '']], pk = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : x[k]);
-    if (T.modes) H.push('<p>句子一樣，只差 tu 和 vous：' + e(T.modes.map(m => `${m[2]}（${m[1]}）`).join('、')) + '。</p>');
+    if (T.modes) H.push('<p>' + e(T.modeQ || '句子一樣，只差 tu 和 vous') + '：' + e(T.modes.map(m => `${m[2]}（${m[1]}）`).join('、')) + '。</p>');
     T.steps.forEach((x, i) => {
       if (i === 0 || T.steps[i - 1].p !== x.p) H.push(`<p><b>${e(T.parts[x.p][0])}</b>，${e(T.parts[x.p][1])}。${e(T.parts[x.p][2])}</p>`);
       H.push(`<h3>${e(T.name)}第 ${i + 1} 步：${e(x.n)}</h3>`);
