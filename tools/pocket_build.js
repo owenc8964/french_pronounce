@@ -235,7 +235,7 @@ const HOW = {
       const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p, kw[x.n] || '']; });
       const bad = Object.keys(kw).filter(k => !xs.some(x => x.n === k)); if (bad.length || !Object.keys(kw).length) throw new Error('先看中文：關鍵字的段名對不上 ' + e.n + ' ' + bad);
       return { n: e.n, s }; };
-    S3.zh = { diff: ZH.diff, frame: ZH.t3.frame, list: [...CL.t3.map(t => Object.assign(one(O, t.m, t, ZH.t3.essays[t.n] || {}, ZH.t3.essays), { g: CL.name })), ...['v', 'o', 'p'].map(m => Object.assign(one(O, m, EX.o3[m], ZH.t3.essays[EX.o3[m].n] || {}, ZH.t3.essays), { g: '其他三種問法' }))] };
+    S3.zh = { ends: ZH.ends, diff: ZH.diff, frame: ZH.t3.frame, list: [...CL.t3.map(t => Object.assign(one(O, t.m, t, ZH.t3.essays[t.n] || {}, ZH.t3.essays), { g: CL.name })), ...['v', 'o', 'p'].map(m => Object.assign(one(O, m, EX.o3[m], ZH.t3.essays[EX.o3[m].n] || {}, ZH.t3.essays), { g: '其他三種問法' }))] };
     const x = ZH.w.extra, wt = id => W.tasks.find(t => t.id === id);
     W.zh = { diff: ZH.diff, frame: ZH.w.frame, list: [['t1', 'f', EX.t1], ['t2', 'f', EX.t2], [x.t, x.m, x], ['t3', 'f', EX.t3]].map(([id, m, e]) => Object.assign(one(wt(id), m, e, ZH.w.essays[e.n] || {}, ZH.w.essays), { g: wt(id).name })) }; }
   /* 背誦卡的中文也用同一份口語中文 */
