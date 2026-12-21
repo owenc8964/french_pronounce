@@ -29,8 +29,8 @@ const secs = [];
 const HOW = {
   t: '怎麼背：先整篇，再補卡住的地方',
   s: [
-    ['第一步：中文先講順', '先不碰法文。打開「🀄 先看中文」，看著中文把整篇講一遍，再按「遮住中文」，只看每段的標題自己講。意思到了就好，不用一字不差。順了再往下。', '訪問 12 個背得最好的學生，多數是先弄懂整篇，才開始背。同一個研究裡，33 人背完 7 篇範文，議論文分數有進步（沒有對照組，不能全算是背誦的功勞）。'],
-    ['晚上 12 分鐘', '中文順了，換法文：看著中文，用法文把整篇從頭講到尾，不順也講完。再背 3 張新的，加上到期要複習的，看中文先說出聲再翻。最後把卡住的那幾段連起來再講一次。', '背散文的實驗：整篇一起背的，比一句一句背的少重複幾次，幾個月後也留得多（1913，只有一位受試者）。2026 年用外語講故事的實驗結果一樣：整篇練的人進步比較多，說得比較快，尤其是講同一篇的時候。'],
+    ['第一步：中文先講順', '先不碰法文。打開「🀄 先看中文」，看著中文把整篇講一遍，再按「遮住中文」，只看每段的標題和關鍵字自己講。意思到了就好，不用一字不差。順了再往下。', '訪問 12 個背得最好的學生，多數是先弄懂整篇，才開始背。同一個研究裡，33 人背完 7 篇範文，議論文分數有進步（沒有對照組，不能全算是背誦的功勞）。'],
+    ['晚上 12 分鐘', '中文順了，換法文。新的一篇先看著法文講一遍：「跟著講」選「看全文」，約 4 分鐘。看著講順了，才改成「只看中文」。接著背 3 張新的，加上到期要複習的，看中文先說出聲再翻。最後把卡住的那幾段連起來再講一次。', '背散文的實驗：整篇一起背的，比一句一句背的少重複幾次，幾個月後也留得多（1913，只有一位受試者）。2026 年用外語講故事的實驗結果一樣：整篇練的人進步比較多，說得比較快，尤其是講同一篇的時候。'],
     ['早上 8 分鐘', '先不看，回想昨晚那 3 張，再把整篇講一遍，記一下順不順。時間不夠，就從中間或結尾挑一段。', '一次連講很多遍不划算：同一個故事連講六遍的人，講得變慢，也更常重複自己的話。早晚分開講比較好。背外語單字的實驗也發現，睡過一覺再背，要重背的次數少約一半。'],
     ['卡在兩段中間', '從前一段的最後一句開始，直接連到下一段，中間不停。', '這是背古蘭經的人和音樂家的經驗，還沒找到實驗比較過。'],
     ['講給一個人聽，要出聲', '心裡想著「我要說服他」，不要死背字，也不要只在腦中默念。', '帶著目的講給人聽，記得 60%，死背的 50%（演員的方法，大學生做的實驗）。背定義的實驗裡，把答案真的寫出來，也比只在心裡想記得多。'],
@@ -230,9 +230,10 @@ const HOW = {
   });
   /* 🀄 先看中文（pocket_zh.js）：口語中文是人工寫的，法文照樣用模板組，兩邊一定對得上 */
   { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js');
-    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, C = Object.assign({}, T), st = { a: {}, w: {} }; Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
+    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, kw = Object.assign({}, ZH.key[z0.same || e.n], z0.same ? { 點題: '鄉下比城市愜意？' } : {}), C = Object.assign({}, T), st = { a: {}, w: {} }; Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
       const xs = stepsOf(C, m, st).filter(x => !x.sign && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).sort((a, b) => a.p - b.p);
-      const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p]; });
+      const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p, kw[x.n] || '']; });
+      const bad = Object.keys(kw).filter(k => !xs.some(x => x.n === k)); if (bad.length || !Object.keys(kw).length) throw new Error('先看中文：關鍵字的段名對不上 ' + e.n + ' ' + bad);
       return { n: e.n, s }; };
     S3.zh = { diff: ZH.diff, frame: ZH.t3.frame, list: [...CL.t3.map(t => Object.assign(one(O, t.m, t, ZH.t3.essays[t.n] || {}, ZH.t3.essays), { g: CL.name })), ...['v', 'o', 'p'].map(m => Object.assign(one(O, m, EX.o3[m], ZH.t3.essays[EX.o3[m].n] || {}, ZH.t3.essays), { g: '其他三種問法' }))] };
     const x = ZH.w.extra, wt = id => W.tasks.find(t => t.id === id);
