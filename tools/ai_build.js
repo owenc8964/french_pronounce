@@ -17,6 +17,8 @@ module.exports = function () {
   const fullZ = (T, t, m) => String(t).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k], d = b && b.mini && (b['d_' + m] || b.d); return d ? b.w.find(w => w[0] === d)[1].replace(/（.*?）/g, '') : '[' + k + ']'; });
   const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
+  /* 🀄 口語中文的框架和每一篇 */
+  const zhPart = (S, no) => (S.zh ? [`<h2>${no}、框架的口語中文，和每一篇的中文</h2><p>我連中文都還不習慣這種寫法。先讓我用中文把順序講順，再一段一段變成法文。</p>`, ...S.zh.frame.map(([n, a]) => `<h3>${e(n)}</h3>` + li(a.map(q => `${e(q[0])}（${e(q[1])}）：${e(q[2])} ＝ <span lang="fr">${e(q[3])}</span>`))), ...S.zh.list.map(x => `<h3>${e(x.n)}</h3>` + li(x.s.map(q => `${e(q[1])} ＝ <span lang="fr">${e(q[2].replace(/[<>‹›]/g, ''))}</span>`)))] : []);
   /* 寫一頁：最後一行的結束碼＝ChatGPT 報得出來才算整頁讀完 */
   const page = (file, title, H, js) => {
     const body = `<h1>${e(title)}</h1>\n` + H.join('\n').replace(/Lucas 的/g, '老師的').replace(/Lucas /g, '老師').replace(/Lucas/g, '老師').replace(/ ?Owen ?/g, '我').replace(/⛔ ?/g, ''), code = require('crypto').createHash('md5').update(body).digest('hex').slice(0, 6);
@@ -51,6 +53,7 @@ module.exports = function () {
   H.push('<h2>六、我寫作文時卡住過的單字和片語</h2>' + li(require(SRC + 'pocket_writing.js').t3words.map(w => pair(w[2], w[1]) + '。' + e(w[3]))));
   H.push('<h2>七、可以參考的句子和裡面的文法</h2>' + li(W.groups.find(g => g.id === 'wc').cards.map(c => `${c.use ? e(c.use) + '：' : ''}${pair(c.fr.replace(/[{}]/g, ''), c.z)}<br>文法：` + e((c.fr.match(/\{.*?\}/g) || []).map((x, i) => x.slice(1, -1) + '（' + (c.gr[i][0] === '（同一組）' ? '' : c.gr[i][0] + '，') + c.gr[i][1] + '）').join('；')))));
   H.push('<h2>八、老師的句型表：模板裡沒用到的</h2>' + li(require(SRC + 'pocket_writing.js').frames.map(w => `${e(w[0])}：${pair(w[2], w[1])}。${e(w[3])}`)));
+  H.push(...zhPart(W, '九'));
   page('writing.html', 'TCF Canada 寫作：三題模板（給 AI 家教讀）', H);
 
   const cardLi = (c, pre) => `${pre && c.use ? e(c.use) + '：' : ''}${e(c.z)} ＝ <span lang="fr">${/^lc:/.test(c.id) ? e(c.fr.replace(/[<>‹›]/g, '')) : sk(c.fr)}</span>${c.x ? `<br>完整例句（${e(c.x.n)}）：${e(c.x.z)} ＝ <span lang="fr">${e(c.x.fr.replace(/[<>‹›]/g, ''))}</span>` : ''}${c.tip ? `<br>提醒：${e(c.tip)}` : ''}`;
@@ -73,6 +76,7 @@ module.exports = function () {
     P.push('<h2>二、整體結構</h2><p>' + e(S3.note).replace(/\n/g, '<br>') + '</p><h2>三、模板：照這個順序講</h2>' + li(S3.tasks[0].steps.map((x, i) => `${i + 1}. ${e(x.n)}：<span lang="fr">${sk(full(S3.tasks[0], x.f, x.only === 'p' ? 'p' : 'f'))}</span><br>意思：${e(fullZ(S3.tasks[0], x.z, 'f'))}${['v', 'c', 'o', 'p'].filter(m => !x.only || (x.only.includes(m) && x.only[0] !== m)).map(m => { const O = S3.tasks[0], t = full(O, x['f_' + m] || (m === 'p' && x.f_c) || x.f, m); return t === full(O, x.f, 'f') ? '' : `<br>${({ v: '選一邊', c: '說法題', o: '開放題', p: '說一群人' })[m]}時：<span lang="fr">${sk(t)}</span>`; }).join('')}${x.only ? '<br>用在：' + [...x.only].map(c => ({ f: '看情況', v: '選一邊', c: '說法題', o: '開放題', p: '說一群人' })[c]).join('、') : ''}${x.tip ? '<br>提醒：' + e(x.tip) : ''}`)) + '<h2>四、可以用的句子</h2>');
     /* Lucas 論點在「論點：…」和照主題那幾組都有，只列一次 */
     S3.groups.forEach(g => { const cs = g.cards.filter(c => !seen[c.fr] && (seen[c.fr] = 1)); if (cs.length) P.push(`<h3>${e(g.name)}</h3>${g.hint ? `<p>${e(g.hint)}</p>` : ''}` + li(cs.map(c => cardLi(c, 1)))); });
+    P.push(...zhPart(S3, '最後'));
     page('speaking3.html', 'TCF Canada 口說第三題：說看法（給 AI 家教讀）', P); }
   /* 純認單字 */
   { const V = secs.find(x => x.id === 'v'), P = ['<h2>一、請你怎麼帶我</h2>' + li([...ME, '這些是我練聽力和閱讀時查過的字，只要看到或聽到能認得，不用會寫、不用造句。', '一次出五個字，我說中文意思。答錯的過幾題再出一次。', '可以把幾個字放進一句簡單的法文，讓我猜意思。'].map(e))];

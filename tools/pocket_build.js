@@ -226,6 +226,21 @@ const HOW = {
     else if (c.id === 'to:我的經驗') { const s = all.find(y => y.id === 'tos:' + EX.story); c.x = { n: '你自己的經驗，可以整段換進來', z: s.z, fr: s.fr }; }
     else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]), m = !x.only || x.only.includes('f') ? 'f' : x.only[0]; put(c, make(O, m, EX.o3[m], [q[1]])); }
   });
+  /* 🀄 先看中文（pocket_zh.js）：口語中文是人工寫的，法文照樣用模板組，兩邊一定對得上 */
+  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js');
+    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, C = Object.assign({}, T), st = { a: {}, w: {} }; Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
+      const xs = stepsOf(C, m, st).filter(x => !x.sign && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).sort((a, b) => a.p - b.p);
+      const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p]; });
+      return { n: e.n, s }; };
+    S3.zh = { diff: ZH.diff, frame: ZH.t3.frame, list: [...CL.t3.map(t => Object.assign(one(O, t.m, t, ZH.t3.essays[t.n] || {}, ZH.t3.essays), { g: CL.name })), ...['v', 'o', 'p'].map(m => Object.assign(one(O, m, EX.o3[m], ZH.t3.essays[EX.o3[m].n] || {}, ZH.t3.essays), { g: '其他三種問法' }))] };
+    const x = ZH.w.extra, wt = id => W.tasks.find(t => t.id === id);
+    W.zh = { diff: ZH.diff, frame: ZH.w.frame, list: [['t1', 'f', EX.t1], ['t2', 'f', EX.t2], [x.t, x.m, x], ['t3', 'f', EX.t3]].map(([id, m, e]) => Object.assign(one(wt(id), m, e, ZH.w.essays[e.n] || {}, ZH.w.essays), { g: wt(id).name })) }; }
+  /* 背誦卡的中文也用同一份口語中文 */
+  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js'), E3 = ZH.t3.essays, m3 = { f: '成績好給錢' };
+    all.forEach(c => { let q;
+      if ((q = c.id.match(/^tq:(t[123]):(.*)$/))) { const z = (ZH.w.essays[EX[q[1]].n] || {})[q[2]]; if (z) c.x.z = z; }
+      else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]); if (x) { const m = !x.only || x.only.includes('f') ? 'f' : x.only[0], z = (E3[m3[m] || EX.o3[m].n] || {})[x.n]; if (z) c.x.z = z; } }
+      else if ((q = c.id.match(/^lc:(.*):(好處一|好處二|壞處一|壞處二)$/))) { const t = CL.t3.find(t => (t.g || t.n) === q[1]), z = { 好處一: ['第一點：論點和為什麼', '第一點：例子'], 好處二: ['第二點'], 壞處一: ['另一面第一點'], 壞處二: ['另一面第二點'] }[q[2]].map(n => E3[t.n][n]); c.z = z.join(''); } }); }
   const miss = all.filter(c => /^(tq|to):/.test(c.id) && !c.x); if (miss.length) throw new Error('沒有例句：' + miss.map(c => c.id));
 }
 

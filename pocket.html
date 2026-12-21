@@ -126,6 +126,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .exs { border-top: 1px dashed #1f2a40; padding-top: 14px; display: flex; flex-direction: column; gap: 14px; } .exs > b { font-size: .84rem; color: #8fdc9a; font-weight: 600; } .exs .z { font-size: 1.12rem; } .exs .fr { font-size: 1.26rem; }
 .mn { color: #f0a050; } .fl2 .bz { cursor: pointer; } .fl2 .bz:not(.cl) .fx, .fl2 .bz:not(.cl) .mn { color: transparent; text-shadow: 0 0 11px #d8a060; background: #161c30; border-radius: 6px; -webkit-user-select: none; user-select: none; }
 .fw .fr { font-size: 1.38rem; line-height: 1.5; } .fw .bz { display: block; padding: 4px 0; } .fw .blur .bz { width: fit-content; margin: 3px 0; } .fw .z { font-size: 1rem; color: #b8b4aa; } .fw .big { font-size: 1.22rem; color: #eee8da; } .fw .card { cursor: default; justify-content: flex-start; margin-bottom: 170px; } .fw .nx { font-size: .9rem; color: #8090a0; border-top: 1px dashed #1f2a40; padding-top: 10px; } .ftm { display: flex; justify-content: space-between; font-size: .9rem; color: #9aa0a8; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.zs { padding: 10px 0; } .zs + .zs { border-top: 1px dashed #18203a; } .zs summary { list-style: none; cursor: pointer; } .zs summary::-webkit-details-marker { display: none; } .zs summary small { display: block; color: #8090a0; font-size: .78rem; margin-bottom: 3px; } .zs summary p { font-size: 1.06rem; line-height: 1.8; color: #eee8da; } .zs .fr { margin-top: 8px; font-size: 1.05rem; line-height: 1.6; text-align: left; } .zs .say { margin-top: 8px; }
 .fsl { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: .95rem; color: #ddd8cc; } .fsl + .fsl { border-top: 1px dashed #18203a; } .fsl span { color: #9aa0a8; white-space: nowrap; } .fsl.sl span { color: #7cc0ff; }
 #rep { position: fixed; right: max(12px, calc(50% - 270px)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid #35608a; background: #10141f; font-size: 1.15rem; cursor: pointer; z-index: 5; } body:has(.acts) #rep { bottom: calc(138px + env(safe-area-inset-bottom)); }
 #repb { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 9; display: flex; align-items: flex-end; justify-content: center; } #repb > div { width: 100%; max-width: 560px; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
@@ -306,7 +307,7 @@ function home() {
     });
     if (!S.flat) body += logBox(S, K);
   }
-  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.id === 't3' ? `<button class="mapbtn" data-act="follow">🎬 跟著講一整篇，上課可以用</button>` : '') + (S.how ? howBox(S.how) : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.zh ? `<button class="mapbtn" data-act="zhv">🀄 先看中文：框架和每一篇</button>` : '') + (S.id === 't3' ? `<button class="mapbtn" data-act="follow">🎬 跟著講一整篇，上課可以用</button>` : '') + (S.how ? howBox(S.how) : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
 }
 
 /* ── 一輪 ── */
@@ -502,6 +503,16 @@ function tplView(stay) {
 /* ── 🎬 跟著講（12-19 Owen：「前後的句子都沒辦法套用」「直接弄成整篇文，但一樣分一節一節，讓我能一段一段的跟上」）
    一節一個畫面，一小段一行。三種程度：看全文 → 只留論點（橘色的連接句遮住，自己補）→ 只看中文。
    論點來源：下堂課那幾題（老師的）、整理好的三篇、模板裡自己填的。只量時間，⛔ 不打分數 ── */
+const zhMap = n => { const z = (D.secs.find(s => s.id === 't3').zh || { list: [] }).list.find(e => e.n === n); return z ? Object.fromEntries(z.s.map(q => [q[0], q[1]])) : {}; };
+/* 🀄 先看中文（12-21 Owen：連中文都背不出來，要先習慣這種寫法）：先看得到中文，點一段才出現法文 */
+function zhView() {
+  const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
+  const row = (small, z, f, say) => `<details class="zs"><summary><small>${esc(small)}</small><p>${esc(z)}</p></summary><div class="fr">${col(f)}</div>${say ? `<button class="say" data-say="${esc(f.replace(/[<>‹›]/g, ''))}">🔊 聽</button>` : ''}</details>`;
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🀄 先看中文</span></div><div class="cue">先只看中文，用自己的話講一遍，不用一字不差。點一段，法文才會出現。</div>` +
+    `<div class="tph"><b>框架：每一段在做什麼</b></div>` + Z.frame.map(([n, a], i) => `<details class="blk"${i || Z.frame.length > 1 ? '' : ' open'}><summary>${esc(n)}</summary>${a.map(q => row(q[0] + '｜' + q[1], q[2], q[3])).join('')}</details>`).join('') +
+    `<details class="blk"><summary>跟中文講法不一樣的地方</summary>${Z.diff.map((x, i) => `<div class="chk">${i + 1}. ${esc(x)}</div>`).join('')}</details>` +
+    `<div class="tph"><b>每一篇</b></div>` + Z.list.map((e, i) => (i && Z.list[i - 1].g === e.g ? '' : `<div class="sub-h">${esc(e.g)}</div>`) + `<details class="blk"><summary>${esc(e.n)}</summary>${e.s.map(q => row(q[0], q[1], q[2], 1)).join('')}</details>`).join('');
+}
 let FW = null, FT = 0, FP = { n: 0, lv: 0 };
 const FLV = ['看全文', '只留論點', '只看中文'], mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const fstop = () => { clearInterval(FT); if (FW && FW.lock) { FW.lock.release().catch(() => {}); FW.lock = null; } };
@@ -512,7 +523,7 @@ function fList() {
   if (Object.keys(st.w).some(k => k.startsWith('o3:' + m + ':')) && !/‹[^›\u0001]*[\u4e00-\u9fff][^›\u0001]*›/.test(t) && !L.some(x => x.m === m && tplParas(T, x.st, m).join(' ') === t)) L.push({ g: '我在模板裡填的', n: st.w['o3:' + m + ':題目'] || st.w['o3:' + m + ':說法'] || '這一篇', m, st, T });
   return L;
 }
-const fSteps = x => stepsOf(x.T, x.m, x.st).filter(s => !skipOpt(x.T, s, x.st, x.m)).sort((a, b) => a.p - b.p).map(s => { const f = fillLine(x.T, tplLine(x.T, s, x.st, x.m), x.st, x.m).replace(/[⟦⟧]/g, ''); return { n: pickv(s, 'n', x.m), f, z: stepZh(x.T, s, x.st, x.m), w: wcnt(f.replace(/‹([^›\u0001]*)\u0001.*?›/g, '$1')) }; });
+const fSteps = x => stepsOf(x.T, x.m, x.st).filter(s => !skipOpt(x.T, s, x.st, x.m)).sort((a, b) => a.p - b.p).map(s => { const f = fillLine(x.T, tplLine(x.T, s, x.st, x.m), x.st, x.m).replace(/[⟦⟧]/g, ''); return { n: pickv(s, 'n', x.m), f, z: zhMap(x.n)[s.n] || stepZh(x.T, s, x.st, x.m), w: wcnt(f.replace(/‹([^›\u0001]*)\u0001.*?›/g, '$1')) }; });
 const fPlain = f => f.replace(/‹([^›\u0001]*)(\u0001.*?)?›/g, '$1').replace(/[<>]/g, '');
 function followHome() {
   fstop(); FW = null; PG = '跟著講'; window.scrollTo(0, 0);
@@ -718,6 +729,7 @@ app.addEventListener('click', ev => {
   const g = ev.target.closest('[data-g]'); if (g) { const G = sec().groups[+g.dataset.g]; return start(G.cards, G.name, null, null, runIds(G)[0] && sec().id === 't2' ? runIds(G)[0] : ''); }
   const a = ev.target.closest('[data-act]'); if (!a || !a.dataset.act) return;
   const act = a.dataset.act, c = R && R.q[R.i];
+  if (act === 'zhv') { R = null; return zhView(); }
   if (act === 'follow') { R = null; return followHome(); }
   if (act === 'fgo') return fGo(FW && FW.part ? FW.only : null);
   if (act === 'fup') { FP.lv++; return fGo(); }
