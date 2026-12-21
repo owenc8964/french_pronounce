@@ -144,6 +144,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .blur .bz:not(.cl) .w.mk::after, .fl2 .bz:not(.cl) .fx .w.mk::after, .fl2 .bz:not(.cl) .mn .w.mk::after { display: none; }
 #wd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-width: 560px; max-height: 60vh; overflow: auto; margin: 0 auto; background: #0d1020; border: 1px solid #35608a; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .6); }
 #wd .wh { display: flex; align-items: center; gap: 12px; } #wd .wh b { font: 400 1.6rem Georgia, 'Times New Roman', serif; color: #f3dc9a; } #wd .wh .x { margin-left: auto; } #wd p { font-size: 1rem; line-height: 1.6; color: #ddd8cc; margin-top: 8px; } #wd p i { font-style: normal; font-size: .78rem; background: #26314d; color: #d5dff0; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+#wd .zc { font-size: 1.15rem; line-height: 2; color: #ddd8cc; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; } #wd .zc span { padding: 3px 0; } #wd .zc .on { background: #f0c060; color: #1c1a15; } #wd .wh > span { color: #98a3b3; font-size: .9rem; } #wd .zr [lang=fr] { color: #f3dc9a; } .zs summary p { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #wd button { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid #35608a; background: #141a2c; color: #cfe0f5; font: inherit; font-size: .95rem; padding: 8px 14px; cursor: pointer; } #wd .mr { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } #wd input { flex: 1 1 100%; min-height: 44px; border-radius: 10px; border: 1px solid #35608a; background: #07080f; color: #ff9ab0; font: 16px -apple-system, system-ui, sans-serif; padding: 8px 12px; } #wd .mr button { flex: 1; } #wd .nt { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid #6a5a20; border-radius: 12px; background: #1a1800; } #wd .nt span { font-size: 1.25rem; line-height: 1.4; color: #ffd84a; overflow-wrap: anywhere; } #wd .nt button { flex: none; }
 .end { text-align: center; padding: 40px 10px; line-height: 1.9; color: #b8b4aa; }
 .end b { color: #f0c060; font-size: 1.15rem; }
@@ -518,25 +519,54 @@ let ZH = 0;
 function zhView() {
   const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
   const slot = t => esc(t).replace(/〔(.*?)〕/g, '<u>$1</u>'), t3 = sec().id === 't3';
-  const row = (small, z, f, say, nx, cl) => `<details class="zs${cl || ''}"><summary><small>${small}</small><p>${slot(z)}</p></summary><div class="fr">${col(f)}</div>${say ? `<button class="say" data-say="${esc(f.replace(/[<>‹›]/g, ''))}">🔊 聽</button>` : ''}${nx ? `<div class="nx">唸完馬上接：<b>${esc(hook(nx.replace(/[<>‹›]/g, '')))} …</b></div>` : ''}</details>`;
+  const row = (small, z, f, say, nx, cl, at) => `<details class="zs${cl || ''}" data-z="${at}"><summary><small>${small}</small><p>${slot(z)}</p></summary><div class="fr">${col(f)}</div>${say ? `<button class="say" data-say="${esc(f.replace(/[<>‹›]/g, ''))}">🔊 聽</button>` : ''}${nx ? `<div class="nx">唸完馬上接：<b>${esc(hook(nx.replace(/[<>‹›]/g, '')))} …</b></div>` : ''}</details>`;
   const lab = (n, k, d) => `<b>${esc(n)}</b>${k ? `<i>${esc(k)}</i>` : ''}${d ? '<em>跟第一種不同</em>' : ''}`;
   /* 口說三分四塊上色：開場／講理由／講另一面／收尾。框架和每一篇用同一套，看顏色就知道走到哪 */
   const part = n => /^(另一面|不同意)/.test(n) ? ['b', '另一面'] : /^(第.點|同意)/.test(n) ? ['g', '理由'] : /^(有辦法|結論)/.test(n) ? ['e', '收尾'] : ['o', '開場'];
   const rows = (a, mk) => { let l = ''; return a.map((q, j) => { const [c, n] = part(q[0]), hd = c === l ? '' : `<div class="zp z-${c}">${n}</div>`; l = c; return hd + mk(q, j, ' z-' + c); }).join(''); };
   const zf = (z, f) => `<p>${esc(z)}<span class="fr">${esc(f)}</span></p>`;
-  const endBox = ({ two: a, one: b }) => `<details class="blk"><summary>題目最後一句怎麼看？</summary><div class="zq"><h4>${esc(a[0])}</h4><div>${esc(a[1])}</div>${zf(...a[2])}<div>最後一句常見三種：</div>${a[3].map(([z, f, n]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>${esc(n)}</small></p>`).join('')}<h4>${esc(b[0])}</h4><div>${esc(b[1])}</div>${b[2].map(([f, z, to, x]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>→ 選「${esc(to)}」　例：${esc(x)}</small></p>`).join('')}</div></details>`;
-  const fr1 = i => { const [, a, w, q] = Z.frame[i]; return (q ? `<div class="zq zq1"><h4>題目長這樣</h4>${q.ex.map(([z, f]) => `<p>${esc(z)}<span class="fr">${esc(f)}</span></p>`).join('')}<h4>怎麼認</h4><div>${esc(q.how)}</div><h4>為什麼這樣回答</h4><div>${esc(q.why)}</div></div>` : '') + `<div class="zp z-o">整篇怎麼走</div><div class="zw">${esc(w)}</div>` + rows(a, (q, j, cl) => row(lab(q[0], q[1], q[4]), q[2], q[3], 0, '', cl)); };
+  const endBox = ({ two: a, one: b }) => `<details class="blk"><summary>題目最後一句怎麼看？</summary><div class="zq" data-z="E"><h4>${esc(a[0])}</h4><div>${esc(a[1])}</div>${zf(...a[2])}<div>最後一句常見三種：</div>${a[3].map(([z, f, n]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>${esc(n)}</small></p>`).join('')}<h4>${esc(b[0])}</h4><div>${esc(b[1])}</div>${b[2].map(([f, z, to, x]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>→ 選「${esc(to)}」　例：${esc(x)}</small></p>`).join('')}</div></details>`;
+  const fr1 = i => { const [, a, w, q] = Z.frame[i]; return (q ? `<div class="zq zq1" data-z="F|${i}|題目"><h4>完整的題目長這樣</h4>${q.ex.map(([z, f]) => `<p>${esc(z)}<span class="fr">${esc(f)}</span></p>`).join('')}<h4>怎麼認</h4><div>${esc(q.how)}</div><h4>為什麼這樣回答</h4><div>${esc(q.why)}</div></div>` : '') + `<div class="zp z-o">整篇怎麼走</div><div class="zw">${esc(w)}</div>` + rows(a, (q, j, cl) => row(lab(q[0], q[1], q[4]), q[2], q[3], 0, '', cl, `F|${i}|${j}`)); };
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🀄 先看中文</span></div><div class="cue">第一步先不碰法文。看著中文講順，再遮住中文，只看每段的標題和關鍵字自己講，意思到了就好。順了再換法文。</div><div class="modes zm"><button class="${ZH ? '' : 'on'}" data-zm="0">看得到中文</button><button class="${ZH ? 'on' : ''}" data-zm="1">遮住中文</button></div><div class="cue zt"></div>` +
     (t3 ? `<div class="tph"><b>框架：題目怎麼問？</b></div><div class="cue">同一件事，題目有五種問法，問法不同，回答的方向就不同。</div>${Z.ends ? endBox(Z.ends) : ''}<div class="zk">${Z.frame.map(([n], i) => `<button class="${i ? '' : 'on'}" data-zk="${i}">${esc(n)}</button>`).join('')}</div><div class="blk zf">${fr1(0)}</div>`
-      : `<div class="tph"><b>框架：每一段在做什麼</b></div>` + Z.frame.map(([n, a]) => `<details class="blk"><summary>${esc(n)}</summary>${a.map(q => row(lab(q[0], q[1]), q[2], q[3])).join('')}</details>`).join('')) +
+      : `<div class="tph"><b>框架：每一段在做什麼</b></div>` + Z.frame.map(([n, a], i) => `<details class="blk"><summary>${esc(n)}</summary>${a.map((q, j) => row(lab(q[0], q[1]), q[2], q[3], 0, '', '', `F|${i}|${j}`)).join('')}</details>`).join('')) +
     `<details class="blk"><summary>跟中文講法不一樣的地方</summary>${Z.diff.map((x, i) => `<div class="chk">${i + 1}. ${esc(x)}</div>`).join('')}</details>` +
-    `<div class="tph"><b>每一篇</b></div>` + Z.list.map((e, i) => { const mk = (q, j, cl) => row(lab(q[0], q[4]), q[1], q[2], 1, (e.s[j + 1] || [])[2], cl); return (i && Z.list[i - 1].g === e.g ? '' : `<div class="sub-h">${esc(e.g)}</div>`) + `<details class="blk"><summary>${esc(e.n)}</summary>${t3 ? rows(e.s, mk) : e.s.map((q, j) => mk(q, j)).join('')}</details>`; }).join('');
+    `<div class="tph"><b>每一篇</b></div>` + Z.list.map((e, i) => { const mk = (q, j, cl) => row(lab(q[0], q[4]), q[1], q[2], 1, (e.s[j + 1] || [])[2], cl, `L|${i}|${j}`); return (i && Z.list[i - 1].g === e.g ? '' : `<div class="sub-h">${esc(e.g)}</div>`) + `<details class="blk"><summary>${esc(e.n)}</summary>${t3 ? rows(e.s, mk) : e.s.map((q, j) => mk(q, j)).join('')}</details>`; }).join('');
   app.querySelectorAll('.zk button').forEach(b => b.addEventListener('click', () => { app.querySelectorAll('.zk button').forEach(x => x.classList.toggle('on', x === b)); app.querySelector('.zf').innerHTML = fr1(+b.dataset.zk); }));
   /* 遮住中文：點一下先出現中文，再點一下才出現法文（12-21 Owen：「第一步應該是中文先說順」） */
-  const set = v => { ZH = v; app.classList.toggle('zh-hide', !!v); app.querySelectorAll('.zm button').forEach(b => b.classList.toggle('on', +b.dataset.zm === v)); app.querySelectorAll('.zs.see').forEach(d => d.classList.remove('see')); if (v) app.querySelectorAll('.zs[open]').forEach(d => { d.open = false; }); app.querySelector('.zt').textContent = v ? '卡住就點一下，中文會出現；再點一下是法文。' : '點一段，法文會出現。'; };
+  const set = v => { ZH = v; app.classList.toggle('zh-hide', !!v); app.querySelectorAll('.zm button').forEach(b => b.classList.toggle('on', +b.dataset.zm === v)); app.querySelectorAll('.zs.see').forEach(d => d.classList.remove('see')); if (v) app.querySelectorAll('.zs[open]').forEach(d => { d.open = false; }); app.querySelector('.zt').textContent = v ? '卡住就點一下，中文會出現；再點一下是法文。' : '點一段，法文會出現。中文點兩下，可以圈一段看法文怎麼講，或寫下你覺得更好的翻法。'; };
   app.querySelectorAll('.zm button').forEach(b => b.addEventListener('click', () => set(+b.dataset.zm)));
-  app.querySelectorAll('.blk').forEach(k => k.addEventListener('click', ev => { const x = ev.target.closest('.zs summary'), d = x && x.parentNode; if (d && ZH && !d.classList.contains('see')) { ev.preventDefault(); d.classList.add('see'); } }));
+  app.querySelectorAll('.blk').forEach(k => k.addEventListener('click', ev => {
+    const x = ev.target.closest('.zs summary'), d = x && x.parentNode; if (!d) return;
+    const now = Date.now(), p = ev.target.closest('summary p'), blind = ZH && !d.classList.contains('see');
+    if (p && ZT && ZT.p === p && now - ZT.t < 420) { ev.preventDefault(); ZT = null; d.open = p.dataset.op === '1'; return zhPick(d, ev.clientX, ev.clientY); }   /* 點兩下：法文開或關維持原樣 */
+    ZT = p && !blind ? { p, t: now } : null; if (p) p.dataset.op = d.open ? '1' : '';
+    if (blind) { ev.preventDefault(); d.classList.add('see'); }
+  }));
   set(ZH);
+}
+/* ✍️ 中文點兩下：圈一段 → 看那段的法文，也可以寫自己覺得更好的翻法（12-21 Owen：「讓我在中文點兩下畫範圍 可以給翻譯建議」）
+   先圈點到的那一小句，手指滑過去可以重圈。送出的只有位置和他寫的話，⛔ 不存內容（那份同步沒上鎖） */
+let ZT = null;
+const zAt = c => { const [k, i, j] = String(c || '').split('|'), Z = sec().zh; if (!Z) return null; if (k === 'E') return { g: '題目最後一句' }; const g = k === 'F' ? Z.frame[i] : Z.list[i]; if (!g) return null; const nm = k === 'F' ? g[0] : g.n, q = k === 'F' ? g[1][j] : g.s[j]; return q ? { g: nm, step: q[0], z: k === 'F' ? q[2] : q[1], f: k === 'F' ? q[3] : q[2] } : { g: nm, step: j }; };
+function zhPick(d, x, y) {
+  wdClose(); const q = zAt(d.dataset.z), Zs = q.z.replace(/[〔〕]/g, ''), C = [...Zs], cut = /[，。；：、？！]/, sm = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null, p = d.querySelector('summary p');
+  let n = 0; if (sm && p.contains(sm.startContainer)) { const r = document.createRange(); r.setStart(p, 0); r.setEnd(sm.startContainer, sm.startOffset); n = Math.min([...r.toString()].length, C.length - 1); }
+  while (n > 0 && cut.test(C[n])) n--; let a = n, b = n; while (a > 0 && !cut.test(C[a - 1])) a--; while (b < C.length - 1 && !cut.test(C[b + 1])) b++;
+  const G = glossOf(q.f.replace(/[<>‹›]/g, '')).out, STOP = /[來說對的了在是有會能也這那個人他們自己，。；：、？！…（）／\s]/g, t0 = Date.now(), pop = document.createElement('div'); pop.id = 'wd'; pop.className = 'zp1'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '圈一段中文');
+  pop.innerHTML = `<div class="wh"><span>手指滑過去，圈你要的那段</span><button class="x" data-w="x" aria-label="關閉">✕</button></div><div class="zc">${C.map((c, i) => `<span data-i="${i}">${esc(c)}</span>`).join('')}</div><div class="mr"><input maxlength="200" placeholder="你覺得怎麼翻比較好？寫好再送" aria-label="翻譯建議"><button data-w="go">送出建議</button></div><p class="rm" role="status"></p><div class="zr"></div>`;
+  document.body.appendChild(pop); const zc = pop.querySelector('.zc'), rm = pop.querySelector('.rm'), inp = pop.querySelector('input');
+  const draw = () => { zc.querySelectorAll('span').forEach((e, i) => e.classList.toggle('on', i >= a && i <= b)); };
+  const find = () => { const s = new Set(C.slice(a, b + 1).join('').replace(STOP, '')), L = G.map(([f, z], i) => { const u = [...new Set(z.replace(STOP, ''))], hit = u.filter(c => s.has(c)).length; return [hit >= 2 || (hit && u.length <= 2) ? hit / Math.max(u.length, 1) + hit / 10 : 0, i, f, z]; }).filter(r => r[0] >= .4).sort((m, k) => k[0] - m[0]).slice(0, 4).sort((m, k) => m[1] - k[1]);
+    pop.querySelector('.zr').innerHTML = L.map(r => `<p><i>這段</i>${esc(r[2])}＝${esc(r[3])}</p>`).join('') + `<p><i>整段法文</i><span lang="fr">${esc(q.f.replace(/[<>‹›]/g, ''))}</span></p>`; };
+  draw(); find();
+  let s0 = -1; const at = e => { const o = document.elementFromPoint(e.clientX, e.clientY), k = o && o.closest('.zc span'); return k ? +k.dataset.i : -1; };
+  zc.onpointerdown = e => { const i = at(e); if (i < 0) return; e.preventDefault(); s0 = a = b = i; if (zc.setPointerCapture) try { zc.setPointerCapture(e.pointerId); } catch (z) {} draw(); };
+  zc.onpointermove = e => { if (s0 < 0) return; const i = at(e); if (i < 0) return; a = Math.min(s0, i); b = Math.max(s0, i); draw(); };
+  zc.onpointerup = zc.onpointercancel = () => { if (s0 >= 0) { s0 = -1; find(); } };
+  pop.onclick = async e => { const w = e.target.closest('[data-w]'); if (!w || Date.now() - t0 < 350) return; if (w.dataset.w === 'x') return wdClose();
+    const note = inp.value.trim(); if (!note) { rm.textContent = '先寫你覺得怎麼翻比較好。'; return; }
+    w.disabled = inp.disabled = true; if (!await repPost('翻譯建議：' + note, { s: TAB, p: PG, zc: d.dataset.z, r: [a, b + 1] }, rm)) w.disabled = inp.disabled = false; };
 }
 let FW = null, FT = 0, FP = { n: 0, lv: 0 };
 const FLV = ['看全文', '只留論點', '只看中文'], mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
@@ -866,12 +896,23 @@ function repSend(tell) {
     return !get(KU, 0);
   })().finally(() => { repBusy = null; });
 }
+/* 存好 → 送出 → 老實說有沒有送到。回傳 false＝這台裝置連存都存不進去 */
+async function repPost(note, at, rm) {
+  const ts = Date.now(), old = get(KR, []), list = (Array.isArray(old) ? old : []).concat({ ts, v: D.built, note, at }).slice(-200); rm.textContent = '傳送中…';
+  let kept = false; try { localStorage.setItem(KR, JSON.stringify(list)); kept = JSON.parse(localStorage.getItem(KR)).some(r => r.ts === ts); } catch (e) {}
+  if (!kept) { rm.textContent = '這台裝置存不進去，沒有送出。文字還在，先複製起來。'; return false; }
+  put(KU, ts);   /* 先記著，確認雲端有了才拿掉 */
+  const sent = await repSend(() => { rm.textContent = navigator.onLine === false ? '現在沒有網路。文字已經存好，可以先關掉，接上網路會自動送。' : '已經存好了，還在送，比較慢。可以先關掉繼續背，它會自己送完。'; });
+  rm.textContent = sent ? '送到了，連同現在的位置一起記下。' : navigator.onLine === false ? '現在沒有網路。文字已經存好，接上網路會自動送。' : '還沒確認送到。文字已經存好，口袋開著或下次打開會自動再送。';
+  return true;
+}
 const repAgain = () => { if (get(KU, 0) && !repBusy) repSend(); };
 setTimeout(repAgain, 2500); window.addEventListener('online', repAgain);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(repAgain, 1500); });
 function whereNow() {
   const at = { s: TAB, p: PG }, S = sec(), c = R && R.q[R.i]; let say = S.name + '　' + PG;
   if (PG === '卡片' && c) { const card = app.querySelector('.card'); Object.assign(at, { id: c.id, g: R.name, flip: R.flip ? 1 : 0, blur: card && card.classList.contains('blur') ? 1 : 0 }); say = `${(c.use || '').startsWith(S.name) ? '' : S.name + '　'}${c.use || R.name}　「${(c.listen || c.see ? c.fr : c.z).slice(0, 24)}${(c.listen || c.see ? c.fr : c.z).length > 24 ? '…' : ''}」`; }
+  else if (PG === '先看中文') { const mid = innerHeight * .4, e = [...app.querySelectorAll('[data-z]')].find(x => { const r = x.getBoundingClientRect(); return r.height && r.top <= mid && r.bottom >= mid && !x.closest('details.blk:not([open])'); }), q = e && zAt(e.dataset.z); if (q) { at.zc = e.dataset.z; say += `　${q.g}${q.step ? '　' + q.step : ''}`; } }
   else if (PG === '跟著講' && FW) { const s = FW.xs[FW.i]; Object.assign(at, { g: FW.x.n + '（' + FLV[FW.lv] + '）', step: s ? s.n : '講完' }); say += `　${FW.x.n}　${at.step}`; }
   else if (PG === '模板') {
     const st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', mid = innerHeight * .4, el = [...app.querySelectorAll('[data-st]')].find(x => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }), w = {};
@@ -889,13 +930,8 @@ repBtn.onclick = () => {
     if (ev.target === box) { if (!ta.value.trim()) box.remove(); return; }   /* 寫到一半點到外面，不要關掉 */
     const x = ev.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'no') return box.remove();
     const note = ta.value.trim(); if (!note) { rm.textContent = '先寫幾個字再送。'; return; }
-    const ts = Date.now(), old = get(KR, []), list = (Array.isArray(old) ? old : []).concat({ ts, v: D.built, note, at }).slice(-200);
-    ta.disabled = true; rm.textContent = '傳送中…'; row.innerHTML = '<button data-x="no">關閉</button>';
-    let kept = false; try { localStorage.setItem(KR, JSON.stringify(list)); kept = JSON.parse(localStorage.getItem(KR)).some(r => r.ts === ts); } catch (e) {}
-    if (!kept) { ta.disabled = false; rm.textContent = '這台裝置存不進去，沒有送出。文字還在，先複製起來。'; return; }
-    put(KU, ts);   /* 先記著，確認雲端有了才拿掉 */
-    const sent = await repSend(() => { rm.textContent = navigator.onLine === false ? '現在沒有網路。文字已經存好，可以先關掉，接上網路會自動送。' : '已經存好了，還在送，比較慢。可以先關掉繼續背，它會自己送完。'; });
-    rm.textContent = sent ? '送到了，連同現在的位置一起記下。' : navigator.onLine === false ? '現在沒有網路。文字已經存好，接上網路會自動送。' : '還沒確認送到。文字已經存好，口袋開著或下次打開會自動再送。';
+    ta.disabled = true; row.innerHTML = '<button data-x="no">關閉</button>';
+    if (!await repPost(note, at, rm)) ta.disabled = false;
   };
 };
 
