@@ -18,7 +18,7 @@ module.exports = function () {
   const sk = x => e(x.replace(/[<>⟦⟧]/g, '').replace(/‹(.*?)›/g, '[$1]')), li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>', pair = (a, b) => `${e(a)} ＝ ${e(b)}`;
   const day = new Date().toISOString().slice(0, 10), BASE = 'https://owenc8964.github.io/french_pronounce/ai/';
   /* 🀄 口語中文的框架和每一篇 */
-  const zhPart = (S, no) => (S.zh ? [`<h2>${no}、框架的口語中文，和每一篇的中文</h2><p>我連中文都還不習慣這種寫法。先讓我用中文把順序講順，再一段一段變成法文。</p>`, ...S.zh.frame.map(([n, a, w], i) => `<h3>${e(n)}</h3>` + (w ? `<p>${e(w)}${i ? '下面只列跟第一種不同的段落。' : ''}</p>` : '') + li(a.filter(q => !w || !i || q[4]).map(q => `${e(q[0])}（${e(q[1])}）：${e(q[2])} ＝ <span lang="fr">${e(q[3])}</span>`))), ...S.zh.list.map(x => `<h3>${e(x.n)}</h3>` + li(x.s.map(q => `${e(q[1])} ＝ <span lang="fr">${e(q[2].replace(/[<>‹›]/g, ''))}</span>`)))] : []);
+  const zhPart = (S, no) => (S.zh ? [`<h2>${no}、框架的口語中文，和每一篇的中文</h2><p>我連中文都還不習慣這種寫法。先讓我用中文把順序講順，再一段一段變成法文。</p>`, ...S.zh.frame.map(([n, a, w, k], i) => `<h3>${e(n)}</h3>` + (k ? `<p>題目像：${k.ex.map(x => pair(x[1], x[0])).join('；')}。${e(k.how)}${e(k.why)}</p>` : '') + (w ? `<p>${e(w)}${i ? '下面只列跟第一種不同的段落。' : ''}</p>` : '') + li(a.filter(q => !w || !i || q[4]).map(q => `${e(q[0])}（${e(q[1])}）：${e(q[2])} ＝ <span lang="fr">${e(q[3])}</span>`))), ...S.zh.list.map(x => `<h3>${e(x.n)}</h3>` + li(x.s.map(q => `${e(q[1])} ＝ <span lang="fr">${e(q[2].replace(/[<>‹›]/g, ''))}</span>`)))] : []);
   /* 寫一頁：最後一行的結束碼＝ChatGPT 報得出來才算整頁讀完 */
   const page = (file, title, H, js) => {
     const body = `<h1>${e(title)}</h1>\n` + H.join('\n').replace(/Lucas 的/g, '老師的').replace(/Lucas /g, '老師').replace(/Lucas/g, '老師').replace(/ ?Owen ?/g, '我').replace(/⛔ ?/g, ''), code = require('crypto').createHash('md5').update(body).digest('hex').slice(0, 6);
