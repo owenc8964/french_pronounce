@@ -8,6 +8,7 @@ Owen：「可以我直接連點兩下原文就能知道翻譯或是哪個動詞�
       python3 tools/exam_morph.py fix [listening|reading]   ← 不重標原文，只補「倒裝問句拆開」＋「選項也標」（11-23 加）
 11-23 Owen：「tire-t-il 不是專有名詞，應該是 tire il 的那個文法」→ spaCy 有時把倒裝問句整塊當一個字（標成專有名詞／形容詞），
       這裡拆成「動詞＋-t-il」，動詞另外用「il tire」的語序重判原形與時態。
+      python3 tools/exam_morph.py stem reading      ← 題目那一行標 stem_tok（12-21 Owen 回報「題目無法查」）
 11-23 Owen：「選項也要可以點兩下就能翻譯」→ 選項另外標一份 opts_tok：[[第幾個選項的 tok…]…]
 """
 import json, os, re, sys, collections
@@ -178,6 +179,19 @@ def fix(skill):
     json.dump([[k[0], k[1], n] for k, n in lem.most_common()], open(out, 'w', encoding='utf-8'), ensure_ascii=False)
     print(skill, '倒裝拆開', n_inv, '處；選項原形＋詞性', len(lem), '→', out)
 
+def stem(skill):
+    nlp = spacy.load('fr_core_news_md', disable=['ner'])
+    p = os.path.join(EX, f'{skill}.json'); D = json.load(open(p, encoding='utf-8'))
+    qs = [q for t in D['tests'] for q in t['questions'] if (q.get('stem') or '').strip()]
+    u = sorted({q['stem'] for q in qs}); T = dict(zip(u, tag(nlp, u))); lem = collections.Counter()
+    for q in qs:
+        q['stem_tok'] = T[q['stem']]
+        for a, b, l, pp, f in q['stem_tok']: lem[((l or q['stem'][a:b]).lower(), pp)] += 1
+    json.dump(D, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    out = os.path.join(EX, '_gloss', f'lemmas_{skill}_stem.json')
+    json.dump([[k[0], k[1], n] for k, n in lem.most_common()], open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+    print(skill, '題目', len(qs), '；不同', len(u), '；原形＋詞性', len(lem))
+
 def main(skill):
     nlp = spacy.load('fr_core_news_md', disable=['ner'])
     p = os.path.join(EX, f'{skill}.json'); D = json.load(open(p, encoding='utf-8'))
@@ -200,4 +214,4 @@ def main(skill):
     print(skill, len(qs), '題', sum(len(q['tok']) for q in qs), '字', len(lem), '個原形＋詞性')
 
 if __name__ == '__main__':
-    fix(sys.argv[2]) if sys.argv[1] == 'fix' else main(sys.argv[1])
+    {'fix': fix, 'stem': stem}[sys.argv[1]](sys.argv[2]) if sys.argv[1] in ('fix', 'stem') else main(sys.argv[1])

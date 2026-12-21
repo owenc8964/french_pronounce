@@ -1384,7 +1384,7 @@ function renderQ() {
       <div class="mark-note" id="markNote">${mine ? '已標記在 ' + clock(mine.t) + ' · <a onclick="undoCue()">復原</a>' + (mine.chk ? '<br>' + (mine.chk === 'ok' ? '✅ 已核對' : '🔎 ' + esc(mine.msg || '請再聽一次確認')) : '') : '要標的是這題對話開始的地方；題號常在對話播完才念'}</div>`;
   }
   if (q.img) html += `<img class="doc-img" src="${DATA_DIR}${q.img}" alt="document">`;
-  html += `<div class="q-text">${esc(q.stem)}</div><div class="options">`;
+  html += (revealed ? stemFr(q, t, 1) : `<div class="q-text">${esc(q.stem)}</div>`) + '<div class="options">';
   q.opts.forEach((o, i) => {
     let cls = '';
     if (revealed) {
@@ -1579,7 +1579,7 @@ function submitExam() {
     return `<div class="rev-item" id="rev${i}">
       <div class="rev-head">
         <span class="rev-mark ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</span>
-        <span class="rev-q">${q.q}. ${esc(q.stem)}</span>
+        <span class="rev-q">${q.q}. ${stemFr(q, t)}</span>
         <button class="flag-btn${flags.has(fid) ? ' on' : ''}" onclick="revFlag('${fid}',this)">
           ${flags.has(fid) ? '★' : '☆'}</button>
       </div>
@@ -2076,7 +2076,7 @@ function wordPopShow(el) {
       (ten ? `<div class="ten">${ten}</div>` : '') +
       (ctxZh ? `<div class="ctx"><span class="k">在這題</span>${esc(ctxZh)}</div>` : '') +
       /* 11-28 Owen：「這句跟旁邊的翻譯一樣，不太需要放」→ 原文的字只在「收起中文」時才顯示這句；選項旁邊沒有中文，「這個選項」照舊 */
-      (lineZh && (P.o !== undefined || document.body.classList.contains('zh-off')) ? `<div class="line"><span class="k">${P.o !== undefined ? '這個選項' : '這句'}</span>${esc(lineZh)}</div>` : '') +
+      (lineZh && (P.o !== undefined || document.body.classList.contains('zh-off')) ? `<div class="line"><span class="k">${P.o === undefined || P.o === 'q' ? '這句' : '這個選項'}</span>${esc(lineZh)}</div>` : '') +
       `<div class="zh">${ctxZh || lineZh || gg ? '<span class="k">' + (gg ? '字典・猜原形 ' + esc(gg.lem) : '字典') + '</span>' : ''}${zh ? esc(zh) : (GLOSS_ST === 1 ? '…' : '<span style="color:#606878">（字義表還沒收這個字）</span>')}</div>` +
       /* 12-07 Owen：「應該可以直接有個按鍵回報，太多了」→ 最常見的兩種一鍵送，不用打字（打字的 🚩 回報照舊在下面） */
       (P.t ? `<div class="lk quick">` + (!zh && GLOSS_ST !== 1 ? `<button class="wq" data-q="沒翻譯">🚩 沒翻譯</button>` : '') +
@@ -2223,6 +2223,12 @@ function optFr(q, t, i) {
   const zh = (q.opts_zh || [])[i];
   return `<p class="optp frt"${vocabAttr(q, t)} data-o="${i}">${frTokHtml(o, tk, false)}</p>` +
     (zh ? `<span class="opt-zh" style="display:none">${esc(zh)}</span>` : '');
+}
+/* 12-15 Owen 🚩 ce_6#32「題目無法查」：題目那一行也標好字（stem_tok，tools/exam_morph.py stem），作答後可以點兩下查；作答前維持純文字，跟考場一樣 */
+function stemFr(q, t, big) {
+  const tk = q.stem_tok || [], c = big ? 'q-text' : 'optp';
+  if (!tk.length) return big ? `<div class="q-text">${esc(q.stem)}</div>` : esc(q.stem);
+  return `<p class="${c} frt"${vocabAttr(q, t)} data-o="q"${big ? '' : ' style="display:inline;margin:0"'}>${frTokHtml(q.stem, tk, false)}</p>` + (q.q_zh ? `<span class="opt-zh" style="display:none">${esc(q.q_zh)}</span>` : '');
 }
 /* 11-28 Owen：「選項分析也要能讓我點單字方便查找學習」→ 每個選項一段；開頭那句法文跟選項對得上，就換成可點兩下的字（同選項的 data-o，查字的「在這題／這個選項」都通） */
 function optAnalysisHtml(q, t) {
