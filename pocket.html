@@ -288,7 +288,7 @@ function home() {
   const tabs = D.secs.map(s => `<button class="${s.id === TAB ? 'on' : ''}${day().off.includes(s.id) ? ' rest' : ''}" data-tab="${s.id}"><b>${s.em}</b>${esc(s.name)}</button>`).join('');
   const P = mixPool(S, K), due = dueCards(P, K).length, nn = S.flat ? P.filter(c => !K[c.id]).length : 0, ex = S.flat && !due ? mixPool(S, K, 1).length : 0;
   const did = ((K['day:' + S.id] || {}).h || []).find(h => h[0] === today());
-  const plan = !S.flat ? (did ? `<div class="cue today">今天背了 ${did[1] + did[2]} 張。</div>` : '') : `<div class="cue today">${due ? `今天：${[nn ? `新的 ${nn} 張` : '', due - nn ? `複習 ${due - nn} 張` : ''].filter(Boolean).join('、')}，約 ${Math.max(1, Math.round(nn * 2.5 + (due - nn) * .5))} 分鐘。背完再遮住整篇講一遍。` : '今天的份量背完了，這樣就夠。明天早上先不看，回想新的那幾張。'}</div>`;
+  const plan = !S.flat ? (did ? `<div class="cue today">今天背了 ${did[1] + did[2]} 張。</div>` : '') : `<div class="cue today">${due ? `今天：${[nn ? `新的 ${nn} 張` : '', due - nn ? `複習 ${due - nn} 張` : ''].filter(Boolean).join('、')}，約 ${Math.max(1, Math.round(nn * 2.5 + (due - nn) * .5))} 分鐘。先看中文把整篇講一遍，再背。` : '今天的份量背完了，這樣就夠。明天早上先不看，回想新的那幾張。'}</div>`;
   let body = '';
   if (off) {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
