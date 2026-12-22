@@ -450,7 +450,7 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   if (A['所以能 3'] && A['所以能 3'] === A['所以能']) A['所以能 3'] = T.blanks['所以能 3'].w.find(w => w[0] !== A['所以能'])[0];   /* 兩次不要講一樣的 */
   if (T.pair) { const q = T.pair.map[W(T.pair.from) || A[T.pair.from]]; if (q) A[T.pair.to] = q; else delete A[T.pair.to]; }   /* 分界線選一邊，另一邊自動配 */
   gone.forEach(q => { const b = angs(T, q, m)[st.a[q.menu]]; if (!b) return; q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); if (!q.bad && st.a[q.menu] >= T.angles.length) Object.keys(NEG).forEach(k => { if (k.endsWith(q.menu.slice(1))) A[k] = NEG[k]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
-  if (T.keep) { const q = gone.find(z => z.menu === 'g1'), n = q && angs(T, q, m)[st.a.g1], w = n && T.keep[n[0]]; if (w) { A['一定要能'] = w[0]; A['太可惜的是'] = w[1]; } }   /* 拉回自己這邊：照第一點的方向先填 */
+  if (T.keep) { const q = gone.find(z => z.menu === 'g1'), n = q && angs(T, q, m)[st.a.g1], w = n && T.keep[n[0]]; if (w) { A['建議'] = w[0]; A['怎樣'] = w[1]; } }   /* 拉回自己這邊：照第一點的方向先填 */
   if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
   return pickv(x, 'f', m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
