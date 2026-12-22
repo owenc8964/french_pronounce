@@ -130,7 +130,8 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
 .zk { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .zk button { padding: 9px 13px; border-radius: 18px; border: 1px solid #4a463c; background: none; color: #cfcabd; font-size: .95rem; } .zk button.on { background: #f0c060; border-color: #f0c060; color: #1c1a15; font-weight: 700; }
-.ask { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .ask small { color: #f0c060; font-size: .85rem; font-weight: 700; } .ask .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .ask .st b { display: inline-block; border-radius: 8px; padding: 1px 10px; margin-right: 8px; color: #10131c; } .ask .st b.y { background: #8fcb9b; } .ask .st b.n { background: #8fb4e3; } .ask p { font-size: .98rem; line-height: 1.6; color: #cfcabd; margin: 0 0 8px; }
+.ask { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .ask small { color: #f0c060; font-size: .85rem; font-weight: 700; } .ask .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .ask .st b { display: inline-block; border-radius: 8px; padding: 1px 10px; margin-right: 8px; color: #10131c; } .ask .st b.y { background: #8fcb9b; } .ghint .z-g, .ghint .z-b { margin-left: 10px; color: #8fcb9b; } .ghint .z-b { color: #8fb4e3; }
+.ask p { font-size: .98rem; line-height: 1.6; color: #cfcabd; margin: 0 0 8px; }
 .zq { font-size: 1rem; line-height: 1.75; color: #ddd8cc; padding-bottom: 14px; border-bottom: 1px solid #2a2f45; } .zq h4 { margin: 14px 0 4px; font-size: .9rem; color: #f0c060; } .zq h4:first-child { margin-top: 0; } .zq p { margin: 0 0 10px; } .zq small { display: block; color: #98a3b3; font-size: .88rem; line-height: 1.55; } .blk > .zq:not(.zq1) { border-bottom: 0; padding: 10px 0 0; } .zq div + p { margin-top: 8px; } .zq .fr { display: block; font-size: 1rem; line-height: 1.5; text-align: left; margin: 0; }
 .zw { font-size: 1rem; color: #ddd8cc; padding: 4px 0 6px; } .zp { font-size: .9rem; font-weight: 700; margin: 16px 0 4px; } .zp.z-o { color: #cfcabd; } .zp.z-g { color: #8fcb9b; } .zp.z-b { color: #8fb4e3; } .zp.z-e { color: #c9a9e0; }
 .zs.z-o, .zs.z-g, .zs.z-b, .zs.z-e { border-left: 3px solid #77736a; padding-left: 12px; } .zs.z-g { border-left-color: #8fcb9b; } .zs.z-b { border-left-color: #8fb4e3; } .zs.z-e { border-left-color: #c9a9e0; }
@@ -517,16 +518,17 @@ const zhMap = n => { const z = (D.secs.find(s => s.id === 't3').zh || { list: []
 /* 🀄 先看中文（12-21 Owen：連中文都背不出來，要先習慣這種寫法）：先看得到中文，點一段才出現法文 */
 const hook = f => f.split(' ').slice(0, 4).join(' ').replace(/[,.:;]+$/, '');   /* 🔗 接縫：下一段的開頭幾個字，跟這一段的結尾一起唸 */
 let ZH = 0;
+/* 口說三分四塊上色：開場／正方／反方／收尾。框架、每一篇、跟著講用同一套。前面講的理由就是我站的那邊；沒有反方的（講三個答案）只叫「理由」 */
+const part = (n, two) => /^(另一面|不同意)/.test(n) ? ['b', '反方：承認對方也有道理'] : /^(第.點|同意)/.test(n) ? ['g', two ? '正方：我站這邊' : '理由'] : /^(有辦法|結論)/.test(n) ? ['e', '收尾'] : ['o', '開場'];
+const twoSide = L => L.some(n => /^(另一面|不同意)/.test(n));
 /* 這堂課的原題，上課先念題目用 */
-const askBox = n => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="ask"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] ? `<p class="st"><b class="${/不/.test(q[2]) ? 'n' : 'y'}">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
+const askBox = n => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="ask"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] ? `<p class="st"><b class="y">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
 function zhView() {
   const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
   const slot = t => esc(t).replace(/〔(.*?)〕/g, '<u>$1</u>'), t3 = sec().id === 't3';
   const row = (small, z, f, say, nx, cl, at) => `<details class="zs${cl || ''}" data-z="${at}"><summary><small>${small}</small><p>${slot(z)}</p></summary><div class="fr">${col(f)}</div>${say ? `<button class="say" data-say="${esc(f.replace(/[<>‹›]/g, ''))}">🔊 聽</button>` : ''}${nx ? `<div class="nx">唸完馬上接：<b>${esc(hook(nx.replace(/[<>‹›]/g, '')))} …</b></div>` : ''}</details>`;
   const lab = (n, k, d) => `<b>${esc(n)}</b>${k ? `<i>${esc(k)}</i>` : ''}${d ? '<em>跟第一種不同</em>' : ''}`;
-  /* 口說三分四塊上色：開場／講理由／講另一面／收尾。框架和每一篇用同一套，看顏色就知道走到哪 */
-  const part = n => /^(另一面|不同意)/.test(n) ? ['b', '另一面'] : /^(第.點|同意)/.test(n) ? ['g', '理由'] : /^(有辦法|結論)/.test(n) ? ['e', '收尾'] : ['o', '開場'];
-  const rows = (a, mk) => { let l = ''; return a.map((q, j) => { const [c, n] = part(q[0]), hd = c === l ? '' : `<div class="zp z-${c}">${n}</div>`; l = c; return hd + mk(q, j, ' z-' + c); }).join(''); };
+  const rows = (a, mk) => { let l = ''; const two = twoSide(a.map(q => q[0])); return a.map((q, j) => { const [c, n] = part(q[0], two), hd = c === l ? '' : `<div class="zp z-${c}">${n}</div>`; l = c; return hd + mk(q, j, ' z-' + c); }).join(''); };
   const zf = (z, f) => `<p>${esc(z)}<span class="fr">${esc(f)}</span></p>`;
   const endBox = ({ two: a, one: b }) => `<details class="blk"><summary>題目最後一句怎麼看？</summary><div class="zq" data-z="E"><h4>${esc(a[0])}</h4><div>${esc(a[1])}</div>${zf(...a[2])}<div>最後一句常見三種：</div>${a[3].map(([z, f, n]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>${esc(n)}</small></p>`).join('')}<h4>${esc(b[0])}</h4><div>${esc(b[1])}</div>${b[2].map(([f, z, to, x]) => `<p><span class="fr">${esc(f)}</span>${esc(z)}<small>→ 選「${esc(to)}」　例：${esc(x)}</small></p>`).join('')}</div></details>`;
   const fr1 = i => { const [, a, w, q] = Z.frame[i]; return (q ? `<div class="zq zq1" data-z="F|${i}|題目"><h4>完整的題目長這樣</h4>${q.ex.map(([z, f]) => `<p>${esc(z)}<span class="fr">${esc(f)}</span></p>`).join('')}<h4>怎麼認</h4><div>${esc(q.how)}</div><h4>為什麼這樣回答</h4><div>${esc(q.why)}</div></div>` : '') + `<div class="zp z-o">整篇怎麼走</div><div class="zw">${esc(w)}</div>` + rows(a, (q, j, cl) => row(lab(q[0], q[1], q[4]), q[2], q[3], 0, '', cl, `F|${i}|${j}`)); };
@@ -602,10 +604,10 @@ function fTake() { const n = Date.now(); if (FW && !FW.pause) FW.log[FW.i] += (n
 function fTick() { const e = document.getElementById('ftm'); if (!FW || !e) return clearInterval(FT); fTake(); e.textContent = `這一段 ${mmss(FW.log[FW.i])}　全部 ${mmss(FW.log.reduce((a, b) => a + b, 0))}`; }
 function followView() {
   PG = '跟著講'; window.scrollTo(0, 0);
-  const { x, xs, i, lv } = FW, s = xs[i], nx = xs[i + 1], last = !nx;
+  const { x, xs, i, lv } = FW, s = xs[i], nx = xs[i + 1], last = !nx, pt = part(s.n, twoSide(fSteps(x).map(q => q.n)));
   const fr = segHtml(s.f, lv < 2).replace(/<span class="(\w+)" data-b="(.*?)">/g, (z, c, k) => `<span class="${(x.T.blanks[k] || {}).mini ? 'mn' : c}">`);
   app.innerHTML = `<div class="fw"><div class="bar"><button data-act="follow">← 換一篇</button><span class="gn">${esc(x.n)}</span><button data-act="fpause">${FW.pause ? '▶ 繼續' : '⏸ 停一下'}</button></div><div class="ftm"><span id="ftm"></span><span>照平常速度約 ${mmss(s.w / 85 * 60)}</span></div>` +
-    (i ? '' : askBox(x.n)) + `<div class="card${lv === 2 ? ' blur' : lv === 1 ? ' fl2' : ''}" data-act=""><div class="ghint">第 ${i + 1} 段　${esc(s.n)}</div>${lv === 2 ? `<div class="z big">${esc(s.z)}</div>` : ''}<div class="fr">${fr}</div>${lv === 2 ? '' : `<div class="z">${esc(s.z)}</div>`}<button class="say" data-say="${esc(fPlain(s.f))}">🔊 聽</button>` +
+    (i ? '' : askBox(x.n)) + `<div class="card${lv === 2 ? ' blur' : lv === 1 ? ' fl2' : ''}" data-act=""><div class="ghint">第 ${i + 1} 段　${esc(s.n)}${pt[0] === 'g' || pt[0] === 'b' ? `<b class="z-${pt[0]}">${pt[1]}</b>` : ''}</div>${lv === 2 ? `<div class="z big">${esc(s.z)}</div>` : ''}<div class="fr">${fr}</div>${lv === 2 ? '' : `<div class="z">${esc(s.z)}</div>`}<button class="say" data-say="${esc(fPlain(s.f))}">🔊 聽</button>` +
     (last ? '' : `<div class="nx">${lv === 2 ? `下一段：${esc(nx.n)}<details class="hk"><summary>接不過去，看開頭</summary><b>${esc(hook(fPlain(nx.f)))} …</b></details>` : `唸完馬上接：<b>${esc(hook(fPlain(nx.f)))} …</b>`}</div>`) + `</div></div>` +
     `<div class="acts"><div class="in"><div class="row"><button data-act="fprev"${i ? '' : ' disabled style="opacity:.35"'}>上一段</button><button class="main" data-act="fnext">${last ? '講完了' : '下一段'}</button></div></div></div>`;
   fTick();
