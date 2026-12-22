@@ -23,6 +23,8 @@ const T3P = load('lucas/t3path.js', 'LT3PATH');
 const T3 = load('lucas/t3.js', 'LT3');
 const LOG = JSON.parse(fs.readFileSync(path.join(EX, 'vocab/log.json'), 'utf8'));
 
+/* 🗓 這堂課用哪一份：每堂一個檔，換課只改這裡，⛔ 舊的不要覆蓋。第 3 堂＝pocket_class.js */
+const CLASSF = 'pocket_class_04.js';
 const secs = [];
 
 /* 🧠 背誦法（12-18 Owen：「把背誦法簡明扼要的整理在口袋上」）：寫作、口說三共用一份，依據 research/2026-12-18_背整篇演講稿的方法_對照背誦計畫.md、2026-12-21_背整段話的實驗論文.md。每條第三格＝為什麼（Owen：「加上一些學理分析跟原因 背起來比較有感」），只寫查證過的，經驗談要標 */
@@ -187,7 +189,7 @@ const HOW = {
 
 /* ── 🗓 下堂 Lucas 課（pocket_class.js）：口說二 4 個狀況的問句、口說三的論點卡（用模板真正的填字函式組，跟整篇同一句） ── */
 {
-  const CL = require(SRC + 'pocket_class.js'), until = Math.floor(Date.parse(CL.day + 'T00:00:00Z') / 864e5), S2 = secs.find(s => s.id === 't2'), S3 = secs.find(s => s.id === 't3'), T = S3.tasks[0];
+  const CL = require(SRC + CLASSF), until = Math.floor(Date.parse(CL.day + 'T00:00:00Z') / 864e5), S2 = secs.find(s => s.id === 't2'), S3 = secs.find(s => s.id === 't3'), T = S3.tasks[0];
   /* 🛎 上課看著問：同一批句子，照問的順序排成一頁（12-22 Owen：「我可以看著問的那種 仿造口說三」） */
   S2.ask = { name: CL.name, list: CL.t2.map(([n, q, o]) => { if (o.g.reduce((a, x) => a + x[1], 0) !== q.length) throw new Error('口說二分段的句數不對：' + n); let k = 0; return { n: n.replace(/（.*?）$/, ''), who: o.who, g: o.g.map(([t, c]) => [t, q.slice(k, k += c)]), old: o.old }; }) };
   { const AD = require(SRC + 'pocket_t2add.js'), mk = ([z, fr, tip]) => ({ id: 't2a:' + fr.replace(/[‹›]/g, '').slice(0, 50), z, fr, tip }); S2.groups.find(g => g.id === 't2s0').cards.push(...AD.rent.map(mk)); const at = S2.groups.findIndex(g => g.sub === '想知道'); S2.groups.splice(at, 0, { id: AD.group.id, name: AD.group.name, sub: '狀況', hint: AD.group.hint, last: 0, cards: AD.group.cards.map(mk) }); }
@@ -196,8 +198,8 @@ const HOW = {
   const { tplLine, stepsOf, fillLine, stepZh, sideT } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, sideT }')(() => ({ tasks: [T] }), {});
   T.lineZh = Object.assign({}, T.lineZh, CL.zh);
   CL.t3.forEach(t => Object.entries(t.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('口說三沒有這格：' + k); T.lineZh[f] = z; }));
-  T.ready = { name: CL.name, until, w: CL.t3.map(t => [t.n, t.m, Object.fromEntries(Object.entries(t.w).map(([k, v]) => [k, v[0]])), t.sd || '']) };
-  const gr = CL.t3.filter(t => !t.same).map((t, i) => { const st = { a: {}, w: {}, sd: { [t.m]: t.sd } }, key = (t.g || t.n) + (t.sd ? '（反方）' : ''), T1 = sideT(T, st, t.m); Object.entries(t.w).forEach(([k, v]) => { st.w['o3:' + t.m + ':' + k] = v[0]; });
+  T.ready = { name: CL.name, until, w: CL.t3.map(t => [t.n, t.m, Object.fromEntries(Object.entries(t.w).map(([k, v]) => [k, v[0]])), t.sd || '', t.cb || 0, t.own || 0]) };
+  const gr = CL.t3.filter(t => !t.same).map((t, i) => { const st = { a: {}, w: {}, sd: { [t.m]: t.sd }, cb: { [t.m]: t.cb } }, key = (t.g || t.n) + (t.sd ? '（反方）' : ''), T1 = sideT(T, st, t.m); Object.entries(t.w).forEach(([k, v]) => { st.w['o3:' + t.m + ':' + k] = v[0]; });
     const P = [['好處一', '第一點：論點和為什麼', '第一點：例子'], ['好處二', '第二點'], ['壞處一', '另一面第一點'], ['壞處二', '另一面第二點']];
     return { id: 'lc3' + CL.day + i, name: CL.name + '：' + (t.g || t.n), unit: '張', until, cards: P.map(([n, ...ns]) => { const xs = ns.map(q => stepsOf(T1, t.m, st).find(x => x.n === q));
       return { id: 'lc:' + key + ':' + n, lv: 0, use: key + '　' + (t.sd ? { 好處一: '我的理由一', 好處二: '我的理由二', 壞處一: '承認對方一', 壞處二: '承認對方二' }[n] : n), z: xs.map(x => stepZh(T1, x, st, t.m)).join(''), fr: xs.map(x => fillLine(T1, tplLine(T1, x, st, t.m), st, t.m).replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›')).join(' '), tip: '' }; }) }; });
@@ -211,7 +213,7 @@ const HOW = {
   const { tplLine, stepsOf, fillLine, stepZh, vow, sideT, skipOpt } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, vow, sideT, skipOpt }')(() => ({ tasks: [O] }), {});
   const cut = x => x.replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›').replace(/[⟦⟧]/g, '');
   const make = (T, m, e, names) => {
-    const st = { a: {}, w: {}, sd: { [m]: e.sd } }, C = sideT(Object.assign({}, T, { lineZh: Object.assign({}, T.lineZh) }), st, m);
+    const st = { a: {}, w: {}, sd: { [m]: e.sd }, cb: { [m]: e.cb } }, C = sideT(Object.assign({}, T, { lineZh: Object.assign({}, T.lineZh) }), st, m);
     Object.entries(e.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('例句：沒有這格 ' + T.id + ' ' + k); st.w[T.id + ':' + m + ':' + k] = f; C.lineZh[f] = z; });
     (e.a || []).forEach((n, i) => { st.a[i + 1] = T.angles.findIndex(a => a[0] === n); });
     const xs = names.map(n => { const x = stepsOf(C, m, st).find(x => x.n === n); if (!x) throw new Error('例句：沒有這步 ' + T.id + m + ' ' + n); return x; });
@@ -232,8 +234,8 @@ const HOW = {
     else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]), m = !x.only || x.only.includes('f') ? 'f' : x.only[0]; put(c, make(O, m, EX.o3[m], [q[1]])); }
   });
   /* 🀄 先看中文（pocket_zh.js）：口語中文是人工寫的，法文照樣用模板組，兩邊一定對得上 */
-  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js');
-    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, kw = Object.assign({}, ZH.key[z0.same || e.n], z0.same ? { 點題: '鄉下比城市愜意？' } : {}), st = { a: {}, w: {}, sd: { [m]: e.sd } }, C = sideT(T, st, m); Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
+  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + CLASSF);
+    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, kw = Object.assign({}, ZH.key[z0.same || e.n], z0.same ? { 點題: '鄉下比城市愜意？' } : {}), st = { a: {}, w: {}, sd: { [m]: e.sd }, cb: { [m]: e.cb } }, C = sideT(T, st, m); Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
       const xs = stepsOf(C, m, st).filter(x => !x.sign && !skipOpt(C, x, st, m)).sort((a, b) => a.p - b.p);
       const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p, kw[x.n] || '']; });
       const bad = Object.keys(kw).filter(k => !xs.some(x => x.n === k)); if (bad.length || !Object.keys(kw).length) throw new Error('先看中文：關鍵字的段名對不上 ' + e.n + ' ' + bad);
@@ -242,7 +244,7 @@ const HOW = {
     const x = ZH.w.extra, wt = id => W.tasks.find(t => t.id === id);
     W.zh = { diff: ZH.diff, frame: ZH.w.frame, list: [['t1', 'f', EX.t1], ['t2', 'f', EX.t2], [x.t, x.m, x], ['t3', 'f', EX.t3]].map(([id, m, e]) => Object.assign(one(wt(id), m, e, ZH.w.essays[e.n] || {}, ZH.w.essays), { g: wt(id).name })) }; }
   /* 背誦卡的中文也用同一份口語中文 */
-  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js'), E3 = ZH.t3.essays;
+  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + CLASSF), E3 = ZH.t3.essays;
     all.forEach(c => { let q;
       if ((q = c.id.match(/^tq:(t[123]):(.*)$/))) { const z = (ZH.w.essays[EX[q[1]].n] || {})[q[2]]; if (z) c.x.z = z; }
       else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]); if (x) { const m = !x.only || x.only.includes('f') ? 'f' : x.only[0], z = (E3[EX.o3[m].n] || {})[x.n]; if (z) c.x.z = z; } }
@@ -256,7 +258,7 @@ const leak = JSON.stringify(secs);
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
 /* 這堂課的原題：Owen 要上課照著念，明確放行，所以在外漏檢查之後才加。口袋要登入才看得到，⛔ ai_build 不要印 qs */
-{ const CL = require(SRC + 'pocket_class.js'), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; }
+{ const CL = require(SRC + CLASSF), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; }
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js'), dict: fs.existsSync(SRC + 'pocket_dict.js') ? require(SRC + 'pocket_dict.js') : {} })};\n`;
 fs.writeFileSync(path.join(PK, 'data.js'), out);
