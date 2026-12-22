@@ -105,7 +105,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .tpl h5 em { font-style: normal; font-weight: 400; font-size: .76rem; color: #708090; margin-left: auto; } .tpl .when { font-size: .92rem; line-height: 1.6; color: #a8c4f0; margin-top: 6px; }
 .tpl .star { color: #8fdc9a; } .tpl > .lf { font-size: 1.2rem; line-height: 1.6; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; margin-top: 8px; } .tpl > .lf .sw { color: #7cc0ff; font-size: .95rem; border-bottom: 1px solid #35608a; } .tpl > .lz { font-size: .9rem; color: #a8a49a; margin-top: 4px; }
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .modes button, .angs button { border-radius: 12px; border: 1.5px solid #243050; background: #10141f; color: #ddd8cc; font: inherit; cursor: pointer; } .modes button { padding: 10px 4px; font-size: .95rem; } .modes small { display: block; font-size: .72rem; color: #8090a0; margin-bottom: 2px; }
-.modes.ask { grid-template-columns: 1fr; } .modes.ask button { padding: 9px 12px; text-align: left; } .ask .qf { display: flex; flex-wrap: wrap; gap: 2px 14px; font-family: Georgia, serif; font-size: 1rem; line-height: 1.45; } .ask .qf i { font-style: normal; } .modes.ask small { display: inline; margin: 0 8px 0 0; font-size: .95rem; color: inherit; } .ask b { font-size: .82rem; white-space: nowrap; color: #8090a0; } .ask .on b { color: inherit; } .ask .qf { margin-top: 3px; font-weight: 400; color: #ddd8cc; }
+.modes.ask { grid-template-columns: 1fr; } .modes.ask button { padding: 9px 12px; text-align: left; } .ask .qf { display: flex; flex-wrap: wrap; gap: 2px 14px; font-family: Georgia, serif; font-size: 1rem; line-height: 1.45; } .ask .qf i { font-style: normal; } .modes.askq small { display: inline; margin: 0 8px 0 0; font-size: .95rem; color: inherit; } .ask b { font-size: .82rem; white-space: nowrap; color: #8090a0; } .ask .on b { color: inherit; } .ask .qf { margin-top: 3px; font-weight: 400; color: #ddd8cc; }
 .angs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; } .angs button { padding: 11px 0; font-size: .78rem; } .modes .on, .angs .on { border-color: #f0c060; background: #1a1800; color: #f0c060; font-weight: 700; }
 .bk { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #18203a; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; } .bk b { grid-column: 1 / -1; font-size: .8rem; color: #8fdc9a; font-weight: 600; } .bk span { font-size: .78rem; color: #a8a49a; line-height: 1.35; } .bk span i { display: block; font-style: normal; font-size: 1rem; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; } .bk .sw, .whole .sw { color: #7cc0ff; font-size: .88em; }
 .whole p { white-space: pre-line; font-size: 1.08rem; line-height: 1.75; color: #f3dc9a; font-family: Georgia, 'Times New Roman', serif; -webkit-user-select: text; user-select: text; } .whole p + p { margin-top: 12px; }
@@ -130,8 +130,9 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
 .zk { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .zk button { padding: 9px 13px; border-radius: 18px; border: 1px solid #4a463c; background: none; color: #cfcabd; font-size: .95rem; } .zk button.on { background: #f0c060; border-color: #f0c060; color: #1c1a15; font-weight: 700; }
-.ask { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .ask small { color: #f0c060; font-size: .85rem; font-weight: 700; } .ask .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .ask .st b { display: inline-block; border-radius: 8px; padding: 1px 10px; margin-right: 8px; color: #10131c; } .ask .st b.y { background: #8fcb9b; } .ghint .z-g, .ghint .z-b { margin-left: 10px; color: #8fcb9b; } .ghint .z-b { color: #8fb4e3; }
-.ask p { font-size: .98rem; line-height: 1.6; color: #cfcabd; margin: 0 0 8px; }
+.modes.two { grid-template-columns: 1fr 1fr; }
+.askq { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .askq small { color: #f0c060; font-size: .85rem; font-weight: 700; } .askq .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .askq .st b { display: inline-block; border-radius: 8px; padding: 1px 10px; margin-right: 8px; color: #10131c; } .askq .st b.y { background: #8fcb9b; } .ghint .z-g, .ghint .z-b { margin-left: 10px; color: #8fcb9b; } .ghint .z-b { color: #8fb4e3; }
+.askq p { font-size: .98rem; line-height: 1.6; color: #cfcabd; margin: 0 0 8px; }
 .zq { font-size: 1rem; line-height: 1.75; color: #ddd8cc; padding-bottom: 14px; border-bottom: 1px solid #2a2f45; } .zq h4 { margin: 14px 0 4px; font-size: .9rem; color: #f0c060; } .zq h4:first-child { margin-top: 0; } .zq p { margin: 0 0 10px; } .zq small { display: block; color: #98a3b3; font-size: .88rem; line-height: 1.55; } .blk > .zq:not(.zq1) { border-bottom: 0; padding: 10px 0 0; } .zq div + p { margin-top: 8px; } .zq .fr { display: block; font-size: 1rem; line-height: 1.5; text-align: left; margin: 0; }
 .zw { font-size: 1rem; color: #ddd8cc; padding: 4px 0 6px; } .zp { font-size: .9rem; font-weight: 700; margin: 16px 0 4px; } .zp.z-o { color: #cfcabd; } .zp.z-g { color: #8fcb9b; } .zp.z-b { color: #8fb4e3; } .zp.z-e { color: #c9a9e0; }
 .zs.z-o, .zs.z-g, .zs.z-b, .zs.z-e { border-left: 3px solid #77736a; padding-left: 12px; } .zs.z-g { border-left-color: #8fcb9b; } .zs.z-b { border-left-color: #8fb4e3; } .zs.z-e { border-left-color: #c9a9e0; }
@@ -400,6 +401,40 @@ const pickv = (x, k, m) => (x[k + '_' + m] !== undefined ? x[k + '_' + m] : PALI
 const angs = (T, x, m) => (x.bad ? T.bad : T.mix === m ? T.angles.concat(T.bad) : T.angles) || [];
 const NEG = { '可以 1': 'peut', '可以 2': 'peut aussi', '可以 3': 'peut même', '她會 1': 'risque de', '她會 3': 'risque de', '幫到 1': 'l’empêche de', '幫到 3': 'l’empêche de', '會 2': 'finit par' };   /* 選到壞處，同一句只換動詞 */
 const PLU = { 'permet de': 'permettent de', 'contribue aussi à': 'contribuent aussi à', 'fait partie des meilleures façons de': 'font partie des meilleures façons de', 'peut': 'peuvent', 'peut aussi': 'peuvent aussi', 'peut même': 'peuvent même' };
+/* 🙋 看完題目先選邊（12-22 Owen：「題目下方就要先選 我同意/不同意 這樣後續選項就變收斂了」）。骨架不變，選了反對就把好處、壞處對調，只換幾個字。
+   ⚠️ 「這個說法對嗎」要多看一件事：題目是在說它好還是不好。「一個人生活很難」→ 同意就是要講壞處
+   sd＝{問法:'n'} 不同意；cb＝{問法:1} 題目在說它不好；sw＝我這邊要講的是壞處 */
+const sideOf = (T, st, m) => { const on = T.oral && 'fcv'.includes(m), n = on && (st.sd || {})[m] === 'n', b = on && m === 'c' && !!(st.cb || {})[m]; return { on, n, b, sw: n !== b }; };
+function sideT(T, st, m) {
+  if (!T.oral || T.sided) return T;
+  const { on, n, b, sw } = sideOf(T, st, m), B = { ...T.blanks }, set = (k, v) => { B[k] = { ...B[k], ['d_' + m]: v }; }, me = n ? '反方' : '正方', you = n ? '正方' : '反方';
+  const O = { ...T, sided: 1, blanks: B, parts: T.parts.map((P, i) => (i === 1 ? [m === 'o' ? '三個答案' : me + '：我站這邊', P[1], P[2]] : i === 2 ? [you + '：承認對方也有道理', P[1], P[2]] : P)) };
+  if (!on) return O;
+  const deny = f => (n ? f.replace('Je suis plutôt d’accord', 'Je ne suis pas vraiment d’accord').replace('Je suis plutôt pour', 'Je suis plutôt contre').replace('我大致同意', '我不太同意').replace('我大致贊成', '我大致反對') : f);
+  const turn = (x, f, z) => (!sw ? f : x.p === 1 ? (z ? f.replace('‹可以 1›', '可能會').replace('›可以‹', '›可能會‹') : f.replace('<permet de>', '<peut>'))
+    : x.p === 2 ? f.replace('<cela peut aussi>', '<cela permet aussi de>').replace('cela peut>', 'cela permet de>').replace('這也可能', '這也可以').replace('這可能', '這可以').replace('elle risque de', 'elle peut').replace('l’empêche de', 'l’aide à').replace('on finit par', 'on arrive à').replace('她可能會', '她可以').replace('這讓她沒辦法', '這幫她').replace('最後會', '就能') : f);
+  O.steps = T.steps.map(x => { const y = { ...x }; Object.keys(y).forEach(k => { if (/^[fz](_.)?$/.test(k)) y[k] = turn(x, deny(y[k]), k[0] === 'z'); }); return y; });
+  if (m === 'c') { if (n) { set('這一邊怎樣', 'elle semble discutable'); set('這一邊結果', 'elle ne reflète pas toute la réalité'); set('另一邊結果', 'elle reste vraie'); }
+    O.auto = n === b ? T.auto.map(([k, r, o]) => [k, n ? '(difficile|impossible)' : r, o]) : []; }   /* 「做得到」只在：同意「可以」，或不同意「很難」 */
+  if (sw) {
+    O.angles = T.bad; O.bad = T.angles; Object.entries({ '可以 1': 'peut', '可以 2': 'peut aussi', '可以 3': 'peut même', '她會 1': 'risque de', '她會 3': 'risque de', '幫到 1': 'l’empêche de', '幫到 3': 'l’empêche de', '會 2': 'finit par' }).forEach(([k, v]) => set(k, v));
+    if (m !== 'c') { set('這一邊怎樣', 'les inconvénients sont plus importants que les avantages'); set('這一邊結果', 'les inconvénients l’emportent sur les avantages'); set('另一邊結果', 'cela présente certains avantages'); }
+    if (m === 'v') { set('我的立場', 'les inconvénients sont plus importants'); set('一句話答案', 'c’est un choix que je ne recommanderais pas'); }
+    if (m !== 'v') {   /* 分界線也對調：先講沒準備的人，再講有準備的人 */
+      const L = B['分界線'].w.filter(w => w[3] === 'fcvp'), mp = { ...T.pair.map }; L.forEach(w => { const o = T.pair.map[w[0]]; mp[o] = w[0]; }); O.pair = { ...T.pair, map: mp };
+      B['分界線'] = { ...B['分界線'], ['d_' + m]: T.pair.map[B['分界線'].d], w: L.map(w => [T.pair.map[w[0]], w[1].split('／').reverse().join('／'), 0, 'fcvp']) };
+    }
+  }
+  return O;
+}
+/* 換邊：這一邊填好的先收著，換回來還在；題目留著 */
+function sideGo(st, T, m, fn) {
+  const pre = T.id + ':' + m + ':', key = () => m + (sideOf(T, st, m).sw ? 1 : 0), a = key(); fn(); const b = key(); if (a === b) return;
+  const H = st.hold = st.hold || {}, w = {}, ag = {}; Object.keys(st.w).forEach(k => { if (k.startsWith(pre) && !/:(題目|說法)$/.test(k)) { w[k] = st.w[k]; delete st.w[k]; } });
+  T.steps.forEach(x => { if (x.menu && st.a[x.menu] !== undefined) { ag[x.menu] = st.a[x.menu]; delete st.a[x.menu]; } }); H[a] = { w, a: ag };
+  if (H[b]) { Object.assign(st.w, H[b].w); Object.assign(st.a, H[b].a); delete H[b]; }
+}
+const sideClr = (st, m) => { ['sd', 'cb', 'rq'].forEach(k => { if (st[k]) delete st[k][m]; }); Object.keys(st.hold || {}).forEach(k => { if (k[0] === m) delete st.hold[k]; }); };
 function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向、「人」或預設值能不能先填。每一格都還能點開自己換 */
   const W = k => st.w[T.id + ':' + m + ':' + k], a = x.menu ? angs(T, x, m)[st.a[x.menu]] : null, A = {};
   const sto = x.stories && x.stories.find(z => z[0] === W('我的經驗')); if (sto) return '<' + sto[2] + '>';   /* 12-18 口說島的經驗：挑了就整段照背 */
@@ -421,7 +456,7 @@ const stepsOf = (T, m, st) => {
   const p = T.blanks['放在哪裡'].w.findIndex(w => w[0] === W('放在哪裡')), i = p < 0 ? s[6] : p, b = a.filter(x => x !== q), n = b.findIndex(x => x.n === q.at[m][i]);
   b.splice(n + 1, 0, { ...q, p: b[n].p }); return b;
 };
-const curT = st => { const a = sec().tasks; return a.find(x => x.id === st.t) || a[0]; };   /* 口說三只有一篇，不動寫作選到哪一題 */
+const curT = st => { const a = sec().tasks, T = a.find(x => x.id === st.t) || a[0]; return T.oral ? sideT(T, st, st.m[T.id] || T.modes[0][0]) : T; };   /* 口說三只有一篇，不動寫作選到哪一題 */
 const vow = s => s.replace(/(^|[ <>’])(de|que|puisque|ne|je|me|te|se)(>?) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, (m0, a, b, c, d) => a + b.slice(0, -1) + '’' + c + d).replace(/(^|[ ’])(d)e(\u0001[^›]*›) (<?‹?)(?=[aeiouhàâéèêîô]|y )/gi, '$1$2’$3$4');   /* 第二段：de 自己是一格時也要省音 */
 /* 填好的字包成 ‹法文\u0001名字›；題目是複數（les、des 開頭）時，動詞跟著變 */
 const tv = (T, st, m, v) => (v || '').replace('§', st.w[T.id + ':' + m + ':題目'] || '…');   /* 「我的做法」：encourager § → 放進題目 */
@@ -458,6 +493,16 @@ const skipOpt = (T, x, st, m) => x.opt && !st.w[T.id + ':' + m + ':' + x.opt] &&
 const tplParas = (T, st, m) => T.parts.map((P, p) => { let x = stepsOf(T, m, st).filter(x => x.p === p && !skipOpt(T, x, st, m)).map(x => (x.sign ? '\n' : '') + fillLine(T, tplLine(T, x, st, m), st, m) + (x.br ? '\n' : '')).join(' ').replace(/ ?\n ?/g, '\n');
   while (T.id === 't3' && wcnt(x) > 120 && x.includes('⟦')) { const i = x.lastIndexOf('⟦'); x = x.slice(0, i) + x.slice(x.indexOf('⟧', i) + 1); }   /* 第二段超過 120 字：從最後面的尾巴開始拿掉 */
   return x.replace(/[⟦⟧]/g, ''); });
+const rdOn = (T, st, m) => T.ready && T.ready.w.find(r => m === r[1] && Object.entries(r[2]).every(([b, v]) => st.w[T.id + ':' + m + ':' + b] === v));
+function sideBox(T, st, m) {   /* 題目 → 選邊 → 說清楚前面講什麼、後面承認什麼 */
+  const { on, n, b, sw } = sideOf(T, st, m), r = rdOn(T, st, m), nm = (st.rq || {})[m] || (r && r[0]), q = st.w[T.id + ':' + m + ':說法'] || st.w[T.id + ':' + m + ':題目'] || st.w[T.id + ':' + m + ':問題'];
+  const ask = nm ? askBox(nm, 1) : q ? `<div class="askq"><small>題目</small><div class="fr">${esc(q)}</div></div>` : '', bt = (k, v, o, t) => `<button class="${o ? 'on' : ''}" data-side="${k}:${v}">${t}</button>`, w = m === 'v' ? ['我喜歡', '我不喜歡'] : m === 'f' ? ['我贊成', '我反對'] : ['我同意', '我不同意'];
+  if (m === 'o') return ask + `<div class="cue">這種題不用選邊，直接講三個答案。</div>`;
+  if (m === 'p') return ask + `<div class="cue"><b>正方：我大致同意。</b>先講兩個同意的理由，再承認不是每個人都這樣。</div>`;
+  const c = m === 'c' ? `<div class="sub-h">題目那句話，在說它好還是不好？</div><div class="modes two">${bt('cb', 0, !b, '說它好')}${bt('cb', 1, b, '說它不好（很難、讓人孤單…）')}</div>` : '';
+  const hint = m === 'c' && !b && /difficile|impossible|solitaire|dangereu|nuit |nuisent|risque/i.test(st.w[T.id + ':c:說法'] || '') ? '<div class="cue">這句看起來像在說它不好，確認一下上面選對了沒。</div>' : '';
+  return ask + c + hint + `<div class="tph"><b>你站哪邊？</b></div><div class="modes two">${bt('sd', 'y', !n, w[0])}${bt('sd', 'n', n, w[1])}</div><div class="cue"><b>${n ? '反方' : '正方'}：</b>你的理由講<b>${sw ? '壞處' : '好處'}</b>，後面再承認一點<b>${sw ? '好處' : '壞處'}</b>。下面的選項已經換成這一邊的。</div>`;
+}
 const runId = (T, m) => (T.oral ? T.id + ':' + m : T.id);
 function tplView(stay) {
   PG = '模板';
@@ -502,6 +547,7 @@ function tplView(stay) {
     (T.oral ? '' : `<div class="modes ask">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.name)}：${esc(x.what)}</small>${x.askZ ? `<b>${esc(x.askZ)}</b>` : ''}<span class="qf" lang="fr">${(x.ask || []).map(q => `<i>${esc(q)}</i>`).join('')}</span></button>`).join('')}</div>`) +
     (T.modes ? `<div class="sub-h">${T.modeQ || '寫給誰？句子一樣，只差 tu 和 vous'}</div><div class="modes${T.modes[0][3] ? ' ask' : ''}">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[3] ? `<b>→ ${x[2]}</b><span class="qf" lang="fr">${x[3].map(q => `<i>${esc(q)}</i>`).join('')}</span>` : x[2]}</button>`).join('')}</div>` : '') +
     (T.ready && today() <= T.ready.until ? `<div class="sub-h">${esc(T.ready.name)}的題目，點一下整篇填好</div><div class="angs">${T.ready.w.map((r, k) => `<button class="${m === r[1] && Object.entries(r[2]).every(([b, v]) => st.w[T.id + ':' + m + ':' + b] === v) ? 'on' : ''}" data-ready="${k}">${esc(r[0])}</button>`).join('')}</div>` : '') +
+    (T.oral ? sideBox(T, st, m) : '') +
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
     T.parts.map((P, p) => !stepsOf(T, m, st).some(x => x.p === p) ? '' : `<div class="tph"><b>${P[0]}</b><span>${P[1]}</span></div>${P[2] ? `<div class="cue">${P[2]}</div>` : ''}` + stepsOf(T, m, st).filter(x => x.p === p).map(step).join('')).join('') +
@@ -522,7 +568,7 @@ let ZH = 0;
 const part = (n, two) => /^(另一面|不同意)/.test(n) ? ['b', '反方：承認對方也有道理'] : /^(第.點|同意)/.test(n) ? ['g', two ? '正方：我站這邊' : '理由'] : /^(有辦法|結論)/.test(n) ? ['e', '收尾'] : ['o', '開場'];
 const twoSide = L => L.some(n => /^(另一面|不同意)/.test(n));
 /* 這堂課的原題，上課先念題目用 */
-const askBox = n => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="ask"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] ? `<p class="st"><b class="y">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
+const askBox = (n, bare) => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="askq"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] && !bare ? `<p class="st"><b class="y">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
 function zhView() {
   const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
   const slot = t => esc(t).replace(/〔(.*?)〕/g, '<u>$1</u>'), t3 = sec().id === 't3';
@@ -579,8 +625,8 @@ const fstop = () => { clearInterval(FT); if (FW && FW.lock) { FW.lock.release().
 function fList() {
   const T = D.secs.find(s => s.id === 't3').tasks[0], mk = (g, [n, m, w]) => { const st = { a: {}, m: { o3: m }, w: {} }; Object.entries(w).forEach(([k, v]) => { st.w['o3:' + m + ':' + k] = v; }); return { g, n, m, st, T }; };
   const L = (T.ready ? T.ready.w.map(r => mk('老師的論點（' + T.ready.name + '）', r)) : []).concat((T.samples || []).map(r => mk('整理好的：其他三種問法', r)));
-  const st = TS(), m = st.m.o3 || 'f', t = tplParas(T, st, m).join(' ');
-  if (Object.keys(st.w).some(k => k.startsWith('o3:' + m + ':')) && !/‹[^›\u0001]*[\u4e00-\u9fff][^›\u0001]*›/.test(t) && !L.some(x => x.m === m && tplParas(T, x.st, m).join(' ') === t)) L.push({ g: '我在模板裡填的', n: st.w['o3:' + m + ':題目'] || st.w['o3:' + m + ':說法'] || '這一篇', m, st, T });
+  const st = TS(), m = st.m.o3 || 'f', T1 = sideT(T, st, m), t = tplParas(T1, st, m).join(' ');
+  if (Object.keys(st.w).some(k => k.startsWith('o3:' + m + ':')) && !/‹[^›\u0001]*[\u4e00-\u9fff][^›\u0001]*›/.test(t) && !L.some(x => x.m === m && tplParas(T, x.st, m).join(' ') === t)) L.push({ g: '我在模板裡填的', n: st.w['o3:' + m + ':題目'] || st.w['o3:' + m + ':說法'] || '這一篇', m, st, T: T1 });
   return L;
 }
 const fSteps = x => stepsOf(x.T, x.m, x.st).filter(s => !skipOpt(x.T, s, x.st, x.m)).sort((a, b) => a.p - b.p).map(s => { const f = fillLine(x.T, tplLine(x.T, s, x.st, x.m), x.st, x.m).replace(/[⟦⟧]/g, ''); return { n: pickv(s, 'n', x.m), f, z: zhMap(x.n)[s.n] || stepZh(x.T, s, x.st, x.m), w: wcnt(f.replace(/‹([^›\u0001]*)\u0001.*?›/g, '$1')) }; });
@@ -696,7 +742,7 @@ ${first}【${cls.length ? '其他' : '各種'}狀況可以問的句子】
 ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
   }
   if (S.id === 't3') {
-    const T = S.tasks[0], st = TS(), m = st.m.o3 || (cls.length ? 'c' : 'f'), P = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
+    const st = TS(), m = st.m.o3 || (cls.length ? 'c' : 'f'), T = sideT(S.tasks[0], st, m), sw = sideOf(T, st, m).sw, P = tplParas(T, st, m).map(x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.split('\u0001')[0] : '[' + v + ']')).replace(/[<>]/g, '')).join('\n'), mine = Object.keys(st.w).some(k => k.startsWith('o3:'));
     const D3 = a => a.map(x => `- ${x[0]}：${x.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n');
     return cl(voice + (quiz ? `【今天考我背口說第三題的模板】
 ${cls.length ? `- 先考「${cn}要用」的論點：你說中文，我說整段法文，一次一段。都順了，再考模板。
@@ -714,10 +760,10 @@ ${cls.length ? `- 你扮演考官。先練「${cn}要用」的題目：${T.ready
 ${first}【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'p' ? '說一群人或一個現象：開頭結尾說「一半對」，中間自己講同意兩個理由、不同意兩個理由。題目像「年輕人越來越沒禮貌」「大家都想變好看」' : m === 'o' ? '開放題：講三個答案，每個答案說原因，第一個加例子。題目問「最重要的是什麼」「怎麼做」「有哪些原因」' : m === 'c' ? '這個說法一半對，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
 ${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${(tplLine(T, x, st, m).match(new RegExp('‹([^›\u0001]*)\u0001' + k + '›')) || [])[1] || b.d}›` : z; }))}（${stepZh(T, x, st, m)}）`).join('\n')}
 
-【好處的方向：論點／為什麼／例子的結果】
+【${sw ? '壞處的方向（我這邊的理由）' : '好處的方向'}：論點／為什麼／例子的結果】
 ${D3(T.angles)}
 
-【壞處的方向：論點／為什麼／例子的結果】
+【${sw ? '好處的方向（承認對方）' : '壞處的方向'}：論點／為什麼／例子的結果】
 ${D3(T.bad)}${mine && !quiz ? `\n\n【我已經填好的，照這個題目練】\n${P}` : ''}${again}${ready}`);
   }
   if (S.id === 'v') {
@@ -782,7 +828,8 @@ app.addEventListener('click', ev => {
   const k = ev.target.closest('[data-k]'); if (k) { MK = +k.dataset.k; mapView(); return document.getElementById('s2').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const tk = ev.target.closest('[data-task]'); if (tk) { put(KW, Object.assign(TS(), { t: tk.dataset.task })); OPEN = ''; REV = {}; return tplView(1); }
   const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
-  const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
+  const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; sideClr(st, rm); (st.rq = st.rq || {})[rm] = T.ready.w[rd.dataset.ready][0]; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
+  const sd = ev.target.closest('[data-side]'); if (sd) { const [k, v] = sd.dataset.side.split(':'), st = TS(), T = curT(st), m = st.m[T.id] || T.modes[0][0], r = rdOn(T, st, m); if (r) (st.rq = st.rq || {})[m] = r[0]; sideGo(st, T, m, () => { (st[k] = st[k] || {})[m] = k === 'cb' ? +v : v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
   const hd = ev.target.closest('[data-hide]'); if (hd) { HIDE = +hd.dataset.hide; REV = {}; OPEN = ''; return tplView(1); }
   const rv = ev.target.closest('[data-rev]'); if (rv) { REV[rv.dataset.rev] = 1; return tplView(1); }
@@ -817,7 +864,7 @@ app.addEventListener('click', ev => {
   }
   if (act === 'aip') return aiView();
   if (act === 'out') return window.pocketOut();
-  if (act === 'clear') { const st = TS(), T = curT(st); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':') && !(T.blanks[k.split(':')[2]] || {}).keep) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
+  if (act === 'clear') { const st = TS(), T = curT(st); if (T.oral) T.modes.forEach(q => sideClr(st, q[0])); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':') && !(T.blanks[k.split(':')[2]] || {}).keep) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
