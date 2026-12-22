@@ -475,7 +475,7 @@ const wcnt = x => x.replace(/‹(.*?)›/g, (z, v) => (v.includes('\u0001') ? v.
 const bare = z => String(z).replace(/（.*?）/g, '');
 const stepZh = (T, x, st, m) => { const q = (x.stories || []).find(z => z[0] === st.w[T.id + ':' + m + ':我的經驗']); if (q) return q[3];   /* 挑了故事，中文也換成那段故事的 */
   const V = {}, Z = zhOf(T); [...fillLine(T, tplLine(T, x, st, m), st, m).matchAll(/‹([^›\u0001]*)\u0001(.*?)›/g)].forEach(a => { V[a[2]] = a[1]; });
-  return pickv(x, 'z', m).replace(/‹(.*?)›/g, (z, q) => { const k = q.replace(' 短', ''), o = st.w[T.id + ':' + m + ':' + k] || ''; return V[k] ? (Z[V[k]] || (o.includes('§') && Z[o]) ? bare(Z[V[k]] || Z[o]) : ' ' + V[k] + ' ') : `〔${k}〕`; }).replace(/ +(?=[，。；、：」])|([，。；、：「]) +/g, '$1').trim().replace(/你們?/g, T.id === 't1' && m === 'v' ? '您' : '$&'); };
+  return pickv(x, 'z', m).replace(/‹(.*?)›/g, (z, q) => { const k = q.replace(' 短', ''), o = st.w[T.id + ':' + m + ':' + k] || ''; return V[k] ? (Z[V[k]] || (o.includes('§') && Z[o]) ? bare(Z[V[k]] || Z[o]) : ' ' + V[k] + ' ') : `〔${k}〕`; }).replace(/ +(?=[，。；、：」])|([，。；、：「]) +/g, '$1').replace(/([\u4e00-\u9fff]) +(?=[\u4e00-\u9fff])/g, '$1').replace(/  +/g, ' ').trim().replace(/你們?/g, T.id === 't1' && m === 'v' ? '您' : '$&'); };
 /* 12-18 Owen：「中文很斷，語意很難清楚」→ 整篇接起來的中文；自己打的字照放法文 */
 /* 逐塊中文（12-18 Owen：「我很多字其實沒辦法很懂，背誦的部分要給我多點精準中文翻譯」）：句子由長到短去對小辭典 */
 let GLX;
@@ -506,6 +506,19 @@ function sideBox(T, st, m) {   /* 題目 → 選邊 → 說清楚前面講什麼
   const c = m === 'c' ? `<div class="sub-h">題目那句話，在說它好還是不好？</div><div class="modes two">${bt('cb', 0, !b, '說它好')}${bt('cb', 1, b, '說它不好（很難、讓人孤單…）')}</div>` : '';
   const hint = m === 'c' && !b && /difficile|impossible|solitaire|dangereu|nuit |nuisent|risque/i.test(st.w[T.id + ':c:說法'] || '') ? '<div class="cue">這句看起來像在說它不好，確認一下上面選對了沒。</div>' : '';
   return ask + c + hint + `<div class="tph"><b>你站哪邊？</b></div><div class="modes two">${bt('sd', 'y', !n, w[0])}${bt('sd', 'n', n, w[1])}</div><div class="cue"><b>${n ? '反方' : '正方'}：</b>你的理由講<b>${sw ? '壞處' : '好處'}</b>，後面再承認一點<b>${sw ? '好處' : '壞處'}</b>。下面的選項已經換成這一邊的。</div>`;
+}
+/* 寫作第三題也先選邊（12-22）：第一段兩邊都要寫，第二段只寫自己這邊。按鈕就是幫他填「我的做法」，句子不變 */
+const W3 = { y: 'encourager §', n: 'limiter §', c: 'choisir §' }, w3Of = v => (!v ? '' : /^(limiter|éviter)/.test(v) ? 'n' : /^choisir/.test(v) ? 'c' : 'y');
+function side3(T, st, m) {
+  const pre = T.id + ':' + m + ':', s = w3Of(st.w[pre + '我的做法']), q = st.w[pre + '題目'], bt = (k, t) => `<button class="${s === k ? 'on' : ''}" data-side3="${k}">${t}</button>`;
+  return (q ? `<div class="askq"><small>題目</small><div class="fr">${esc(q)}</div></div>` : '') + `<div class="tph"><b>你站哪邊？</b></div><div class="modes">${bt('y', '我贊成')}${bt('n', '我反對')}${bt('c', '兩個選一個')}</div><div class="cue">` +
+    ({ y: '<b>正方：</b>第一段兩邊都寫，第二段只寫你這邊。理由講<b>這樣做有什麼好處</b>。', n: '<b>反方：</b>第一段兩邊都寫，第二段只寫你這邊。理由講<b>限制它有什麼好處</b>，不是講它的好處。', c: '「題目」那格寫<b>你選的那一個</b>，理由講選它有什麼好處。' }[s] || '看完兩篇文章，先選邊再往下填。第一段兩邊都寫，第二段只寫你這邊。') + '</div>';
+}
+function side3Go(st, T, m, k) {   /* 換邊：理由和例子先收著，換回來還在 */
+  const pre = T.id + ':' + m + ':', a = w3Of(st.w[pre + '我的做法']); if (a === k) return;
+  const H = st.hold = st.hold || {}, ks = ['我的做法', '哪邊比較大', '他們有什麼不同', '好處 1', '好處 2', '為什麼 2', '他做了什麼', '結果'], w = {}, ag = {};
+  if (a) { ks.forEach(x => { if (st.w[pre + x]) { w[x] = st.w[pre + x]; delete st.w[pre + x]; } }); T.steps.forEach(x => { if (x.menu && st.a[x.menu] !== undefined) { ag[x.menu] = st.a[x.menu]; delete st.a[x.menu]; } }); H[T.id + a] = { w, a: ag }; }
+  const b = H[T.id + k]; if (b) { Object.entries(b.w).forEach(([x, v]) => { st.w[pre + x] = v; }); Object.assign(st.a, b.a); delete H[T.id + k]; } else st.w[pre + '我的做法'] = W3[k];
 }
 const runId = (T, m) => (T.oral ? T.id + ':' + m : T.id);
 function tplView(stay) {
@@ -551,7 +564,7 @@ function tplView(stay) {
     (T.oral ? '' : `<div class="modes ask">${S.tasks.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<button class="${x.id === T.id ? 'on' : ''}" data-task="${x.id}"><small>${esc(x.name)}：${esc(x.what)}</small>${x.askZ ? `<b>${esc(x.askZ)}</b>` : ''}<span class="qf" lang="fr">${(x.ask || []).map(q => `<i>${esc(q)}</i>`).join('')}</span></button>`).join('')}</div>`) +
     (T.modes ? `<div class="sub-h">${T.modeQ || '寫給誰？句子一樣，只差 tu 和 vous'}</div><div class="modes${T.modes[0][3] ? ' ask' : ''}">${T.modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-mode="${x[0]}"><small>${x[1]}</small>${x[3] ? `<b>→ ${x[2]}</b><span class="qf" lang="fr">${x[3].map(q => `<i>${esc(q)}</i>`).join('')}</span>` : x[2]}</button>`).join('')}</div>` : '') +
     (T.ready && today() <= T.ready.until ? `<div class="sub-h">${esc(T.ready.name)}的題目，點一下整篇填好</div><div class="angs">${T.ready.w.map((r, k) => `<button class="${m === r[1] && Object.entries(r[2]).every(([b, v]) => st.w[T.id + ':' + m + ':' + b] === v) ? 'on' : ''}" data-ready="${k}">${esc(r[0])}</button>`).join('')}</div>` : '') +
-    (T.oral ? sideBox(T, st, m) : '') +
+    (T.oral ? sideBox(T, st, m) : T.id === 't3' ? side3(T, st, m) : '') +
     `<button class="mapbtn" data-act="whole">⬇ 先看整篇：中文和法文</button>` +
     `<div class="cue" style="margin-top:12px"><span class="fx">橘色</span>照背，<span class="sw">藍色</span>點一下就能挑字。✏️ 是補的字，沒標的是 Lucas 用過的字。</div>` +
     `<div class="sub-h">要背的時候，遮住再講一次</div><div class="modes">${['全部顯示', '只留開頭', '只看中文'].map((x, k) => `<button class="${HIDE === k ? 'on' : ''}" data-hide="${k}">${x}</button>`).join('')}</div>` +
@@ -835,6 +848,7 @@ app.addEventListener('click', ev => {
   const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; sideClr(st, rm); (st.rq = st.rq || {})[rm] = T.ready.w[rd.dataset.ready][0]; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
   const sd = ev.target.closest('[data-side]'); if (sd) { const [k, v] = sd.dataset.side.split(':'), st = TS(), T = curT(st), m = st.m[T.id] || T.modes[0][0], r = rdOn(T, st, m); if (r) (st.rq = st.rq || {})[m] = r[0]; sideGo(st, T, m, () => { (st[k] = st[k] || {})[m] = k === 'cb' ? +v : v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
+  const s3 = ev.target.closest('[data-side3]'); if (s3) { const st = TS(), T = curT(st); side3Go(st, T, 'f', s3.dataset.side3); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const an = ev.target.closest('[data-ang]'); if (an) { const [n, v] = an.dataset.ang.split(':'), st = TS(); st.a[n] = st.a[n] === +v ? -1 : +v; put(KW, st); return tplView(1); }
   const hd = ev.target.closest('[data-hide]'); if (hd) { HIDE = +hd.dataset.hide; REV = {}; OPEN = ''; return tplView(1); }
   const rv = ev.target.closest('[data-rev]'); if (rv) { REV[rv.dataset.rev] = 1; return tplView(1); }
@@ -871,7 +885,7 @@ app.addEventListener('click', ev => {
   if (act === 'out') return window.pocketOut();
   if (act === 'whole') { if (HIDE) { HIDE = 0; tplView(1); } return document.getElementById('whole').scrollIntoView({ block: 'start' }); }
   if (act === 'totop') return window.scrollTo(0, 0);
-  if (act === 'clear') { const st = TS(), T = curT(st); if (T.oral) T.modes.forEach(q => sideClr(st, q[0])); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':') && !(T.blanks[k.split(':')[2]] || {}).keep) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
+  if (act === 'clear') { const st = TS(), T = curT(st); if (T.oral) T.modes.forEach(q => sideClr(st, q[0])); else Object.keys(st.hold || {}).forEach(k => { if (k.startsWith(T.id)) delete st.hold[k]; }); Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':') && !(T.blanks[k.split(':')[2]] || {}).keep) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); put(KW, st); OPEN = ''; return tplView(); }
   if (act === 'map') { MK = -1; window.scrollTo(0, 0); return mapView(); }
   if (act === 'off') { const d = day(); if (!d.off.includes(TAB)) d.off.push(TAB); put(KD, d); return home(); }
   if (act === 'unoff') { const d = day(); d.off = d.off.filter(x => x !== TAB); put(KD, d); return home(); }
