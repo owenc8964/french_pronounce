@@ -414,6 +414,7 @@ function sideT(T, st, m) {
   const turn = (x, f, z) => (!sw ? f : x.p === 1 ? (z ? f.replace('‹可以 1›', '可能會').replace('›可以‹', '›可能會‹') : f.replace('<permet de>', '<peut>'))
     : x.p === 2 ? f.replace('<cela peut aussi>', '<cela permet aussi de>').replace('cela peut>', 'cela permet de>').replace('這也可能', '這也可以').replace('這可能', '這可以').replace('elle risque de', 'elle peut').replace('l’empêche de', 'l’aide à').replace('on finit par', 'on arrive à').replace('她可能會', '她可以').replace('這讓她沒辦法', '這幫她').replace('最後會', '就能') : f);
   O.steps = T.steps.map(x => { const y = { ...x }; Object.keys(y).forEach(k => { if (/^[fz](_.)?$/.test(k)) y[k] = turn(x, deny(y[k]), k[0] === 'z'); }); return y; });
+  if (n && m !== 'v') set('一句話答案', m === 'c' ? 'je ne suis pas vraiment d’accord avec cette affirmation' : 'je reste plutôt contre');
   if (m === 'c') { if (n) { set('這一邊怎樣', 'elle semble discutable'); set('這一邊結果', 'elle ne reflète pas toute la réalité'); set('另一邊結果', 'elle reste vraie'); }
     O.auto = n === b ? T.auto.map(([k, r, o]) => [k, n ? '(difficile|impossible)' : r, o]) : []; }   /* 「做得到」只在：同意「可以」，或不同意「很難」 */
   if (sw) {
@@ -757,7 +758,7 @@ ${cls.length ? `- 你扮演考官。先練「${cn}要用」的題目：${T.ready
 - 我說「finish」，才開始討論：先說我漏了哪一步，再挑兩三個最重要的錯，請我重說那幾句。最後問我一個問題，練習用一句話回答。
 - 改錯照下面的模板，骨架和順序不要改，方括號 [ ] 才是要換的。我的經驗由我自己說，不要替我編。
 `) + `
-${first}【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'p' ? '說一群人或一個現象：開頭結尾說「一半對」，中間自己講同意兩個理由、不同意兩個理由。題目像「年輕人越來越沒禮貌」「大家都想變好看」' : m === 'o' ? '開放題：講三個答案，每個答案說原因，第一個加例子。題目問「最重要的是什麼」「怎麼做」「有哪些原因」' : m === 'c' ? '這個說法一半對，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
+${first}【模板：${m === 'v' ? '選一邊講三點，再補一點另一面。題目要問「為什麼」或「比較喜歡哪個」' : m === 'p' ? '說一群人或一個現象：開頭結尾說「大致同意」，中間自己講同意兩個理由、不同意兩個理由。題目像「年輕人越來越沒禮貌」「大家都想變好看」' : m === 'o' ? '開放題：講三個答案，每個答案說原因，第一個加例子。題目問「最重要的是什麼」「怎麼做」「有哪些原因」' : m === 'c' ? '先說同不同意這個說法，兩邊各兩點。題目是一句話，問它對不對：「…會讓人…」「…可以…嗎」「…很難」' : '看情況，兩邊各兩點。題目要問「你覺得呢」或「你同意嗎」，而且題目是一件事好不好'}】
 ${stepsOf(T, m).map((x, i) => `${i + 1}. ${x.n}：${fr(pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${(tplLine(T, x, st, m).match(new RegExp('‹([^›\u0001]*)\u0001' + k + '›')) || [])[1] || b.d}›` : z; }))}（${stepZh(T, x, st, m)}）`).join('\n')}
 
 【${sw ? '壞處的方向（我這邊的理由）' : '好處的方向'}：論點／為什麼／例子的結果】
