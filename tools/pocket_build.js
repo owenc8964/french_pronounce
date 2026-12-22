@@ -66,7 +66,7 @@ const HOW = {
   const card = q => ({ id: 't2:' + q.id, z: q.z, fr: (fr[q.id] || q).fr, tip: tip[q.id] || '' });
   const mcard = (q, f) => ({ id: q.id ? 't2:' + q.id : 't2m:' + q.m, z: q.z, fr: q.m.replace(/\[(.*?)\]/g, '‹$1›'), tip: '' });
   /* 最近練過的主題排最後（Owen 12-15）：① 上課練過的（LES＝上課日期，上完一堂加一個）② 模考頁練過的（lv_log）→ last；手機頁自己練的由頁面記 */
-  const LES = { 1: '2026-12-02', 2: '2026-12-14' }, last = {};
+  const LES = { 1: '2026-12-02', 2: '2026-12-14', 3: '2026-12-22' }, last = {};
   const hit = (sit, ts) => { const t = T2.types.find(x => x.sit.includes(sit)); if (t && ts > (last[t.n] || 0)) last[t.n] = ts; };
   load('lucas/t2s.js', 'LT2S').items.forEach(t => { const d = LES[(/\d+/.exec(t.les || '') || [])[0]]; if (d) hit('L' + t.id, Date.parse(d + 'T12:00:00')); });
   const LV = path.join(EX, 'vocab/lv_log.jsonl');
