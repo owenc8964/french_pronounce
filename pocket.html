@@ -640,9 +640,9 @@ function askView() {
   const L = sec().ask.list, S = L[AK = Math.min(AK, L.length - 1)]; PG = '看著問'; let k = 0;
   const row = ([z, f, tip]) => { const i = k++, id = AK + ':' + i; return `<div class="aq${AKD[id] ? ' did' : ''}"><button data-aq="${id}" aria-pressed="${!!AKD[id]}" aria-label="第 ${i + 1} 句，問過了點這裡">${i + 1}</button><div><div class="fr" lang="fr">${esc(f)}</div><p>${esc(z)}</p>${tip ? `<small>${esc(tip)}</small>` : ''}</div></div>`; };
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🛎 看著問</span></div><div class="zk">${L.map((x, i) => `<button class="${i === AK ? 'on' : ''}" data-ak="${i}">${esc(x.n)}</button>`).join('')}</div>` +
-    `<div class="askq"><small>情境</small><p><b>${esc(S.n)}</b>　${esc(S.who)}</p></div><div class="cue">由上往下問。對方已經講到的就略過。問過的點一下編號，會變淡。</div>` +
+    `<div class="askq"><small>情境</small><p><b>${esc(S.n)}</b>　${esc(S.who)}</p></div><div class="cue">由上往下問。對方已經講到的就略過。沒有疑問詞的短句，句尾要往上揚。問過的點一下編號，會變淡。</div>` +
     S.g.map(([t, q], i) => `<div class="zp z-${'ogb'[i % 3]}">${esc(t)}</div><div class="aqs z-${'ogb'[i % 3]}">${q.map(row).join('')}</div>`).join('') +
-    `<details class="blk"><summary>Lucas 的原句（意思一樣，比較長）</summary>${S.old.map(([z, f]) => `<div class="zs"><div class="fr" lang="fr">${esc(f)}</div><p>${esc(z)}</p></div>`).join('')}</details>` +
+    `<details class="blk"><summary>比較長的說法，想看再看</summary>${S.old.map(([z, f, p], i, L) => `${!i || !p !== !L[i - 1][2] ? `<div class="sub-h">${p ? '改短前的句子' : 'Lucas 的原句'}</div>` : ''}<div class="zs"><div class="fr" lang="fr">${esc(f)}</div><p>${esc(z)}</p></div>`).join('')}</details>` +
     (AK < L.length - 1 ? `<button class="mapbtn" data-ak="${AK + 1}">下一個：${esc(L[AK + 1].n)} →</button>` : '');
 }
 function zhView() {
