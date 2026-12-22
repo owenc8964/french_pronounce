@@ -130,6 +130,8 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
 .zk { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .zk button { padding: 9px 13px; border-radius: 18px; border: 1px solid #4a463c; background: none; color: #cfcabd; font-size: .95rem; } .zk button.on { background: #f0c060; border-color: #f0c060; color: #1c1a15; font-weight: 700; }
+.hr .fr { font-size: 1.45rem; line-height: 1.5; text-align: left; margin: 14px 0 6px; } .hr input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.2rem; padding: 13px; margin: 10px 0; border-radius: 12px; border: 1px solid #44506a; background: #0e1424; color: #fff; } .hgap { color: #f0c060; } .hok { color: #8fdc9a; } .hno { color: #ffb35c; } .hz { color: #a8a49a; margin: 4px 0 10px; } .htip { line-height: 1.6; margin: 8px 0; } .htip b { display: block; font-size: .82rem; color: #f0c060; }
+.sayb { background: none; border: 1px solid #44506a; color: #cfd6e4; border-radius: 10px; font: inherit; padding: 8px 14px; cursor: pointer; }
 .aqs { border-left: 3px solid #77736a; padding-left: 10px; margin-bottom: 6px; } .aqs.z-g { border-left-color: #8fcb9b; } .aqs.z-b { border-left-color: #8fb4e3; }
 .aq { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; } .aq + .aq { border-top: 1px dashed #18203a; } .aq > div { flex: 1; min-width: 0; } .aq > button { flex: none; width: 44px; height: 44px; margin-top: -5px; border: none; background: none; color: #f0c060; font: 700 1.05rem -apple-system, system-ui, sans-serif; cursor: pointer; }
 .aq .fr { font-size: 1.32rem; line-height: 1.4; text-align: left; margin: 0; } .aq p { font-size: .95rem; line-height: 1.5; color: #a8a49a; margin: 3px 0 0; } .aq small { display: block; font-size: .82rem; line-height: 1.5; color: #8090a0; margin-top: 3px; } .aq.did { opacity: .38; }
@@ -309,7 +311,7 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + plan + (ex ? `<button class="mapbtn" data-act="extra">還想背，再 ${ex} 張新的</button>` : `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>`) +
-      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}${S.id === 't3' ? `<button class="mapbtn" data-act="gptp">🗣️ 複製給 ChatGPT，檢查我的發音</button><div class="cue" style="text-align:center">只聽發音，不陪練。請開一個新的對話貼上</div>` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
+      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}${S.id === 't3' ? `<button class="mapbtn" data-act="gptp">🗣️ 複製給 ChatGPT，檢查我的發音</button><div class="cue" style="text-align:center">只聽發音，不陪練。請開一個新的對話貼上</div>${S.hear ? '<button class="mapbtn" data-act="hear">👂 考我：聽一句，寫出缺的字</button><div class="cue" style="text-align:center">你標黃色的字，和上課時唸不清楚的字</div>' : ''}` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       `<div class="cue lgd"><i class="d0"></i>還沒背　<i class="d1"></i>在記　<i class="d2"></i>熟了（三天都記得）</div>` +
       (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}${g.look ? '' : dots(g.cards, K) + (r => (r ? `<em>整篇：${dname(r.d)}${g.run.length > 1 ? ' ' + RUN[r.id] : ''} ${r.ok ? '順' : '有卡'}</em>` : ''))(runs(runIds(g), K)[0])}</span><small>${g.look ? `${g.cards.length} ${g.unit || '句'}` : '▶'}</small></button>`).join('') + logBox(S, K) : '');
@@ -454,7 +456,7 @@ function tplLine(T, x, st, m) {   /* 挑過的用挑的；沒挑的，看方向�
   if (T.pair) { const q = T.pair.map[W(T.pair.from) || A[T.pair.from]]; if (q) A[T.pair.to] = q; else delete A[T.pair.to]; }   /* 分界線選一邊，另一邊自動配 */
   gone.forEach(q => { const b = angs(T, q, m)[st.a[q.menu]]; if (!b) return; q.fill.forEach((k, i) => { A[k] = b[i + 1][0]; }); if (!q.bad && st.a[q.menu] >= T.angles.length) Object.keys(NEG).forEach(k => { if (k.endsWith(q.menu.slice(1))) A[k] = NEG[k]; }); });   /* 結論會再講一次前面的好處，所以每一步的方向都先填好 */
   if (T.keep) { const q = gone.find(z => z.menu === 'g1'), n = q && angs(T, q, m)[st.a.g1], w = n && T.keep[n[0]]; if (w) { A['建議'] = w[0]; A['怎樣'] = w[1]; } }   /* 拉回自己這邊：照第一點的方向先填 */
-  if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '為什麼 2': a[2][0], '結果': a[3][0] });
+  if (a && !x.fill) Object.assign(A, { ['好處 ' + x.menu]: a[1][0], '先怎樣': a[2][0], '結果': a[3][0] });
   const pe = (T.people || []).find(p => p[0][0] === W('人')); if (pe) A['誰'] = pe[1];
   return pickv(x, 'f', m).replace(/‹(分界線|另一邊) 短›/g, (z, k) => { const v = W(k) || A[k]; return v ? `‹${(T.short || {})[v] || v}\u0001${k}›` : `‹${k}›`; })   /* 同一條線第二次講，用短的 */
     .replace(/‹(.*?)›/g, (z, k) => (A[k] && !W(k) ? `‹${A[k]}\u0001${k}›` : z));
@@ -528,7 +530,7 @@ function side3(T, st, m) {
 }
 function side3Go(st, T, m, k) {   /* 換邊：理由和例子先收著，換回來還在 */
   const pre = T.id + ':' + m + ':', a = w3Of(st.w[pre + '我的做法']); if (a === k) return;
-  const H = st.hold = st.hold || {}, ks = ['我的做法', '哪邊比較大', '他們有什麼不同', '好處 1', '好處 2', '為什麼 2', '他做了什麼', '結果'], w = {}, ag = {};
+  const H = st.hold = st.hold || {}, ks = ['我的做法', '哪邊比較大', '他們有什麼不同', '好處 1', '好處 2', '他做了什麼', '先怎樣', '結果'], w = {}, ag = {};
   if (a) { ks.forEach(x => { if (st.w[pre + x]) { w[x] = st.w[pre + x]; delete st.w[pre + x]; } }); T.steps.forEach(x => { if (x.menu && st.a[x.menu] !== undefined) { ag[x.menu] = st.a[x.menu]; delete st.a[x.menu]; } }); H[T.id + a] = { w, a: ag }; }
   const b = H[T.id + k]; if (b) { Object.entries(b.w).forEach(([x, v]) => { st.w[pre + x] = v; }); Object.assign(st.a, b.a); delete H[T.id + k]; } else st.w[pre + '我的做法'] = W3[k];
 }
@@ -599,6 +601,31 @@ const part = (n, two, neg) => /^(另一面|不同意)/.test(n) ? ['b', (neg ? '�
 const twoSide = L => L.some(n => /^(另一面|不同意)/.test(n));
 /* 這堂課的原題，上課先念題目用 */
 const askBox = (n, bare) => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="askq"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] && !bare ? `<p class="st"><b class="y">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
+/* 👂 考我（12-23 Owen：「我標黃字的…你要拿這些來直接考我」）：聽一段 → 寫出缺的字 → 跟著唸。
+   先出上課時被聽錯的、上次寫錯的；一輪 8 個，寫錯的這一輪最後再出一次。跳過不算對錯。⛔ 不自動播聲音
+   存 clb7_pocket_hear＝{字: {ok, no, s 跳過, r 最近一次, last}} */
+const KH = 'clb7_pocket_hear', HN = 8, hNorm = (x, f) => { x = x.toLowerCase().replace(/[’‘]/g, "'").trim().replace(/'$/, ''); return f ? x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : x; };
+let HR = null;
+function hearStart() {
+  const H = get(KH, {}), M = marks(), L = sec().hear, have = new Set(L.map(x => x[0])), off = k => M[k] && !M[k].on;
+  const all = L.filter(x => x[4] || !off(x[0])).concat(Object.keys(M).filter(k => M[k].on && M[k].n && !have.has(k)).map(k => [k, '‹' + k + '›', ((D.dict || {})[k] || [])[1] || '', '', 0]));
+  const rank = x => { const h = H[x[0]]; return !h ? (x[4] ? 1 : 2) : h.r === 'no' ? 0 : 3; };
+  HR = { q: all.map((x, i) => [rank(x), (H[x[0]] || {}).last || 0, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).slice(0, HN).map(a => a[3]), i: 0, ok: 0, no: [], re: 0, v: '' }; hearView();
+}
+function hearView() {
+  window.scrollTo(0, 0); PG = '考我'; const bar = '<div class="bar"><button data-act="home">← 回去</button><span class="gn">👂 考我</span></div>', x = HR.q[HR.i];
+  if (!x) { const n = HR.ok + HR.no.length; app.innerHTML = bar + `<div class="blk"><h5>這一輪做完了</h5>${n ? `<p>第一次就寫對：<b>${Math.round(HR.ok / n * 100)}%</b></p><div class="cue">Lucas 說剛開始低一點很正常，慢慢拉到七成到八成。</div>` : ''}${HR.no.length ? `<div class="sub-h">再聽一次、跟著唸</div>${HR.no.map(q => `<div class="zs"><div class="fr" lang="fr">${esc(q[1].replace(/[‹›]/g, ''))}</div><p>${esc(q[3] || q[2])}</p><button class="sayb" data-hs="${esc(q[1].replace(/[‹›]/g, ''))}">🔊 聽</button></div>`).join('')}` : ''}</div><button class="go" data-act="hear">再一輪</button>`; return; }
+  const [k, p, z, tip] = x, done = HR.v, M = marks()[k], full = p.replace(/[‹›]/g, '');
+  app.innerHTML = bar + `<div class="blk hr"><button class="go" data-hs="${esc(full)}">🔊 聽這一段</button><div class="fr" lang="fr">${done ? esc(p).replace(/‹(.*?)›/, `<b class="${done === 'ok' ? 'hok' : 'hno'}">$1</b>`) : esc(p).replace(/‹(.*?)›/, '<span class="hgap">＿＿＿</span>')}</div>${done || HR.zh ? `<p class="hz">${esc(z)}</p>` : ''}` +
+    (done ? `${HR.msg ? `<div class="cue">${esc(HR.msg)}</div>` : ''}${tip ? `<p class="htip"><b>怎麼唸</b>${esc(tip)}</p>` : ''}${M && M.on && M.n ? `<p class="htip"><b>你寫的提醒</b>${esc(M.n)}</p>` : ''}<div class="cue">再聽一次，整段跟著唸一次。</div><button class="go" data-act="hnext">下一個</button>`
+      : `<input id="hin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="fr" placeholder="寫出缺的那個字" aria-label="寫出缺的那個字"><button class="go" data-act="hok">對答案</button>${HR.zh ? '' : '<button class="quiet" data-act="hzh">看中文提示</button>'}<button class="quiet" data-act="hskip">⏭ 這個跳過</button>`) + '</div>';
+}
+function hearMark(k, r) { const H = get(KH, {}), h = H[k] || {}; H[k] = Object.assign({ ok: 0, no: 0, s: 0 }, h, { [r]: (h[r] || 0) + 1, r: r === 's' ? h.r || '' : r, last: Date.now() }); put(KH, H); }
+function hearCheck() {
+  const x = HR.q[HR.i], v = (document.getElementById('hin') || {}).value || ''; if (!v.trim()) return;
+  const same = hNorm(v) === hNorm(x[0]), near = hNorm(v, 1) === hNorm(x[0], 1), ok = near; HR.v = ok ? 'ok' : 'no'; HR.msg = same ? '' : ok ? '字對了，注意重音符號：' + x[0] : '你寫的：' + v.trim();
+  if (!HR.no.includes(x)) { hearMark(x[0], HR.v); if (ok) HR.ok++; else { HR.no.push(x); HR.q.push(x); } } hearView();
+}
 /* 🛎 口說二看著問：一個情境一頁，照順序往下問；問過的點編號變淡，不記分、不存（12-22 Owen） */
 let AK = 0, AKD = {};
 function askView() {
@@ -841,7 +868,7 @@ ${q.map(c => `- ${c.fr}${c.lem ? `（原形 ${c.lem}）` : ''} ＝ ${c.z || '沒
 ${steps.map((x, i) => `${i + 1}. ${pickv(x, 'n', m)}：${fr(pickv(x, 'f', m).replace(/‹(.*?)›/g, (z, k) => { const b = T.blanks[k]; return b && b.mini ? `‹${(tplLine(T, x, st, m).match(new RegExp('‹([^›\u0001]*)\u0001' + k + '›')) || [])[1] || b.d}›` : z; }))}（${stepZh(T, x, st, m)}）`).join('\n')}
 
 【每一格可以填的字】
-${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0].replace('§', '[題目]')}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：好處／為什麼／例子的結果】\n` + T.angles.map(a => `〔${a[0]}〕${a.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
+${Object.entries(T.blanks).filter(([k, b]) => b.w && used.includes('‹' + k + '›')).map(([k, b]) => `[${k}] ${b.w.map(w => `${w[0].replace('§', '[題目]')}（${w[1]}）`).join('、')}`).join('\n')}${T.angles ? `\n\n【理由方向：好處／${T.oral ? '為什麼' : '例子中間那一步（先怎樣）'}／例子的結果】\n` + T.angles.map(a => `〔${a[0]}〕${a.slice(1).map(q => `${q[0]}（${q[1]}）`).join('／')}`).join('\n') : ''}
 
 【${quiz ? '第一輪和第二輪用這篇考我' : '我現在填到這裡'}】
 ${now}${quiz ? ready : '\n\n先問我有沒有題目，沒有就由你出題。'}`);
@@ -871,6 +898,7 @@ app.addEventListener('click', ev => {
   const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w, rs, rc] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; sideClr(st, rm); if (rs) (st.sd = st.sd || {})[rm] = rs; if (rc) (st.cb = st.cb || {})[rm] = 1; (st.rq = st.rq || {})[rm] = T.ready.w[rd.dataset.ready][0]; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
   const sd = ev.target.closest('[data-side]'); if (sd) { const [k, v] = sd.dataset.side.split(':'), st = TS(), T = curT(st), m = st.m[T.id] || T.modes[0][0], r = rdOn(T, st, m); if (r) (st.rq = st.rq || {})[m] = r[0]; sideGo(st, T, m, () => { if (k === 'rw') (st.cb = st.cb || {})[m] = (((st.sd || {})[m] === 'n') !== !!+v) ? 1 : 0; else (st[k] = st[k] || {})[m] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
+  const hs = ev.target.closest('[data-hs]'); if (hs) return say(hs.dataset.hs);
   const ak = ev.target.closest('[data-ak]'); if (ak) { AK = +ak.dataset.ak; window.scrollTo(0, 0); return askView(); }
   const aq = ev.target.closest('[data-aq]'); if (aq) { const v = AKD[aq.dataset.aq] = !AKD[aq.dataset.aq]; aq.setAttribute('aria-pressed', v); aq.parentNode.classList.toggle('did', v); return; }
   const zw = ev.target.closest('[data-zw]'); if (zw) { const now = Date.now(); if (!ZT || ZT.p !== zw || now - ZT.t > 420) { ZT = { p: zw, t: now }; return; }
@@ -892,6 +920,11 @@ app.addEventListener('click', ev => {
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'zhv') { R = null; return zhView(); }
   if (act === 'follow') { R = null; return followHome(); }
+  if (act === 'hear') { R = null; return hearStart(); }
+  if (act === 'hok') return hearCheck();
+  if (act === 'hzh') { const v = document.getElementById('hin').value; HR.zh = 1; hearView(); document.getElementById('hin').value = v; return; }
+  if (act === 'hskip') { hearMark(HR.q[HR.i][0], 's'); HR.i++; HR.v = ''; HR.zh = 0; return hearView(); }
+  if (act === 'hnext') { HR.i++; HR.v = ''; HR.zh = 0; return hearView(); }
   if (act === 'ask') { R = null; window.scrollTo(0, 0); return askView(); }
   if (act === 'fgo') return fGo(FW && FW.part ? FW.only : null);
   if (act === 'fup') { FP.lv++; return fGo(); }
@@ -929,6 +962,8 @@ app.addEventListener('click', ev => {
     R.i = R.q.length; return show();
   }
 });
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'hin') { e.preventDefault(); hearCheck(); } });
 
 /* ── 🔎 點兩下：查字、聽發音、自己的發音提醒都在同一個畫面
    （12-20 Owen：「全部都兩下，不要有三下，因為三下超難按，然後所有的通通綁在同一個介面」）
@@ -1014,6 +1049,7 @@ function whereNow() {
   const at = { s: TAB, p: PG }, S = sec(), c = R && R.q[R.i]; let say = S.name + '　' + PG;
   if (PG === '卡片' && c) { const card = app.querySelector('.card'); Object.assign(at, { id: c.id, g: R.name, flip: R.flip ? 1 : 0, blur: card && card.classList.contains('blur') ? 1 : 0 }); say = `${(c.use || '').startsWith(S.name) ? '' : S.name + '　'}${c.use || R.name}　「${(c.listen || c.see ? c.fr : c.z).slice(0, 24)}${(c.listen || c.see ? c.fr : c.z).length > 24 ? '…' : ''}」`; }
   else if (PG === '先看中文') { const mid = innerHeight * .4, e = [...app.querySelectorAll('[data-z]')].find(x => { const r = x.getBoundingClientRect(); return r.height && r.top <= mid && r.bottom >= mid && !x.closest('details.blk:not([open])'); }), q = e && zAt(e.dataset.z); if (q) { at.zc = e.dataset.z; say += `　${q.g}${q.step ? '　' + q.step : ''}`; } }
+  else if (PG === '考我' && HR && HR.q[HR.i]) { const i = S.hear.indexOf(HR.q[HR.i]); at.k = i < 0 ? '自己標的字' : '第 ' + (i + 1) + ' 個字'; say += '　' + at.k; }
   else if (PG === '看著問') { at.k = sec().ask.list[AK].n; say += '　' + at.k; }
   else if (PG === '跟著講' && FW) { const s = FW.xs[FW.i]; Object.assign(at, { g: FW.x.n + '（' + FLV[FW.lv] + '）', step: s ? s.n : '講完' }); say += `　${FW.x.n}　${at.step}`; }
   else if (PG === '模板') {

@@ -46,7 +46,7 @@ module.exports = function () {
       H.push(li(rows));
     });
     H.push(`<h3>${e(T.name)}每一格可以填的字</h3>` + li(Object.entries(T.blanks).filter(([, b]) => b.w).map(([n, b]) => `<b>[${e(n)}]</b>${b.t ? `（${pair(b.t, b.z)}）` : ''}：` + b.w.map(w => pair(w[0].replace('§', '…'), w[1]) + (w[2] ? '（補）' : '')).join('；'))));
-    if (T.angles) H.push(`<h3>${e(T.name)}的理由方向</h3><p>每個方向三個片語，順序是：好處、為什麼、例子的結果（peut 後面）。立場寫成一個動作，後面的 cela 都指這個動作，所以只講好處，不用另外背反對的版本。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b>：${a.slice(1).map(q => pair(q[0], q[1])).join('；')}`)));
+    if (T.angles) H.push(`<h3>${e(T.name)}的理由方向</h3><p>每個方向三個片語，順序是：好處、例子裡先怎樣、例子的結果（ce qui l’aide à 後面）。立場寫成一個動作，後面的 cela 都指這個動作，所以只講好處，不用另外背反對的版本。</p>` + li(T.angles.map(a => `<b>${e(a[0])}</b>：${a.slice(1).map(q => pair(q[0], q[1])).join('；')}`)));
     H.push(`<h3>${e(T.name)}寫完檢查</h3>` + li(T.check.map(e)));
     const tp = W.topics.filter(q => q.t.startsWith(T.topic)); if (tp.length) H.push(`<h3>${e(T.name)}題目可以往哪裡寫</h3>` + li(tp.map(q => `<b>${e(q.n)}</b>：` + q.s.map(y => e(y[1] || y.d)).join('；'))));
   });

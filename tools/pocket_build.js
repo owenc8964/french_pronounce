@@ -162,7 +162,7 @@ const HOW = {
     Object.values(T.blanks).forEach(b => (b.w || []).forEach(w => { if (w.length < 3 && own(w[0])) w.push(1); }));
     const at = n => T.name + '　' + n, show = mini(T), cards = T.steps.filter(x => !x.nocard).map((x, i) => ({ id: 'tq:' + T.id + ':' + x.n, lv: 0, use: at((i + 1) + ' ' + x.n), z: show.z(x.z), fr: show(x.f).replace(/[⟦⟧]/g, ''), tip: show.alt(x.f) + (x.star ? '⭐ ' + x.star : '') + (x.ex ? '\n例：' + x.ex[0] + '\n' + x.ex[1] : '') }));
     /* 一個方向一張：四個片語一起背，理由和例子都用它 */
-    (T.angles || []).filter(a => !(T.more || []).some(q => q[0] === a[0])).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '為什麼', '例子'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, comme ②, c’est l’une des meilleures façons de ①. Par exemple, … peut ③.' }));
+    (T.angles || []).filter(a => !(T.more || []).some(q => q[0] === a[0])).forEach(a => cards.push({ id: 'tq:dir:' + a[0], lv: 1, use: '第三題　理由：' + a[0], z: a.slice(1).map((q, i) => ['好處', '例子先怎樣', '結果'][i] + '：' + q[1]).join('　'), fr: a.slice(1).map(q => q[0]).join('. '), tip: 'Ensuite, c’est l’une des meilleures façons de ①. Par exemple, une personne qui … ②, ce qui l’aide à ③.' }));
     return { id: 'wt:' + T.id, name: T.name + '模板', unit: '張', run: [T.id], cards };
   });
   const stuck = W.t3words.map(([st, z, fr, tip, src]) => ({ id: 'ww:' + fr.slice(0, 40), lv: 1, z, fr, tip: tip + (src === 'L' ? '' : ' ✏️'), use: '用在：' + st }));
@@ -225,7 +225,7 @@ const HOW = {
   const dz = (a, i) => a[i][1];
   all.forEach(c => { let q;
     if ((q = c.id.match(/^tq:(t[123]):(.*)$/))) { const T = W.tasks.find(t => t.id === q[1]); put(c, make(T, 'f', EX[q[1]], [q[2]])); c.tip = c.tip.replace(/\n?例：[\s\S]*$/, '').trim(); }
-    else if ((q = c.id.match(/^tq:dir:(.*)$/))) { const a = W.tasks.find(t => t.id === 't3').angles.find(a => a[0] === q[1]), p = EX.dir[q[1]]; put(c, { n: '接成一段', fr: vow(`<Ensuite, comme> ‹${a[2][0]}›, <c’est l’une des meilleures façons de> ‹${a[1][0]}›. <Par exemple>, ‹${p[0]}› <qui> ‹${p[1]}› <peut> ‹${a[3][0]}›.`), z: `接著，因為${dz(a, 2)}，這是${dz(a, 1)}最好的方法之一。例如，${p[2]}，可以${dz(a, 3)}。` }); }
+    else if ((q = c.id.match(/^tq:dir:(.*)$/))) { const a = W.tasks.find(t => t.id === 't3').angles.find(a => a[0] === q[1]), p = EX.dir[q[1]]; put(c, { n: '接成一段', fr: vow(`<Ensuite, c’est l’une des meilleures façons de> ‹${a[1][0]}›. <Par exemple>, ‹${p[0]}› <qui> ‹${p[1]}› ‹${a[2][0]}›, <ce qui l’aide à> ‹${a[3][0]}›.`), z: `接著，這是${dz(a, 1)}最好的方法之一。例如，${p[2]}，${dz(a, 2)}，這幫他${dz(a, 3)}。` }); }
     else if ((q = c.id.match(/^to:([+-])(.*)$/))) { const pos = q[1] === '+', a = (pos ? O.angles : O.bad).find(a => a[0] === q[2]), p = EX[q[1]][q[2]];
       put(c, { n: '接成一段', fr: vow(pos ? `<Cela permet de> ‹${a[1][0]}›. <En effet>, ‹${a[2][0]}›. <Par exemple, une personne qui> ‹${p[0]}› <peut> ‹${a[3][0]}›, <ce qui l’aide à> ‹${a[4][0]}›.` : `<Cela peut> ‹${a[1][0]}›, <puisque> ‹${a[2][0]}›. <Prenons l’exemple d’une personne qui> ‹${p[0]}› <: elle risque de> ‹${a[3][0]}›, <ce qui l’empêche de> ‹${a[4][0]}›.`),
         z: pos ? `這可以${dz(a, 1)}。確實，${dz(a, 2)}。例如，${p[1]}，可以${dz(a, 3)}，這幫她${dz(a, 4)}。` : `這可能${dz(a, 1)}，因為${dz(a, 2)}。拿${p[1]}來說：她可能會${dz(a, 3)}，這讓她沒辦法${dz(a, 4)}。` }); }
@@ -258,7 +258,7 @@ const leak = JSON.stringify(secs);
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
 /* 這堂課的原題：Owen 要上課照著念，明確放行，所以在外漏檢查之後才加。口袋要登入才看得到，⛔ ai_build 不要印 qs */
-{ const CL = require(SRC + CLASSF), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; }
+{ const CL = require(SRC + CLASSF), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; S3.hear = require(SRC + 'pocket_hear.js'); }
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js'), dict: fs.existsSync(SRC + 'pocket_dict.js') ? require(SRC + 'pocket_dict.js') : {} })};\n`;
 fs.writeFileSync(path.join(PK, 'data.js'), out);
