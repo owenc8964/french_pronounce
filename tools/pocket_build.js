@@ -188,6 +188,9 @@ const HOW = {
 /* ── 🗓 下堂 Lucas 課（pocket_class.js）：口說二 4 個狀況的問句、口說三的論點卡（用模板真正的填字函式組，跟整篇同一句） ── */
 {
   const CL = require(SRC + 'pocket_class.js'), until = Math.floor(Date.parse(CL.day + 'T00:00:00Z') / 864e5), S2 = secs.find(s => s.id === 't2'), S3 = secs.find(s => s.id === 't3'), T = S3.tasks[0];
+  /* 🛎 上課看著問：同一批句子，照問的順序排成一頁（12-22 Owen：「我可以看著問的那種 仿造口說三」） */
+  S2.ask = { name: CL.name, list: CL.t2.map(([n, q, o]) => { if (o.g.reduce((a, x) => a + x[1], 0) !== q.length) throw new Error('口說二分段的句數不對：' + n); let k = 0; return { n: n.replace(/（.*?）$/, ''), who: o.who, g: o.g.map(([t, c]) => [t, q.slice(k, k += c)]), old: o.old }; }) };
+  { const AD = require(SRC + 'pocket_t2add.js'), mk = ([z, fr, tip]) => ({ id: 't2a:' + fr.replace(/[‹›]/g, '').slice(0, 50), z, fr, tip }); S2.groups.find(g => g.id === 't2s0').cards.push(...AD.rent.map(mk)); const at = S2.groups.findIndex(g => g.sub === '想知道'); S2.groups.splice(at, 0, { id: AD.group.id, name: AD.group.name, sub: '狀況', hint: AD.group.hint, last: 0, cards: AD.group.cards.map(mk) }); }
   S2.groups.unshift(...CL.t2.map(([n, q], i) => ({ id: 'lc2' + CL.day + i, name: n, sub: CL.name, until, cards: q.map(([z, fr, tip]) => ({ id: 'lc:' + fr.slice(0, 50), z, fr, tip: tip || '' })) })));
   const h = fs.readFileSync(path.join(ROOT, 'pocket.html'), 'utf8');
   const { tplLine, stepsOf, fillLine, stepZh, sideT } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, sideT }')(() => ({ tasks: [T] }), {});

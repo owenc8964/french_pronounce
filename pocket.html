@@ -130,6 +130,9 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
 .zk { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .zk button { padding: 9px 13px; border-radius: 18px; border: 1px solid #4a463c; background: none; color: #cfcabd; font-size: .95rem; } .zk button.on { background: #f0c060; border-color: #f0c060; color: #1c1a15; font-weight: 700; }
+.aqs { border-left: 3px solid #77736a; padding-left: 10px; margin-bottom: 6px; } .aqs.z-g { border-left-color: #8fcb9b; } .aqs.z-b { border-left-color: #8fb4e3; }
+.aq { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; } .aq + .aq { border-top: 1px dashed #18203a; } .aq > div { flex: 1; min-width: 0; } .aq > button { flex: none; width: 44px; height: 44px; margin-top: -5px; border: none; background: none; color: #f0c060; font: 700 1.05rem -apple-system, system-ui, sans-serif; cursor: pointer; }
+.aq .fr { font-size: 1.32rem; line-height: 1.4; text-align: left; margin: 0; } .aq p { font-size: .95rem; line-height: 1.5; color: #a8a49a; margin: 3px 0 0; } .aq small { display: block; font-size: .82rem; line-height: 1.5; color: #8090a0; margin-top: 3px; } .aq.did { opacity: .38; }
 #whole { scroll-margin-top: 14px; }
 .modes.two { grid-template-columns: 1fr 1fr; }
 .askq { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .askq small { color: #f0c060; font-size: .85rem; font-weight: 700; } .askq .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .askq .st b { display: inline-block; border-radius: 8px; padding: 1px 10px; margin-right: 8px; color: #10131c; } .askq .st b.y { background: #8fcb9b; } .ghint .z-g, .ghint .z-b { margin-left: 10px; color: #8fcb9b; } .ghint .z-b { color: #8fb4e3; }
@@ -320,7 +323,7 @@ function home() {
     });
     if (!S.flat) body += logBox(S, K);
   }
-  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.zh ? `<button class="mapbtn" data-act="zhv">🀄 先看中文：框架和每一篇</button>` : '') + (S.id === 't3' ? `<button class="mapbtn" data-act="follow">🎬 跟著講一整篇，上課可以用</button>` : '') + (S.how ? howBox(S.how) : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
+  app.innerHTML = `<div class="tabs">${tabs}</div>` + (S.tasks ? `<button class="mapbtn" data-act="tpl">${S.id === 't3' ? '💬 口說三模板，照著講' : '📝 寫作模板，照著寫'}</button>` : '') + (S.zh ? `<button class="mapbtn" data-act="zhv">🀄 先看中文：框架和每一篇</button>` : '') + (S.id === 't3' ? `<button class="mapbtn" data-act="follow">🎬 跟著講一整篇，上課可以用</button>` : '') + (S.ask ? `<button class="mapbtn" data-act="ask">🛎 看著問：${esc(S.ask.name)}四個情境</button>` : '') + (S.how ? howBox(S.how) : '') + (S.note ? `<div class="note">${esc(S.note)}</div>` : '') + body;   /* 模板是查的，不是練的：放最上面，今天跳過這區也看得到 */
 }
 
 /* ── 一輪 ── */
@@ -596,6 +599,17 @@ const part = (n, two, neg) => /^(另一面|不同意)/.test(n) ? ['b', (neg ? '�
 const twoSide = L => L.some(n => /^(另一面|不同意)/.test(n));
 /* 這堂課的原題，上課先念題目用 */
 const askBox = (n, bare) => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="askq"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p>${q[2] && !bare ? `<p class="st"><b class="y">${esc(q[2])}</b>${esc(q[3] || '')}</p>` : ''}<button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
+/* 🛎 口說二看著問：一個情境一頁，照順序往下問；問過的點編號變淡，不記分、不存（12-22 Owen） */
+let AK = 0, AKD = {};
+function askView() {
+  const L = sec().ask.list, S = L[AK = Math.min(AK, L.length - 1)]; PG = '看著問'; let k = 0;
+  const row = ([z, f, tip]) => { const i = k++, id = AK + ':' + i; return `<div class="aq${AKD[id] ? ' did' : ''}"><button data-aq="${id}" aria-pressed="${!!AKD[id]}" aria-label="第 ${i + 1} 句，問過了點這裡">${i + 1}</button><div><div class="fr" lang="fr">${esc(f)}</div><p>${esc(z)}</p>${tip ? `<small>${esc(tip)}</small>` : ''}</div></div>`; };
+  app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🛎 看著問</span></div><div class="zk">${L.map((x, i) => `<button class="${i === AK ? 'on' : ''}" data-ak="${i}">${esc(x.n)}</button>`).join('')}</div>` +
+    `<div class="askq"><small>情境</small><p><b>${esc(S.n)}</b>　${esc(S.who)}</p></div><div class="cue">由上往下問。對方已經講到的就略過。問過的點一下編號，會變淡。</div>` +
+    S.g.map(([t, q], i) => `<div class="zp z-${'ogb'[i % 3]}">${esc(t)}</div><div class="aqs z-${'ogb'[i % 3]}">${q.map(row).join('')}</div>`).join('') +
+    `<details class="blk"><summary>Lucas 的原句（意思一樣，比較長）</summary>${S.old.map(([z, f]) => `<div class="zs"><div class="fr" lang="fr">${esc(f)}</div><p>${esc(z)}</p></div>`).join('')}</details>` +
+    (AK < L.length - 1 ? `<button class="mapbtn" data-ak="${AK + 1}">下一個：${esc(L[AK + 1].n)} →</button>` : '');
+}
 function zhView() {
   const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
   const slot = t => esc(t).replace(/〔(.*?)〕/g, '<u>$1</u>'), t3 = sec().id === 't3';
@@ -857,6 +871,8 @@ app.addEventListener('click', ev => {
   const md = ev.target.closest('[data-mode]'); if (md) { const st = TS(); st.m[curT(st).id] = md.dataset.mode; put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
   const rd = ev.target.closest('[data-ready]'); if (rd) { const st = TS(), T = curT(st), [, rm, w, rs] = T.ready.w[rd.dataset.ready]; st.m[T.id] = rm; sideClr(st, rm); if (rs) (st.sd = st.sd || {})[rm] = rs; (st.rq = st.rq || {})[rm] = T.ready.w[rd.dataset.ready][0]; Object.keys(st.w).forEach(k => { if (k.startsWith(T.id + ':' + rm + ':')) delete st.w[k]; }); T.steps.forEach(x => { if (x.menu) delete st.a[x.menu]; }); Object.entries(w).forEach(([k, v]) => { st.w[T.id + ':' + rm + ':' + k] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }   /* 下堂課的題目：一次填好 */
   const sd = ev.target.closest('[data-side]'); if (sd) { const [k, v] = sd.dataset.side.split(':'), st = TS(), T = curT(st), m = st.m[T.id] || T.modes[0][0], r = rdOn(T, st, m); if (r) (st.rq = st.rq || {})[m] = r[0]; sideGo(st, T, m, () => { if (k === 'rw') (st.cb = st.cb || {})[m] = (((st.sd || {})[m] === 'n') !== !!+v) ? 1 : 0; else (st[k] = st[k] || {})[m] = v; }); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
+  const ak = ev.target.closest('[data-ak]'); if (ak) { AK = +ak.dataset.ak; window.scrollTo(0, 0); return askView(); }
+  const aq = ev.target.closest('[data-aq]'); if (aq) { const v = AKD[aq.dataset.aq] = !AKD[aq.dataset.aq]; aq.setAttribute('aria-pressed', v); aq.parentNode.classList.toggle('did', v); return; }
   const zw = ev.target.closest('[data-zw]'); if (zw) { const now = Date.now(); if (!ZT || ZT.p !== zw || now - ZT.t > 420) { ZT = { p: zw, t: now }; return; }
     ZT = null; const q = WZ[+zw.dataset.zw], at = q.code ? { s: TAB, p: '整篇中文', zc: q.code } : { ...whereNow().at, p: '整篇中文', step: q.step }; try { getSelection().removeAllRanges(); } catch (e) {} return zhPick(zw, ev.clientX, ev.clientY, q, zw, at); }
   const s3 = ev.target.closest('[data-side3]'); if (s3) { const st = TS(), T = curT(st); side3Go(st, T, 'f', s3.dataset.side3); put(KW, st); OPEN = ''; REV = {}; return tplView(1); }
@@ -876,6 +892,7 @@ app.addEventListener('click', ev => {
   const act = a.dataset.act, c = R && R.q[R.i];
   if (act === 'zhv') { R = null; return zhView(); }
   if (act === 'follow') { R = null; return followHome(); }
+  if (act === 'ask') { R = null; window.scrollTo(0, 0); return askView(); }
   if (act === 'fgo') return fGo(FW && FW.part ? FW.only : null);
   if (act === 'fup') { FP.lv++; return fGo(); }
   if (act === 'fslow') { const o = FW.slow; fGo(o); FW.only = o; return; }
@@ -997,6 +1014,7 @@ function whereNow() {
   const at = { s: TAB, p: PG }, S = sec(), c = R && R.q[R.i]; let say = S.name + '　' + PG;
   if (PG === '卡片' && c) { const card = app.querySelector('.card'); Object.assign(at, { id: c.id, g: R.name, flip: R.flip ? 1 : 0, blur: card && card.classList.contains('blur') ? 1 : 0 }); say = `${(c.use || '').startsWith(S.name) ? '' : S.name + '　'}${c.use || R.name}　「${(c.listen || c.see ? c.fr : c.z).slice(0, 24)}${(c.listen || c.see ? c.fr : c.z).length > 24 ? '…' : ''}」`; }
   else if (PG === '先看中文') { const mid = innerHeight * .4, e = [...app.querySelectorAll('[data-z]')].find(x => { const r = x.getBoundingClientRect(); return r.height && r.top <= mid && r.bottom >= mid && !x.closest('details.blk:not([open])'); }), q = e && zAt(e.dataset.z); if (q) { at.zc = e.dataset.z; say += `　${q.g}${q.step ? '　' + q.step : ''}`; } }
+  else if (PG === '看著問') { at.k = sec().ask.list[AK].n; say += '　' + at.k; }
   else if (PG === '跟著講' && FW) { const s = FW.xs[FW.i]; Object.assign(at, { g: FW.x.n + '（' + FLV[FW.lv] + '）', step: s ? s.n : '講完' }); say += `　${FW.x.n}　${at.step}`; }
   else if (PG === '模板') {
     const st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', mid = innerHeight * .4, el = [...app.querySelectorAll('[data-st]')].find(x => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }), w = {};
