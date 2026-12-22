@@ -190,14 +190,14 @@ const HOW = {
   const CL = require(SRC + 'pocket_class.js'), until = Math.floor(Date.parse(CL.day + 'T00:00:00Z') / 864e5), S2 = secs.find(s => s.id === 't2'), S3 = secs.find(s => s.id === 't3'), T = S3.tasks[0];
   S2.groups.unshift(...CL.t2.map(([n, q], i) => ({ id: 'lc2' + CL.day + i, name: n, sub: CL.name, until, cards: q.map(([z, fr, tip]) => ({ id: 'lc:' + fr.slice(0, 50), z, fr, tip: tip || '' })) })));
   const h = fs.readFileSync(path.join(ROOT, 'pocket.html'), 'utf8');
-  const { tplLine, stepsOf, fillLine, stepZh } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh }')(() => ({ tasks: [T] }), {});
+  const { tplLine, stepsOf, fillLine, stepZh, sideT } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, sideT }')(() => ({ tasks: [T] }), {});
   T.lineZh = Object.assign({}, T.lineZh, CL.zh);
   CL.t3.forEach(t => Object.entries(t.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('口說三沒有這格：' + k); T.lineZh[f] = z; }));
-  T.ready = { name: CL.name, until, w: CL.t3.map(t => [t.n, t.m, Object.fromEntries(Object.entries(t.w).map(([k, v]) => [k, v[0]]))]) };
-  const gr = CL.t3.filter(t => !t.same).map((t, i) => { const st = { a: {}, w: {} }; Object.entries(t.w).forEach(([k, v]) => { st.w['o3:' + t.m + ':' + k] = v[0]; });
+  T.ready = { name: CL.name, until, w: CL.t3.map(t => [t.n, t.m, Object.fromEntries(Object.entries(t.w).map(([k, v]) => [k, v[0]])), t.sd || '']) };
+  const gr = CL.t3.filter(t => !t.same).map((t, i) => { const st = { a: {}, w: {}, sd: { [t.m]: t.sd } }, key = (t.g || t.n) + (t.sd ? '（反方）' : ''), T1 = sideT(T, st, t.m); Object.entries(t.w).forEach(([k, v]) => { st.w['o3:' + t.m + ':' + k] = v[0]; });
     const P = [['好處一', '第一點：論點和為什麼', '第一點：例子'], ['好處二', '第二點'], ['壞處一', '另一面第一點'], ['壞處二', '另一面第二點']];
-    return { id: 'lc3' + CL.day + i, name: CL.name + '：' + (t.g || t.n), unit: '張', until, cards: P.map(([n, ...ns]) => { const xs = ns.map(q => stepsOf(T, t.m, st).find(x => x.n === q));
-      return { id: 'lc:' + (t.g || t.n) + ':' + n, lv: 0, use: (t.g || t.n) + '　' + n, z: xs.map(x => stepZh(T, x, st, t.m)).join(''), fr: xs.map(x => fillLine(T, tplLine(T, x, st, t.m), st, t.m).replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›')).join(' '), tip: '' }; }) }; });
+    return { id: 'lc3' + CL.day + i, name: CL.name + '：' + (t.g || t.n), unit: '張', until, cards: P.map(([n, ...ns]) => { const xs = ns.map(q => stepsOf(T1, t.m, st).find(x => x.n === q));
+      return { id: 'lc:' + key + ':' + n, lv: 0, use: key + '　' + (t.sd ? { 好處一: '我的理由一', 好處二: '我的理由二', 壞處一: '承認對方一', 壞處二: '承認對方二' }[n] : n), z: xs.map(x => stepZh(T1, x, st, t.m)).join(''), fr: xs.map(x => fillLine(T1, tplLine(T1, x, st, t.m), st, t.m).replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›')).join(' '), tip: '' }; }) }; });
   S3.groups.unshift(...gr);
 }
 
@@ -205,10 +205,10 @@ const HOW = {
 {
   const EX = require(SRC + 'pocket_ex.js'), S3 = secs.find(s => s.id === 't3'), O = S3.tasks[0], W = secs.find(s => s.id === 'w');
   const h = fs.readFileSync(path.join(ROOT, 'pocket.html'), 'utf8');
-  const { tplLine, stepsOf, fillLine, stepZh, vow } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, vow }')(() => ({ tasks: [O] }), {});
+  const { tplLine, stepsOf, fillLine, stepZh, vow, sideT, skipOpt } = new Function('sec', 'D', h.slice(h.indexOf('const zhOf ='), h.indexOf('const tfmt =')) + h.slice(h.indexOf('const bare ='), h.indexOf('const tplParas =')) + ';return { tplLine, stepsOf, fillLine, stepZh, vow, sideT, skipOpt }')(() => ({ tasks: [O] }), {});
   const cut = x => x.replace(/‹([^›\u0001]*)\u0001.*?›/g, '‹$1›').replace(/[⟦⟧]/g, '');
   const make = (T, m, e, names) => {
-    const C = Object.assign({}, T, { lineZh: Object.assign({}, T.lineZh) }), st = { a: {}, w: {} };
+    const st = { a: {}, w: {}, sd: { [m]: e.sd } }, C = sideT(Object.assign({}, T, { lineZh: Object.assign({}, T.lineZh) }), st, m);
     Object.entries(e.w).forEach(([k, [f, z]]) => { if (!T.blanks[k]) throw new Error('例句：沒有這格 ' + T.id + ' ' + k); st.w[T.id + ':' + m + ':' + k] = f; C.lineZh[f] = z; });
     (e.a || []).forEach((n, i) => { st.a[i + 1] = T.angles.findIndex(a => a[0] === n); });
     const xs = names.map(n => { const x = stepsOf(C, m, st).find(x => x.n === n); if (!x) throw new Error('例句：沒有這步 ' + T.id + m + ' ' + n); return x; });
@@ -230,20 +230,20 @@ const HOW = {
   });
   /* 🀄 先看中文（pocket_zh.js）：口語中文是人工寫的，法文照樣用模板組，兩邊一定對得上 */
   { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js');
-    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, kw = Object.assign({}, ZH.key[z0.same || e.n], z0.same ? { 點題: '鄉下比城市愜意？' } : {}), C = Object.assign({}, T), st = { a: {}, w: {} }; Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
-      const xs = stepsOf(C, m, st).filter(x => !x.sign && !(x.opt && !st.w[T.id + ':' + m + ':' + x.opt])).sort((a, b) => a.p - b.p);
+    const one = (T, m, e, z0, src) => { const own = z0.same ? src[z0.same] : {}, kw = Object.assign({}, ZH.key[z0.same || e.n], z0.same ? { 點題: '鄉下比城市愜意？' } : {}), st = { a: {}, w: {}, sd: { [m]: e.sd } }, C = sideT(T, st, m); Object.entries(e.w).forEach(([k, v]) => { st.w[T.id + ':' + m + ':' + k] = v[0]; });
+      const xs = stepsOf(C, m, st).filter(x => !x.sign && !skipOpt(C, x, st, m)).sort((a, b) => a.p - b.p);
       const s = xs.map(x => { const z = z0[x.n] || own[x.n]; if (!z) throw new Error('先看中文：' + e.n + ' 少了這一步的中文 ' + x.n); const f = make(T, m, e, [x.n]); if (/[‹〔][\u4e00-\u9fff]|undefined/.test(f.fr)) throw new Error('先看中文：法文沒填滿 ' + e.n + ' ' + x.n); return [x.n, z, f.fr, x.p, kw[x.n] || '']; });
       const bad = Object.keys(kw).filter(k => !xs.some(x => x.n === k)); if (bad.length || !Object.keys(kw).length) throw new Error('先看中文：關鍵字的段名對不上 ' + e.n + ' ' + bad);
-      return { n: e.n, s }; };
+      return Object.assign({ n: e.n, s }, e.sd ? { sd: e.sd } : {}); };
     S3.zh = { ends: ZH.ends, diff: ZH.diff, frame: ZH.t3.frame, list: [...CL.t3.map(t => Object.assign(one(O, t.m, t, ZH.t3.essays[t.n] || {}, ZH.t3.essays), { g: CL.name })), ...['v', 'o', 'p'].map(m => Object.assign(one(O, m, EX.o3[m], ZH.t3.essays[EX.o3[m].n] || {}, ZH.t3.essays), { g: '其他三種問法' }))] };
     const x = ZH.w.extra, wt = id => W.tasks.find(t => t.id === id);
     W.zh = { diff: ZH.diff, frame: ZH.w.frame, list: [['t1', 'f', EX.t1], ['t2', 'f', EX.t2], [x.t, x.m, x], ['t3', 'f', EX.t3]].map(([id, m, e]) => Object.assign(one(wt(id), m, e, ZH.w.essays[e.n] || {}, ZH.w.essays), { g: wt(id).name })) }; }
   /* 背誦卡的中文也用同一份口語中文 */
-  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js'), E3 = ZH.t3.essays, m3 = { f: '成績好給錢' };
+  { const ZH = require(SRC + 'pocket_zh.js'), CL = require(SRC + 'pocket_class.js'), E3 = ZH.t3.essays;
     all.forEach(c => { let q;
       if ((q = c.id.match(/^tq:(t[123]):(.*)$/))) { const z = (ZH.w.essays[EX[q[1]].n] || {})[q[2]]; if (z) c.x.z = z; }
-      else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]); if (x) { const m = !x.only || x.only.includes('f') ? 'f' : x.only[0], z = (E3[m3[m] || EX.o3[m].n] || {})[x.n]; if (z) c.x.z = z; } }
-      else if ((q = c.id.match(/^lc:(.*):(好處一|好處二|壞處一|壞處二)$/))) { const t = CL.t3.find(t => (t.g || t.n) === q[1]), z = { 好處一: ['第一點：論點和為什麼', '第一點：例子'], 好處二: ['第二點'], 壞處一: ['另一面第一點'], 壞處二: ['另一面第二點'] }[q[2]].map(n => E3[t.n][n]); c.z = z.join(''); } }); }
+      else if ((q = c.id.match(/^to:(.*)$/))) { const x = O.steps.find(y => y.n === q[1]); if (x) { const m = !x.only || x.only.includes('f') ? 'f' : x.only[0], z = (E3[EX.o3[m].n] || {})[x.n]; if (z) c.x.z = z; } }
+      else if ((q = c.id.match(/^lc:(.*):(好處一|好處二|壞處一|壞處二)$/))) { const t = CL.t3.find(t => (t.g || t.n) + (t.sd ? '（反方）' : '') === q[1]), z = { 好處一: ['第一點：論點和為什麼', '第一點：例子'], 好處二: ['第二點'], 壞處一: ['另一面第一點'], 壞處二: ['另一面第二點'] }[q[2]].map(n => E3[t.n][n]); c.z = z.join(''); } }); }
   const miss = all.filter(c => /^(tq|to):/.test(c.id) && !c.x); if (miss.length) throw new Error('沒有例句：' + miss.map(c => c.id));
 }
 
