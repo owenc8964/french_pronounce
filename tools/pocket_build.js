@@ -252,6 +252,8 @@ const leak = JSON.stringify(secs);
 [...T2.sits.map(s => s[1]), ...Object.values(T2.topics).map(t => t.fr), ...T3.items.map(t => t.fr)].forEach(q => {
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
+/* 這堂課的原題：Owen 要上課照著念，明確放行，所以在外漏檢查之後才加。口袋要登入才看得到，⛔ ai_build 不要印 qs */
+{ const CL = require(SRC + 'pocket_class.js'), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; }
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js'), dict: fs.existsSync(SRC + 'pocket_dict.js') ? require(SRC + 'pocket_dict.js') : {} })};\n`;
 fs.writeFileSync(path.join(PK, 'data.js'), out);

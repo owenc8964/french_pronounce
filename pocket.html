@@ -130,6 +130,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
 .zk { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .zk button { padding: 9px 13px; border-radius: 18px; border: 1px solid #4a463c; background: none; color: #cfcabd; font-size: .95rem; } .zk button.on { background: #f0c060; border-color: #f0c060; color: #1c1a15; font-weight: 700; }
+.ask { border-left: 3px solid #f0c060; padding: 4px 0 4px 12px; margin: 10px 0 14px; } .ask small { color: #f0c060; font-size: .85rem; font-weight: 700; } .ask .fr { font-size: 1.15rem; line-height: 1.5; text-align: left; margin: 4px 0; } .ask p { font-size: .98rem; line-height: 1.6; color: #cfcabd; margin: 0 0 8px; }
 .zq { font-size: 1rem; line-height: 1.75; color: #ddd8cc; padding-bottom: 14px; border-bottom: 1px solid #2a2f45; } .zq h4 { margin: 14px 0 4px; font-size: .9rem; color: #f0c060; } .zq h4:first-child { margin-top: 0; } .zq p { margin: 0 0 10px; } .zq small { display: block; color: #98a3b3; font-size: .88rem; line-height: 1.55; } .blk > .zq:not(.zq1) { border-bottom: 0; padding: 10px 0 0; } .zq div + p { margin-top: 8px; } .zq .fr { display: block; font-size: 1rem; line-height: 1.5; text-align: left; margin: 0; }
 .zw { font-size: 1rem; color: #ddd8cc; padding: 4px 0 6px; } .zp { font-size: .9rem; font-weight: 700; margin: 16px 0 4px; } .zp.z-o { color: #cfcabd; } .zp.z-g { color: #8fcb9b; } .zp.z-b { color: #8fb4e3; } .zp.z-e { color: #c9a9e0; }
 .zs.z-o, .zs.z-g, .zs.z-b, .zs.z-e { border-left: 3px solid #77736a; padding-left: 12px; } .zs.z-g { border-left-color: #8fcb9b; } .zs.z-b { border-left-color: #8fb4e3; } .zs.z-e { border-left-color: #c9a9e0; }
@@ -516,6 +517,8 @@ const zhMap = n => { const z = (D.secs.find(s => s.id === 't3').zh || { list: []
 /* 🀄 先看中文（12-21 Owen：連中文都背不出來，要先習慣這種寫法）：先看得到中文，點一段才出現法文 */
 const hook = f => f.split(' ').slice(0, 4).join(' ').replace(/[,.:;]+$/, '');   /* 🔗 接縫：下一段的開頭幾個字，跟這一段的結尾一起唸 */
 let ZH = 0;
+/* 這堂課的原題，上課先念題目用 */
+const askBox = n => { const q = (D.secs.find(s => s.id === 't3').qs || {})[n]; return q ? `<div class="ask"><small>題目</small><div class="fr">${esc(q[0])}</div><p>${esc(q[1])}</p><button class="say" data-say="${esc(q[0])}">🔊 聽</button></div>` : ''; };
 function zhView() {
   const Z = sec().zh, col = f => esc(f).replace(/&lt;(.*?)&gt;/g, '<span class="fx">$1</span>').replace(/[‹›]/g, ''); PG = '先看中文'; window.scrollTo(0, 0);
   const slot = t => esc(t).replace(/〔(.*?)〕/g, '<u>$1</u>'), t3 = sec().id === 't3';
@@ -531,7 +534,7 @@ function zhView() {
     (t3 ? `<div class="tph"><b>框架：題目怎麼問？</b></div><div class="cue">同一件事，題目有五種問法，問法不同，回答的方向就不同。</div>${Z.ends ? endBox(Z.ends) : ''}<div class="zk">${Z.frame.map(([n], i) => `<button class="${i ? '' : 'on'}" data-zk="${i}">${esc(n)}</button>`).join('')}</div><div class="blk zf">${fr1(0)}</div>`
       : `<div class="tph"><b>框架：每一段在做什麼</b></div>` + Z.frame.map(([n, a], i) => `<details class="blk"><summary>${esc(n)}</summary>${a.map((q, j) => row(lab(q[0], q[1]), q[2], q[3], 0, '', '', `F|${i}|${j}`)).join('')}</details>`).join('')) +
     `<details class="blk"><summary>跟中文講法不一樣的地方</summary>${Z.diff.map((x, i) => `<div class="chk">${i + 1}. ${esc(x)}</div>`).join('')}</details>` +
-    `<div class="tph"><b>每一篇</b></div>` + Z.list.map((e, i) => { const mk = (q, j, cl) => row(lab(q[0], q[4]), q[1], q[2], 1, (e.s[j + 1] || [])[2], cl, `L|${i}|${j}`); return (i && Z.list[i - 1].g === e.g ? '' : `<div class="sub-h">${esc(e.g)}</div>`) + `<details class="blk"><summary>${esc(e.n)}</summary>${t3 ? rows(e.s, mk) : e.s.map((q, j) => mk(q, j)).join('')}</details>`; }).join('');
+    `<div class="tph"><b>每一篇</b></div>` + Z.list.map((e, i) => { const mk = (q, j, cl) => row(lab(q[0], q[4]), q[1], q[2], 1, (e.s[j + 1] || [])[2], cl, `L|${i}|${j}`); return (i && Z.list[i - 1].g === e.g ? '' : `<div class="sub-h">${esc(e.g)}</div>`) + `<details class="blk"><summary>${esc(e.n)}</summary>${t3 ? askBox(e.n) : ''}${t3 ? rows(e.s, mk) : e.s.map((q, j) => mk(q, j)).join('')}</details>`; }).join('');
   app.querySelectorAll('.zk button').forEach(b => b.addEventListener('click', () => { app.querySelectorAll('.zk button').forEach(x => x.classList.toggle('on', x === b)); app.querySelector('.zf').innerHTML = fr1(+b.dataset.zk); }));
   /* 遮住中文：點一下先出現中文，再點一下才出現法文（12-21 Owen：「第一步應該是中文先說順」） */
   const set = v => { ZH = v; app.classList.toggle('zh-hide', !!v); app.querySelectorAll('.zm button').forEach(b => b.classList.toggle('on', +b.dataset.zm === v)); app.querySelectorAll('.zs.see').forEach(d => d.classList.remove('see')); if (v) app.querySelectorAll('.zs[open]').forEach(d => { d.open = false; }); app.querySelector('.zt').textContent = v ? '卡住就點一下，中文會出現；再點一下是法文。' : '點一段，法文會出現。中文點兩下，可以圈一段看法文怎麼講，或寫下你覺得更好的翻法。'; };
@@ -584,7 +587,7 @@ function followHome() {
   fstop(); FW = null; PG = '跟著講'; window.scrollTo(0, 0);
   const L = fList(), K = known(); if (FP.n >= L.length) FP.n = 0;
   app.innerHTML = `<div class="bar"><button data-act="home">← 回去</button><span class="gn">🎬 跟著講一整篇</span></div>` +
-    `<div class="stp"><i>1</i>講哪一篇</div>` + L.map((x, i) => { const h = ((K['pace:' + x.n] || {}).h || []).slice(-1)[0]; return (i && L[i - 1].g === x.g ? '' : `<div class="sub-h">${esc(x.g)}</div>`) + `<button class="grp"${i === FP.n ? ' style="border-color:#f0c060"' : ''} data-fn="${i}"><span>${esc(x.n)}</span><small>${h ? `上次 ${mmss(h[1])}　${FLV[h[2]]}` : ''}</small></button>`; }).join('') +
+    `<div class="stp"><i>1</i>講哪一篇</div>` + L.map((x, i) => { const h = ((K['pace:' + x.n] || {}).h || []).slice(-1)[0]; return (i && L[i - 1].g === x.g ? '' : `<div class="sub-h">${esc(x.g)}</div>`) + `<button class="grp"${i === FP.n ? ' style="border-color:#f0c060"' : ''} data-fn="${i}"><span>${esc(x.n)}</span><small>${h ? `上次 ${mmss(h[1])}　${FLV[h[2]]}` : ''}</small></button>` + (i === FP.n ? askBox(x.n) : ''); }).join('') +
     `<div class="stp"><i>2</i>要看多少</div><div class="modes">${FLV.map((x, i) => `<button class="${i === FP.lv ? 'on' : ''}" data-fl="${i}">${x}</button>`).join('')}</div>` +
     `<div class="cue" style="margin-top:10px">${['法文全部看得到，一行一小段，照著講。上課先用這個。', '<span class="fx">橘色</span>的連接句遮住，論點和例子留著。自己把前後接起來，卡住就點一下。', '只有中文。卡住就點那一段，法文會出現。'][FP.lv]}</div><button class="go" data-act="fgo">▶ 開始講</button>` +
     `<div class="stp"><i>🗣️</i>想請 ChatGPT 檢查發音</div><div class="cue">① 複製指令，在 ChatGPT 開新的對話貼上，再開語音。<br>② 回來按「開始講」，一段一段唸給它聽。<br>③ 講完那一頁會有「複製原文」，貼給它逐字對照。</div><button class="mapbtn" data-act="gptp">複製檢查發音的指令</button>`;
@@ -602,7 +605,7 @@ function followView() {
   const { x, xs, i, lv } = FW, s = xs[i], nx = xs[i + 1], last = !nx;
   const fr = segHtml(s.f, lv < 2).replace(/<span class="(\w+)" data-b="(.*?)">/g, (z, c, k) => `<span class="${(x.T.blanks[k] || {}).mini ? 'mn' : c}">`);
   app.innerHTML = `<div class="fw"><div class="bar"><button data-act="follow">← 換一篇</button><span class="gn">${esc(x.n)}</span><button data-act="fpause">${FW.pause ? '▶ 繼續' : '⏸ 停一下'}</button></div><div class="ftm"><span id="ftm"></span><span>照平常速度約 ${mmss(s.w / 85 * 60)}</span></div>` +
-    `<div class="card${lv === 2 ? ' blur' : lv === 1 ? ' fl2' : ''}" data-act=""><div class="ghint">第 ${i + 1} 段　${esc(s.n)}</div>${lv === 2 ? `<div class="z big">${esc(s.z)}</div>` : ''}<div class="fr">${fr}</div>${lv === 2 ? '' : `<div class="z">${esc(s.z)}</div>`}<button class="say" data-say="${esc(fPlain(s.f))}">🔊 聽</button>` +
+    (i ? '' : askBox(x.n)) + `<div class="card${lv === 2 ? ' blur' : lv === 1 ? ' fl2' : ''}" data-act=""><div class="ghint">第 ${i + 1} 段　${esc(s.n)}</div>${lv === 2 ? `<div class="z big">${esc(s.z)}</div>` : ''}<div class="fr">${fr}</div>${lv === 2 ? '' : `<div class="z">${esc(s.z)}</div>`}<button class="say" data-say="${esc(fPlain(s.f))}">🔊 聽</button>` +
     (last ? '' : `<div class="nx">${lv === 2 ? `下一段：${esc(nx.n)}<details class="hk"><summary>接不過去，看開頭</summary><b>${esc(hook(fPlain(nx.f)))} …</b></details>` : `唸完馬上接：<b>${esc(hook(fPlain(nx.f)))} …</b>`}</div>`) + `</div></div>` +
     `<div class="acts"><div class="in"><div class="row"><button data-act="fprev"${i ? '' : ' disabled style="opacity:.35"'}>上一段</button><button class="main" data-act="fnext">${last ? '講完了' : '下一段'}</button></div></div></div>`;
   fTick();
