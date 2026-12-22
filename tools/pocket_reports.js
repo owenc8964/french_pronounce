@@ -18,6 +18,7 @@ const days = +process.argv[2] || 9999;
     if (at.id) console.log(c ? `   卡片：${c.z}\n         ${c.fr}${c.x ? `\n   例句：${c.x.z}\n         ${c.x.fr}` : ''}` : `   卡片 ${at.id}：現在的資料裡找不到了`);
     if (at.zc) { const [k, i, j] = at.zc.split('|'), Z = (w.POCKET.secs.find(q => q.id === at.s) || {}).zh, o = Z && (k === 'F' ? Z.frame[i] : Z.list && Z.list[i]), q = o && (k === 'F' ? o[1][j] : o.s[j]), zh = q && (k === 'F' ? q[2] : q[1]).replace(/[〔〕]/g, '');   /* 🀄 先看中文：代號對回那一段 */
       console.log(`   哪一段：${k === 'E' ? '題目最後一句' : o ? (k === 'F' ? '框架 ' + o[0] : o.n) + '｜' + (q ? q[0] : j) : at.zc}`); if (q) console.log(`   中文：${zh}${at.r ? `\n   圈的：「${[...zh].slice(...at.r).join('')}」` : ''}\n   法文：${k === 'F' ? q[3] : q[2]}`); }
+    if (at.r && !at.zc) console.log(`   圈的位置：這一步中文的第 ${at.r[0] + 1}–${at.r[1]} 字（自己填的題目，雲端沒有存內容）`);
     if (s) console.log(`   那一步：${s['f_' + at.m] || s.f}`);
     if (at.w && Object.keys(at.w).length) console.log('   填的字：' + Object.entries(at.w).map(([k, v]) => `${k}＝${typeof v === 'number' && t.blanks[k] && t.blanks[k].w[v] ? t.blanks[k].w[v][0] : v}`).join('、'));
   });
