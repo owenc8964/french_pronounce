@@ -125,7 +125,7 @@ header a { color: #607080; font-size: .78rem; text-decoration: none; }
 .wtip { font-size: .78rem; color: #607080; } .tpl .wtip { margin-top: 6px; } .blur .tip { display: none; } .bzh { display: none; font-size: .8rem; color: #8090a0; } .blur .bzh { display: block; }
 .exs { border-top: 1px dashed #1f2a40; padding-top: 14px; display: flex; flex-direction: column; gap: 14px; } .exs > b { font-size: .84rem; color: #8fdc9a; font-weight: 600; } .exs .z { font-size: 1.12rem; } .exs .fr { font-size: 1.26rem; }
 .mn { color: #f0a050; } .fl2 .bz { cursor: pointer; } .fl2 .bz:not(.cl) .fx, .fl2 .bz:not(.cl) .mn { color: transparent; text-shadow: 0 0 11px #d8a060; background: #161c30; border-radius: 6px; -webkit-user-select: none; user-select: none; }
-.fw .fr { font-size: 1.38rem; line-height: 1.5; } .fw .bz { display: block; padding: 4px 0; } .fw .blur .bz { width: fit-content; margin: 3px 0; } .fw .z { font-size: 1rem; color: #b8b4aa; } .fw .big { font-size: 1.22rem; color: #eee8da; } .fw .card { cursor: default; justify-content: flex-start; margin-bottom: 170px; } .fw .nx { font-size: .9rem; color: #8090a0; border-top: 1px dashed #1f2a40; padding-top: 10px; } .ftm { display: flex; justify-content: space-between; font-size: .9rem; color: #9aa0a8; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.fw .fr { font-size: 1.38rem; line-height: 1.5; } .fw .bz { display: block; padding: 4px 0 4px 1.3em; text-indent: -1.3em; } .fw .blur .bz { width: fit-content; margin: 3px 0; } .fw .z { font-size: 1rem; color: #b8b4aa; } .fw .big { font-size: 1.22rem; color: #eee8da; } .fw .card { cursor: default; justify-content: flex-start; margin-bottom: 170px; } .fw .nx { font-size: .9rem; color: #8090a0; border-top: 1px dashed #1f2a40; padding-top: 10px; } .ftm { display: flex; justify-content: space-between; font-size: .9rem; color: #9aa0a8; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .nx b { color: #f0a050; } .hk { display: inline-block; margin-left: 10px; } .hk summary { cursor: pointer; color: #7cc0ff; } .zs .nx { margin-top: 10px; }
 .zs u { text-decoration: none; color: #f0c060; border-bottom: 1px dashed #8a7440; padding: 0 1px; }
 .zs summary small b { font-weight: 700; } .zs summary small i, .zs summary small em { font-style: normal; font-weight: 400; margin-left: 8px; } .zs summary small i { opacity: .75; } .zs summary small em { color: #f0c060; font-size: .78rem; white-space: nowrap; }
@@ -189,6 +189,8 @@ const app = document.getElementById('app');
 const SEGW = /^(que?|qui|qu’|pour|parce|puisqu|afin|et|mais|car|si|dont|où|grâce|avec|dans|sans|alors|tandis|ce|quand|comme|lorsqu|étant|pendant|après|avant)(?![a-zà-ÿ])/i;
 /* 12-20 Owen：「模糊變清楚的那部分，翻開的分段可以多一點，有時還沒背到就都展開了」→ 平常一段 2–4 個字，不在 le、de、ne 這種字後面斷；big＝「跟著講」看全文時用的長段 */
 const LINKW = /^(l[ea]s?|un|une|de|du|des|aux?|à|en|ne|n’|se|me|te|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leurs?|très|trop|si|aussi|plus|moins|que?|qui|où|dont|et|ou|mais|pour|par|sans|avec|dans|sur|chez|je|tu|il|elle|on|nous|vous|ils|elles|y|aucune?|tout|toute|tous|toutes|chaque|plusieurs|nombreux|nombreuses|certaine?s|grande?s?)$/i;
+/* 「跟著講」一行＝一口氣（12-23：Owen 要照換行唸給 ChatGPT 檢查斷句，切錯會教錯）：斷在主詞和動詞之間、que／qui／連接詞前面；pour eux 這種短尾巴、ceux qui 不拆 */
+const bigCut = ([k, nx], prev, n, rest) => rest >= 3 && (n >= 4 && /^(peut|peuvent)$/i.test(k) || n >= 3 && (/^(contribue|contribuent)$/i.test(k) || /^(a|ont)$/i.test(k) && /(é|ée|és|ées|i|u)$/i.test(nx || '')) || n >= 4 && (/^s’ils?$|^s’elles?$/i.test(k) || /^en$/i.test(k) && /ant$/i.test(nx || '') || SEGW.test(k) && !/^(sans|ce)$/i.test(k) && !/^(ceux|celles)$/i.test(prev)) || n >= 6 && /^d’une?$/i.test(k) || n >= 12);
 function segHtml(raw, big) {
   const ch = []; let fx = 0, m;
   for (let i = 0; i < raw.length; i++) {
@@ -200,7 +202,7 @@ function segHtml(raw, big) {
   W.forEach((x, i) => { const t = tx(x), prev = i ? tx(W[i - 1]) : '', mark = /^([,.;:?!…]+|(pas|jamais|rien)[,.]?)$/.test(t), r0 = W.slice(i).findIndex(y => /[,.;:?!…]$/.test(tx(y))), rest = (r0 < 0 ? W.length - i - 1 : r0) + 1;
     const next = i + 1 < W.length && /^[?!:;]$/.test(tx(W[i + 1])), link = LINKW.test(prev.replace(/'/g, '’')), key = t.replace(/'/g, '’');
     const turn = i && (x[0][1] !== W[i - 1][0][1] || x[0][2] !== W[i - 1][0][2]);   /* 固定句型和可換的字交接的地方 */
-    if (n && !mark && (/[,.;:?!…]$/.test(prev) || (big ? n >= 8 && rest > 2 && !next || n >= 4 && SEGW.test(key) && rest >= 2
+    if (n && !mark && (/[,.;:?!…]$/.test(prev) || (big ? bigCut(W.slice(i, i + 2).map(y => tx(y).replace(/'/g, '’')), prev, n, rest) && !next && !link
       : rest >= 2 && !next && !link && (n >= 4 || n >= 2 && (SEGW.test(key) || turn && rest >= 3) || n === 3 && /^(à|au|aux|en|de|du|des|sur|chez|vers)$|^d’/i.test(key) && rest >= 3)))) { segs.push([]); n = 0; }
     segs[segs.length - 1].push(...x); n++; });
   return segs.filter(s => s.length).map(s => { let h = '', i = 0; const end = /\s$/.test(s[s.length - 1][0]) ? s.pop() : null;
@@ -316,7 +318,7 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + plan + (ex ? `<button class="mapbtn" data-act="extra">還想背，再 ${ex} 張新的</button>` : `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>`) +
-      `<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}${S.id === 't3' ? `<button class="mapbtn" data-act="gptp">🗣️ 複製給 ChatGPT，檢查我的發音</button><div class="cue" style="text-align:center">只聽發音，不陪練。請開一個新的對話貼上</div>${S.hear ? '<button class="mapbtn" data-act="hear">🗣️ 考我唸：看到字，自己先唸</button><div class="cue" style="text-align:center">你標黃色的字，和上課時唸不清楚的字</div>' : ''}` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
+      `${S.id === 't3' ? `<button class="mapbtn" data-act="gptp">🗣️ 複製給 ChatGPT：我一段一段唸，它檢查斷句和發音</button><div class="cue" style="text-align:center">開新的對話貼上，再開語音。稿子看「跟著講」，唸完一段說 finish</div>` : ''}<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}${S.id === 't3' ? `${S.hear ? '<button class="mapbtn" data-act="hear">🗣️ 考我唸：看到字，自己先唸</button><div class="cue" style="text-align:center">你標黃色的字，和上課時唸不清楚的字</div>' : ''}` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       `<div class="cue lgd"><i class="d0"></i>還沒背　<i class="d1"></i>在記　<i class="d2"></i>熟了（三天都記得）</div>` +
       (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}${g.look ? '' : dots(g.cards, K) + (r => (r ? `<em>整篇：${dname(r.d)}${g.run.length > 1 ? ' ' + RUN[r.id] : ''} ${r.ok ? '順' : '有卡'}</em>` : ''))(runs(runIds(g), K)[0])}</span><small>${g.look ? `${g.cards.length} ${g.unit || '句'}` : '▶'}</small></button>`).join('') + logBox(S, K) : '');
@@ -709,6 +711,7 @@ function fList() {
   return L;
 }
 const fSteps = x => stepsOf(x.T, x.m, x.st).filter(s => !skipOpt(x.T, s, x.st, x.m)).sort((a, b) => a.p - b.p).map(s => { const f = fillLine(x.T, tplLine(x.T, s, x.st, x.m), x.st, x.m).replace(/[⟦⟧]/g, ''); return { n: pickv(s, 'n', x.m), f, z: zhMap(x.n)[s.n] || stepZh(x.T, s, x.st, x.m), w: wcnt(f.replace(/‹([^›\u0001]*)\u0001.*?›/g, '$1')) }; });
+const fBrk = f => { const d = document.createElement('div'); d.innerHTML = segHtml(f, 1); return [...d.querySelectorAll('.bz')].map(x => x.textContent.trim()).join(' / '); };
 const fPlain = f => f.replace(/‹([^›\u0001]*)(\u0001.*?)?›/g, '$1').replace(/[<>]/g, '');
 function followHome() {
   fstop(); FW = null; PG = '跟著講'; window.scrollTo(0, 0);
@@ -717,7 +720,7 @@ function followHome() {
     `<div class="stp"><i>1</i>講哪一篇</div>` + L.map((x, i) => { const h = ((K['pace:' + x.n] || {}).h || []).slice(-1)[0]; return (i && L[i - 1].g === x.g ? '' : `<div class="sub-h">${esc(x.g)}</div>`) + `<button class="grp"${i === FP.n ? ' style="border-color:#f0c060"' : ''} data-fn="${i}"><span>${esc(x.n)}</span><small>${h ? `上次 ${mmss(h[1])}　${FLV[h[2]]}` : ''}</small></button>` + (i === FP.n ? askBox(x.n) : ''); }).join('') +
     `<div class="stp"><i>2</i>要看多少</div><div class="modes">${FLV.map((x, i) => `<button class="${i === FP.lv ? 'on' : ''}" data-fl="${i}">${x}</button>`).join('')}</div>` +
     `<div class="cue" style="margin-top:10px">${['法文全部看得到，一行一小段，照著講。上課先用這個。', '<span class="fx">橘色</span>的連接句遮住，論點和例子留著。自己把前後接起來，卡住就點一下。', '只有中文。卡住就點那一段，法文會出現。'][FP.lv]}</div><button class="go" data-act="fgo">▶ 開始講</button>` +
-    `<div class="stp"><i>🗣️</i>想請 ChatGPT 檢查發音</div><div class="cue">① 複製指令，在 ChatGPT 開新的對話貼上，再開語音。<br>② 回來按「開始講」，一段一段唸給它聽。<br>③ 講完那一頁會有「複製原文」，貼給它逐字對照。</div><button class="mapbtn" data-act="gptp">複製檢查發音的指令</button>`;
+    `<div class="stp"><i>🗣️</i>唸給 ChatGPT 檢查斷句和發音</div><div class="cue">① 複製指令，在 ChatGPT 開新的對話貼上，再開語音。<br>② 回來選「看全文」，按「開始講」。一行一口氣，換行才停；縮進去的還是同一口氣。<br>③ 唸完一段說「finish」，聽它說哪裡要改。說「再一次」就重唸，好了再按「下一段」。<br>④ 講完那一頁有「複製原文」，想再對一次就貼給它。</div><button class="mapbtn" data-act="gptp">複製檢查斷句和發音的指令</button>`;
 }
 function fGo(only) {
   const L = fList(), x = L[FP.n], all = fSteps(x); fstop();
@@ -747,7 +750,7 @@ function followEnd() {
   app.innerHTML = `<div class="bar"><button data-act="follow">← 換一篇</button><span class="gn">${esc(x.n)}</span></div><div class="end" style="padding:14px 10px"><b>${part ? '這幾段' : '整篇'} ${mmss(sec0)}　一分鐘約 ${P} 字</b><br>${tip}</div>` +
     `<div class="blk">${xs.map((s, i) => `<div class="fsl${slow.includes(i) ? ' sl' : ''}">${esc(s.n)}<span>${mmss(log[i])}${slow.includes(i) ? '　這段比較慢' : ''}</span></div>`).join('')}</div>` +
     (slow.length ? `<button class="mapbtn" data-act="fslow">只練比較慢的 ${slow.length} 段</button>` : '') + (!part && lv < 2 ? `<button class="mapbtn" data-act="fup">同一篇，換成「${FLV[lv + 1]}」</button>` : '') + `<button class="mapbtn" data-act="fgo">同樣的再講一次</button>` +
-    `<button class="mapbtn" data-act="gpto">🗣️ 複製原文，給 ChatGPT 對照發音</button><div class="cue" style="text-align:center">剛才有唸給 ChatGPT 聽，才需要這一步</div>`;
+    `<button class="mapbtn" data-act="gpto">🗣️ 複製原文，給 ChatGPT 對照斷句和發音</button><div class="cue" style="text-align:center">剛才有唸給 ChatGPT 聽，才需要這一步</div>`;
 }
 const slotTo = k => { const e = [...app.querySelectorAll('.slot')].find(x => x.dataset.slot === k); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 function setW(k, v) { const st = TS(), T = curT(st), m = T.modes ? st.m[T.id] || T.modes[0][0] : 'f', id = T.id + ':' + m + ':' + k; if (v) st.w[id] = v; else delete st.w[id]; put(KW, st); }
@@ -757,27 +760,37 @@ app.addEventListener('change', ev => { const e = ev.target.closest('[data-in]');
    ⛔ 不要塞整區的句子：口說模式吃不下，只放這次用得到的 ── */
 /* 🗣️ 檢查發音，跟陪練是兩件事（12-19 Owen：「讓ChatGPT 確認口說三發音是否正確 現階段 跟陪我練是不一樣的」）。
    ⛔ 第一段指令不可以放原文或題目：它先看過，就會照原文聽，錯的也說對。原文等唸完才給（SAYO） */
-const SAYP = `你現在只做一件事：檢查我的法文發音。我的母語是中文，正在準備 TCF Canada 口說。這不是對話練習，不要跟我聊內容，不要改我的文法和用字，也不要稱讚我。說明用繁體中文。
+const SAYP = `你現在只做一件事：我一段一段唸法文，你檢查斷句和發音。我的母語是中文，正在準備 TCF Canada 口說。這不是對話練習，不要跟我聊內容，不要改我的文法和用字，也不要稱讚我。說明用繁體中文，短一點。
 
-【第一步：我唸，你聽】
-- 我會用語音，把一篇口說文章一小段一小段唸給你聽。我還沒給你原文，因為我要知道你真正聽到什麼。
-- 每一段聽完，只說你聽不清楚、或覺得怪的字，最多兩個，聽到什麼就照著說。沒有就只說「下一段」。
-- 不要猜我想說什麼，不要幫我補成正確的句子。我停下來是在換氣，不要插話。
+【最重要的規則：我說「finish」，才輪到你】
+- 每唸完一段，我會說「finish」。在那之前不要出聲，停很久、唸錯、重唸，都不要接話。
 
-【第二步：對照原文】
-- 我說「唸完了」，會把原文貼給你。在那之前不要下結論。
-- 把你剛才聽到的，跟原文逐字對照，只列不一樣的地方：原文的字、你聽到的字、差在哪個音。
-- 沒有把握的就說沒有把握，不要硬找錯，也不要說全部都對。
+【我說 finish 以後，照順序做這三件事】
+1. 你聽到的：把你聽到的法文照樣說一遍，在我停頓的地方也停一下。聽到什麼就說什麼，不要幫我改成正確的句子。我看著稿子，會自己對。
+2. 斷句：只說一個最該改的地方。一群字要一口氣唸完：名詞和修飾它的字、動詞和後面接的東西、連接詞自己一群。告訴我哪裡不該停，或哪裡該停。沒有就說「斷句可以」。
+3. 發音：最多兩個字，只挑會讓人聽成別的字的。說你聽到什麼、應該是哪個音，再唸一次正確的給我聽。沒有就說「發音可以」。
+說完就停，等我。
 
-【第三步：只練最重要的】
-- 挑最多三個音，先挑重複出錯的，和會讓人聽成別的字的。
-- 每個音選一個原文裡的字。你唸一次，我跟著唸，你說你聽到哪個字。一個字最多三次，還是不行就先跳過。
-- 再請我把有那個字的整句唸一次。
-- 最後用三行總結：哪個音、哪個字、嘴型怎麼改。
+【我接下來會說】
+- 「再一次」：我重唸同一段，你只說剛才那幾個地方有沒有改好。
+- 「下一段」：直接等我唸，不用回答。
+- 「唸給我聽」：你把那一段照正確的斷句慢慢唸一次。
+- 「唸完了」：我會把原文貼給你，到時候再逐字對照。
+
+【怎麼判斷】
+- 方向對就好，口音不用管。
+- 我還沒給你原文，因為我要知道你真正聽到什麼。不要猜我想說什麼。
+- 沒把握就說沒把握。不要硬找錯，也不要說全部都對。
 
 現在只要回我「準備好了」。等我說「開始」，我就唸第一段。`;
-const SAYO = fs => `唸完了。這是剛才那篇的原文，請照第二步逐字對照，再做第三步。
-特別留意這幾種音：on 和 an、eu 和 ou、é 和字尾不發音的 e、p 和 b。沒聽到問題就不用提。
+/* 斷句＝畫面上的換行，跟他看到的同一套 */
+const SAYO = fs => `唸完了。這是剛才唸的原文，斜線是該停的地方。
+請把你剛才聽到的跟原文對照，只說兩件事：
+1. 重複出錯的音，最多三個：原文的字、你聽到的字、差在哪裡。
+2. 斷句最常斷錯的是哪一種，舉一句。
+再請我把這幾句各重唸一次，最後用三行總結。沒有把握的就說沒有把握。
+
+我比較容易出錯的，有聽到再提：on 和 an 混在一起、é 唸成 i、該唸的字尾沒唸、u 沒有嘟嘴、eu 唸成 ou。
 
 【原文】
 ${fs.map((f, i) => `${i + 1}. ${f}`).join('\n')}`;
@@ -813,8 +826,11 @@ ${S.id === 't2' || S.id === 't3' ? FIN : ''}
     return cl(voice + `【今天練口說第二題：我問你答】
 - 你扮演題目裡的人（店員、房東、朋友、同事），我來問問題。先用兩句話說你是誰、我想知道什麼，再等我問。
 - 我問完一句會說「finish」，你才用法文回答一兩句，答完就停，等我下一句。回答裡放一個具體的細節，讓我可以接著問。
-- 我要問 10 到 12 句，同一塊連續問幾句，再換下一塊。
-- 中間都不要改錯。全部問完，我說「結束」，你才挑兩三個最重要的錯，請我把那幾句重說一次。
+- 我要問 10 句左右，照下面的順序，一塊問完再換下一塊。你已經回答過的，我會跳過不問。
+- 我故意用短句，像「C’est combien ?」「Ça parle de quoi ?」。老師說從頭到尾用簡單的句子就可以，資訊問到就好，不要叫我改成長句或倒裝句。
+- 開頭盡量只用這幾種：C’est…、Il y a…、On／Tu／Vous 加動詞、Qu’est-ce que…。我說「提示」，先給這幾種裡合適的開頭。
+- 我說「沒問題了」，就提醒我還可以問地點、時間或價錢，只說中文，不要給句子。
+- 中間都不要改錯。全部問完，我說「結束」，你才說兩件事：哪幾個字你聽成別的字（說出你聽到什麼），和最多兩個文法錯。再請我把那幾句重說一次。口音不用管，聽得懂就好。
 ${cls.length ? `- 先練「${cn}要用」的 ${cls.length} 個狀況，從「${cls[0].name}」開始，一個一個來。每個狀況先讓我照那幾句問一遍，再讓我自己多問幾句。${cls.length} 個都順了，才換其他狀況。` : `- 從「${G[0].name}」開始。`}我說「換狀況」，就換下一種。
 
 ${first}【${cls.length ? '其他' : '各種'}狀況可以問的句子】
@@ -945,7 +961,7 @@ app.addEventListener('click', ev => {
   if (act === 'extra') { const S = sec(), P = mixPool(S, known(), 1); return start(P, S.em + ' ' + S.name, P, S); }
   if (act === 'tpl') return tplView();
   if (act === 'gpt' || act === 'gptq' || act === 'gptp' || act === 'gpto') {
-    const t = act === 'gptp' ? SAYP : act === 'gpto' ? SAYO(FW.xs.map(s => fPlain(s.f))) : gptText(sec(), act === 'gptq');
+    const t = act === 'gptp' ? SAYP : act === 'gpto' ? SAYO(FW.xs.map(s => fBrk(s.f))) : gptText(sec(), act === 'gptq');
     const done = ok => { a.textContent = ok ? '✅ 複製好了，貼到 ChatGPT' : '沒有複製成功，再按一次'; };
     const old = () => { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} x.remove(); done(ok); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), old); else old();
