@@ -258,6 +258,7 @@ const leak = JSON.stringify(secs);
   if (q && q.length > 25 && leak.includes(q.slice(0, 40))) throw new Error('⛔ 考題原文混進來了：' + q.slice(0, 60));
 });
 /* 這堂課的原題：Owen 要上課照著念，明確放行，所以在外漏檢查之後才加。口袋要登入才看得到，⛔ ai_build 不要印 qs */
+secs.find(s => s.id === 't2').gpt = require(SRC + 'pocket_t2gpt.js');   /* 口說二給 ChatGPT 的帶法 */
 { const CL = require(SRC + CLASSF), S3 = secs.find(s => s.id === 't3'); CL.t3.forEach(t => { if (!(CL.qs || {})[t.n]) throw new Error('這堂課少了原題：' + t.n); }); S3.qs = CL.qs; S3.hear = require(SRC + 'pocket_hear.js'); S3.hearcmp = S3.hear.cmp; S3.hearck = S3.hear.ck; S3.hearrs = S3.hear.rs; }
 const n = secs.map(s => s.name + ' ' + s.groups.reduce((a, g) => a + g.cards.length, 0) + ' 張／' + s.groups.length + ' 組').join('；');
 const out = `/* 自動產生：node tools/pocket_build.js（${new Date().toISOString().slice(0, 10)}）⛔ 不要手改。資料跟模考頁同一份來源，不含考題原文 */\nwindow.POCKET=${JSON.stringify({ built: new Date().toISOString().slice(0, 10), secs, gloss: require(SRC + 'pocket_gloss.js'), dict: fs.existsSync(SRC + 'pocket_dict.js') ? require(SRC + 'pocket_dict.js') : {} })};\n`;

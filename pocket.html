@@ -319,7 +319,7 @@ function home() {
     body = `<div class="rest-box">${S.em} ${esc(S.name)}今天休息。<br>其他區照常。</div><button class="go" data-act="unoff">還是要背</button>`;
   } else {
     body = (S.map ? `<button class="mapbtn" data-act="map">🧭 怎麼生出一句問句</button>` : '') + plan + (ex ? `<button class="mapbtn" data-act="extra">還想背，再 ${ex} 張新的</button>` : `<button class="go" data-act="mix" ${due ? '' : 'disabled'}>${due ? `▶ 背 ${Math.min(ROUND, due)} 張` : '今天這區都背過了'}</button>`) +
-      `${S.id === 't3' ? `${sayFlow(1)}` : ''}<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : '<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>'}${S.id === 't3' ? `${S.hear ? '<button class="mapbtn" data-act="hear">🗣️ 考我唸：看到字，自己先唸</button><div class="cue" style="text-align:center">你標黃色的字，和上課時唸不清楚的字</div>' : ''}` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
+      `${S.id === 't3' ? `${sayFlow(1)}` : ''}<button class="mapbtn" data-act="gpt">💬 複製給 ChatGPT，陪我練${esc(S.name)}</button>${S.id === 'w' ? '' : `<div class="cue" style="text-align:center">先貼上送出，等它說準備好了，再開語音</div>${S.id === 't2' ? '<div class="blk sf"><p><b>finish</b>問完了，它檢查這一句</p><p><b>回答我</b>練熟了，它才用法文回答</p><p><b>提示</b>只給開頭</p><p><b>換狀況</b>換下一個情境</p><p><b>結束</b>用文字整理今天練的</p></div>' : ''}`}${S.id === 't3' ? `${S.hear ? '<button class="mapbtn" data-act="hear">🗣️ 考我唸：看到字，自己先唸</button><div class="cue" style="text-align:center">你標黃色的字，和上課時唸不清楚的字</div>' : ''}` : ''}<button class="quiet" data-act="aip">文法、老師筆記也能給 ChatGPT</button>` +
       `<button class="quiet" data-act="off">今天跳過這區</button>` +
       `<div class="cue lgd"><i class="d0"></i>還沒背　<i class="d1"></i>在記　<i class="d2"></i>熟了（三天都記得）</div>` +
       (S.flat ? S.groups.map((g, i) => `${g.look && !(S.groups[i - 1] || {}).look ? '<div class="sub-h">不用背，想看再看</div>' : ''}<button class="grp" data-g="${i}"><span>${esc(g.name)}${g.look ? '' : dots(g.cards, K) + (r => (r ? `<em>整篇：${dname(r.d)}${g.run.length > 1 ? ' ' + RUN[r.id] : ''} ${r.ok ? '順' : '有卡'}</em>` : ''))(runs(runIds(g), K)[0])}</span><small>${g.look ? `${g.cards.length} ${g.unit || '句'}` : '▶'}</small></button>`).join('') + logBox(S, K) : '');
@@ -802,7 +802,7 @@ function gptText(S, quiz) {
   const K = known(), cl = x => String(x).replace(/Lucas 的/g, '老師的').replace(/Lucas ?/g, '老師').replace(/⛔ ?/g, ''), fr = x => x.replace(/‹(.*?)›/g, '[$1]').replace(/[<>{}⟦⟧]/g, ''), ln = c => `- ${c.z} ＝ ${/^lc:/.test(c.id) ? plain(c.fr) : fr(c.fr)}${c.x ? `\n  完整例句：${c.x.z} ＝ ${plain(c.x.fr)}` : ''}`, ls = a => a.map(ln).join('\n');
   const all = uniq(S.groups.flatMap(g => g.cards)), hard = all.filter(c => (K[c.id] || {}).act === 'a').sort((a, b) => (K[b.id].last || 0) - (K[a.id].last || 0)).slice(0, 12);
   const again = hard.length ? `\n\n【我還不熟的，多讓我用到】\n${ls(hard)}` : '';
-  /* 🤫 口說二、三：說 finish 才輪到 ChatGPT（12-21 Owen：「我生成問句的時候會一直被打斷」「等我 finish 的時候，我們再開始」） */
+  /* 🤫 口說三用；口說二 12-23 起有自己的一套（S.gpt，在 pocket_t2gpt.js）。說 finish 才輪到 ChatGPT（12-21 Owen：「我生成問句的時候會一直被打斷」「等我 finish 的時候，我們再開始」） */
   const FIN = `
 【最重要的規則：我說「finish」，才輪到你】
 - 我說「finish」之前，都還沒講完。停很久、講到一半、講錯、重講，都不要接話。
@@ -820,22 +820,20 @@ function gptText(S, quiz) {
 - 不要唸出符號、編號或整張清單。方括號 [ ] 是要換成當下內容的地方。
 - 我說「提示」，只給句子的開頭；說「答案」，才給整句；說「跳過」，就換下一個。
 - 優先用下面的句子，不要一直教我新句子。
-${S.id === 't2' || S.id === 't3' ? FIN : ''}
+${S.id === 't3' ? FIN : ''}
 `, ready = '\n\n現在先不要摘要，只要回我「準備好了」。等我說「開始」，你再開始。';
   /* 🗓 下堂課要用的先練（12-19 Owen：「轉入chatgpt的文檔這幾天也優先練這個」）；上完那天就自動不放 */
   const cls = S.groups.filter(g => g.until && today() <= g.until), cn = cls.length ? (cls[0].sub || cls[0].name.split('：')[0]) : '';
   const first = cls.length ? `【這幾天先練這些：${cn}要用】\n${cls.map(g => `〔${g.name.replace(cn + '：', '')}〕\n${ls(g.cards)}`).join('\n')}\n\n` : '';
   if (S.id === 't2') {
     const G = gs(S, K).filter(g => g.sub === '狀況');
-    return cl(voice + `【今天練口說第二題：我問你答】
-- 你扮演題目裡的人（店員、房東、朋友、同事），我來問問題。先用兩句話說你是誰、我想知道什麼，再等我問。
-- 我問完一句會說「finish」，你才用法文回答一兩句，答完就停，等我下一句。回答裡放一個具體的細節，讓我可以接著問。
-- 我要問 10 句左右，照下面的順序，一塊問完再換下一塊。你已經回答過的，我會跳過不問。
-- 我故意用短句，像「C’est combien ?」「Ça parle de quoi ?」。老師說從頭到尾用簡單的句子就可以，資訊問到就好，不要叫我改成長句或倒裝句。
-- 開頭盡量只用這幾種：C’est…、Il y a…、On／Tu／Vous 加動詞、Qu’est-ce que…。我說「提示」，先給這幾種裡合適的開頭。
-- 我說「沒問題了」，就提醒我還可以問地點、時間或價錢，只說中文，不要給句子。
-- 中間都不要改錯。全部問完，我說「結束」，你才說兩件事：哪幾個字你聽成別的字（說出你聽到什麼），和最多兩個文法錯。再請我把那幾句重說一次。口音不用管，聽得懂就好。
-${cls.length ? `- 先練「${cn}要用」的 ${cls.length} 個狀況，從「${cls[0].name}」開始，一個一個來。每個狀況先讓我照那幾句問一遍，再讓我自己多問幾句。${cls.length} 個都順了，才換其他狀況。` : `- 從「${G[0].name}」開始。`}我說「換狀況」，就換下一種。
+    return cl(S.gpt + `
+
+【情境】
+- 你扮演情境裡的人。先用兩句話說你是誰、我想知道什麼，就停，等我問。
+- 一個情境我大約問 10 句，順序照題庫。你已經回答過的，我會跳過。
+- ${cls.length ? `先練「${cn}要用」的 ${cls.length} 個，從「${cls[0].name}」開始，一個一個來。都順了，才換其他情境。` : `從「${G[0].name}」開始。`}
+- 方括號 [ ] 是可以換的字，不要唸出符號。
 
 ${first}【${cls.length ? '其他' : '各種'}狀況可以問的句子】
 ${G.map(g => `〔${g.name}〕\n${ls(g.cards)}`).join('\n')}${again}${ready}`);
